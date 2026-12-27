@@ -80,3 +80,12 @@ def test_firestore_isolation_blocks_clpa_academy_db(tmp_path):
     )
     with pytest.raises(RuntimeError):
         FirestoreSync.from_settings(s)
+
+
+def test_multilingual_write_preserves_content_and_enforces_size():
+    from lexagent.firestore_sync import _to_fs_value
+    content = "ਪੰਜਾਬੀ" * 12000
+    assert _to_fs_value(content)["stringValue"] == content
+    FirestoreSync._check_document_size({"content": _to_fs_value(content)})
+    with pytest.raises(ValueError, match="document size"):
+        FirestoreSync._check_document_size({"content": _to_fs_value(content * 10)})

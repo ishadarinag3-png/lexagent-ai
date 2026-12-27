@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import json
+import io
 import math
 import re
 import shutil
 from collections import Counter
 from dataclasses import dataclass
+from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, parse_qs
 
 import httpx
 from pypdf import PdfReader
@@ -143,6 +146,72 @@ SUBJECT_KEYWORDS: Dict[str, Tuple[str, ...]] = {
     "economic_and_ni": ("138", "cheque", "negotiable instruments", "cheating", "forgery", "pmla", "fraud"),
     "special_statutes": ("pocso", "juvenile", "sc/st", "arms act", "excise", "domestic violence"),
 }
+
+
+def _pdf_offset(raw: bytes) -> Optional[int]:
+    """Accept bounded ASCII whitespace before PDF header; hash the untouched bytes."""
+    prefix = raw[:1029]
+    offset = len(prefix) - len(prefix.lstrip(b" \t\r\n"))
+    return offset if offset <= 1024 and raw[offset:offset + 5] == b"%PDF-" else None
+
+
+class _SCILatestParser(HTMLParser):
+    """Read only public official latest-judgment anchors, not search forms."""
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.candidates: List[Dict[str, str]] = []
+        self.active: Optional[Dict[str, str]] = None
+        self.parts: List[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        self.active = None
+        self.parts = []
+        url = urljoin("https://www.sci.gov.in/", dict(attrs).get("href") or "")
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.netloc != "www.sci.gov.in" or parsed.path != "/view-pdf/":
+            return
+        q = parse_qs(parsed.query)
+        if q.get("type") != ["j"] or q.get("from") != ["latest_judgements_order"]:
+            return
+        diary = q.get("diary_no", [""])[0]
+        order_date = q.get("order_date", [""])[0]
+        if not re.fullmatch(r"\d{5,16}", diary):
+            return
+        try:
+            date.fromisoformat(order_date)
+        except ValueError:
+            return
+        self.active = {"official_viewer_url": url, "decision_date": order_date, "diary_no": diary}
+
+    def handle_data(self, data):
+        if self.active is not None:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.active is not None:
+            listing = " ".join(" ".join(self.parts).split())
+            if listing and len(listing) <= 1200:
+                self.candidates.append({**self.active, "listing": listing, "court": "SCI",
+                                        "status": "discovered_manual_review"})
+            self.active = None
+            self.parts = []
+
+
+def parse_sci_latest(html: str, limit: int = 10) -> List[Dict[str, str]]:
+    parser = _SCILatestParser()
+    parser.feed(html)
+    seen = set()
+    out = []
+    for candidate in parser.candidates:
+        key = (candidate["diary_no"], candidate["decision_date"])
+        if key not in seen:
+            seen.add(key)
+            out.append(candidate)
+        if len(out) >= max(1, min(limit, 20)):
+            break
+    return out
 
 
 def make_canonical_key(court_code: str, citation: str, case_title: str, decision_date: str) -> str:
@@ -300,6 +369,29 @@ class LegalResearchEngine:
                 "manual_required": True,
             }
 
+    def discover_sci_recent(self, limit: int = 10) -> Dict[str, Any]:
+        """Fetch a bounded public list. No access to protected search forms."""
+        url = "https://www.sci.gov.in/"
+        try:
+            validate_outbound_url(url, self.settings.allowed_hosts, resolve_dns=True)
+            with httpx.Client(timeout=self.settings.http_timeout_seconds, verify=True, follow_redirects=False) as client:
+                with client.stream("GET", url, headers={"User-Agent": "LexAgent-AI/0.1 (Academic Legal Research)"}) as response:
+                    if response.status_code != 200:
+                        return {"ok": False, "error": f"SCI listing HTTP {response.status_code}", "retryable": response.status_code >= 500}
+                    chunks, size = [], 0
+                    for chunk in response.iter_bytes():
+                        size += len(chunk)
+                        if size > 2_000_000:
+                            return {"ok": False, "error": "SCI public listing exceeded response budget.", "retryable": False}
+                        chunks.append(chunk)
+            candidates = parse_sci_latest(b"".join(chunks).decode("utf-8", errors="replace"), limit)
+            if not candidates:
+                return {"ok": False, "error": "No public judgment anchors found; manual review required.", "retryable": False}
+            return {"ok": True, "source_url": url, "candidates": candidates, "count": len(candidates),
+                    "publication_status": "manual_review_required"}
+        except Exception as exc:
+            return {"ok": False, "error": redact_secrets(str(exc))[:300], "retryable": False}
+
     def fetch_pdf_and_stage(
         self,
         pdf_url: str,
@@ -337,7 +429,7 @@ class LegalResearchEngine:
             else:
                 raise SecurityError("Too many redirects.", code="ssrf_blocked")
 
-        if not pdf_bytes.startswith(b"%PDF-"):
+        if _pdf_offset(pdf_bytes) is None:
             is_captcha = bool(CAPTCHA_MARKERS.search(pdf_bytes[:20_000].decode("utf-8", errors="ignore")))
             return {
                 "ok": False,
@@ -352,6 +444,7 @@ class LegalResearchEngine:
             official_source_url=src_url,
             court_code=court_code,
             created_by_agent=created_by_agent,
+            _fetched_via_tls=True,
         )
 
     def ingest_pdf_bytes(
@@ -362,8 +455,10 @@ class LegalResearchEngine:
         official_source_url: str = "",
         court_code: str = "SCI",
         created_by_agent: str = "sci-research",
+        _fetched_via_tls: bool = False,
     ) -> Dict[str, Any]:
-        if not pdf_bytes.startswith(b"%PDF-"):
+        offset = _pdf_offset(pdf_bytes)
+        if offset is None or len(pdf_bytes) > self.settings.max_pdf_bytes:
             return {"ok": False, "error": "Invalid PDF bytes (missing %PDF- header)."}
         content_hash = sha256_bytes(pdf_bytes)
 
@@ -381,7 +476,7 @@ class LegalResearchEngine:
         text_parts: List[str] = []
         pages = 0
         try:
-            reader = PdfReader(str(local_path))
+            reader = PdfReader(io.BytesIO(pdf_bytes[offset:]))
             pages = len(reader.pages)
             for page in reader.pages[:40]:
                 t = page.extract_text() or ""
@@ -414,6 +509,11 @@ class LegalResearchEngine:
         verification = {
             "pages": pages,
             "pdf_bytes": len(pdf_bytes),
+            "pdf_header_offset": offset,
+            "retrieval": "tls_download" if _fetched_via_tls else "provided_bytes_unconfirmed",
+            "signature_status": "not_checked",
+            "publication_status": "manual_review_required",
+            "extraction_truncated": pages > 40 or len(extracted_text) > 60_000,
             "ocr_available": self.ocr_available,
             "ocr_note": ocr_note,
             "injection_safe": scan.safe,
@@ -475,7 +575,7 @@ class LegalResearchEngine:
         self.db.append_event(
             created_by_agent,
             "judgment_staged",
-            f"Staged authentic PDF for verification: {meta['case_title']} ({content_hash[:12]})",
+            f"Staged PDF for verification: {meta['case_title']} ({content_hash[:12]})",
             {"judgment_id": jid, "pages": pages, "bytes": len(pdf_bytes)},
         )
         return {"ok": True, "duplicate": False, "judgment": self.get_judgment(jid), "content_hash": content_hash}
@@ -505,12 +605,15 @@ class LegalResearchEngine:
         return self.get_judgment(jid) or {}
 
     def verify_judgment(self, judgment_id: str, verifier_agent: str = "judgment-verifier") -> Dict[str, Any]:
-        """Independent authenticity check: recomputes SHA-256 on disk, validates origin host, PDF bytes & grounded metadata."""
+        """Check local integrity only; authenticity and publication clearance require independent evidence."""
         row = self.get_judgment(judgment_id)
         if not row:
             return {"ok": False, "error": "Judgment not found."}
         if row["is_sample"]:
             return {"ok": True, "judgment": row, "note": "Preserved sample educational record — not an authentic court filing."}
+
+        if row["lifecycle_status"] in {"approved_for_publication", "published"}:
+            return {"ok": False, "error": "Published/approved records require a separate review; no lifecycle change made.", "judgment": row}
 
         checks: Dict[str, bool] = {}
         issues: List[str] = []
@@ -527,7 +630,7 @@ class LegalResearchEngine:
         lp = Path(row["local_pdf_path"]) if row["local_pdf_path"] else None
         if lp and lp.is_file():
             raw = lp.read_bytes()
-            checks["pdf_magic_bytes"] = raw.startswith(b"%PDF-")
+            checks["pdf_magic_bytes"] = _pdf_offset(raw) is not None
             recomputed = sha256_bytes(raw)
             checks["sha256_match"] = recomputed == row["content_hash"]
             if not checks["sha256_match"]:
@@ -550,7 +653,11 @@ class LegalResearchEngine:
             issues.append("Prompt-injection pattern detected in extracted PDF text — quarantined for manual inspection.")
 
         all_ok = all(checks.values())
-        new_status = "verified" if all_ok else "rejected"
+        new_status = "pending_verification" if all_ok else "rejected"
+        issues.append("Integrity checks are not proof of authenticity; source, signature and publication restrictions require independent review.")
+        ver["integrity_passed"] = all_ok
+        ver["authenticity_confirmed"] = False
+        ver["publication_status"] = "manual_review_required"
         ver["independent_checks"] = checks
         ver["issues"] = issues
         ver.setdefault("stage_history", []).append({"status": new_status, "at": utc_now_iso(), "by": verifier_agent})
@@ -565,7 +672,7 @@ class LegalResearchEngine:
             f"Verification {new_status} for {judgment_id}",
             {"checks": checks, "issues": issues},
         )
-        return {"ok": all_ok, "status": new_status, "checks": checks, "issues": issues, "judgment": self.get_judgment(judgment_id)}
+        return {"ok": False, "integrity_ok": all_ok, "status": new_status, "checks": checks, "issues": issues, "judgment": self.get_judgment(judgment_id)}
 
     def transition_status(self, judgment_id: str, new_status: str, actor: str, *, owner_approved: bool = False) -> Dict[str, Any]:
         row = self.get_judgment(judgment_id)

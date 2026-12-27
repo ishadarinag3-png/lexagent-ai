@@ -141,6 +141,10 @@ class TaskQueue:
         runnable: List[Dict[str, Any]] = []
         for r in rows:
             t = self._hydrate(r)
+            enabled = self.db.query_one("SELECT enabled FROM agent_state WHERE agent_id = ?", (t["assigned_agent"],))
+            if enabled is not None and not enabled["enabled"]:
+                self.mark_blocked(t["id"], "Assigned specialist is disabled by the owner.")
+                continue
             if t["requires_approval"] and t["approval_status"] != "approved":
                 continue
             deps = t["depends_on"]
@@ -152,10 +156,17 @@ class TaskQueue:
                 f"SELECT id, status FROM tasks WHERE id IN ({placeholders})", tuple(deps)
             )
             status_map = {dr["id"]: dr["status"] for dr in dep_rows}
-            if any(status_map.get(d) in {"failed", "cancelled"} for d in deps):
+            # The read-only independent auditor must see negative evidence, too.
+            # Never grant this dependency exception to ordinary specialists.
+            is_audit = t["assigned_agent"] == "independent-auditor" and t["input"].get("kind") == "independent_audit"
+            terminal = {"completed", "failed", "blocked", "cancelled"}
+            if any(d not in status_map for d in deps):
+                self.mark_blocked(t["id"], "Upstream dependency is missing.")
+                continue
+            if not is_audit and any(status_map[d] in {"failed", "blocked", "cancelled"} for d in deps):
                 self.mark_blocked(t["id"], "Upstream dependency failed or was cancelled.")
                 continue
-            if all(status_map.get(d) == "completed" for d in deps):
+            if all(status_map[d] in terminal if is_audit else status_map[d] == "completed" for d in deps):
                 if t["status"] == "pending":
                     self.db.execute(
                         "UPDATE tasks SET status = 'queued', updated_at = ? WHERE id = ?",
@@ -169,8 +180,14 @@ class TaskQueue:
         now = utc_now_iso()
         exp = _future_iso(lease_seconds)
         with self.db.transaction() as conn:
-            row = conn.execute("SELECT status, attempts, max_retries FROM tasks WHERE id = ?", (task_id,)).fetchone()
-            if not row or row["status"] not in {"queued", "pending"}:
+            row = conn.execute("SELECT status, attempts, max_retries, assigned_agent, requires_approval, approval_status FROM tasks WHERE id = ?", (task_id,)).fetchone()
+            mode = conn.execute("SELECT mode FROM system_control WHERE id = 1").fetchone()
+            if not row or row["status"] != "queued" or not mode or mode["mode"] != "running":
+                return False
+            enabled = conn.execute("SELECT enabled FROM agent_state WHERE agent_id = ?", (row["assigned_agent"],)).fetchone()
+            if (enabled is not None and not enabled["enabled"]) or (row["requires_approval"] and row["approval_status"] != "approved"):
+                return False
+            if row["attempts"] > row["max_retries"]:
                 return False
             conn.execute(
                 "UPDATE tasks SET status = 'running', lease_owner = ?, lease_expires_at = ?, heartbeat_at = ?, "
@@ -209,14 +226,14 @@ class TaskQueue:
         )
         self.db.append_event(agent_id, "task_completed", f"Completed {task_id}", {"keys": list(result.keys())}, task_id=task_id)
 
-    def fail_or_retry(self, task_id: str, agent_id: str, error: str, checkpoint: Optional[Dict[str, Any]] = None) -> str:
+    def fail_or_retry(self, task_id: str, agent_id: str, error: str, checkpoint: Optional[Dict[str, Any]] = None, *, result: Optional[Dict[str, Any]] = None, retryable: bool = True) -> str:
         """Bounded retry logic: requeue if attempts <= max_retries, else mark failed."""
         now = utc_now_iso()
         clean_err = redact_secrets(error)[:1500]
-        row = self.db.query_one("SELECT attempts, max_retries FROM tasks WHERE id = ?", (task_id,))
+        row = self.db.query_one("SELECT attempts, max_retries, checkpoint_json FROM tasks WHERE id = ?", (task_id,))
         attempts = int(row["attempts"]) if row else 1
         max_retries = int(row["max_retries"]) if row else 0
-        if attempts <= max_retries:
+        if retryable and attempts <= max_retries:
             new_status = "queued"
             evt_type = "task_retry_scheduled"
         else:
@@ -225,7 +242,11 @@ class TaskQueue:
         cp_clause = ", checkpoint_json = ?" if checkpoint is not None else ""
         params: List[Any] = [new_status, clean_err, now]
         if checkpoint is not None:
-            params.append(redact_secrets(json.dumps(checkpoint, ensure_ascii=False)))
+            merged = {**_parse_json(row["checkpoint_json"] if row else None, {}), **checkpoint}
+            params.append(redact_secrets(json.dumps(merged, ensure_ascii=False)))
+        if result is not None:
+            cp_clause += ", result_json = ?"
+            params.append(redact_secrets(json.dumps(result, ensure_ascii=False)))
         params.append(task_id)
         self.db.execute(
             f"UPDATE tasks SET status = ?, error_message = ?, lease_owner = NULL, lease_expires_at = NULL, updated_at = ?{cp_clause} WHERE id = ? AND status NOT IN ('completed','cancelled')",
