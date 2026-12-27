@@ -20,7 +20,7 @@ def test_persistent_cookie_login_csrf_rotation_revocation_and_logout_all(tmp_set
     bad = client1.post("/api/auth/login", json={"token": "wrong_owner_token_value_123456"})
     assert bad.status_code == 401
 
-    # 2. Remember-device login sets HttpOnly, Secure (under HTTPS proto), SameSite=Lax, Max-Age=180d
+    # 2. Remember-device login sets HttpOnly, Secure (under HTTPS proto), SameSite=Lax, Max-Age=30d
     login1 = client1.post(
         "/api/auth/login",
         headers={"X-Forwarded-Proto": "https", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"},
@@ -39,7 +39,7 @@ def test_persistent_cookie_login_csrf_rotation_revocation_and_logout_all(tmp_set
     assert "HttpOnly" in sess_cookie_hdr
     assert "Secure" in sess_cookie_hdr
     assert "SameSite=lax" in sess_cookie_hdr
-    assert "Max-Age=15552000" in sess_cookie_hdr
+    assert "Max-Age=2592000" in sess_cookie_hdr
 
     raw_cookie1 = client1.cookies.get(SESSION_COOKIE_NAME)
     csrf1 = body1["csrf_token"]
@@ -79,9 +79,10 @@ def test_persistent_cookie_login_csrf_rotation_revocation_and_logout_all(tmp_set
 
     # 6. Sliding renewal + automatic passive rotation triggers when timestamps aged
     old_dt = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat()
+    recent_dt = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     app.state.rt["db"].execute(
         "UPDATE owner_sessions SET last_seen_at = ?, last_rotated_at = ? WHERE id = ?",
-        (old_dt, old_dt, body1["session"]["id"]),
+        (recent_dt, old_dt, body1["session"]["id"]),
     )
     auto_rot = client1.get("/api/auth/session")
     assert auto_rot.status_code == 200
@@ -114,7 +115,7 @@ def test_persistent_cookie_login_csrf_rotation_revocation_and_logout_all(tmp_set
     assert client1.post("/api/control", headers={"Authorization": f"Bearer {s.owner_token}"}, json={"mode": "running"}).status_code == 200
 
 
-def test_session_survives_firestore_restart_hydration(tmp_path):
+def test_session_never_syncs_to_firestore_or_resurrects_on_hydration(tmp_path):
     class _FakeFS:
         def __init__(self):
             self.docs: dict[str, dict] = {}
@@ -154,8 +155,9 @@ def test_session_survives_firestore_restart_hydration(tmp_path):
     db2 = Database(tmp_path / "c2.db")
     assert resolve_session(db2, raw_tok) is None
     fs.hydrate_db(db2)
-    restored = resolve_session(db2, raw_tok)
-    assert restored is not None and restored["device_label"] == "iPhone 16 Pro"
+    # Security repair: sessions/CSRF never sync; hydration cannot resurrect them.
+    assert resolve_session(db2, raw_tok) is None
+    assert not any("owner_sessions" in k for k in fake.docs)
 
 
 def test_frontend_never_persists_raw_owner_token():

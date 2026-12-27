@@ -1,7 +1,7 @@
 """Lightweight Cloud Firestore REST persistence adapter (works on Starter Tier Cloud Run with zero gRPC bloat).
 
 Keeps SQLite WAL + FTS5 as the fast local query engine while hydrating on startup and
-mirroring every durable record (memory, tasks, A2A messages, judgments, approvals,
+mirroring durable records EXCEPT owner_sessions (session/CSRF material never leaves the server DB) (memory, tasks, A2A messages, judgments, approvals,
 schedules, audit events, register, runs, usage ledger, control mode) to a dedicated
 named Firestore database in the LexAgent AI Starter Tier project — strictly isolated
 from CLPA's billed project (`intelligent-cosine-kghtt`).
@@ -33,7 +33,6 @@ SYNC_TABLES: Tuple[Tuple[str, str], ...] = (
     ("agent_state", "agent_id"),
     ("runs", "id"),
     ("usage_ledger", "id"),
-    ("owner_sessions", "id"),
 )
 
 
@@ -150,6 +149,8 @@ class FirestoreSync:
         return f"{self.prefix}{table}"
 
     def put_row(self, table: str, pk_col: str, row: Dict[str, Any]) -> bool:
+        if table == "owner_sessions":
+            return False  # never sync session/CSRF material
         doc_id = _sanitize_doc_id(row[pk_col])
         url = f"{self.base_url}/{self.collection_name(table)}/{doc_id}"
         fields = {k: _to_fs_value(v) for k, v in row.items()}
@@ -194,6 +195,8 @@ class FirestoreSync:
         return committed
 
     def push_table(self, db: Any, table: str, pk_col: str) -> int:
+        if table == "owner_sessions":
+            return 0  # never sync session/CSRF material
         rows = db.query_all(f"SELECT * FROM {table}")
         if not rows:
             return 0

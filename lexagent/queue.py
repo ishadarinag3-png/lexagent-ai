@@ -194,7 +194,7 @@ class TaskQueue:
     def save_checkpoint(self, task_id: str, checkpoint: Dict[str, Any]) -> None:
         now = utc_now_iso()
         self.db.execute(
-            "UPDATE tasks SET checkpoint_json = ?, updated_at = ? WHERE id = ?",
+            "UPDATE tasks SET checkpoint_json = ?, updated_at = ? WHERE id = ? AND status NOT IN ('completed','failed','cancelled')",
             (redact_secrets(json.dumps(checkpoint, ensure_ascii=False)), now, task_id),
         )
         self.db.append_event("chief-supervisor", "checkpoint_saved", f"Checkpoint saved for {task_id}", checkpoint, task_id=task_id)
@@ -203,7 +203,8 @@ class TaskQueue:
         now = utc_now_iso()
         self.db.execute(
             "UPDATE tasks SET status = 'completed', result_json = ?, error_message = '', lease_owner = NULL, "
-            "lease_expires_at = NULL, updated_at = ?, completed_at = ? WHERE id = ?",
+            "lease_expires_at = NULL, updated_at = ?, completed_at = ? WHERE id = ? "
+            "AND status IN ('running','queued','pending')",
             (redact_secrets(json.dumps(result, ensure_ascii=False)), now, now, task_id),
         )
         self.db.append_event(agent_id, "task_completed", f"Completed {task_id}", {"keys": list(result.keys())}, task_id=task_id)
@@ -227,7 +228,7 @@ class TaskQueue:
             params.append(redact_secrets(json.dumps(checkpoint, ensure_ascii=False)))
         params.append(task_id)
         self.db.execute(
-            f"UPDATE tasks SET status = ?, error_message = ?, lease_owner = NULL, lease_expires_at = NULL, updated_at = ?{cp_clause} WHERE id = ?",
+            f"UPDATE tasks SET status = ?, error_message = ?, lease_owner = NULL, lease_expires_at = NULL, updated_at = ?{cp_clause} WHERE id = ? AND status NOT IN ('completed','cancelled')",
             tuple(params),
         )
         self.db.append_event(agent_id, evt_type, clean_err, {"attempts": attempts, "max_retries": max_retries}, task_id=task_id)
@@ -326,22 +327,28 @@ class TaskQueue:
         return self.db.query_one("SELECT * FROM approvals WHERE id = ?", (aid,)) or {"id": aid}
 
     def decide_approval(self, approval_id: str, decision: str, decided_by: str, note: str = "") -> Optional[Dict[str, Any]]:
+        """Decide a pending approval exactly once; replays/re-decisions are rejected."""
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be 'approved' or 'rejected'")
         row = self.db.query_one("SELECT * FROM approvals WHERE id = ?", (approval_id,))
         if not row:
             return None
         now = utc_now_iso()
-        self.db.execute(
-            "UPDATE approvals SET status = ?, decided_by = ?, decision_note = ?, decided_at = ? WHERE id = ?",
-            (decision, decided_by, redact_secrets(note)[:500], now, approval_id),
-        )
-        if row.get("task_id"):
-            new_task_status = "queued" if decision == "approved" else "cancelled"
-            self.db.execute(
-                "UPDATE tasks SET approval_status = ?, status = ?, updated_at = ? WHERE id = ?",
-                (decision, new_task_status, now, row["task_id"]),
+        with self.db.transaction() as conn:
+            cur = conn.execute(
+                "UPDATE approvals SET status = ?, decided_by = ?, decision_note = ?, decided_at = ? "
+                "WHERE id = ? AND status = 'pending'",
+                (decision, decided_by, redact_secrets(note)[:500], now, approval_id),
             )
+            if cur.rowcount != 1:
+                raise ValueError("Approval has already been decided; replay rejected.")
+            if row.get("task_id"):
+                new_task_status = "queued" if decision == "approved" else "cancelled"
+                conn.execute(
+                    "UPDATE tasks SET approval_status = ?, status = ?, updated_at = ? "
+                    "WHERE id = ? AND approval_status = 'pending'",
+                    (decision, new_task_status, now, row["task_id"]),
+                )
         self.db.append_event(
             "chief-supervisor",
             f"approval_{decision}",

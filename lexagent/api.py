@@ -35,7 +35,7 @@ from lexagent.auth_sessions import (
 from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
-from lexagent.security import SecurityError, detect_confidential_data, redact_secrets, verify_owner_token, verify_telegram_secret
+from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, verify_owner_token, verify_scoped_token, verify_telegram_secret
 
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
@@ -95,9 +95,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     rt = build_runtime(settings or load_settings())
     s: Settings = rt["settings"]
 
-    app = FastAPI(title="LexAgent AI Command Centre", version=s.version)
+    app = FastAPI(title="LexAgent AI Command Centre", version=s.version, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.rt = rt
     _failed_logins: Dict[str, List[float]] = defaultdict(list)
+    _auth_failures: Dict[str, List[float]] = defaultdict(list)
+    _service_calls: Dict[str, List[float]] = defaultdict(list)
 
     # Seed preserved fictional sample educational judgment record (never overwrites real records).
     rt["legal"].register_sample_judgment(
@@ -122,8 +124,31 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             return {"enabled": True, "error": redact_secrets(str(exc))[:300]}
 
     def _is_https(request: Request) -> bool:
-        proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
-        return proto == "https" or request.url.scheme == "https"
+        if request.url.scheme == "https":
+            return True
+        if getattr(s, "trust_proxy", False):
+            proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+            return proto == "https"
+        return False
+
+    def _client_ip(request: Request) -> str:
+        if getattr(s, "trust_proxy", False):
+            xff = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            if xff:
+                return xff
+        return request.client.host if request.client else "unknown"
+
+    def _prune(bucket: Dict[str, List[float]], key: str, window: float, now_m: float) -> List[float]:
+        recent = [ts for ts in bucket.get(key, []) if now_m - ts < window]
+        if recent:
+            bucket[key] = recent
+        else:
+            bucket.pop(key, None)
+        # Evict stale keys so spoofed/churning keys cannot grow memory unboundedly.
+        if len(bucket) > 4096:
+            for k in [k for k, v in bucket.items() if not v or now_m - v[-1] >= window]:
+                bucket.pop(k, None)
+        return recent
 
     def _set_auth_cookies(response: Response, request: Request, raw_token: str, sess: Dict[str, Any]) -> None:
         secure = _is_https(request)
@@ -160,10 +185,21 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        # NOTE: 'unsafe-inline' retained only because frontend/index.html still has an
+        # inline <script> and inline style attributes; removing it breaks the PWA.
+        # Tracked as residual risk until inline script/styles are externalised.
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'self'"
+            "img-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; "
+            "base-uri 'self'; object-src 'none'; form-action 'self'"
         )
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        if _is_https(request):
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        if request.url.path.startswith("/api/auth/"):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.exception_handler(SecurityError)
@@ -193,6 +229,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def require_owner(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
         method, sess = _authenticate_request(request, authorization)
         if method == "none":
+            now_m = time.monotonic()
+            ip = _client_ip(request)
+            recent = _prune(_auth_failures, ip, 60.0, now_m)
+            recent.append(now_m)
+            _auth_failures[ip] = recent
+            if len(recent) > 30:
+                raise HTTPException(status_code=429, detail="Too many failed authentication attempts. Wait 60 seconds.")
             rt["db"].append_event("cybersecurity", "auth_denied", "Blocked unauthorized privileged API request.")
             raise HTTPException(status_code=401, detail="Owner authentication required for privileged operations.")
         if method == "cookie" and sess is not None:
@@ -219,8 +262,40 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             request.state.auth_method = method
             return "owner"
         if s.allow_preview:
+            request.state.auth_method = "preview"
             return "preview"
         raise HTTPException(status_code=401, detail="Authentication required.")
+
+    def require_owner_read(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        """Sensitive reads: owner only. Preview (even when explicitly enabled) is blocked."""
+        method, sess = _authenticate_request(request, authorization)
+        if method == "none":
+            raise HTTPException(status_code=401, detail="Owner authentication required for this resource.")
+        request.state.session_row = sess
+        request.state.auth_method = method
+        return "owner"
+
+    def _scoped_or_owner(request: Request, authorization: Optional[str], scope: str) -> str:
+        bearer = _extract_bearer(authorization)
+        if bearer and verify_scoped_token(bearer, s, scope):
+            now_m = time.monotonic()
+            key = f"{scope}:{hash_token(bearer)[:16]}:{_client_ip(request)}"
+            recent = _prune(_service_calls, key, 60.0, now_m)
+            if len(recent) >= 120:
+                raise HTTPException(status_code=429, detail="Service rate limit exceeded.")
+            recent.append(now_m)
+            _service_calls[key] = recent
+            request.state.auth_method = f"service:{scope}"
+            rt["db"].append_event("cybersecurity", "service_access", f"Scoped {scope} token used on {request.url.path}.")
+            return f"service:{scope}"
+        # Owner (bearer/cookie, CSRF on mutations) remains accepted during migration.
+        return require_owner(request, authorization)
+
+    def require_worker(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        return _scoped_or_owner(request, authorization, "worker")
+
+    def require_read_service(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        return _scoped_or_owner(request, authorization, "read")
 
     @app.get("/api/health")
     def api_health() -> Dict[str, Any]:
@@ -270,10 +345,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/auth/login")
     async def api_auth_login(body: LoginRequest, request: Request, response: Response) -> Dict[str, Any]:
-        client_ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
+        client_ip = _client_ip(request)
         now_m = time.monotonic()
-        recent = [ts for ts in _failed_logins[client_ip] if now_m - ts < 60.0]
-        _failed_logins[client_ip] = recent
+        recent = _prune(_failed_logins, client_ip, 60.0, now_m)
         if len(recent) >= 10:
             raise HTTPException(status_code=429, detail="Too many failed login attempts. Wait 60 seconds and retry.")
 
@@ -375,6 +449,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def api_overview(role: str = Depends(require_read_access)) -> Dict[str, Any]:
         rep = rt["chief"].run_dev_summary_report()
         runs = rt["db"].query_all("SELECT id, goal, status, summary, selected_agents_json, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT 8")
+        if role == "preview":
+            runs = [{k: (redact_secrets(str(v))[:160] if k in {"goal", "summary"} else v) for k, v in r.items()} for r in runs]
+            rep = {"status": "preview_sanitized"}
         return {
             "role": role,
             "target_repo": s.target_repo,
@@ -387,6 +464,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/agents")
     def api_agents(department: Optional[str] = None, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
         agents = list_agents_dict(department)
+        if _role == "preview":
+            for a in agents:
+                for k in ("system_prompt", "allowed_tools", "denied_tools", "memory_namespace", "kpis", "verification_requirements", "requires_approval_for", "budget", "can_delegate_to"):
+                    a.pop(k, None)
         states = {r["agent_id"]: r for r in rt["db"].query_all("SELECT * FROM agent_state")}
         for a in agents:
             st = states.get(a["id"], {})
@@ -441,14 +522,14 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return res
 
     @app.get("/api/tasks")
-    def api_tasks(status: Optional[str] = None, limit: int = 80, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_tasks(status: Optional[str] = None, limit: int = 80, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         return {
             "tasks": rt["queue"].list_tasks(status=status, limit=min(200, max(1, limit))),
             "messages": rt["queue"].list_messages(limit=80),
         }
 
     @app.get("/api/events")
-    def api_events(limit: int = 100, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_events(limit: int = 100, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         rows = rt["db"].query_all(
             "SELECT seq, event_id, task_id, agent_id, event_type, summary, details_json, entry_hash, created_at "
             "FROM execution_events ORDER BY seq DESC LIMIT ?",
@@ -457,7 +538,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"events": rows, "chain": rt["db"].verify_event_chain()}
 
     @app.get("/api/approvals")
-    def api_list_approvals(status: Optional[str] = None, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_list_approvals(status: Optional[str] = None, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         return {"approvals": rt["queue"].list_approvals(status=status)}
 
     @app.post("/api/approvals/{approval_id}/decide")
@@ -466,14 +547,17 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         body: ApprovalDecisionRequest,
         owner: str = Depends(require_owner),
     ) -> Dict[str, Any]:
-        res = rt["queue"].decide_approval(approval_id, body.decision, decided_by=owner, note=body.note)
+        try:
+            res = rt["queue"].decide_approval(approval_id, body.decision, decided_by=owner, note=body.note)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
         if not res:
             raise HTTPException(status_code=404, detail="Approval not found.")
         await asyncio.to_thread(_flush_firestore)
         return {"ok": True, "approval": res}
 
     @app.get("/api/memory")
-    def api_search_memory(q: str = "", ns: Optional[str] = None, include_stale: bool = False, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_search_memory(q: str = "", ns: Optional[str] = None, include_stale: bool = False, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         return {"entries": rt["memory"].search(q, namespace_prefix=ns, include_stale=include_stale, limit=40)}
 
     @app.post("/api/memory")
@@ -490,15 +574,15 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"ok": True, "entry": entry}
 
     @app.get("/api/repo/tree")
-    def api_repo_tree(path: str = "", _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_repo_tree(path: str = "", _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         return rt["dev"].list_tree(path)
 
     @app.get("/api/repo/file")
-    def api_repo_file(path: str, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_repo_file(path: str, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         return rt["dev"].read_file(path)
 
     @app.get("/api/repo/diff")
-    def api_repo_diff(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_repo_diff(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         return {
             "diff": rt["dev"].git_diff(),
             "github": rt["dev"].list_github_prs_and_runs(),
@@ -516,13 +600,37 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     async def api_probe_source(code: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
         return await asyncio.to_thread(rt["legal"].probe_source, code)
 
+    def _judgment_public_safe(row: Dict[str, Any]) -> bool:
+        """Quarantine contract (Dot owns legal_research.py): only verified+,
+        non-sample, injection-safe judgments are returned by default."""
+        if row.get("is_sample"):
+            return False
+        if str(row.get("lifecycle_status", "")) not in {"verified", "approved_for_publication", "published"}:
+            return False
+        ver = row.get("verification") or row.get("verification_json") or {}
+        if isinstance(ver, str):
+            try:
+                ver = json.loads(ver or "{}")
+            except Exception:
+                ver = {}
+        if isinstance(ver, dict) and ver.get("injection_safe") is False:
+            return False
+        return True
+
     @app.get("/api/judgments")
-    def api_list_judgments(status: Optional[str] = None, q: str = "", _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_list_judgments(status: Optional[str] = None, q: str = "", include_unverified: bool = False, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+        if include_unverified and _role != "owner":
+            raise HTTPException(status_code=403, detail="Unverified judgments require owner authentication.")
         if q.strip():
-            return {"mode": "hybrid_fts5_tfidf", "judgments": rt["legal"].hybrid_search(q, limit=25)}
+            rows = rt["legal"].hybrid_search(q, limit=25)
+            if not include_unverified:
+                rows = [r for r in rows if _judgment_public_safe(r)]
+            return {"mode": "hybrid_fts5_tfidf", "judgments": rows}
         rows = rt["legal"].list_judgments(status=status, include_samples=True, limit=60)
+        if not include_unverified:
+            rows = [r for r in rows if _judgment_public_safe(r)]
         for r in rows:
-            r["extracted_text"] = r["extracted_text"][:500]
+            r["extracted_text"] = redact_secrets(r["extracted_text"][:500]) if _role == "preview" else r["extracted_text"][:500]
         return {"mode": "list", "judgments": rows}
 
     @app.post("/api/judgments/fetch")
@@ -559,7 +667,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             raise HTTPException(status_code=400, detail=str(exc))
 
     @app.get("/api/schedules")
-    def api_list_schedules(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_list_schedules(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         return {"schedules": rt["scheduler"].list_schedules()}
 
     def _flush_firestore() -> Dict[str, Any]:
@@ -582,7 +690,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Schedule not found.")
 
     @app.post("/api/schedules/ingest")
-    async def api_ingest_schedule(request: Request, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+    async def api_ingest_schedule(request: Request, owner: str = Depends(require_worker)) -> Dict[str, Any]:
         """Receives unattended GitHub Actions cron reports and persists them to durable Firestore."""
         payload = await request.json()
         sched_id = str(payload.get("schedule_id", "github-actions")).strip()[:80]
@@ -609,7 +717,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return await asyncio.to_thread(_flush_firestore)
 
     @app.get("/api/system/persistence-status")
-    def api_persistence_status(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_persistence_status(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         fs_sync = rt.get("firestore_sync")
         return {
             "sqlite_path": str(s.db_path),
@@ -620,7 +728,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.get("/api/integrations")
-    def api_list_integrations(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_list_integrations(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         saved = rt["integrations"].list_saved()
         if not saved:
             saved = rt["integrations"].check_all()
@@ -790,7 +898,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.get("/api/cloud/runs")
-    def api_cloud_runs(limit: int = 20, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_cloud_runs(limit: int = 20, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         rows = rt["db"].query_all(
             "SELECT id FROM runs WHERE source = 'github_actions_cloud' ORDER BY created_at DESC LIMIT ?",
             (min(50, max(1, limit)),),
@@ -799,7 +907,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"runs": runs, "budget": _cloud_budget_snapshot()}
 
     @app.get("/api/cloud/runs/{run_id}")
-    def api_cloud_run_detail(run_id: str, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_cloud_run_detail(run_id: str, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -807,7 +915,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"run": run}
 
     @app.get("/api/cloud/queue/next")
-    def api_cloud_queue_next(_owner: str = Depends(require_owner)) -> Dict[str, Any]:
+    def api_cloud_queue_next(_owner: str = Depends(require_worker)) -> Dict[str, Any]:
         now_iso = utc_now_iso()
         # Pick oldest queued run, OR interrupted running_cloud run whose lease expired.
         rows = rt["db"].query_all(
@@ -826,7 +934,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"ok": True, "run": None, "control_mode": rt["db"].get_control_mode()["mode"], "budget": _cloud_budget_snapshot()}
 
     @app.post("/api/cloud/runs/{run_id}/claim")
-    async def api_cloud_run_claim(run_id: str, body: CloudClaimRequest, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+    async def api_cloud_run_claim(run_id: str, body: CloudClaimRequest, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -857,7 +965,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.post("/api/cloud/runs/{run_id}/progress")
-    async def api_cloud_run_progress(run_id: str, request: Request, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+    async def api_cloud_run_progress(run_id: str, request: Request, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -999,7 +1107,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.get("/api/models")
-    def api_models(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_models(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         data = rt["router"].list_status()
         data["cloud_budget"] = _cloud_budget_snapshot()
         disc_rows = rt["memory"].search("discovered_gemini_models", namespace_prefix="shared/models", limit=1)
@@ -1007,9 +1115,33 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return data
 
     @app.get("/api/register")
-    def api_register(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_register(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         items = rt["db"].query_all("SELECT * FROM dev_register ORDER BY category, item_key")
         return {"items": items, "usage": rt["router"].daily_usage()}
+
+    @app.get("/api/service/health")
+    def api_service_health(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
+        return {"ok": True, "name": s.app_name, "version": s.version, "mode": rt["db"].get_control_mode()["mode"]}
+
+    @app.get("/api/service/agents")
+    def api_service_agents(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
+        return {"count": len(AGENTS), "agents": [
+            {"id": a.id, "number": a.number, "name": a.name, "department": a.department, "role": a.role}
+            for a in AGENTS]}
+
+    @app.get("/api/service/tasks")
+    def api_service_tasks(limit: int = 20, _role: str = Depends(require_read_service)) -> Dict[str, Any]:
+        rows = rt["db"].query_all(
+            "SELECT id, assigned_agent, status, created_at, updated_at, completed_at FROM tasks ORDER BY created_at DESC LIMIT ?",
+            (min(50, max(1, limit)),))
+        return {"tasks": rows}
+
+    @app.get("/api/service/runs")
+    def api_service_runs(limit: int = 10, _role: str = Depends(require_read_service)) -> Dict[str, Any]:
+        rows = rt["db"].query_all(
+            "SELECT id, status, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT ?",
+            (min(25, max(1, limit)),))
+        return {"runs": rows}
 
     @app.post("/api/telegram/webhook")
     async def api_telegram_webhook(

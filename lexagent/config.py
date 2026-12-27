@@ -92,7 +92,11 @@ class Settings:
     version: str = "0.1.0"
     owner_email: str = "babbushergill73@gmail.com"
     owner_token: str = ""
-    allow_preview: bool = True
+    allow_preview: bool = False  # fail-closed (owner-approved security repair)
+    trust_proxy: bool = False
+    worker_token_hash: str = ""  # sha256 hex of scoped worker token (never the raw token)
+    read_token_hash: str = ""  # sha256 hex of scoped read-only service token
+    app_host_allowlist: str = ""  # comma-separated hosts for LEXAGENT_APP_URL validation
 
     # Target LegalTech project (CLPA)
     target_repo: str = "ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases"
@@ -123,6 +127,8 @@ class Settings:
     openai_compat_api_key: str = ""
     openai_compat_base_url: str = ""
     openai_compat_model: str = ""
+    openai_compat_free_verified: bool = False  # owner must explicitly verify endpoint is free
+    muse_ai_free_verified: bool = False
     muse_ai_api_key: str = ""
     muse_ai_base_url: str = ""
     local_llm_base_url: str = ""
@@ -199,7 +205,11 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
     settings = Settings(
         owner_email=os.getenv("LEXAGENT_OWNER_EMAIL", "babbushergill73@gmail.com").strip().lower(),
         owner_token=os.getenv("LEXAGENT_OWNER_TOKEN", "").strip(),
-        allow_preview=_bool_env("LEXAGENT_ALLOW_PREVIEW", True),
+        allow_preview=_bool_env("LEXAGENT_ALLOW_PREVIEW", False),
+        trust_proxy=_bool_env("LEXAGENT_TRUST_PROXY", False),
+        worker_token_hash=os.getenv("LEXAGENT_WORKER_TOKEN_HASH", "").strip().lower(),
+        read_token_hash=os.getenv("LEXAGENT_READ_TOKEN_HASH", "").strip().lower(),
+        app_host_allowlist=os.getenv("LEXAGENT_APP_HOST_ALLOWLIST", "").strip(),
         target_repo=os.getenv(
             "LEXAGENT_TARGET_REPO",
             "ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases",
@@ -223,6 +233,8 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
         openai_compat_api_key=os.getenv("OPENAI_COMPAT_API_KEY", "").strip(),
         openai_compat_base_url=os.getenv("OPENAI_COMPAT_BASE_URL", "").strip(),
         openai_compat_model=os.getenv("OPENAI_COMPAT_MODEL", "").strip(),
+        openai_compat_free_verified=_bool_env("OPENAI_COMPAT_FREE_VERIFIED", False),
+        muse_ai_free_verified=_bool_env("MUSE_AI_FREE_VERIFIED", False),
         muse_ai_api_key=os.getenv("MUSE_AI_API_KEY", "").strip(),
         muse_ai_base_url=os.getenv("MUSE_AI_BASE_URL", "").strip(),
         local_llm_base_url=os.getenv("LOCAL_LLM_BASE_URL", "").strip(),
