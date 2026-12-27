@@ -483,7 +483,7 @@
     try {
       const out = await api('/api/chief/ask', { method: 'POST', body: JSON.stringify({ instruction: text }) });
       const taskSummary = (out.tasks || []).map((tk) => `• [${tk.status}] ${tk.agent}: ${tk.title}`).join('\n');
-      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent"><strong>Run ${esc(out.run_id)} (${esc(out.status)})</strong>\n${taskSummary}${out.llm_note ? '\n\n' + esc(out.llm_note) : ''}</div>`);
+      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent"><strong>Run ${esc(out.run_id)} (${esc(out.status)})</strong>\n${esc(taskSummary)}${out.llm_note ? '\n\n' + esc(out.llm_note) : ''}</div>`);
     } catch (err) {
       log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent">⚠ ${esc(err.message)}</div>`);
     }

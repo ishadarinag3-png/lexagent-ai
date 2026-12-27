@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "intelligent-cosine-kghtt",
+    "production": "intelligent-cosine-kghtt"
+  }
+}

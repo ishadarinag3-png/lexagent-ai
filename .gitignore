@@ -16,4 +16,5 @@ data/worktrees/
 data/owner_token.secret
 *.log
 node_modules/
+vendor/
 .DS_Store

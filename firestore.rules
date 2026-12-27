@@ -1,0 +1,193 @@
+rules_version = '2';
+
+// ===============================================================
+// LexAgent AI — Dedicated Firestore Security Rules
+// Target Database: lexagent-ai-db
+// ===============================================================
+//
+// Architecture & Trust Boundary:
+// - LexAgent AI is a single-owner autonomous multi-agent FastAPI backend
+//   running on Cloud Run.
+// - ALL reads and writes to `lexagent-ai-db` originate exclusively from the
+//   server backend (`lexagent/firestore_sync.py`) via Firestore REST v1 calls
+//   authenticated with Cloud Run IAM / Application Default Credentials (ADC),
+//   after authenticating the owner with `LEXAGENT_OWNER_TOKEN` (with
+//   `LEXAGENT_ALLOW_PREVIEW=false` configured in Cloud Run).
+// - IAM/ADC server requests bypass Cloud Firestore Security Rules.
+// - Zero browser or mobile clients ever connect to or query Firestore directly
+//   (verified: `frontend/` contains no Firebase or Firestore SDK references).
+// - `lexagent-ai-db` is strictly isolated from any other project/database.
+//
+// Access Policy:
+// - STRICT DENY-ALL for every client SDK request (unauthenticated and
+//   authenticated Firebase Auth callers alike), across all 13 server-owned
+//   collections, any subcollections, and all future/unknown paths.
+//
+// ===============================================================
+// Assumed Data Model (Mirrored from SQLite via lexagent/firestore_sync.py)
+// ===============================================================
+//
+// Serialization note:
+//   `_to_fs_value()` persists null, boolean, integer, double, and string
+//   values only (strings are secret-redacted and truncated to <= 50,000 chars;
+//   document IDs are sanitized to [A-Za-z0-9_-] and <= 120 chars).
+//
+// Collection: lex_system_control (doc ID: integer id, e.g. "1")
+//   Fields: id (int), mode (string: running|paused|emergency_stop),
+//           reason (string), updated_by (string), updated_at (string ISO-8601)
+//
+// Collection: lex_tasks (doc ID: id)
+//   Fields: id (string), parent_id (string|null), goal (string),
+//           title (string), description (string), assigned_agent (string),
+//           status (string), priority (int), depends_on_json (string),
+//           idempotency_key (string|null), input_json (string),
+//           checkpoint_json (string), result_json (string),
+//           error_message (string), attempts (int), max_retries (int),
+//           timeout_seconds (int), lease_owner (string|null),
+//           lease_expires_at (string|null), heartbeat_at (string|null),
+//           requires_approval (int), approval_status (string),
+//           created_at (string), updated_at (string), completed_at (string|null)
+//
+// Collection: lex_agent_messages (doc ID: id)
+//   Fields: id (string), task_id (string|null), from_agent (string),
+//           to_agent (string), msg_type (string), payload_json (string),
+//           provenance (string), created_at (string)
+//
+// Collection: lex_execution_events (doc ID: event_id)
+//   Fields: seq (int), event_id (string), task_id (string|null),
+//           agent_id (string), event_type (string), summary (string),
+//           details_json (string), prev_hash (string), entry_hash (string),
+//           created_at (string)
+//
+// Collection: lex_memory_entries (doc ID: id)
+//   Fields: id (string), namespace (string), mem_key (string), version (int),
+//           content (string), provenance (string), source_ref (string),
+//           confidence (double), verified_by (string), stale (int),
+//           supersedes_id (string|null), created_at (string)
+//
+// Collection: lex_judgments (doc ID: id)
+//   Fields: id (string), canonical_key (string), content_hash (string|null),
+//           court_code (string), court_name (string), case_title (string),
+//           citation (string), case_numbers_json (string), bench (string),
+//           decision_date (string), statutes_json (string),
+//           legal_subject (string), summary (string), extracted_text (string),
+//           official_source_url (string), pdf_url (string),
+//           local_pdf_path (string), lifecycle_status (string),
+//           is_sample (int), precedent_notes (string),
+//           verification_json (string), created_by_agent (string),
+//           verified_by_agent (string), approved_by (string),
+//           created_at (string), updated_at (string)
+//
+// Collection: lex_schedules (doc ID: id)
+//   Fields: id (string), name (string), description (string),
+//           workflow_type (string), cron_expr (string), enabled (int),
+//           interval_minutes (int), last_run_at (string|null),
+//           next_run_at (string), last_status (string), last_summary (string),
+//           config_json (string)
+//
+// Collection: lex_approvals (doc ID: id)
+//   Fields: id (string), task_id (string|null), action_type (string),
+//           title (string), rationale (string), payload_json (string),
+//           requested_by (string), status (string), decided_by (string),
+//           decision_note (string), created_at (string),
+//           decided_at (string|null)
+//
+// Collection: lex_integration_checks (doc ID: integration_id)
+//   Fields: integration_id (string), name (string), status (string),
+//           permissions (string), details_json (string), checked_at (string)
+//
+// Collection: lex_dev_register (doc ID: id)
+//   Fields: id (string), category (string), item_key (string),
+//           title (string), status (string), evidence (string),
+//           owner_action_required (string), updated_at (string)
+//
+// Collection: lex_agent_state (doc ID: agent_id)
+//   Fields: agent_id (string), enabled (int), runs_completed (int),
+//           runs_failed (int), last_run_at (string|null), last_status (string),
+//           avg_latency_ms (double)
+//
+// Collection: lex_runs (doc ID: id)
+//   Fields: id (string), goal (string), initiated_by (string),
+//           source (string), status (string), selected_agents_json (string),
+//           summary (string), report_json (string), created_at (string),
+//           updated_at (string), completed_at (string|null)
+//
+// Collection: lex_usage_ledger (doc ID: integer id)
+//   Fields: id (int), provider (string), model (string), agent_id (string),
+//           task_id (string|null), tokens_in (int), tokens_out (int),
+//           estimated_cost_inr (double), tier (string), status (string),
+//           created_at (string)
+//
+// ===============================================================
+// Access Matrix (Client SDKs vs. Server Backend)
+// ===============================================================
+//
+// All 13 collections above and all other paths:
+//   - Client SDK get / list / create / update / delete : DENY (if false)
+//   - Server backend (Cloud Run IAM / ADC REST v1)     : ALLOWED via IAM
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Explicit deny blocks for every server-owned LexAgent AI collection.
+    // Client SDK access is prohibited; IAM/ADC backend access bypasses rules.
+    match /lex_system_control/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_tasks/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_agent_messages/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_execution_events/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_memory_entries/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_judgments/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_schedules/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_approvals/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_integration_checks/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_dev_register/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_agent_state/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_runs/{docId} {
+      allow read, write: if false;
+    }
+
+    match /lex_usage_ledger/{docId} {
+      allow read, write: if false;
+    }
+
+    // Default deny-all catch-all covering every collection, subcollection,
+    // nested path, and any future document added to `lexagent-ai-db`.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -166,7 +166,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"departments": list(DEPARTMENTS), "count": len(agents), "agents": agents}
 
     @app.post("/api/agents/{agent_id}/toggle")
-    def api_toggle_agent(agent_id: str, body: AgentToggleRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+    async def api_toggle_agent(agent_id: str, body: AgentToggleRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
         try:
             get_agent(agent_id)
         except KeyError:
@@ -177,6 +177,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             (agent_id, 1 if body.enabled else 0),
         )
         rt["db"].append_event("chief-supervisor", "agent_toggled", f"{agent_id} enabled={body.enabled} by {owner}")
+        await asyncio.to_thread(_flush_firestore)
         return {"ok": True, "agent_id": agent_id, "enabled": body.enabled}
 
     @app.post("/api/chief/ask")
@@ -225,7 +226,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"approvals": rt["queue"].list_approvals(status=status)}
 
     @app.post("/api/approvals/{approval_id}/decide")
-    def api_decide_approval(
+    async def api_decide_approval(
         approval_id: str,
         body: ApprovalDecisionRequest,
         owner: str = Depends(require_owner),
@@ -233,6 +234,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         res = rt["queue"].decide_approval(approval_id, body.decision, decided_by=owner, note=body.note)
         if not res:
             raise HTTPException(status_code=404, detail="Approval not found.")
+        await asyncio.to_thread(_flush_firestore)
         return {"ok": True, "approval": res}
 
     @app.get("/api/memory")
@@ -240,7 +242,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"entries": rt["memory"].search(q, namespace_prefix=ns, include_stale=include_stale, limit=40)}
 
     @app.post("/api/memory")
-    def api_write_memory(body: MemoryWriteRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+    async def api_write_memory(body: MemoryWriteRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
         entry = rt["memory"].write(
             body.namespace,
             body.mem_key,
@@ -249,6 +251,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             source_ref=body.source_ref,
             verified_by=owner,
         )
+        await asyncio.to_thread(_flush_firestore)
         return {"ok": True, "entry": entry}
 
     @app.get("/api/repo/tree")
@@ -298,20 +301,24 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         if staged.get("ok") and not staged.get("duplicate") and staged.get("judgment"):
             ver = await asyncio.to_thread(rt["legal"].verify_judgment, staged["judgment"]["id"])
             staged["verification"] = {k: v for k, v in ver.items() if k != "judgment"}
+        await asyncio.to_thread(_flush_firestore)
         return staged
 
     @app.post("/api/judgments/{judgment_id}/verify")
-    def api_verify_judgment(judgment_id: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return rt["legal"].verify_judgment(judgment_id)
+    async def api_verify_judgment(judgment_id: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        res = rt["legal"].verify_judgment(judgment_id)
+        await asyncio.to_thread(_flush_firestore)
+        return res
 
     @app.post("/api/judgments/{judgment_id}/transition")
-    def api_transition_judgment(
+    async def api_transition_judgment(
         judgment_id: str,
         body: JudgmentTransitionRequest,
         owner: str = Depends(require_owner),
     ) -> Dict[str, Any]:
         try:
             updated = rt["legal"].transition_status(judgment_id, body.new_status, actor=owner, owner_approved=True)
+            await asyncio.to_thread(_flush_firestore)
             return {"ok": True, "judgment": updated}
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
@@ -386,7 +393,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/integrations/check")
     async def api_check_integrations(_owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return {"integrations": await asyncio.to_thread(rt["integrations"].check_all)}
+        integrations = await asyncio.to_thread(rt["integrations"].check_all)
+        await asyncio.to_thread(_flush_firestore)
+        return {"integrations": integrations}
 
     @app.get("/api/models")
     def api_models(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
@@ -402,10 +411,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         request: Request,
         x_telegram_bot_api_secret_token: Optional[str] = Header(default=None),
     ) -> Dict[str, Any]:
-        if s.telegram_webhook_secret and not verify_telegram_secret(x_telegram_bot_api_secret_token, s):
-            raise HTTPException(status_code=401, detail="Invalid Telegram webhook secret.")
+        if not s.telegram_webhook_secret or not verify_telegram_secret(x_telegram_bot_api_secret_token, s):
+            raise HTTPException(status_code=401, detail="Invalid or unconfigured Telegram webhook secret.")
         payload = await request.json()
         res = await rt["telegram"].handle_update(payload)
+        if res.get("authorized"):
+            await asyncio.to_thread(_flush_firestore)
         if res.get("authorized") and res.get("chat_id") and rt["telegram"].is_configured():
             await rt["telegram"].send_message(res["chat_id"], res["reply"])
         return {"ok": res.get("ok", False), "authorized": res.get("authorized", False), "reply": redact_secrets(res.get("reply", ""))}
