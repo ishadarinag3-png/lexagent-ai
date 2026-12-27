@@ -42,14 +42,26 @@ def normalize_court(court: str) -> str:
 
 def permitted_source(court: str, url: str) -> bool:
     """Exact, court-specific HTTPS host, not just a generic app allowlist."""
+    if not isinstance(url, str) or any(ord(ch) <= 32 or ord(ch) == 127 for ch in url):
+        return False
     try:
         p = urlsplit(url)
+        path = p.path
+        # Block path traversal and ambiguous encodings. SCI's dedicated PDF API
+        # has a known /supremecourt/<year>/<case>/<document>.pdf shape.
+        if not path or path == "/" or p.fragment or "\\" in path:
+            return False
+        if re.search(r"%(?:2e|2f|5c)", path, re.I) or any(x in {".", ".."} for x in path.split("/")):
+            return False
+        if p.hostname == "api.sci.gov.in" and not re.fullmatch(
+            r"/supremecourt/\d{4}/\d+/[^/]+\.pdf", path, re.I
+        ):
+            return False
         return (
             p.scheme == "https"
             and p.hostname in SOURCE_HOSTS.get(normalize_court(court), set())
             and p.username is None and p.password is None
             and p.port in (None, 443)
-            and bool(p.path) and p.path != "/"
         )
     except (ValueError, AttributeError):
         return False
