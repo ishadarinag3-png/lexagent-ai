@@ -181,6 +181,16 @@ def renew_session(db: Database, session_id: str) -> Optional[Dict[str, Any]]:
     now = _utcnow()
     ttl = timedelta(days=PERSISTENT_TTL_DAYS) if bool(row.get("remember_device", 1)) else timedelta(hours=EPHEMERAL_TTL_HOURS)
     exp = now + ttl
+    # Absolute cap: rotation never extends beyond created_at + TTL.
+    try:
+        created = datetime.fromisoformat(str(row.get("created_at", "")).replace("Z", "+00:00"))
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        exp = min(exp, created + ttl)
+    except (ValueError, TypeError):
+        pass
+    if exp <= now:
+        return None
     created = _parse_iso(str(row.get("created_at") or ""))
     if created:
         exp = min(exp, created + ttl)

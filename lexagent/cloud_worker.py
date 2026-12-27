@@ -24,7 +24,7 @@ from lexagent.agents import AGENT_BY_ID, AGENTS
 from lexagent.cli import build_runtime
 from lexagent.config import Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
-from lexagent.security import detect_confidential_data, redact_secrets, wrap_untrusted_data
+from lexagent.security import detect_confidential_data, redact_secrets, sanitize_for_llm, wrap_untrusted_data
 
 
 def _safe_str(val: Any, limit: int = 2400) -> str:
@@ -181,7 +181,7 @@ async def run_agent_step(
         entry["latency_ms"] = round((time.monotonic() - t0) * 1000.0, 1)
         return entry
 
-    safe_evidence = wrap_untrusted_data(json.dumps(merged_evidence, ensure_ascii=False)[:2200], label="tool_evidence")
+    safe_evidence = wrap_untrusted_data(sanitize_for_llm(json.dumps(merged_evidence, ensure_ascii=False))[:2200], label="tool_evidence")
     prompt = (
         f"You are executing task inside cloud run {run_id}.\n"
         f"Owner objective:\n{goal[:900]}\n\n"

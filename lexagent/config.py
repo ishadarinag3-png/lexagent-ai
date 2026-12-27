@@ -91,13 +91,19 @@ class Settings:
     app_name: str = "LexAgent AI"
     version: str = "0.1.0"
     owner_email: str = "babbushergill73@gmail.com"
-    owner_token: str = ""
+    owner_token: str = field(default="", repr=False)
     allow_preview: bool = False  # fail-closed (owner-approved security repair)
     trust_proxy: bool = False
-    worker_token_hash: str = ""  # sha256 hex of scoped worker token (never the raw token)
-    read_token_hash: str = ""  # sha256 hex of scoped read-only service token
+    worker_token_hash: str = field(default="", repr=False)  # sha256 hex of scoped worker token (never the raw token)
+    read_token_hash: str = field(default="", repr=False)  # sha256 hex of scoped read-only service token
     worker_token_expires_at: str = ""  # optional ISO8601 expiry; past/malformed = fail-closed
     read_token_expires_at: str = ""  # optional ISO8601 expiry; past/malformed = fail-closed
+    task_submit_token_hash: str = field(default="", repr=False)  # scope task:submit only (Phase 3)
+    task_approve_token_hash: str = field(default="", repr=False)  # scope task:approve only (Phase 3)
+    task_submit_token_expires_at: str = ""
+    task_approve_token_expires_at: str = ""
+    execution_mode: str = "mock"  # service tasks: mock default, no credits
+    real_dispatch_enabled: bool = False  # owner enable flag, default off
     app_host_allowlist: str = ""  # comma-separated hosts for LEXAGENT_APP_URL validation
 
     # Target LegalTech project (CLPA)
@@ -123,24 +129,24 @@ class Settings:
     http_timeout_seconds: float = 20.0
 
     # AI providers
-    gemini_api_key: str = ""
-    deepseek_api_key: str = ""
+    gemini_api_key: str = field(default="", repr=False)
+    deepseek_api_key: str = field(default="", repr=False)
     deepseek_base_url: str = "https://api.deepseek.com/v1"
-    openai_compat_api_key: str = ""
+    openai_compat_api_key: str = field(default="", repr=False)
     openai_compat_base_url: str = ""
     openai_compat_model: str = ""
     openai_compat_free_verified: bool = False  # owner must explicitly verify endpoint is free
     muse_ai_free_verified: bool = False
-    muse_ai_api_key: str = ""
+    muse_ai_api_key: str = field(default="", repr=False)
     muse_ai_base_url: str = ""
     local_llm_base_url: str = ""
     local_llm_model: str = ""
     litert_model_path: str = ""
 
     # Telegram bot
-    telegram_bot_token: str = ""
+    telegram_bot_token: str = field(default="", repr=False)
     telegram_allowed_user_id: str = ""
-    telegram_webhook_secret: str = ""
+    telegram_webhook_secret: str = field(default="", repr=False)
 
     # Storage & server
     data_dir: Path = ROOT_DIR / "data"
@@ -213,6 +219,12 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
         read_token_hash=os.getenv("LEXAGENT_READ_TOKEN_HASH", "").strip().lower(),
         worker_token_expires_at=os.getenv("LEXAGENT_WORKER_TOKEN_EXPIRES_AT", "").strip(),
         read_token_expires_at=os.getenv("LEXAGENT_READ_TOKEN_EXPIRES_AT", "").strip(),
+        task_submit_token_hash=os.getenv("LEXAGENT_TASK_SUBMIT_TOKEN_HASH", "").strip().lower(),
+        task_approve_token_hash=os.getenv("LEXAGENT_TASK_APPROVE_TOKEN_HASH", "").strip().lower(),
+        task_submit_token_expires_at=os.getenv("LEXAGENT_TASK_SUBMIT_TOKEN_EXPIRES_AT", "").strip(),
+        task_approve_token_expires_at=os.getenv("LEXAGENT_TASK_APPROVE_TOKEN_EXPIRES_AT", "").strip(),
+        execution_mode=os.getenv("LEXAGENT_EXECUTION_MODE", "mock").strip().lower() or "mock",
+        real_dispatch_enabled=_bool_env("LEXAGENT_REAL_DISPATCH_ENABLED", False),
         app_host_allowlist=os.getenv("LEXAGENT_APP_HOST_ALLOWLIST", "").strip(),
         target_repo=os.getenv(
             "LEXAGENT_TARGET_REPO",

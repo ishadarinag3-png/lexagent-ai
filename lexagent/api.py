@@ -36,6 +36,7 @@ from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
 from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, verify_owner_token, verify_scoped_token, verify_telegram_secret
+from lexagent import service_tasks as _svc_tasks
 
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
@@ -62,6 +63,16 @@ class CloudClaimRequest(BaseModel):
 class ControlRequest(BaseModel):
     mode: str = Field(..., pattern="^(running|paused|emergency_stop)$")
     reason: str = Field(default="", max_length=300)
+
+
+class ServiceTaskApproveRequest(BaseModel):
+    expected_content_hash: str = Field(default="", max_length=64)
+    approval_authorization: str = Field(default="", max_length=200)
+
+
+class ServiceTaskSubmitRequest(BaseModel):
+    instruction: str = Field(..., min_length=3, max_length=2000)
+    idempotency_key: str = Field(..., min_length=8, max_length=128)
 
 
 class ApprovalDecisionRequest(BaseModel):
@@ -275,18 +286,24 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         request.state.auth_method = method
         return "owner"
 
+    def _scoped_check(request: Request, bearer: str, scope: str) -> bool:
+        """Shared scoped-token gate: verify + rate limit + audit (all scopes)."""
+        if not bearer or not verify_scoped_token(bearer, s, scope):
+            return False
+        now_m = time.monotonic()
+        key = f"{scope}:{hash_token(bearer)[:16]}:{_client_ip(request)}"
+        recent = _prune(_service_calls, key, 60.0, now_m)
+        if len(recent) >= 120:
+            raise HTTPException(status_code=429, detail="Service rate limit exceeded.")
+        recent.append(now_m)
+        _service_calls[key] = recent
+        request.state.auth_method = f"service:{scope}"
+        rt["db"].append_event("cybersecurity", "service_access", f"Scoped {scope} token used on {request.url.path}.")
+        return True
+
     def _scoped_or_owner(request: Request, authorization: Optional[str], scope: str) -> str:
         bearer = _extract_bearer(authorization)
-        if bearer and verify_scoped_token(bearer, s, scope):
-            now_m = time.monotonic()
-            key = f"{scope}:{hash_token(bearer)[:16]}:{_client_ip(request)}"
-            recent = _prune(_service_calls, key, 60.0, now_m)
-            if len(recent) >= 120:
-                raise HTTPException(status_code=429, detail="Service rate limit exceeded.")
-            recent.append(now_m)
-            _service_calls[key] = recent
-            request.state.auth_method = f"service:{scope}"
-            rt["db"].append_event("cybersecurity", "service_access", f"Scoped {scope} token used on {request.url.path}.")
+        if _scoped_check(request, bearer, scope):
             return f"service:{scope}"
         # Owner (bearer/cookie, CSRF on mutations) remains accepted during migration.
         return require_owner(request, authorization)
@@ -296,6 +313,19 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     def require_read_service(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
         return _scoped_or_owner(request, authorization, "read")
+
+    def require_task_submit(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        return _scoped_or_owner(request, authorization, "task_submit")
+
+    def require_task_approve(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        return _scoped_or_owner(request, authorization, "task_approve")
+
+    def require_task_read(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        bearer = _extract_bearer(authorization)
+        for scope in ("read", "task_submit", "task_approve"):
+            if _scoped_check(request, bearer, scope):
+                return f"service:{scope}"
+        return require_owner(request, authorization)
 
     @app.get("/api/health")
     def api_health() -> Dict[str, Any]:
@@ -1155,6 +1185,66 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "SELECT id, status, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT ?",
             (min(25, max(1, limit)),))
         return {"runs": rows}
+
+    @app.post("/api/service/tasks", status_code=201)
+    def api_service_task_submit(body: ServiceTaskSubmitRequest, response: Response,
+                                role: str = Depends(require_task_submit)) -> Dict[str, Any]:
+        try:
+            out = _svc_tasks.submit_task(rt["db"], rt["chief"].plan_instruction,
+                                         body.instruction, body.idempotency_key, role)
+        except _svc_tasks.ServiceTaskError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+        if not out.get("created", True):
+            response.status_code = 200
+        return out
+
+    @app.get("/api/service/tasks/{task_id}")
+    def api_service_task_get(task_id: str, role: str = Depends(require_task_read)) -> Dict[str, Any]:
+        try:
+            # Read scope never sees the full instruction text.
+            return _svc_tasks.get_task(rt["db"], task_id,
+                                       include_instruction=(role != "service:read"))
+        except _svc_tasks.ServiceTaskError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    def _task_action(task_id: str, role: str, action: str, expected_hash: str = "",
+                     approval_authorization: str = "") -> Dict[str, Any]:
+        try:
+            if action == "approve":
+                return _svc_tasks.approve_task(rt["db"], s, task_id, role,
+                                               expected_content_hash=expected_hash,
+                                               approval_authorization=approval_authorization)
+            fn = {"reject": _svc_tasks.reject_task, "pause": _svc_tasks.pause_task,
+                  "cancel": _svc_tasks.cancel_task}[action]
+            return fn(rt["db"], task_id, role)
+        except _svc_tasks.ServiceTaskError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.post("/api/service/tasks/{task_id}/approval-authorization")
+    def api_service_task_mint(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+        try:
+            return _svc_tasks.mint_approval_authorization(rt["db"], task_id, role)
+        except _svc_tasks.ServiceTaskError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.post("/api/service/tasks/{task_id}/approve")
+    def api_service_task_approve(task_id: str, body: Optional[ServiceTaskApproveRequest] = None,
+                                 role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+        return _task_action(task_id, role, "approve",
+                            expected_hash=(body.expected_content_hash if body else ""),
+                            approval_authorization=(body.approval_authorization if body else ""))
+
+    @app.post("/api/service/tasks/{task_id}/reject")
+    def api_service_task_reject(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+        return _task_action(task_id, role, "reject")
+
+    @app.post("/api/service/tasks/{task_id}/pause")
+    def api_service_task_pause(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+        return _task_action(task_id, role, "pause")
+
+    @app.post("/api/service/tasks/{task_id}/cancel")
+    def api_service_task_cancel(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+        return _task_action(task_id, role, "cancel")
 
     @app.post("/api/telegram/webhook")
     async def api_telegram_webhook(

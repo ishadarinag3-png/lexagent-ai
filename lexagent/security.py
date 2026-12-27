@@ -374,7 +374,8 @@ def verify_owner_token(presented: Optional[str], settings: Settings) -> bool:
 def verify_scoped_token(presented: Optional[str], settings: Settings, scope: str) -> bool:
     """Verify a scoped service token against its stored SHA-256 hash (raw token never stored).
 
-    Scopes: "worker" (claim/progress/ingest), "read" (sanitized health/registry/status).
+    Scopes: "worker", "read", "task_submit" (propose only),
+    "task_approve" (approve/reject/pause/cancel only). No scope implies another.
     """
     if not presented or len(presented.strip()) < 20:
         return False
@@ -386,7 +387,26 @@ def verify_scoped_token(presented: Optional[str], settings: Settings, scope: str
     elif scope == "read":
         expected_hash = (getattr(settings, "read_token_hash", "") or "").strip().lower()
         expires_at = (getattr(settings, "read_token_expires_at", "") or "").strip()
+    elif scope in ("task_submit", "task_approve"):
+        expected_hash = (getattr(settings, f"{scope}_token_hash", "") or "").strip().lower()
+        expires_at = (getattr(settings, f"{scope}_token_expires_at", "") or "").strip()
     else:
+        return False
+    # Scope collapse guard: identical hash across scopes/owner fails closed.
+    all_hashes = [
+        (getattr(settings, f"{s}_token_hash", "") or "").strip().lower()
+        for s in ("worker", "read", "task_submit", "task_approve")
+    ]
+    owner_raw = ""
+    try:
+        owner_raw = settings.resolve_owner_token() or ""
+    except Exception:
+        owner_raw = ""
+    if expected_hash and (all_hashes.count(expected_hash) > 1
+                          or (owner_raw and hash_token(owner_raw.strip()) == expected_hash)):
+        return False
+    if scope == "task_approve" and not expires_at:
+        # Standing approve credential is a bypass: short expiry is mandatory.
         return False
     if expires_at:
         # Optional expiry: past or malformed expiry fails closed.
@@ -466,3 +486,14 @@ def wrap_untrusted_data(text: str, label: str = "external_data") -> str:
     cleaned = redact_secrets(str(text or "")).replace(f"</{safe_label}>", f"[escaped_close_{safe_label}]")
     return f"<{safe_label}>\n{cleaned}\n</{safe_label}>"
 
+
+
+def sanitize_for_llm(text: str) -> str:
+    """Strip PII/confidential markers + secrets from tool evidence before LLM prompts.
+    The PII guard itself is unchanged: unsanitized goals still block."""
+    if not text:
+        return ""
+    out = redact_secrets(text)
+    for label, pat in _CONFIDENTIAL_MARKER_PATTERNS:
+        out = pat.sub(f"[REDACTED:{label.upper()}]", out)
+    return out

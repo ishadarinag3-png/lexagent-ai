@@ -73,8 +73,8 @@ def main(argv: list[str] | None = None) -> int:
         "generate-service-token",
         help="Generate a scoped service token (shown once); store only its SHA-256 hash in env",
     )
-    p_svc.add_argument("--scope", required=True, choices=["read", "worker"],
-                       help="read = sanitized /api/service/* only; worker = cloud claim/progress/ingest only")
+    p_svc.add_argument("--scope", required=True, choices=["read", "worker", "task-submit", "task-approve"],
+                       help="read/worker/task-submit (propose only)/task-approve (decide only); scopes never imply each other")
     sub.add_parser("status", help="Show live summary status")
     sub.add_parser("health-check", help="Run all integration probes")
     sub.add_parser("verify-audit", help="Verify SQLite integrity & SHA-256 audit hash chain")
@@ -117,7 +117,9 @@ def main(argv: list[str] | None = None) -> int:
         # Rotation = generate a new token, replace the hash env var,
         # restart/redeploy. Revocation = remove/blank the hash env var
         # and restart/redeploy. Never commit or log the raw token.
-        env_name = "LEXAGENT_READ_TOKEN_HASH" if args.scope == "read" else "LEXAGENT_WORKER_TOKEN_HASH"
+        env_name = {"read": "LEXAGENT_READ_TOKEN_HASH", "worker": "LEXAGENT_WORKER_TOKEN_HASH",
+                    "task-submit": "LEXAGENT_TASK_SUBMIT_TOKEN_HASH",
+                    "task-approve": "LEXAGENT_TASK_APPROVE_TOKEN_HASH"}[args.scope]
         token = f"lex_{args.scope}_{secrets.token_urlsafe(32)}"
         print("Scoped service token (shown once — store it in your secret manager now):")
         print(token)
