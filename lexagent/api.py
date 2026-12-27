@@ -4,17 +4,34 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from lexagent.agents import AGENTS, DEPARTMENTS, get_agent, list_agents_dict
 from lexagent.antigravity_adapter import sdk_capabilities_report
+from lexagent.auth_sessions import (
+    CSRF_COOKIE_NAME,
+    EPHEMERAL_TTL_HOURS,
+    PERSISTENT_TTL_DAYS,
+    SESSION_COOKIE_NAME,
+    create_session,
+    list_sessions,
+    public_session_view,
+    renew_session,
+    resolve_session,
+    revoke_all_sessions,
+    revoke_session,
+    rotate_session,
+    verify_csrf,
+)
 from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
@@ -25,6 +42,12 @@ FRONTEND_DIR = ROOT_DIR / "frontend"
 
 class AskRequest(BaseModel):
     instruction: str = Field(..., min_length=3, max_length=2000)
+
+
+class LoginRequest(BaseModel):
+    token: str = Field(..., min_length=16, max_length=300)
+    remember_device: bool = True
+    device_label: str = Field(default="", max_length=60)
 
 
 class CloudDispatchRequest(BaseModel):
@@ -74,6 +97,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     app = FastAPI(title="LexAgent AI Command Centre", version=s.version)
     app.state.rt = rt
+    _failed_logins: Dict[str, List[float]] = defaultdict(list)
 
     # Seed preserved fictional sample educational judgment record (never overwrites real records).
     rt["legal"].register_sample_judgment(
@@ -86,6 +110,49 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         ),
         statutes=["NDPS Act, 1985", "Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS)"],
     )
+
+    def _flush_firestore_early() -> Dict[str, Any]:
+        fs_sync = rt.get("firestore_sync")
+        if fs_sync is None:
+            return {"enabled": False}
+        try:
+            counts = fs_sync.push_all(rt["db"])
+            return {"enabled": True, "synced_counts": counts}
+        except Exception as exc:
+            return {"enabled": True, "error": redact_secrets(str(exc))[:300]}
+
+    def _is_https(request: Request) -> bool:
+        proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+        return proto == "https" or request.url.scheme == "https"
+
+    def _set_auth_cookies(response: Response, request: Request, raw_token: str, sess: Dict[str, Any]) -> None:
+        secure = _is_https(request)
+        remember = bool(sess.get("remember_device", 1))
+        max_age = (PERSISTENT_TTL_DAYS * 86400) if remember else (EPHEMERAL_TTL_HOURS * 3600)
+        cookie_max_age = max_age if remember else None
+        response.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=raw_token,
+            httponly=True,
+            secure=secure,
+            samesite="lax",
+            path="/",
+            max_age=cookie_max_age,
+        )
+        response.set_cookie(
+            key=CSRF_COOKIE_NAME,
+            value=str(sess["csrf_token"]),
+            httponly=False,
+            secure=secure,
+            samesite="lax",
+            path="/",
+            max_age=cookie_max_age,
+        )
+
+    def _clear_auth_cookies(response: Response, request: Request) -> None:
+        secure = _is_https(request)
+        response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, secure=secure, samesite="lax")
+        response.delete_cookie(key=CSRF_COOKIE_NAME, path="/", httponly=False, secure=secure, samesite="lax")
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -111,16 +178,45 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             return parts[1].strip()
         return ""
 
-    def require_owner(authorization: Optional[str] = Header(default=None)) -> str:
-        token = _extract_bearer(authorization)
-        if not verify_owner_token(token, s):
+    def _authenticate_request(request: Request, authorization: Optional[str]) -> tuple[str, Optional[Dict[str, Any]]]:
+        """Return (auth_method, session_row). auth_method is 'bearer' | 'cookie' | 'none'."""
+        bearer = _extract_bearer(authorization)
+        if bearer and verify_owner_token(bearer, s):
+            return "bearer", None
+        cookie_tok = request.cookies.get(SESSION_COOKIE_NAME, "")
+        if cookie_tok:
+            sess = resolve_session(rt["db"], cookie_tok)
+            if sess is not None:
+                return "cookie", sess
+        return "none", None
+
+    def require_owner(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        method, sess = _authenticate_request(request, authorization)
+        if method == "none":
             rt["db"].append_event("cybersecurity", "auth_denied", "Blocked unauthorized privileged API request.")
             raise HTTPException(status_code=401, detail="Owner authentication required for privileged operations.")
+        if method == "cookie" and sess is not None:
+            if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+                if not verify_csrf(
+                    sess,
+                    request.headers.get("x-csrf-token"),
+                    origin=request.headers.get("origin"),
+                    referer=request.headers.get("referer"),
+                    host=request.headers.get("host"),
+                ):
+                    rt["db"].append_event("cybersecurity", "csrf_blocked", f"Blocked cookie mutation without valid CSRF token on {request.url.path}.")
+                    raise HTTPException(status_code=403, detail="CSRF validation failed. Refresh and retry.")
+            request.state.session_row = sess
+        else:
+            request.state.session_row = None
+        request.state.auth_method = method
         return s.owner_email
 
-    def require_read_access(authorization: Optional[str] = Header(default=None)) -> str:
-        token = _extract_bearer(authorization)
-        if verify_owner_token(token, s):
+    def require_read_access(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        method, sess = _authenticate_request(request, authorization)
+        if method != "none":
+            request.state.session_row = sess
+            request.state.auth_method = method
             return "owner"
         if s.allow_preview:
             return "preview"
@@ -138,15 +234,142 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.get("/api/auth/session")
-    def api_session(authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
-        token = _extract_bearer(authorization)
-        is_owner = verify_owner_token(token, s)
+    async def api_session(request: Request, response: Response, authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+        method, sess = _authenticate_request(request, authorization)
+        is_owner = method != "none"
+        csrf_tok = ""
+        pub_sess = None
+        if method == "cookie" and sess is not None:
+            if sess.get("_needs_rotation"):
+                rot = rotate_session(rt["db"], sess["id"], allow_grace=True)
+                if rot is not None:
+                    new_raw, updated = rot
+                    await asyncio.to_thread(_flush_firestore_early)
+                    _set_auth_cookies(response, request, new_raw, updated)
+                    sess = updated
+            elif sess.get("_needs_renewal"):
+                renewed = renew_session(rt["db"], sess["id"])
+                if renewed is not None:
+                    await asyncio.to_thread(_flush_firestore_early)
+                    raw_cookie = request.cookies.get(SESSION_COOKIE_NAME, "")
+                    if raw_cookie:
+                        _set_auth_cookies(response, request, raw_cookie, renewed)
+                    sess = renewed
+            csrf_tok = str(sess.get("csrf_token", ""))
+            pub_sess = public_session_view(sess, current_id=sess["id"])
         return {
             "authenticated": is_owner,
             "role": "owner" if is_owner else ("preview" if s.allow_preview else "anonymous"),
+            "auth_method": method,
             "owner_token_configured": bool(s.resolve_owner_token()),
+            "preview_enabled": s.allow_preview,
             "preview_mode": not is_owner and s.allow_preview,
+            "csrf_token": csrf_tok,
+            "session": pub_sess,
         }
+
+    @app.post("/api/auth/login")
+    async def api_auth_login(body: LoginRequest, request: Request, response: Response) -> Dict[str, Any]:
+        client_ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "unknown")
+        now_m = time.monotonic()
+        recent = [ts for ts in _failed_logins[client_ip] if now_m - ts < 60.0]
+        _failed_logins[client_ip] = recent
+        if len(recent) >= 10:
+            raise HTTPException(status_code=429, detail="Too many failed login attempts. Wait 60 seconds and retry.")
+
+        if not verify_owner_token(body.token.strip(), s):
+            _failed_logins[client_ip].append(now_m)
+            rt["db"].append_event("cybersecurity", "login_failed", "Rejected invalid Owner token at /api/auth/login.")
+            await asyncio.to_thread(_flush_firestore_early)
+            raise HTTPException(status_code=401, detail="Invalid Owner Bearer Token.")
+
+        _failed_logins.pop(client_ip, None)
+        raw_tok, sess = create_session(
+            rt["db"],
+            owner_email=s.owner_email,
+            remember_device=body.remember_device,
+            user_agent=request.headers.get("user-agent", ""),
+            device_label=body.device_label,
+        )
+        rt["db"].append_event(
+            "cybersecurity",
+            "session_created",
+            f"Persistent owner session created for {sess['device_label']} (remember={body.remember_device}).",
+            {"session_id": sess["id"]},
+        )
+        sync_res = await asyncio.to_thread(_flush_firestore_early)
+        _set_auth_cookies(response, request, raw_tok, sess)
+        return {
+            "ok": True,
+            "role": "owner",
+            "auth_method": "cookie",
+            "csrf_token": str(sess["csrf_token"]),
+            "session": public_session_view(sess, current_id=sess["id"]),
+            "persistence": sync_res.get("enabled", False),
+        }
+
+    @app.post("/api/auth/logout")
+    async def api_auth_logout(request: Request, response: Response, authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+        method, sess = _authenticate_request(request, authorization)
+        if method == "cookie" and sess is not None:
+            if not verify_csrf(
+                sess,
+                request.headers.get("x-csrf-token"),
+                origin=request.headers.get("origin"),
+                referer=request.headers.get("referer"),
+                host=request.headers.get("host"),
+            ):
+                raise HTTPException(status_code=403, detail="CSRF validation failed.")
+            revoke_session(rt["db"], sess["id"], reason="owner_logout")
+            rt["db"].append_event("cybersecurity", "session_revoked", f"Owner logged out device {sess['device_label']}.", {"session_id": sess["id"]})
+            await asyncio.to_thread(_flush_firestore_early)
+        _clear_auth_cookies(response, request)
+        return {"ok": True, "logged_out": True}
+
+    @app.post("/api/auth/rotate")
+    async def api_auth_rotate(request: Request, response: Response, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        sess = getattr(request.state, "session_row", None)
+        if not sess:
+            raise HTTPException(status_code=400, detail="Session rotation applies to cookie sessions.")
+        rot = rotate_session(rt["db"], sess["id"], allow_grace=False)
+        if not rot:
+            raise HTTPException(status_code=401, detail="Session inactive.")
+        new_raw, updated = rot
+        rt["db"].append_event("cybersecurity", "session_rotated", f"Rotated session token for {updated['device_label']}.", {"session_id": updated["id"]})
+        await asyncio.to_thread(_flush_firestore_early)
+        _set_auth_cookies(response, request, new_raw, updated)
+        return {
+            "ok": True,
+            "csrf_token": str(updated["csrf_token"]),
+            "session": public_session_view(updated, current_id=updated["id"]),
+        }
+
+    @app.get("/api/auth/sessions")
+    def api_auth_list_sessions(request: Request, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        cur = getattr(request.state, "session_row", None)
+        cur_id = cur["id"] if cur else ""
+        return {"sessions": list_sessions(rt["db"], current_session_id=cur_id, include_revoked=True, limit=30)}
+
+    @app.post("/api/auth/sessions/{session_id}/revoke")
+    async def api_auth_revoke_device(session_id: str, request: Request, response: Response, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        ok = revoke_session(rt["db"], session_id, reason="owner_device_revoked")
+        if not ok:
+            raise HTTPException(status_code=404, detail="Session not found.")
+        rt["db"].append_event("cybersecurity", "session_revoked", f"Revoked device session {session_id}.", {"session_id": session_id})
+        await asyncio.to_thread(_flush_firestore_early)
+        cur = getattr(request.state, "session_row", None)
+        is_current = bool(cur and cur["id"] == session_id)
+        if is_current:
+            _clear_auth_cookies(response, request)
+        return {"ok": True, "revoked_session_id": session_id, "revoked_current": is_current}
+
+    @app.post("/api/auth/logout-all")
+    async def api_auth_logout_all(request: Request, response: Response, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        count = revoke_all_sessions(rt["db"], reason="logout_all_devices")
+        rt["db"].append_event("cybersecurity", "sessions_revoked_all", f"Revoked all {count} active owner device sessions.")
+        await asyncio.to_thread(_flush_firestore_early)
+        _clear_auth_cookies(response, request)
+        return {"ok": True, "revoked_count": count}
 
     @app.get("/api/overview")
     def api_overview(role: str = Depends(require_read_access)) -> Dict[str, Any]:

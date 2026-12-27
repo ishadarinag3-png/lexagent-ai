@@ -33,6 +33,7 @@ SYNC_TABLES: Tuple[Tuple[str, str], ...] = (
     ("agent_state", "agent_id"),
     ("runs", "id"),
     ("usage_ledger", "id"),
+    ("owner_sessions", "id"),
 )
 
 

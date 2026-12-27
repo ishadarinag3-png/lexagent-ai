@@ -243,6 +243,26 @@ CREATE TABLE IF NOT EXISTS runs (
     updated_at TEXT NOT NULL,
     completed_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS owner_sessions (
+    id TEXT PRIMARY KEY,
+    token_hash TEXT NOT NULL UNIQUE,
+    prev_token_hash TEXT NOT NULL DEFAULT '',
+    prev_token_expires_at TEXT NOT NULL DEFAULT '',
+    csrf_token TEXT NOT NULL,
+    owner_email TEXT NOT NULL,
+    device_label TEXT NOT NULL DEFAULT 'Unknown Device',
+    remember_device INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked')),
+    created_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    last_rotated_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    revoked_at TEXT,
+    revoked_reason TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_owner_sessions_status ON owner_sessions(status, expires_at);
 """
 
 

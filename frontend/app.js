@@ -1,12 +1,21 @@
 (() => {
   'use strict';
 
+  // Proactively scrub any legacy raw Owner token left in browser storage.
+  try {
+    sessionStorage.removeItem('lex_owner_token');
+    localStorage.removeItem('lex_owner_token');
+  } catch (_) {}
+
   const state = {
     view: 'overview',
     lang: localStorage.getItem('lex_lang') || 'en',
-    token: sessionStorage.getItem('lex_owner_token') || '',
     ghDispatchToken: sessionStorage.getItem('lex_gh_dispatch_token') || '',
     role: 'checking',
+    authMethod: 'none',
+    previewEnabled: false,
+    csrfToken: '',
+    session: null,
     dept: 'All',
     repoPath: '',
   };
@@ -14,6 +23,11 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function readCookie(name) {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
 
   function esc(str) {
     return String(str ?? '')
@@ -34,9 +48,13 @@
   }
 
   async function api(path, opts = {}) {
+    const method = (opts.method || 'GET').toUpperCase();
     const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
-    if (state.token) headers.Authorization = `Bearer ${state.token}`;
-    const res = await fetch(path, { ...opts, headers });
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      const csrf = state.csrfToken || readCookie('lex_csrf');
+      if (csrf) headers['X-CSRF-Token'] = csrf;
+    }
+    const res = await fetch(path, { ...opts, method, headers, credentials: 'same-origin' });
     let data = {};
     try { data = await res.json(); } catch (_) {}
     if (!res.ok) {
@@ -81,20 +99,47 @@
   function updateRoleUi() {
     const pill = $('#auth-pill');
     const banner = $('#mode-banner');
+    const curStatus = $('#auth-current-status');
+    const btnRotate = $('#btn-rotate-session');
+    const btnLogoutAll = $('#btn-logout-all');
+    const btnLogout = $('#btn-clear-token');
+    const devSec = $('#devices-section');
+
     if (state.role === 'owner') {
       pill.textContent = t('ownerBadge');
       pill.classList.add('owner');
       banner.hidden = true;
-    } else if (state.role === 'preview') {
+      if (btnRotate) btnRotate.hidden = false;
+      if (btnLogoutAll) btnLogoutAll.hidden = false;
+      if (btnLogout) btnLogout.hidden = false;
+      if (devSec) devSec.hidden = false;
+      if (curStatus) {
+        const s = state.session;
+        curStatus.textContent = s
+          ? `Signed in on ${s.device_label} (${s.remember_device ? 'persistent, auto-renewing' : 'session only'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
+          : 'Signed in as Owner.';
+      }
+    } else if (state.role === 'preview' && state.previewEnabled) {
       pill.textContent = t('previewBadge');
       pill.classList.remove('owner');
       banner.textContent = t('previewBanner');
       banner.hidden = false;
+      if (btnRotate) btnRotate.hidden = true;
+      if (btnLogoutAll) btnLogoutAll.hidden = true;
+      if (btnLogout) btnLogout.hidden = true;
+      if (devSec) devSec.hidden = true;
+      if (curStatus) curStatus.textContent = 'Read-only preview mode active.';
     } else {
       pill.textContent = state.role === 'checking' ? '…' : 'Sign In';
       pill.classList.remove('owner');
       banner.hidden = true;
+      if (btnRotate) btnRotate.hidden = true;
+      if (btnLogoutAll) btnLogoutAll.hidden = true;
+      if (btnLogout) btnLogout.hidden = true;
+      if (devSec) devSec.hidden = true;
+      if (curStatus) curStatus.textContent = state.role === 'checking' ? 'Checking persistent session…' : 'Signed out — enter your Owner token once to remember this device.';
     }
+
     const ghStatus = $('#gh-pat-status');
     if (ghStatus) {
       ghStatus.textContent = state.ghDispatchToken
@@ -107,8 +152,18 @@
     try {
       const s = await api('/api/auth/session');
       state.role = s.role;
+      state.authMethod = s.auth_method || 'none';
+      state.previewEnabled = Boolean(s.preview_enabled);
+      state.csrfToken = s.csrf_token || readCookie('lex_csrf') || '';
+      state.session = s.session || null;
       updateRoleUi();
-    } catch (_) {}
+    } catch (_) {
+      state.role = 'anonymous';
+      state.previewEnabled = false;
+      state.csrfToken = '';
+      state.session = null;
+      updateRoleUi();
+    }
   }
 
   function statusBadge(status) {
@@ -495,6 +550,7 @@
       else if (viewName === 'integrations') await loadIntegrations();
       else if (viewName === 'models') await loadModels();
       else if (viewName === 'memory') await loadMemory();
+      else if (viewName === 'settings') await loadDevices();
     } catch (e) {
       toast(e.message);
     }
@@ -681,21 +737,97 @@
   }));
   $$('.theme-btn').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.theme)));
 
+  async function loadDevices() {
+    const listEl = $('#devices-list');
+    if (!listEl || state.role !== 'owner') return;
+    try {
+      const data = await api('/api/auth/sessions');
+      const items = data.sessions || [];
+      listEl.innerHTML = items.length ? items.map((s) => `
+        <div class="item">
+          <div class="item-head">
+            <span class="item-title">${esc(s.device_label)}${s.is_current ? ' (This Device)' : ''}</span>
+            ${statusBadge(s.status === 'active' ? 'ok' : 'rejected')}
+          </div>
+          <div class="meta">${s.remember_device ? 'Persistent (180d sliding)' : 'Session only'} · Seen: ${esc(String(s.last_seen_at || '').slice(0, 16))}Z · Exp: ${esc(String(s.expires_at || '').slice(0, 10))}</div>
+          ${s.status === 'active' ? `<div class="btn-row" style="margin-top:0.35rem;"><button class="btn sm danger revoke-dev" data-id="${esc(s.id)}" type="button">Revoke Access</button></div>` : `<div class="meta">Revoked: ${esc(s.revoked_reason || 'manual')}</div>`}
+        </div>
+      `).join('') : '<p class="meta">No device sessions recorded.</p>';
+      $$('.revoke-dev', listEl).forEach((b) => b.addEventListener('click', async () => {
+        try {
+          const res = await api(`/api/auth/sessions/${b.dataset.id}/revoke`, { method: 'POST' });
+          toast(res.revoked_current ? 'This device was logged out.' : 'Device access revoked.');
+          if (res.revoked_current) {
+            await refreshSession();
+          } else {
+            await loadDevices();
+          }
+        } catch (e) { toast(e.message); }
+      }));
+    } catch (e) {
+      listEl.innerHTML = `<p class="meta">${esc(e.message)}</p>`;
+    }
+  }
+
   $('#btn-save-token').addEventListener('click', async () => {
     const val = $('#token-input').value.trim();
-    state.token = val;
-    sessionStorage.setItem('lex_owner_token', val);
-    await refreshSession();
-    toast(state.role === 'owner' ? 'Owner mode unlocked.' : 'Token invalid — access remains locked.');
-    if (state.role === 'owner') switchView('overview');
+    const remember = Boolean($('#remember-device-check') && $('#remember-device-check').checked);
+    if (!val) return toast('Enter your Owner Bearer Token once to sign in.');
+    try {
+      const res = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ token: val, remember_device: remember }),
+      });
+      $('#token-input').value = '';
+      state.role = 'owner';
+      state.authMethod = 'cookie';
+      state.csrfToken = res.csrf_token || readCookie('lex_csrf') || '';
+      state.session = res.session || null;
+      updateRoleUi();
+      toast(remember ? 'Signed in & device remembered!' : 'Signed in for this browser session.');
+      await switchView('overview');
+    } catch (e) {
+      $('#token-input').value = '';
+      toast(e.message || 'Invalid Owner Bearer Token.');
+    }
   });
+
   $('#btn-clear-token').addEventListener('click', async () => {
-    state.token = '';
-    sessionStorage.removeItem('lex_owner_token');
-    $('#token-input').value = '';
-    await refreshSession();
-    toast('Locked.');
+    try {
+      await api('/api/auth/logout', { method: 'POST' });
+      state.role = state.previewEnabled ? 'preview' : 'anonymous';
+      state.csrfToken = '';
+      state.session = null;
+      $('#token-input').value = '';
+      updateRoleUi();
+      toast('Logged out of this device.');
+    } catch (e) { toast(e.message); }
   });
+
+  $('#btn-rotate-session').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/auth/rotate', { method: 'POST' });
+      state.csrfToken = res.csrf_token || readCookie('lex_csrf') || '';
+      state.session = res.session || null;
+      updateRoleUi();
+      await loadDevices();
+      toast('Session token rotated — old cookie invalidated.');
+    } catch (e) { toast(e.message); }
+  });
+
+  $('#btn-logout-all').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/auth/logout-all', { method: 'POST' });
+      state.role = state.previewEnabled ? 'preview' : 'anonymous';
+      state.csrfToken = '';
+      state.session = null;
+      updateRoleUi();
+      toast(`Logged out all ${res.revoked_count || 0} device(s).`);
+    } catch (e) { toast(e.message); }
+  });
+
+  $('#btn-refresh-devices').addEventListener('click', () => loadDevices());
+
   $('#btn-save-gh-pat').addEventListener('click', () => {
     const val = $('#gh-dispatch-input').value.trim();
     if (!val) return toast('Paste a fine-grained GitHub PAT first.');
@@ -720,7 +852,7 @@
   applyI18n();
   refreshSession().then(() => {
     if (state.role === 'anonymous') {
-      toast('Sign in with your Owner token to unlock LexAgent AI.');
+      toast('Sign in once with your Owner token to remember this device.');
       return switchView('settings');
     }
     return loadOverview();
