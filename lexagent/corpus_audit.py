@@ -185,13 +185,14 @@ def audit_row(row: dict[str, Any], pdf_dir: Path) -> dict[str, Any]:
     court = normalize_court(str(row.get("court_code", "")))
     sha = row.get("content_hash")
     result: dict[str, Any] = {
-        "schema_version": "1",
+        "schema_version": "1", "document_class": "judgment",
         "record_id": str(row.get("id", "")), "court": court,
         "source_id": {"SCI": "sci-daily-judgments", "PHHC": "phhc-orders-judgments"}.get(court, "legacy-unclassified"),
         "source_url": str(row.get("pdf_url") or row.get("official_source_url") or ""),
         "sha256": sha, "dataset_type": "candidate", "verification_status": "candidate",
         "legacy_lifecycle": row.get("lifecycle_status"), "paragraphs": [],
-        "pages": None, "issues": [], "publication_rights_status": "unreviewed",
+        "pages": None, "page_count": None, "extractor_version": None,
+        "extraction_status": "not_audited", "issues": [], "publication_rights_status": "unreviewed",
         "indexed": False,
     }
     if row.get("is_sample") or court == "SAMPLE":
@@ -244,7 +245,10 @@ def audit_row(row: dict[str, Any], pdf_dir: Path) -> dict[str, Any]:
     except Exception:
         result["issues"].append("full_pdf_extraction_failed")
         return result
-    result["pages"] = pages
+    from pypdf import __version__ as pypdf_version
+    result.update(pages=pages, page_count=pages,
+                  extractor_version=f"pypdf {pypdf_version}; strict full-page extract_text",
+                  extraction_status="needs_ocr" if empty_pages else "text_extracted")
     if empty_pages:
         result["issues"].append("empty_pages_require_ocr_or_review")
         result["empty_pages"] = empty_pages
