@@ -13,7 +13,7 @@ from lexagent.db import Database
 from lexagent.legal_research import LegalResearchEngine
 from lexagent.corpus_audit import audit_db, audit_row, audit_rows, digest, make_source_receipt, permitted_source
 
-URL = "https://api.sci.gov.in/supremecourt/test-only/fixture.pdf"
+URL = "https://api.sci.gov.in/supremecourt/2020/999999/fixture_Judgement_14-Feb-2020.pdf"
 TEXT = ("SUPREME COURT OF INDIA - Test Fixture Alpha v. Test Fixture Beta - "
         "Criminal Appeal No. 999999 of 2020 - 14 February 2020 - "
         "Synthetic evidence test only. This fictional text is not a real judgment.")
@@ -70,7 +70,10 @@ class AuditTests(unittest.TestCase):
     def test_exact_host_and_receipt_identity(self):
         for u in ("https://api.sci.gov.in.evil.test/doc.pdf", "http://api.sci.gov.in/doc.pdf",
                   "https://github.com/repo/doc.pdf", "https://user@api.sci.gov.in/doc.pdf",
-                  "https://api.sci.gov.in:444/doc.pdf"):
+                  "https://api.sci.gov.in:444/doc.pdf",
+                  "https://api.sci.gov.in/fake.pdf",
+                  "https://api.sci.gov.in/supremecourt/2020/999999/../fake.pdf",
+                  "https://api.sci.gov.in/supremecourt/2020/999999/%2e%2e.pdf"):
             self.assertFalse(permitted_source("SCI", u))
         self.assertFalse(permitted_source("PHHC", URL))
         self.assertTrue(permitted_source("ESCR", URL))
