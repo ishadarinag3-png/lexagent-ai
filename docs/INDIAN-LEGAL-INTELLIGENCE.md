@@ -35,15 +35,15 @@ Milestones use deduplicated authenticated counts, not candidate listings, downlo
 
 ## Academy interop (manifest v1)
 
-JSONL row contract coordinated with Academy candidate staging:
+JSONL row contract coordinated with Academy candidate staging. The exact Academy branch synthetic fixture was executed offline using its Poppler extractor. One emitted candidate, raw SHA and paragraph offsets/ID matched; the test-only explicit row mapping into LexAgent's audit returned one candidate and zero authenticated. This is interface evidence, not a production importer.
 
-- `schema_version`: string `1`;
+- `schema_version`: string `1`; `document_class`: judgment (repository scope; not independent document-type adjudication);
 - `court`: SCI (including eSCR) or PHHC for source-matched records;
 - `source_id`: registry ID, `sci-daily-judgments` or `phhc-orders-judgments`; `record_id` is the separate local LexAgent row identifier;
 - `source_url`: original authoritative PDF URL (final URL after verified redirects);
 - `sha256`: lowercase hex digest of raw PDF bytes;
 - `verification_status`: candidate, source_matched, fully_verified, quarantined; `dataset_type`: candidate, authentic, educational, quarantined;
-- `paragraphs`: array of `{paragraph_id,page,start_char,end_char,text_sha256}`, with page one-based, start inclusive/end exclusive Unicode codepoint offsets in pypdf-extracted page text, IDs `p:<sha256>:<page>:<start_char>:<end_char>`. These are deterministic blank-line-delimited evidence blocks, not necessarily the court's numbered paragraphs;
+- `paragraphs`: array of `{paragraph_id,page,start_char,end_char,text_sha256}`, with page one-based, start inclusive/end exclusive Unicode codepoint offsets in pypdf-extracted page text, IDs `p:<sha256>:<page>:<start_char>:<end_char>`. These are deterministic blank-line-delimited evidence blocks, not necessarily the court's numbered paragraphs. Extractor version, page count and extraction status accompany evidence. Poppler and pypdf can produce different offsets; compare only using the corresponding original extractor version, not by assuming equal IDs across extractors;
 - optional legacy lifecycle, source receipt, extraction issues and `publication_rights_status: unreviewed`, `indexed: false` are audit metadata. Legacy candidates without hashes and fictional rows without URLs are not valid Academy candidate imports and must remain separate.
 
 Academy stage must reject promoted states until dedicated owner-reviewed, independently grounded handoff is implemented. Do not convert fully verified records into candidates to evade that gate; no automatic cross-database write is added here.
