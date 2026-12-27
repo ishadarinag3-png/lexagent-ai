@@ -15,6 +15,7 @@ from lexagent.integrations import IntegrationManager
 from lexagent.legal_research import LegalResearchEngine
 from lexagent.memory import MemoryStore
 from lexagent.model_router import ModelRouter
+from lexagent.openhands import Proposal, propose
 from lexagent.queue import TaskQueue
 from lexagent.security import redact_secrets
 
@@ -357,3 +358,7 @@ class ChiefSupervisor:
             "audit_chain": self.db.verify_event_chain(),
             "register_items": self.db.query_all("SELECT category, item_key, title, status, updated_at FROM dev_register ORDER BY category, item_key"),
         }
+
+    def propose_openhands(self, proposal: Proposal) -> str:
+        """Submitting a proposal does not complete a specialist task."""
+        return propose(self.db, proposal)
