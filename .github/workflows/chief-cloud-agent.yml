@@ -56,7 +56,7 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases
+          repository: ishadarinag3-png/crimimal-law-updation-v5-antigravity
           token: ${{ secrets.CLPA_REPO_READ_TOKEN }}
           path: _clpa_target
           fetch-depth: 1

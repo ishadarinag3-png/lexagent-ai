@@ -69,3 +69,15 @@ owner's PC off.
 
 See `docs/AGENT-ADAPTERS.md` for Phase 3 agent coordination design and
 `docs/SECURE-INTEGRATION.md` for the connector/token design.
+
+## V5 update (27 Dec 2026, Babbu-declared active target)
+Active CLPA target is now `ishadarinag3-png/crimimal-law-updation-v5-antigravity`
+(default branch `commercial-launch`); LexAgent config/AGENTS/workflow retargeted
+from the old CLPA repo in this branch. V5 owner-admin LexAgent status connection
+implemented on V5 branch `feat/lexagent-owner-status` (owner-gated route,
+server-only scoped read token, allowlist sanitization, admin panel, unit +
+CI integration tests; local authorized 200 / unauthorized 401 verified).
+Scores never blended: deployed production unchanged **8.5/27 = 31.5%**
+(V5 repo evidence incl. CI existence), both integration branches unmerged
+**11.0/27 = 40.7%**, projected after owner merge/deploy + token/env setup
+**13.0/27 = 48.1% projected**. PC-off production proof post-deploy only.

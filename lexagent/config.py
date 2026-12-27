@@ -101,9 +101,9 @@ class Settings:
     app_host_allowlist: str = ""  # comma-separated hosts for LEXAGENT_APP_URL validation
 
     # Target LegalTech project (CLPA)
-    target_repo: str = "ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases"
+    target_repo: str = "ishadarinag3-png/crimimal-law-updation-v5-antigravity"
     target_repo_path: Path = Path(
-        "/home/antigravity/ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases"
+        "/home/antigravity/ishadarinag3-png/crimimal-law-updation-v5-antigravity"
     )
     target_website_url: str = ""
     firebase_project_id: str = "intelligent-cosine-kghtt"
@@ -201,7 +201,7 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
     repo_path = Path(
         os.getenv(
             "LEXAGENT_TARGET_REPO_PATH",
-            "/home/antigravity/ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases",
+            "/home/antigravity/ishadarinag3-png/crimimal-law-updation-v5-antigravity",
         )
     )
     settings = Settings(
@@ -216,7 +216,7 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
         app_host_allowlist=os.getenv("LEXAGENT_APP_HOST_ALLOWLIST", "").strip(),
         target_repo=os.getenv(
             "LEXAGENT_TARGET_REPO",
-            "ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases",
+            "ishadarinag3-png/crimimal-law-updation-v5-antigravity",
         ).strip(),
         target_repo_path=repo_path,
         target_website_url=os.getenv("LEXAGENT_TARGET_WEBSITE_URL", "").strip(),
