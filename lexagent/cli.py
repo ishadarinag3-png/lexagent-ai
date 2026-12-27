@@ -65,7 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="lexagent", description="LexAgent AI autonomous multi-agent CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("init-owner-token", help="Generate a local owner bearer token in data/owner_token.secret (chmod 600)")
+    p_init = sub.add_parser("init-owner-token", help="Generate a local owner bearer token in data/owner_token.secret (chmod 600)")
+    p_init.add_argument("--force", action="store_true", help="Overwrite existing token (revokes all sessions)")
+    sub.add_parser("rotate-owner-token", help="Rotate owner token file and revoke all existing sessions")
     sub.add_parser("status", help="Show live summary status")
     sub.add_parser("health-check", help="Run all integration probes")
     sub.add_parser("verify-audit", help="Verify SQLite integrity & SHA-256 audit hash chain")
@@ -104,11 +106,19 @@ def main(argv: list[str] | None = None) -> int:
     rt = build_runtime()
     s: Settings = rt["settings"]
 
-    if args.cmd == "init-owner-token":
+    if args.cmd in {"init-owner-token", "rotate-owner-token"}:
+        rotating = args.cmd == "rotate-owner-token" or getattr(args, "force", False)
+        if s.owner_token_file.is_file() and not rotating:
+            print("Owner token already exists; use rotate-owner-token to replace it (revokes all sessions).")
+            return 1
         tok = generate_owner_token()
         s.owner_token_file.write_text(tok + "\n", encoding="utf-8")
         os.chmod(s.owner_token_file, 0o600)
-        print(f"Owner token saved to {s.owner_token_file} (mode 0600).")
+        revoked = 0
+        if rotating:
+            from lexagent.auth_sessions import revoke_all_sessions
+            revoked = revoke_all_sessions(rt["db"], reason="owner_token_rotated")
+        print(f"Owner token saved to {s.owner_token_file} (mode 0600). Revoked sessions: {revoked}.")
         print("Export LEXAGENT_OWNER_TOKEN or copy from that file when authenticating privileged actions.")
         return 0
 

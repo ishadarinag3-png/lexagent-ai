@@ -16,6 +16,7 @@ import json
 import os
 import time
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote, urlparse
 
 import httpx
 
@@ -217,11 +218,40 @@ async def run_agent_step(
     return entry
 
 
-class CloudBridgeClient:
-    """HTTPS client synchronizing worker claims, heartbeats, progress, and cancellations with Cloud Run."""
+def validate_app_url(app_url: str, allowlist: str = "") -> str:
+    """Fail-closed worker destination validation before any credential is sent.
 
-    def __init__(self, app_url: str, owner_token: str, http_client: Optional[httpx.Client] = None):
-        self.app_url = app_url.rstrip("/")
+    HTTPS only, no userinfo/query/fragment. Host must be in LEXAGENT_APP_HOST_ALLOWLIST
+    when configured; otherwise only *.run.app (documented Cloud Run) is accepted.
+    """
+    raw = (app_url or "").strip()
+    parsed = urlparse(raw)
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        raise ValueError("LEXAGENT_APP_URL must be an https:// URL with a hostname.")
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError("LEXAGENT_APP_URL must not contain credentials, query, or fragment.")
+    host = parsed.hostname.lower().rstrip(".")
+    allowed = [h.strip().lower().rstrip(".") for h in (allowlist or "").split(",") if h.strip()]
+    if allowed:
+        ok = any(host == a or host.endswith("." + a) for a in allowed)
+    else:
+        ok = host.endswith(".run.app")
+    if not ok:
+        raise ValueError(
+            f"LEXAGENT_APP_URL host '{host}' is not allowlisted; set LEXAGENT_APP_HOST_ALLOWLIST."
+        )
+    return raw.rstrip("/")
+
+
+class CloudBridgeClient:
+    """HTTPS client synchronizing worker claims, heartbeats, progress, and cancellations with Cloud Run.
+
+    Credential should be the scoped worker token (LEXAGENT_WORKER_TOKEN); the owner
+    token is accepted by the server only as a migration fallback.
+    """
+
+    def __init__(self, app_url: str, owner_token: str, http_client: Optional[httpx.Client] = None, *, allowlist: str = ""):
+        self.app_url = validate_app_url(app_url, allowlist or os.getenv("LEXAGENT_APP_HOST_ALLOWLIST", ""))
         self.owner_token = owner_token.strip()
         self._client = http_client or httpx.Client(timeout=25.0, verify=True)
 
@@ -243,12 +273,12 @@ class CloudBridgeClient:
         return r.json()
 
     def claim(self, run_id: str, worker_id: str) -> Dict[str, Any]:
-        r = self._client.post(f"{self.app_url}/api/cloud/runs/{run_id}/claim", headers=self._headers(), json={"worker_id": worker_id})
+        r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/claim", headers=self._headers(), json={"worker_id": worker_id})
         r.raise_for_status()
         return r.json()
 
     def progress(self, run_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-        r = self._client.post(f"{self.app_url}/api/cloud/runs/{run_id}/progress", headers=self._headers(), json=payload)
+        r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/progress", headers=self._headers(), json=payload)
         r.raise_for_status()
         return r.json()
 
@@ -268,18 +298,32 @@ async def execute_cloud_run(
     worker_id = f"gha-{os.getenv('GITHUB_RUN_ID', 'local')}-{new_id('wrk')[-6:]}"
 
     app_url = os.getenv("LEXAGENT_APP_URL", "").strip()
-    owner_tok = os.getenv("LEXAGENT_OWNER_TOKEN", "").strip() or s.resolve_owner_token()
+    # Prefer scoped worker credential; owner token only as migration fallback.
+    owner_tok = (
+        os.getenv("LEXAGENT_WORKER_TOKEN", "").strip()
+        or os.getenv("LEXAGENT_OWNER_TOKEN", "").strip()
+        or s.resolve_owner_token()
+    )
     if bridge is None and app_url and owner_tok:
-        bridge = CloudBridgeClient(app_url, owner_tok)
+        try:
+            bridge = CloudBridgeClient(app_url, owner_tok, allowlist=getattr(s, "app_host_allowlist", ""))
+        except ValueError as exc:
+            return {"ok": False, "status": "blocked_invalid_app_url", "error": _safe_str(exc, 300)}
 
     # 1. Check monthly GitHub Actions free-tier minutes guard before starting work.
     if bridge is not None:
         try:
             b = bridge.get_budget()
-            if not b.get("actions", {}).get("allowed_to_dispatch", True):
-                return {"ok": False, "status": "blocked_actions_quota", "budget": b, "billed_minutes_estimate": 1}
-        except Exception:
-            pass
+        except Exception as exc:
+            # Fail closed: no budget proof => no model calls.
+            return {"ok": False, "status": "blocked_budget_unverified",
+                    "error": f"Budget check failed; aborting without model calls: {_safe_str(exc, 200)}",
+                    "billed_minutes_estimate": 1}
+        if not b.get("actions", {}).get("allowed_to_dispatch", False):
+            return {"ok": False, "status": "blocked_actions_quota", "budget": b, "billed_minutes_estimate": 1}
+        gem = b.get("gemini", {})
+        if int(gem.get("total_tokens", 0)) >= s.daily_token_cap or int(gem.get("calls", 0)) >= s.daily_request_cap:
+            return {"ok": False, "status": "blocked_quota", "budget": b, "billed_minutes_estimate": 1}
 
     # 2. Live Gemini model discovery mode
     if mode == "discover_models":
