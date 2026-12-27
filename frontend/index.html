@@ -34,7 +34,7 @@
       <img src="/icon.svg" alt="" width="32" height="32">
       <div class="brand-text">
         <span class="brand-title">LexAgent AI</span>
-        <span class="brand-sub" data-i18n="brandSub">CLPA Autonomous Workforce</span>
+        <span class="brand-sub" data-i18n="brandSub">CLPA LegalTech Team</span>
       </div>
     </div>
     <div class="topbar-actions">
@@ -249,7 +249,7 @@
     <!-- 12. SETTINGS -->
     <section id="view-settings" class="view" aria-label="Settings">
       <div class="card">
-        <h2>Language / ਭਾਸ਼ਾ / भाषा</h2>
+        <h2 data-i18n="settingsLangTitle">Language / ਭਾਸ਼ਾ / भाषा</h2>
         <div class="btn-row">
           <button class="btn lang-btn" data-lang="en" type="button">English</button>
           <button class="btn lang-btn" data-lang="pa" type="button">ਪੰਜਾਬੀ (Gurmukhi)</button>
@@ -257,7 +257,7 @@
         </div>
       </div>
       <div class="card">
-        <h2>Display Mode</h2>
+        <h2 data-i18n="settingsThemeTitle">Display Mode</h2>
         <div class="btn-row">
           <button class="btn theme-btn" data-theme="light" type="button">Classical Light</button>
           <button class="btn theme-btn" data-theme="dark" type="button">Imperial Dark</button>
@@ -266,15 +266,15 @@
         </div>
       </div>
       <div class="card">
-        <h2>Owner Authentication</h2>
-        <p class="meta">Stored locally in this browser session only (never sent to third parties). Without a token, the app runs in read-only Preview mode.</p>
+        <h2 data-i18n="settingsAuthTitle">Owner Authentication</h2>
+        <p class="meta" data-i18n="settingsAuthHint">Stored locally in this browser session only (never sent to third parties). Without a token, the app runs in read-only Preview mode.</p>
         <div class="field">
           <label for="token-input">Owner Bearer Token</label>
           <input id="token-input" class="input" type="password" placeholder="lex_...">
         </div>
         <div class="btn-row">
-          <button id="btn-save-token" class="btn primary" type="button">Unlock Owner Mode</button>
-          <button id="btn-clear-token" class="btn" type="button">Lock (Preview Mode)</button>
+          <button id="btn-save-token" class="btn primary" type="button" data-i18n="settingsUnlockBtn">Unlock Owner Mode</button>
+          <button id="btn-clear-token" class="btn" type="button" data-i18n="settingsLockBtn">Lock (Preview Mode)</button>
         </div>
       </div>
     </section>

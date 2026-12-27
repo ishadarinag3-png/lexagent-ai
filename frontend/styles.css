@@ -145,9 +145,9 @@ button, input, select, textarea {
 }
 
 .brand img { width: 32px; height: 32px; flex: none; }
-.brand-text { display: flex; flex-direction: column; min-width: 0; }
-.brand-title { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 700; color: var(--ivory); white-space: nowrap; }
-.brand-sub { font-size: 0.7rem; color: var(--gold); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.brand-title { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; color: var(--ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 0.65rem; color: var(--gold); letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .topbar-actions { display: flex; align-items: center; gap: 0.4rem; flex: none; }
 

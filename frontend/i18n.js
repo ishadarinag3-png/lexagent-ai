@@ -1,6 +1,6 @@
 window.LEX_I18N = {
   en: {
-    brandSub: 'CLPA Autonomous Workforce',
+    brandSub: 'CLPA LegalTech Team',
     navOverview: 'Home',
     navChat: 'Chief',
     navAgents: 'Agents',
@@ -28,6 +28,12 @@ window.LEX_I18N = {
     drawerMemory: 'Memory & Register',
     drawerSchedules: 'Schedules & Cron',
     drawerSettings: 'Language, Theme & Auth',
+    settingsLangTitle: 'Language / ਭਾਸ਼ਾ / भाषा',
+    settingsThemeTitle: 'Display Mode',
+    settingsAuthTitle: 'Owner Authentication',
+    settingsAuthHint: 'Stored locally in this browser session only (never sent to third parties). Without a token, the app runs in read-only Preview mode.',
+    settingsUnlockBtn: 'Unlock Owner Mode',
+    settingsLockBtn: 'Lock (Preview Mode)',
   },
   pa: {
     brandSub: 'CLPA ਖੁਦਮੁਖਤਿਆਰ ਏਜੰਟ ਟੀਮ',
@@ -58,6 +64,12 @@ window.LEX_I18N = {
     drawerMemory: 'ਮੈਮੋਰੀ ਅਤੇ ਰਜਿਸਟਰ',
     drawerSchedules: 'ਸ਼ਡਿਊਲ ਅਤੇ ਕ੍ਰੋਨ',
     drawerSettings: 'ਭਾਸ਼ਾ, ਥੀਮ ਅਤੇ ਸੁਰੱਖਿਆ',
+    settingsLangTitle: 'ਭਾਸ਼ਾ ਚੁਣੋ',
+    settingsThemeTitle: 'ਡਿਸਪਲੇਅ ਮੋਡ',
+    settingsAuthTitle: 'ਮਾਲਕ ਪ੍ਰਮਾਣੀਕਰਨ',
+    settingsAuthHint: 'ਸਿਰਫ਼ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਸੈਸ਼ਨ ਵਿੱਚ ਸਟੋਰ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਟੋਕਨ ਬਿਨਾਂ ਐਪ ਰੀਡ-ਓਨਲੀ ਪ੍ਰੀਵਿਊ ਮੋਡ ਵਿੱਚ ਚੱਲਦੀ ਹੈ।',
+    settingsUnlockBtn: 'ਮਾਲਕ ਮੋਡ ਖੋਲ੍ਹੋ',
+    settingsLockBtn: 'ਲਾਕ ਕਰੋ (ਪ੍ਰੀਵਿਊ ਮੋਡ)',
   },
   hi: {
     brandSub: 'CLPA स्वायत्त एजेंट कार्यबल',
@@ -88,5 +100,11 @@ window.LEX_I18N = {
     drawerMemory: 'मेमोरी और रजिस्टर',
     drawerSchedules: 'शेड्यूल और क्रॉन',
     drawerSettings: 'भाषा, थीम और प्रमाणीकरण',
+    settingsLangTitle: 'भाषा चुनें',
+    settingsThemeTitle: 'डिस्प्ले मोड',
+    settingsAuthTitle: 'स्वामी प्रमाणीकरण',
+    settingsAuthHint: 'केवल इस ब्राउज़र सत्र में सहेजा जाता है। टोकन के बिना ऐप रीड-ओनली प्रीव्यू मोड में चलती है।',
+    settingsUnlockBtn: 'स्वामी मोड अनलॉक करें',
+    settingsLockBtn: 'लॉक करें (प्रीव्यू मोड)',
   },
 };

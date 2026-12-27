@@ -136,7 +136,7 @@
     }
     const runs = data.recent_runs || [];
     $('#recent-runs').innerHTML = runs.length
-      ? runs.map((r) => `<div class="item"><div class="item-head"><span class="item-title">${esc(r.goal.slice(0, 72))}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.summary || '')} · ${esc(r.created_at.slice(0, 19))}Z</div></div>`).join('')
+      ? runs.map((r) => `<div class="item"><div class="item-head"><span class="item-title" style="overflow-wrap:anywhere;">${esc(r.goal.length > 90 ? r.goal.slice(0, 88).trimEnd() + '…' : r.goal)}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.summary || '')} · ${esc(r.created_at.slice(0, 19))}Z</div></div>`).join('')
       : '<p class="meta">No runs yet. Unlock Owner mode and tap Run Agents.</p>';
     const sdk = data.sdk;
     $('#sdk-summary').innerHTML = `
