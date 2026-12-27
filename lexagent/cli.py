@@ -32,17 +32,17 @@ def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
     db = Database(s.db_path)
     fs_sync = FirestoreSync.from_settings(s)
     if fs_sync is not None:
-        try:
-            fs_sync.hydrate_db(db)
-        except Exception as exc:
-            db.append_event("database-engineer", "firestore_hydrate_warning", f"Hydration warning: {exc}")
+        # Do not start from an empty/stale SQLite replica and then overwrite
+        # durable records when a configured Firestore cold-start read fails.
+        fs_sync.hydrate_db(db)
     memory = MemoryStore(db)
     queue = TaskQueue(db)
     router = ModelRouter(s, db)
     dev = DevWorkspace(s)
     legal = LegalResearchEngine(s, db)
     integrations = IntegrationManager(s, db, dev)
-    chief = ChiefSupervisor(s, db, memory, queue, router, dev, legal, integrations)
+    chief = ChiefSupervisor(s, db, memory, queue, router, dev, legal, integrations,
+                            checkpoint_sink=(lambda: fs_sync.push_all(db)) if fs_sync is not None else None)
     scheduler = MaintenanceScheduler(s, db, chief, dev, legal, integrations)
     telegram = TelegramBotController(s, db, chief, queue, legal, dev)
     return {
@@ -78,6 +78,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_ask = sub.add_parser("ask", help="Send an instruction to the Chief Supervisory Agent")
     p_ask.add_argument("instruction")
+
+    p_resume = sub.add_parser("resume-run", help="Resume a persisted unfinished mission by its original run ID")
+    p_resume.add_argument("run_id")
 
     p_probe = sub.add_parser("discover-probe", help="Probe official court repositories")
     p_probe.add_argument("--source", default="ALL")
@@ -131,6 +134,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "ask":
         out = asyncio.run(rt["chief"].execute_instruction(args.instruction, initiated_by="cli", source="cli"))
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0 if out.get("ok") else 1
+
+    if args.cmd == "resume-run":
+        out = asyncio.run(rt["chief"].resume_run(args.run_id))
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0 if out.get("ok") else 1
 

@@ -10,7 +10,9 @@ from CLPA's billed project (`intelligent-cosine-kghtt`).
 from __future__ import annotations
 
 import json
+import hashlib
 import os
+import threading
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -45,7 +47,9 @@ def _to_fs_value(val: Any) -> Dict[str, Any]:
         return {"integerValue": str(val)}
     if isinstance(val, float):
         return {"doubleValue": val}
-    return {"stringValue": redact_secrets(str(val))[:50_000]}
+    # Never silently chop JSON, multilingual judgment text or a hash-chained
+    # audit record. The document size is checked before a write is attempted.
+    return {"stringValue": redact_secrets(str(val))}
 
 
 def _from_fs_value(field: Dict[str, Any]) -> Any:
@@ -92,6 +96,8 @@ class FirestoreSync:
             f"/databases/{self.database_id}/documents"
         )
         self.prefix = "lex_"
+        self._sync_lock = threading.RLock()
+        self._last_pushed: Dict[str, str] = {}
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Optional["FirestoreSync"]:
@@ -152,8 +158,11 @@ class FirestoreSync:
         doc_id = _sanitize_doc_id(row[pk_col])
         url = f"{self.base_url}/{self.collection_name(table)}/{doc_id}"
         fields = {k: _to_fs_value(v) for k, v in row.items()}
-        resp = self._client.patch(url, headers=self._headers(), json={"fields": fields})
-        resp.raise_for_status()
+        self._check_document_size(fields)
+        with self._sync_lock:
+            resp = self._client.patch(url, headers=self._headers(), json={"fields": fields})
+            resp.raise_for_status()
+            self._last_pushed.pop(self._doc_path(table, doc_id), None)
         return True
 
     def list_rows(self, table: str, page_size: int = 200) -> List[Dict[str, Any]]:
@@ -175,6 +184,8 @@ class FirestoreSync:
             page_token = body.get("nextPageToken")
             if not page_token:
                 break
+        if page_token:
+            raise RuntimeError(f"Firestore collection {table} exceeded the bounded hydration page limit; refusing a partial restore.")
         return rows
 
     def _doc_path(self, table: str, doc_id: str) -> str:
@@ -185,12 +196,29 @@ class FirestoreSync:
             return 0
         url = f"{self.base_url}:commit"
         committed = 0
-        for i in range(0, len(writes), chunk_size):
-            batch = writes[i : i + chunk_size]
+        # Bound both write count and encoded request size (UTF-8 / JSON escapes).
+        batch: List[Dict[str, Any]] = []
+        batch_bytes = 32
+        for write in writes:
+            size = len(json.dumps(write, ensure_ascii=True).encode("utf-8")) + 2
+            if batch and (len(batch) >= chunk_size or batch_bytes + size > 7_000_000):
+                resp = self._client.post(url, headers=self._headers(), json={"writes": batch})
+                resp.raise_for_status()
+                committed += len(batch)
+                batch, batch_bytes = [], 32
+            batch.append(write)
+            batch_bytes += size
+        if batch:
             resp = self._client.post(url, headers=self._headers(), json={"writes": batch})
             resp.raise_for_status()
             committed += len(batch)
         return committed
+
+    @staticmethod
+    def _check_document_size(fields: Dict[str, Any]) -> None:
+        # Conservative budget leaves room for Firestore field names/metadata.
+        if len(json.dumps(fields, ensure_ascii=False).encode("utf-8")) > 800_000:
+            raise ValueError("Firestore record exceeds safe document size; explicit chunked storage is required. No data was silently truncated.")
 
     def push_table(self, db: Any, table: str, pk_col: str) -> int:
         rows = db.query_all(f"SELECT * FROM {table}")
@@ -209,35 +237,54 @@ class FirestoreSync:
             }
             for row in rows
         ]
+        for write in writes:
+            self._check_document_size(write["update"]["fields"])
         return self._commit_writes(writes)
 
     def push_all(self, db: Any) -> Dict[str, int]:
+        # Serialize flushes from concurrent API requests to avoid stale writes
+        # and only resend changed documents during this process lifetime.
+        with self._sync_lock:
+            return self._push_all_locked(db)
+
+    def _push_all_locked(self, db: Any) -> Dict[str, int]:
         counts: Dict[str, int] = {}
         if not hasattr(self._client, "post"):
             for table, pk_col in SYNC_TABLES:
                 counts[table] = self.push_table(db, table, pk_col)
             return counts
         all_writes: List[Dict[str, Any]] = []
+        pending_hashes: Dict[str, str] = {}
         for table, pk_col in SYNC_TABLES:
             rows = db.query_all(f"SELECT * FROM {table}")
-            counts[table] = len(rows)
+            counts[table] = 0
             for row in rows:
+                name = self._doc_path(table, _sanitize_doc_id(row[pk_col]))
+                fields = {k: _to_fs_value(v) for k, v in row.items()}
+                self._check_document_size(fields)
+                digest = hashlib.sha256(json.dumps(fields, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+                if self._last_pushed.get(name) == digest:
+                    continue
                 all_writes.append(
                     {
                         "update": {
-                            "name": self._doc_path(table, _sanitize_doc_id(row[pk_col])),
-                            "fields": {k: _to_fs_value(v) for k, v in row.items()},
+                            "name": name,
+                            "fields": fields,
                         }
                     }
                 )
+                counts[table] += 1
+                pending_hashes[name] = digest
         self._commit_writes(all_writes)
+        self._last_pushed.update(pending_hashes)
         return counts
 
     def push_single_latest(self, db: Any, table: str, pk_col: str, pk_val: Any) -> bool:
         try:
-            row = db.query_one(f"SELECT * FROM {table} WHERE {pk_col} = ?", (pk_val,))
-            if row:
-                return self.put_row(table, pk_col, row)
+            with self._sync_lock:
+                row = db.query_one(f"SELECT * FROM {table} WHERE {pk_col} = ?", (pk_val,))
+                if row:
+                    return self.put_row(table, pk_col, row)
         except Exception:
             return False
         return False

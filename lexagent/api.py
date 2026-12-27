@@ -183,8 +183,6 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.post("/api/chief/ask")
     async def api_chief_ask(body: AskRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
         out = await rt["chief"].execute_instruction(body.instruction, initiated_by=owner, source="pwa")
-        if rt.get("firestore_sync") is not None:
-            out["persistence"] = await asyncio.to_thread(rt["firestore_sync"].push_all, rt["db"])
         return out
 
     @app.post("/api/chief/run-all")
@@ -194,8 +192,14 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             initiated_by=owner,
             source="pwa_run_button",
         )
-        if rt.get("firestore_sync") is not None:
-            out["persistence"] = await asyncio.to_thread(rt["firestore_sync"].push_all, rt["db"])
+        return out
+
+    @app.post("/api/chief/runs/{run_id}/resume")
+    async def api_resume_run(run_id: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        try:
+            out = await rt["chief"].resume_run(run_id)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Run not found.")
         return out
 
     @app.post("/api/control")
@@ -342,6 +346,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         try:
             out = await rt["scheduler"].run_schedule(schedule_id, triggered_by=owner)
             out["persistence"] = await asyncio.to_thread(_flush_firestore)
+            if out["persistence"].get("error"):
+                raise HTTPException(status_code=503, detail="Schedule state could not be persisted.")
             return out
         except KeyError:
             raise HTTPException(status_code=404, detail="Schedule not found.")
