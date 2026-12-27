@@ -96,6 +96,8 @@ class Settings:
     trust_proxy: bool = False
     worker_token_hash: str = ""  # sha256 hex of scoped worker token (never the raw token)
     read_token_hash: str = ""  # sha256 hex of scoped read-only service token
+    worker_token_expires_at: str = ""  # optional ISO8601 expiry; past/malformed = fail-closed
+    read_token_expires_at: str = ""  # optional ISO8601 expiry; past/malformed = fail-closed
     app_host_allowlist: str = ""  # comma-separated hosts for LEXAGENT_APP_URL validation
 
     # Target LegalTech project (CLPA)
@@ -209,6 +211,8 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
         trust_proxy=_bool_env("LEXAGENT_TRUST_PROXY", False),
         worker_token_hash=os.getenv("LEXAGENT_WORKER_TOKEN_HASH", "").strip().lower(),
         read_token_hash=os.getenv("LEXAGENT_READ_TOKEN_HASH", "").strip().lower(),
+        worker_token_expires_at=os.getenv("LEXAGENT_WORKER_TOKEN_EXPIRES_AT", "").strip(),
+        read_token_expires_at=os.getenv("LEXAGENT_READ_TOKEN_EXPIRES_AT", "").strip(),
         app_host_allowlist=os.getenv("LEXAGENT_APP_HOST_ALLOWLIST", "").strip(),
         target_repo=os.getenv(
             "LEXAGENT_TARGET_REPO",

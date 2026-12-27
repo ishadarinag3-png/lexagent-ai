@@ -56,6 +56,13 @@ or blank the hash variable and restart/redeploy — the old token then fails
 closed with 401. Never commit, log, or paste a raw token into chat, issues,
 or PRs.
 
+**Optional expiry:** set `LEXAGENT_READ_TOKEN_EXPIRES_AT` and/or
+`LEXAGENT_WORKER_TOKEN_EXPIRES_AT` (ISO 8601, e.g. `2027-01-31T00:00:00Z`).
+Once the expiry passes — or if the value is malformed — verification fails
+closed with 401 even for the correct token. Unset means no expiry (hash
+removal/rotation remains the revocation path). Recommended: 30–90 day
+expiry with calendar rotation for both scoped tokens.
+
 Controls on `/api/service/*`: Bearer authentication against the stored
 hash (constant-time compare), per-token+IP rate limit (120 requests/minute,
 then 429), and an audit event (`service_access`) per authenticated call.

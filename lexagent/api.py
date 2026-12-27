@@ -943,6 +943,14 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         now = now_dt.isoformat()
         if rep.get("cancel_requested"):
             return {"ok": False, "status": "cancelled", "error": "Run was cancelled before claim."}
+        # Replay guard: only queued runs, or running runs with an expired
+        # lease, may be claimed. Terminal/completed runs can never replay.
+        if run["status"] == "running_cloud":
+            lease = str(rep.get("lease_expires_at") or "")
+            if not lease or lease >= now:
+                raise HTTPException(status_code=409, detail="Cloud run already claimed with an active lease.")
+        elif run["status"] != "queued_cloud":
+            raise HTTPException(status_code=409, detail=f"Cloud run in status {run['status']} cannot be claimed.")
         rep["worker_id"] = body.worker_id
         rep["lease_expires_at"] = (now_dt + timedelta(minutes=15)).isoformat()
         rep.setdefault("logs", []).append(f"[{now}] Claimed by worker {body.worker_id}.")
@@ -969,6 +977,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
+        # Replay guard: progress only from an actively claimed run.
+        if run["status"] != "running_cloud":
+            raise HTTPException(status_code=409, detail=f"Cloud run in status {run['status']} cannot accept progress.")
         payload = await request.json()
         rep = dict(run["report"])
         now_dt = datetime.now(timezone.utc)
@@ -1046,6 +1057,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 )
 
         new_status = str(payload.get("status") or run["status"])
+        if new_status not in {"running_cloud", "completed", "completed_with_issues", "cancelled", "failed", "blocked_pii", "blocked_quota", "blocked_budget_unverified"}:
+            raise HTTPException(status_code=400, detail=f"Invalid cloud run status transition to {new_status}.")
         new_summary = redact_secrets(str(payload.get("summary") or run["summary"]))[:400]
         completed_at = now if new_status in {"completed", "completed_with_issues", "cancelled", "failed", "blocked_pii", "blocked_quota"} else run["completed_at"]
         rt["db"].execute(

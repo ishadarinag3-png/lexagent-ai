@@ -11,6 +11,7 @@ import secrets
 import socket
 import subprocess
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import urlparse
@@ -378,10 +379,25 @@ def verify_scoped_token(presented: Optional[str], settings: Settings, scope: str
     if not presented or len(presented.strip()) < 20:
         return False
     expected_hash = ""
+    expires_at = ""
     if scope == "worker":
         expected_hash = (getattr(settings, "worker_token_hash", "") or "").strip().lower()
+        expires_at = (getattr(settings, "worker_token_expires_at", "") or "").strip()
     elif scope == "read":
         expected_hash = (getattr(settings, "read_token_hash", "") or "").strip().lower()
+        expires_at = (getattr(settings, "read_token_expires_at", "") or "").strip()
+    else:
+        return False
+    if expires_at:
+        # Optional expiry: past or malformed expiry fails closed.
+        try:
+            exp = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+        except ValueError:
+            return False
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) >= exp:
+            return False
     if not expected_hash or len(expected_hash) != 64:
         return False
     return hmac.compare_digest(hash_token(presented.strip()), expected_hash)
