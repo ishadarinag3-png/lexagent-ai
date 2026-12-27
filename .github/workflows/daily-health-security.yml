@@ -34,3 +34,16 @@ jobs:
             daily_health_report.json
             backup_verify_report.json
           retention-days: 30
+      - name: Sync health report to persistent LexAgent database (when configured)
+        env:
+          LEXAGENT_APP_URL: ${{ vars.LEXAGENT_APP_URL }}
+          LEXAGENT_OWNER_TOKEN: ${{ secrets.LEXAGENT_OWNER_TOKEN }}
+        run: |
+          if [ -n "${LEXAGENT_APP_URL:-}" ] && [ -n "${LEXAGENT_OWNER_TOKEN:-}" ]; then
+            curl -fsS -X POST "${LEXAGENT_APP_URL%/}/api/schedules/ingest" \
+              -H "Authorization: Bearer ${LEXAGENT_OWNER_TOKEN}" \
+              -H "Content-Type: application/json" \
+              --data-binary @daily_health_report.json
+          else
+            echo "Skipping DB ingest: set LEXAGENT_APP_URL var and LEXAGENT_OWNER_TOKEN secret to enable live mobile sync."
+          fi

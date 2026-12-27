@@ -132,6 +132,8 @@ class Settings:
 
     # Storage & server
     data_dir: Path = ROOT_DIR / "data"
+    state_firestore_project_id: str = ""
+    state_firestore_database_id: str = ""
     host: str = "127.0.0.1"
     port: int = 8090
     allowed_hosts: Tuple[str, ...] = field(default_factory=lambda: APPROVED_COURT_HOSTS)
@@ -222,6 +224,8 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
         telegram_allowed_user_id=os.getenv("TELEGRAM_ALLOWED_USER_ID", "").strip(),
         telegram_webhook_secret=os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip(),
         data_dir=dd,
+        state_firestore_project_id=os.getenv("LEXAGENT_STATE_FIRESTORE_PROJECT_ID", "").strip(),
+        state_firestore_database_id=os.getenv("LEXAGENT_STATE_FIRESTORE_DATABASE_ID", "").strip(),
         host=os.getenv("LEXAGENT_HOST", "127.0.0.1").strip(),
         port=_int_env("LEXAGENT_PORT", 8090),
     )

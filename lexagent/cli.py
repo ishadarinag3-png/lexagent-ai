@@ -15,6 +15,7 @@ from lexagent.chief import ChiefSupervisor
 from lexagent.config import Settings, load_settings
 from lexagent.db import Database
 from lexagent.dev_tools import DevWorkspace
+from lexagent.firestore_sync import FirestoreSync
 from lexagent.integrations import IntegrationManager
 from lexagent.legal_research import LegalResearchEngine
 from lexagent.maintenance import MaintenanceScheduler
@@ -29,6 +30,12 @@ def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
     s = settings or load_settings()
     s.ensure_dirs()
     db = Database(s.db_path)
+    fs_sync = FirestoreSync.from_settings(s)
+    if fs_sync is not None:
+        try:
+            fs_sync.hydrate_db(db)
+        except Exception as exc:
+            db.append_event("database-engineer", "firestore_hydrate_warning", f"Hydration warning: {exc}")
     memory = MemoryStore(db)
     queue = TaskQueue(db)
     router = ModelRouter(s, db)
@@ -41,6 +48,7 @@ def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
     return {
         "settings": s,
         "db": db,
+        "firestore_sync": fs_sync,
         "memory": memory,
         "queue": queue,
         "router": router,

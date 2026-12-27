@@ -558,5 +558,11 @@
   }
 
   applyI18n();
-  refreshSession().then(() => loadOverview()).catch(() => {});
+  refreshSession().then(() => {
+    if (state.role === 'anonymous') {
+      toast('Sign in with your Owner token to unlock LexAgent AI.');
+      return switchView('settings');
+    }
+    return loadOverview();
+  }).catch(() => {});
 })();

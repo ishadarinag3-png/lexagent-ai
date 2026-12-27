@@ -181,19 +181,28 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/chief/ask")
     async def api_chief_ask(body: AskRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return await rt["chief"].execute_instruction(body.instruction, initiated_by=owner, source="pwa")
+        out = await rt["chief"].execute_instruction(body.instruction, initiated_by=owner, source="pwa")
+        if rt.get("firestore_sync") is not None:
+            out["persistence"] = await asyncio.to_thread(rt["firestore_sync"].push_all, rt["db"])
+        return out
 
     @app.post("/api/chief/run-all")
     async def api_run_all(owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return await rt["chief"].execute_instruction(
+        out = await rt["chief"].execute_instruction(
             "Inspect repository architecture, run security audit, check official court sources, verify integrations, and audit ₹0 budget",
             initiated_by=owner,
             source="pwa_run_button",
         )
+        if rt.get("firestore_sync") is not None:
+            out["persistence"] = await asyncio.to_thread(rt["firestore_sync"].push_all, rt["db"])
+        return out
 
     @app.post("/api/control")
     def api_control(body: ControlRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return rt["db"].set_control_mode(body.mode, owner, body.reason)
+        res = rt["db"].set_control_mode(body.mode, owner, body.reason)
+        if rt.get("firestore_sync") is not None:
+            rt["firestore_sync"].push_single_latest(rt["db"], "system_control", "id", 1)
+        return res
 
     @app.get("/api/tasks")
     def api_tasks(status: Optional[str] = None, limit: int = 80, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
@@ -311,12 +320,62 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def api_list_schedules(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
         return {"schedules": rt["scheduler"].list_schedules()}
 
+    def _flush_firestore() -> Dict[str, Any]:
+        fs_sync = rt.get("firestore_sync")
+        if fs_sync is None:
+            return {"enabled": False}
+        try:
+            counts = fs_sync.push_all(rt["db"])
+            return {"enabled": True, "synced_counts": counts}
+        except Exception as exc:
+            return {"enabled": True, "error": redact_secrets(str(exc))[:300]}
+
     @app.post("/api/schedules/{schedule_id}/run")
     async def api_run_schedule(schedule_id: str, owner: str = Depends(require_owner)) -> Dict[str, Any]:
         try:
-            return await rt["scheduler"].run_schedule(schedule_id, triggered_by=owner)
+            out = await rt["scheduler"].run_schedule(schedule_id, triggered_by=owner)
+            out["persistence"] = await asyncio.to_thread(_flush_firestore)
+            return out
         except KeyError:
             raise HTTPException(status_code=404, detail="Schedule not found.")
+
+    @app.post("/api/schedules/ingest")
+    async def api_ingest_schedule(request: Request, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        """Receives unattended GitHub Actions cron reports and persists them to durable Firestore."""
+        payload = await request.json()
+        sched_id = str(payload.get("schedule_id", "github-actions")).strip()[:80]
+        status = str(payload.get("status", "ok")).strip()[:32]
+        summary = redact_secrets(str(payload.get("summary", "")))[:400]
+        now_iso = str(payload.get("ran_at", "")).strip() or __import__("lexagent.db", fromlist=["utc_now_iso"]).utc_now_iso()
+        rt["db"].execute(
+            "UPDATE schedules SET last_run_at = ?, last_status = ?, last_summary = ? WHERE id = ?",
+            (now_iso, status, summary, sched_id),
+        )
+        rt["db"].append_event("website-monitor", "cloud_cron_ingested", f"GitHub Actions {sched_id}: {status} — {summary}", {"source": "github_actions", "by": owner})
+        rt["memory"].write(
+            "shared/cron",
+            f"last_{sched_id}",
+            f"[{status}] {summary} @ {now_iso}",
+            provenance="github-actions",
+            source_ref=sched_id,
+        )
+        sync_res = await asyncio.to_thread(_flush_firestore)
+        return {"ok": True, "schedule_id": sched_id, "persistence": sync_res}
+
+    @app.post("/api/system/sync-firestore")
+    async def api_sync_firestore(_owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        return await asyncio.to_thread(_flush_firestore)
+
+    @app.get("/api/system/persistence-status")
+    def api_persistence_status(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+        fs_sync = rt.get("firestore_sync")
+        return {
+            "sqlite_path": str(s.db_path),
+            "firestore_enabled": fs_sync is not None,
+            "firestore_project_id": s.state_firestore_project_id if fs_sync else "",
+            "firestore_database_id": s.state_firestore_database_id if fs_sync else "",
+            "survives_cloud_run_restart": fs_sync is not None,
+        }
 
     @app.get("/api/integrations")
     def api_list_integrations(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
