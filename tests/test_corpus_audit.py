@@ -95,6 +95,10 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(report["milestones"]["10000"]["remaining"], 9999)
         records = [json.loads(line) for line in manifest.getvalue().splitlines()]
         self.assertEqual(records[0]["schema_version"], "1")
+        self.assertEqual(records[0]["document_class"], "judgment")
+        self.assertEqual(records[0]["page_count"], 1)
+        self.assertTrue(records[0]["extractor_version"].startswith("pypdf"))
+        self.assertEqual(records[0]["extraction_status"], "text_extracted")
         self.assertEqual(records[0]["source_id"], "sci-daily-judgments")
         self.assertNotIn(TEXT, manifest.getvalue())
 
