@@ -16,6 +16,7 @@ import httpx
 from pypdf import PdfReader
 
 from lexagent.config import Settings
+from lexagent.corpus_audit import make_source_receipt, normalize_court, permitted_source
 from lexagent.db import Database, new_id, utc_now_iso
 from lexagent.security import (
     SecurityError,
@@ -312,6 +313,7 @@ class LegalResearchEngine:
         safe_pdf_url = validate_outbound_url(pdf_url, self.settings.allowed_hosts, resolve_dns=True)
         src_url = official_source_url or safe_pdf_url
         validate_outbound_url(src_url, self.settings.allowed_hosts, resolve_dns=False)
+        receipt_eligible = permitted_source(court_code, safe_pdf_url) and permitted_source(court_code, src_url)
 
         with httpx.Client(timeout=self.settings.http_timeout_seconds, verify=True, follow_redirects=False) as client:
             current_url = safe_pdf_url
@@ -322,6 +324,7 @@ class LegalResearchEngine:
                         if not loc:
                             raise SecurityError("Redirect missing Location header.", code="ssrf_blocked")
                         current_url = validate_outbound_url(urljoin(current_url, loc), self.settings.allowed_hosts, resolve_dns=True)
+                        receipt_eligible = receipt_eligible and permitted_source(court_code, current_url)
                         continue
                     if resp.status_code != 200:
                         return {"ok": False, "error": f"HTTP {resp.status_code} fetching PDF", "url": current_url}
@@ -346,13 +349,39 @@ class LegalResearchEngine:
                 "url": safe_pdf_url,
             }
 
-        return self.ingest_pdf_bytes(
+        staged = self.ingest_pdf_bytes(
             pdf_bytes,
             pdf_url=safe_pdf_url,
             official_source_url=src_url,
             court_code=court_code,
             created_by_agent=created_by_agent,
         )
+        # Only this real HTTPS fetch path can add a corpus source receipt.
+        # Uploaded/direct bytes and legacy lifecycle flags prove integrity, not origin.
+        if receipt_eligible and staged.get("ok") and staged.get("judgment"):
+            receipt = make_source_receipt(
+                court=court_code, requested_url=safe_pdf_url, final_url=current_url,
+                data=pdf_bytes, fetched_at=utc_now_iso(),
+            )
+            if receipt:
+                jid = staged["judgment"]["id"]
+                with self.db.transaction() as conn:
+                    existing = conn.execute(
+                        "SELECT content_hash,court_code,pdf_url,is_sample,verification_json "
+                        "FROM judgments WHERE id=?", (jid,),
+                    ).fetchone()
+                    # Never bind a new receipt to an unrelated canonical-key duplicate,
+                    # fictional sample, URL alias, or different court.
+                    if (existing and not existing["is_sample"]
+                            and existing["content_hash"] == receipt["sha256"]
+                            and normalize_court(existing["court_code"]) == receipt["court"]
+                            and existing["pdf_url"] == receipt["requested_url"]):
+                        verification = json.loads(existing["verification_json"] or "{}")
+                        verification["corpus_source_receipt"] = receipt
+                        conn.execute("UPDATE judgments SET verification_json=? WHERE id=?",
+                                     (json.dumps(verification), jid))
+                staged["judgment"] = self.get_judgment(jid)
+        return staged
 
     def ingest_pdf_bytes(
         self,
