@@ -177,18 +177,60 @@ class FirestoreSync:
                 break
         return rows
 
+    def _doc_path(self, table: str, doc_id: str) -> str:
+        return f"projects/{self.project_id}/databases/{self.database_id}/documents/{self.collection_name(table)}/{doc_id}"
+
+    def _commit_writes(self, writes: List[Dict[str, Any]], chunk_size: int = 400) -> int:
+        if not writes:
+            return 0
+        url = f"{self.base_url}:commit"
+        committed = 0
+        for i in range(0, len(writes), chunk_size):
+            batch = writes[i : i + chunk_size]
+            resp = self._client.post(url, headers=self._headers(), json={"writes": batch})
+            resp.raise_for_status()
+            committed += len(batch)
+        return committed
+
     def push_table(self, db: Any, table: str, pk_col: str) -> int:
         rows = db.query_all(f"SELECT * FROM {table}")
-        count = 0
-        for row in rows:
-            self.put_row(table, pk_col, row)
-            count += 1
-        return count
+        if not rows:
+            return 0
+        if not hasattr(self._client, "post"):
+            for row in rows:
+                self.put_row(table, pk_col, row)
+            return len(rows)
+        writes = [
+            {
+                "update": {
+                    "name": self._doc_path(table, _sanitize_doc_id(row[pk_col])),
+                    "fields": {k: _to_fs_value(v) for k, v in row.items()},
+                }
+            }
+            for row in rows
+        ]
+        return self._commit_writes(writes)
 
     def push_all(self, db: Any) -> Dict[str, int]:
         counts: Dict[str, int] = {}
+        if not hasattr(self._client, "post"):
+            for table, pk_col in SYNC_TABLES:
+                counts[table] = self.push_table(db, table, pk_col)
+            return counts
+        all_writes: List[Dict[str, Any]] = []
         for table, pk_col in SYNC_TABLES:
-            counts[table] = self.push_table(db, table, pk_col)
+            rows = db.query_all(f"SELECT * FROM {table}")
+            counts[table] = len(rows)
+            for row in rows:
+                all_writes.append(
+                    {
+                        "update": {
+                            "name": self._doc_path(table, _sanitize_doc_id(row[pk_col])),
+                            "fields": {k: _to_fs_value(v) for k, v in row.items()},
+                        }
+                    }
+                )
+        self._commit_writes(all_writes)
         return counts
 
     def push_single_latest(self, db: Any, table: str, pk_col: str, pk_val: Any) -> bool:
