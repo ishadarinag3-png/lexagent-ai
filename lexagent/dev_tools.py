@@ -329,7 +329,7 @@ class DevWorkspace:
             rel = rel.strip()
             if rel and _is_secret_filename(Path(rel).name):
                 findings.append({"rule": "secret_filename", "path": rel})
-        diff = run_safe_command(["git", "diff", "--cached", "--unified=0"], wt_dir, timeout_seconds=30)
+        diff = run_safe_command(["git", "diff", "--cached", "--unified=0"], wt_dir, timeout_seconds=30, redact_output=False, max_output_chars=2_000_000)
         current = ""
         for line in diff.stdout.splitlines():
             if line.startswith("+++ b/"):
@@ -372,7 +372,7 @@ class DevWorkspace:
             return {"ok": False, "step": "git_add", "error": r_add.stderr}
         scan = self.scan_staged_diff(wt_dir)
         if not scan["ok"]:
-            run_safe_command(["git", "reset", "--quiet"], wt_dir, timeout_seconds=20)
+            run_safe_command(["git", "restore", "--staged", "."], wt_dir, timeout_seconds=20)
             return {"ok": False, "step": "secret_scan", "error": "Secret scanning blocked commit.", "findings": scan["findings"]}
         r_com = run_safe_command(["git", "commit", "-m", commit_message], wt_dir, timeout_seconds=20)
         if r_com.returncode != 0:

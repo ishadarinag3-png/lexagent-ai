@@ -301,6 +301,7 @@ def run_safe_command(
     timeout_seconds: float = 120.0,
     extra_env: Optional[dict[str, str]] = None,
     max_output_chars: int = 32_000,
+    redact_output: bool = True,
 ) -> CommandResult:
     """Execute an allowlisted command without shell=True and with scrubbed environment."""
     cmd = validate_command(args)
@@ -345,7 +346,9 @@ def run_safe_command(
         shell=False,
         check=False,
     )
-    stdout = redact_secrets(proc.stdout)[:max_output_chars]
+    # redact_output=False is only for internal secret scanning, whose findings
+    # must never include the matched content (rule + path only).
+    stdout = (redact_secrets(proc.stdout) if redact_output else proc.stdout)[:max_output_chars]
     stderr = redact_secrets(proc.stderr)[:max_output_chars]
     return CommandResult(returncode=proc.returncode, stdout=stdout, stderr=stderr, command=cmd)
 
