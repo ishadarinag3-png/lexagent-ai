@@ -178,12 +178,12 @@
   async function loadOverview() {
     const data = await api('/api/overview');
     const sum = data.summary;
-    const mode = sum.control_mode.mode;
+    const mode = sum.control_mode?.mode || 'preview';
     $('#kpi-grid').innerHTML = `
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiMode'))}</div><div class="kpi-val">${esc(mode)}</div><div class="kpi-sub">${sum.audit_chain.ok ? 'Audit chain intact' : 'Audit chain alert'}</div></div>
+      <div class="kpi"><div class="kpi-label">${esc(t('kpiMode'))}</div><div class="kpi-val">${esc(mode)}</div><div class="kpi-sub">${sum.audit_chain ? (sum.audit_chain.ok ? 'Audit chain intact' : 'Audit chain alert') : 'Owner only'}</div></div>
       <div class="kpi"><div class="kpi-label">${esc(t('kpiAgents'))}</div><div class="kpi-val">21</div><div class="kpi-sub">1 Chief · 20 Specialists</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiApprovals'))}</div><div class="kpi-val">${sum.pending_approvals}</div><div class="kpi-sub">Owner gated</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiSpend'))}</div><div class="kpi-val">₹${Number(sum.usage.estimated_cost_inr).toFixed(2)}</div><div class="kpi-sub">${sum.usage.total_tokens} / ${sum.usage.daily_token_cap} tok</div></div>
+      <div class="kpi"><div class="kpi-label">${esc(t('kpiApprovals'))}</div><div class="kpi-val">${sum.pending_approvals ?? '—'}</div><div class="kpi-sub">Owner gated</div></div>
+      <div class="kpi"><div class="kpi-label">${esc(t('kpiSpend'))}</div><div class="kpi-val">${sum.usage ? '₹' + Number(sum.usage.estimated_cost_inr).toFixed(2) : '—'}</div><div class="kpi-sub">${sum.usage?.total_tokens ?? '—'} / ${sum.usage?.daily_token_cap ?? '—'} tok</div></div>
     `;
     $('#repo-target-meta').textContent = `Target repo: ${data.target_repo}`;
     const banner = $('#mode-banner');
@@ -200,7 +200,7 @@
     }
     const runs = data.recent_runs || [];
     $('#recent-runs').innerHTML = runs.length
-      ? runs.map((r) => `<div class="item"><div class="item-head"><span class="item-title" style="overflow-wrap:anywhere;">${esc(r.goal.length > 90 ? r.goal.slice(0, 88).trimEnd() + '…' : r.goal)}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.summary || '')} · ${esc(r.created_at.slice(0, 19))}Z</div>${state.role === 'owner' && mode === 'running' && ['running','paused','incomplete','persistence_blocked'].includes(r.status) ? `<button type="button" class="btn" data-resume-run="${esc(r.id)}">${esc(t('resumeMission'))}</button>` : ''}</div>`).join('')
+      ? runs.map((r) => `<div class="item"><div class="item-head"><span class="item-title" style="overflow-wrap:anywhere;">${esc(r.goal.length > 90 ? r.goal.slice(0, 88).trimEnd() + '…' : r.goal)}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.summary || '')} · ${esc(r.created_at.slice(0, 19))}Z</div>${state.role === 'owner' && mode === 'running' && r.source !== 'github_actions_cloud' && ['running','paused','incomplete','persistence_blocked'].includes(r.status) ? `<button type="button" class="btn" data-resume-run="${esc(r.id)}">${esc(t('resumeMission'))}</button>` : ''}</div>`).join('')
       : '<p class="meta">No runs yet. Unlock Owner mode and tap Run Agents.</p>';
     $$('[data-resume-run]', $('#recent-runs')).forEach((btn) => btn.addEventListener('click', async () => {
       btn.disabled = true;

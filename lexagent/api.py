@@ -449,7 +449,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/overview")
     def api_overview(role: str = Depends(require_read_access)) -> Dict[str, Any]:
         rep = rt["chief"].run_dev_summary_report()
-        runs = rt["db"].query_all("SELECT id, goal, status, summary, selected_agents_json, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT 8")
+        runs = rt["db"].query_all("SELECT id, goal, source, status, summary, selected_agents_json, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT 8")
         if role == "preview":
             runs = [{k: (redact_secrets(str(v))[:160] if k in {"goal", "summary"} else v) for k, v in r.items()} for r in runs]
             rep = {"status": "preview_sanitized"}
@@ -748,7 +748,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"integrations": integrations}
 
     def _load_cloud_run(run_id: str) -> Optional[Dict[str, Any]]:
-        row = rt["db"].query_one("SELECT * FROM runs WHERE id = ?", (run_id,))
+        row = rt["db"].query_one("SELECT * FROM runs WHERE id = ? AND source = 'github_actions_cloud'", (run_id,))
         if not row:
             return None
         try:
@@ -783,11 +783,16 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.get("/api/cloud/budget")
-    def api_cloud_budget(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_cloud_budget(_role: str = Depends(require_worker)) -> Dict[str, Any]:
         return _cloud_budget_snapshot()
+
+    def require_running() -> None:
+        if rt["db"].get_control_mode()["mode"] != "running":
+            raise HTTPException(status_code=409, detail="Cloud execution is stopped.")
 
     @app.post("/api/chief/cloud/dispatch")
     async def api_chief_cloud_dispatch(body: CloudDispatchRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        require_running()
         mode = body.mode
         raw_goal = body.instruction.strip()
         if mode == "discover_models":
@@ -942,6 +947,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/cloud/runs/{run_id}/claim")
     async def api_cloud_run_claim(run_id: str, body: CloudClaimRequest, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
+        require_running()
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1099,6 +1105,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/cloud/runs/{run_id}/resume")
     async def api_cloud_run_resume(run_id: str, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        require_running()
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")

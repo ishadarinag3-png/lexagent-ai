@@ -22,6 +22,7 @@ from lexagent.legal_research import LegalResearchEngine
 from lexagent.maintenance import MaintenanceScheduler
 from lexagent.memory import MemoryStore
 from lexagent.model_router import ModelRouter
+from lexagent.openhands_adapter import V5
 from lexagent.queue import TaskQueue
 from lexagent.security import generate_owner_token, hash_token
 from lexagent.telegram_bot import TelegramBotController
@@ -29,6 +30,8 @@ from lexagent.telegram_bot import TelegramBotController
 
 def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
     s = settings or load_settings()
+    if s.target_repo != V5:
+        raise RuntimeError("Only the approved Academy V5 repository is allowed.")
     s.ensure_dirs()
     db = Database(s.db_path)
     fs_sync = FirestoreSync.from_settings(s)

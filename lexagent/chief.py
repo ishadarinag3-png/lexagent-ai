@@ -189,7 +189,7 @@ class ChiefSupervisor:
 
     async def resume_run(self, run_id: str) -> Dict[str, Any]:
         """Resume an existing mission from its queued tasks, not a fresh plan."""
-        row = self.db.query_one("SELECT * FROM runs WHERE id = ?", (run_id,))
+        row = self.db.query_one("SELECT * FROM runs WHERE id = ? AND source != 'github_actions_cloud'", (run_id,))
         if not row:
             raise KeyError(f"Unknown run '{run_id}'")
         if row["status"].startswith("completed"):

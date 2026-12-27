@@ -183,7 +183,8 @@ async def test_owner_only_and_strict_input(ctx):
 
 @pytest.mark.parametrize("guard", ["tamper", "rejected", "emergency_stop", "paid"])
 async def test_dispatch_guard(ctx, guard):
-    approve(ctx)
+    if guard != "rejected":
+        approve(ctx)
     if guard == "tamper":
         ctx.db.execute("UPDATE approvals SET payload_json='{}'")
     elif guard == "rejected":

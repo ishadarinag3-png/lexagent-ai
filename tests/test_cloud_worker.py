@@ -167,6 +167,11 @@ async def test_cloud_worker_runs_all_21_agents_with_mock_transport(tmp_settings,
     async def fake_http(self, spec, sys_p, usr_p, max_t):
         return {"text": f"[{spec.model}] grounded response", "tokens_in": 20, "tokens_out": 10}
 
+    # External sources and dynamic tool output are not deterministic model fixtures.
+    async def fixture_context(rt, agent_id, goal):
+        return {"tool_calls": [], "evidence": {"fixture": agent_id}}
+
+    monkeypatch.setattr(cloud_worker, "_gather_specialist_context", fixture_context)
     monkeypatch.setattr(mr.ModelRouter, "_default_http_call", fake_http)
     monkeypatch.setattr(mr.ModelRouter, "discover_gemini_models", lambda self: {"ok": True, "free_eligible": ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"], "total_models_returned": 3, "models": []})
     out = await cloud_worker.execute_cloud_run(mode="test_all_21", settings=s, bridge=None, pace_seconds=0.0)
