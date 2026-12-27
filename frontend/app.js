@@ -5,10 +5,12 @@
     view: 'overview',
     lang: localStorage.getItem('lex_lang') || 'en',
     token: sessionStorage.getItem('lex_owner_token') || '',
-    role: 'preview',
+    ghDispatchToken: sessionStorage.getItem('lex_gh_dispatch_token') || '',
+    role: 'checking',
     dept: 'All',
     repoPath: '',
   };
+  let cloudPollTimer = null;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -78,19 +80,26 @@
 
   function updateRoleUi() {
     const pill = $('#auth-pill');
+    const banner = $('#mode-banner');
     if (state.role === 'owner') {
       pill.textContent = t('ownerBadge');
       pill.classList.add('owner');
-    } else {
+      banner.hidden = true;
+    } else if (state.role === 'preview') {
       pill.textContent = t('previewBadge');
       pill.classList.remove('owner');
-    }
-    const banner = $('#mode-banner');
-    if (state.role !== 'owner') {
       banner.textContent = t('previewBanner');
       banner.hidden = false;
     } else {
+      pill.textContent = state.role === 'checking' ? '…' : 'Sign In';
+      pill.classList.remove('owner');
       banner.hidden = true;
+    }
+    const ghStatus = $('#gh-pat-status');
+    if (ghStatus) {
+      ghStatus.textContent = state.ghDispatchToken
+        ? 'Instant dispatch active in this browser session (never sent to Cloud Run).'
+        : 'Not set — queued cloud instructions run automatically on the 2-hour fallback poller (or trigger manually in GitHub Actions).';
     }
   }
 
@@ -105,9 +114,9 @@
   function statusBadge(status) {
     const s = String(status || '').toLowerCase();
     let cls = '';
-    if (['ok', 'connected', 'completed', 'verified', 'approved', 'ready', 'running', 'published', 'verified_read_only'].includes(s)) cls = 'ok';
-    else if (['pending', 'pending_verification', 'paused', 'degraded', 'not_configured', 'installed_needs_key', 'warning', 'awaiting_approval'].includes(s)) cls = 'warn';
-    else if (['failed', 'error', 'rejected', 'emergency_stop', 'blocked', 'blocked_by_zero_budget'].includes(s)) cls = 'err';
+    if (['ok', 'connected', 'completed', 'verified', 'approved', 'ready', 'running', 'published', 'verified_read_only', 'live_llm'].includes(s)) cls = 'ok';
+    else if (['pending', 'pending_verification', 'paused', 'degraded', 'not_configured', 'installed_needs_key', 'warning', 'awaiting_approval', 'queued_cloud', 'running_cloud', 'deterministic_only', 'cancelled', 'completed_with_issues'].includes(s)) cls = 'warn';
+    else if (['failed', 'error', 'rejected', 'emergency_stop', 'blocked', 'blocked_by_zero_budget', 'blocked_pii', 'blocked_quota', 'blocked_actions_quota'].includes(s)) cls = 'err';
     return `<span class="badge ${cls}">${esc(status)}</span>`;
   }
 
@@ -338,10 +347,111 @@
     `).join('');
   }
 
+  async function triggerGithubDispatch(target) {
+    if (!state.ghDispatchToken || !target) return { dispatched: false, reason: 'no_pat' };
+    try {
+      const url = `https://api.github.com/repos/${target.repo}/actions/workflows/${target.workflow}/dispatches`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${state.ghDispatchToken}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ref: target.ref || 'main', inputs: target.inputs || {} }),
+      });
+      if (res.status === 204 || res.ok) return { dispatched: true };
+      return { dispatched: false, reason: `GitHub HTTP ${res.status}` };
+    } catch (e) {
+      return { dispatched: false, reason: e.message };
+    }
+  }
+
+  function renderAgentOutput(o) {
+    const tools = (o.tool_calls || []).map((tc) => `${tc.tool}(${tc.ok ? 'ok' : 'err'})`).join(', ');
+    return `<details style="margin:0.35rem 0;border-top:1px solid var(--border);padding-top:0.3rem;">
+      <summary style="cursor:pointer;font-size:0.84rem;display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
+        <strong>${esc(o.agent_id)}</strong> ${statusBadge(o.inference_type)}
+        <span class="meta">${esc(o.model)} · ${o.tokens_in || 0}+${o.tokens_out || 0} tok · ${o.latency_ms || 0}ms</span>
+      </summary>
+      <div class="meta" style="margin-top:0.25rem;">Tools: ${esc(tools || 'none')}</div>
+      <div style="font-size:0.84rem;white-space:pre-wrap;margin:0.25rem 0;">${esc(o.response || o.error || '')}</div>
+      ${(o.attempts || []).length > 1 ? `<div class="meta">Fallback attempts: ${esc(JSON.stringify(o.attempts))}</div>` : ''}
+    </details>`;
+  }
+
+  async function loadCloudRuns() {
+    if (cloudPollTimer) { clearTimeout(cloudPollTimer); cloudPollTimer = null; }
+    const data = await api('/api/cloud/runs?limit=12');
+    const b = data.budget || {};
+    const g = b.gemini || {};
+    const a = b.actions || {};
+    const inlineEl = $('#cloud-budget-inline');
+    if (inlineEl) {
+      inlineEl.textContent = `Free-Tier Guard — Gemini: ${g.calls || 0}/${g.daily_request_cap || 250} reqs · ${g.total_tokens || 0}/${g.daily_token_cap || 200000} tok · GitHub Actions: ${a.estimated_billed_minutes || 0}/${a.safe_monthly_minute_cap || 1500} min (of 2,000 free)`;
+    }
+    const listEl = $('#cloud-runs-list');
+    if (!listEl) return;
+    const runs = data.runs || [];
+    listEl.innerHTML = runs.length ? runs.map((r) => {
+      const rep = r.report || {};
+      const outs = rep.agent_outputs || [];
+      const active = r.status === 'queued_cloud' || r.status === 'running_cloud';
+      const resumable = ['paused', 'cancelled', 'failed', 'completed_with_issues', 'blocked_quota'].includes(r.status);
+      const disc = rep.discovery;
+      return `<div class="item">
+        <div class="item-head"><span class="item-title">${esc(r.id)} · ${esc(rep.run_mode || 'queued')}</span>${statusBadge(r.status)}</div>
+        <div class="meta" style="white-space:normal;">${esc(r.goal)}</div>
+        <div class="meta">${esc(r.summary || '')} · Tokens: ${rep.tokens_in || 0}+${rep.tokens_out || 0} · Models: ${esc((rep.models_used || []).join(', ') || 'none')} · Est: ${rep.billed_minutes_estimate || 1}m</div>
+        ${disc && disc.ok ? `<div class="meta">Discovered free models: <code>${esc((disc.free_eligible || []).join(', ') || 'none')}</code> (${disc.total_models_returned || 0} total)</div>` : ''}
+        <div class="btn-row" style="margin:0.4rem 0;">
+          ${active ? `<button class="btn sm danger cloud-cancel" data-id="${esc(r.id)}" type="button">Cancel</button>` : ''}
+          ${resumable ? `<button class="btn sm navy cloud-resume" data-id="${esc(r.id)}" type="button">Resume Checkpoint</button>` : ''}
+          ${active && state.ghDispatchToken ? `<button class="btn sm cloud-dispatch-now" data-id="${esc(r.id)}" data-mode="${esc(rep.run_mode || 'queued')}" type="button">Dispatch Now</button>` : ''}
+        </div>
+        ${outs.map(renderAgentOutput).join('')}
+        ${(rep.logs || []).length ? `<details style="margin-top:0.3rem;"><summary class="meta" style="cursor:pointer;">Execution Logs (${rep.logs.length})</summary><pre class="codebox" style="margin-top:0.3rem;">${esc(rep.logs.join('\n'))}</pre></details>` : ''}
+      </div>`;
+    }).join('') : '<p class="meta">No cloud AI runs queued yet. Submit an instruction above or tap Test All 21 Agents (AI).</p>';
+
+    $$('.cloud-cancel', listEl).forEach((bEl) => bEl.addEventListener('click', async () => {
+      try { await api(`/api/cloud/runs/${bEl.dataset.id}/cancel`, { method: 'POST' }); toast('Cancel requested.'); loadCloudRuns(); } catch (e) { toast(e.message); }
+    }));
+    $$('.cloud-resume', listEl).forEach((bEl) => bEl.addEventListener('click', async () => {
+      try {
+        const res = await api(`/api/cloud/runs/${bEl.dataset.id}/resume`, { method: 'POST' });
+        const disp = await triggerGithubDispatch(res.dispatch_target);
+        toast(disp.dispatched ? 'Resumed & dispatched to GitHub Actions!' : 'Re-queued from checkpoint (poller picks up automatically).');
+        loadCloudRuns();
+      } catch (e) { toast(e.message); }
+    }));
+    $$('.cloud-dispatch-now', listEl).forEach((bEl) => bEl.addEventListener('click', async () => {
+      const disp = await triggerGithubDispatch({
+        repo: b.github_repo || 'ishadarinag3-png/lexagent-ai',
+        workflow: b.workflow_file || 'chief-cloud-agent.yml',
+        ref: 'main',
+        inputs: { run_id: bEl.dataset.id, mode: bEl.dataset.mode },
+      });
+      toast(disp.dispatched ? 'Dispatched to GitHub Actions!' : `Dispatch skipped: ${disp.reason}`);
+    }));
+
+    if (state.view === 'chat' && runs.some((r) => r.status === 'queued_cloud' || r.status === 'running_cloud')) {
+      cloudPollTimer = setTimeout(() => { if (state.view === 'chat') loadCloudRuns().catch(() => {}); }, 6000);
+    }
+  }
+
   async function loadModels() {
     const data = await api('/api/models');
     const u = data.usage;
-    $('#budget-summary').innerHTML = `<div class="item"><div class="item-head"><span class="item-title">₹0 Strict Budget Guard</span>${statusBadge(u.free_tier_only ? 'ok' : 'warn')}</div><div class="meta">Today: ${u.calls} calls · ${u.total_tokens} / ${u.daily_token_cap} tokens · Spend: ₹${u.estimated_cost_inr}</div></div>`;
+    const cb = data.cloud_budget || {};
+    const act = cb.actions || {};
+    const disc = data.discovered_models;
+    $('#budget-summary').innerHTML = `
+      <div class="item"><div class="item-head"><span class="item-title">₹0 Strict Budget Guard</span>${statusBadge(u.free_tier_only ? 'ok' : 'warn')}</div>
+        <div class="meta">Gemini Today: ${u.calls}/${u.daily_request_cap || 250} reqs · ${u.total_tokens}/${u.daily_token_cap} tok · Spend: ₹${u.estimated_cost_inr}</div>
+        <div class="meta">GitHub Actions Month: ${act.estimated_billed_minutes || 0}/${act.safe_monthly_minute_cap || 1500} safe mins (of 2,000 free private-repo mins)</div>
+        ${disc ? `<div class="meta">Last discovered free models: <code>${esc((disc.free_eligible || []).join(', '))}</code> (${esc((disc.checked_at || '').slice(0, 19))}Z)</div>` : ''}
+      </div>`;
     $('#models-list').innerHTML = data.providers.map((p) => `
       <div class="item">
         <div class="item-head"><span class="item-title">${esc(p.name)}</span>${statusBadge(p.status)}</div>
@@ -363,6 +473,7 @@
 
   async function switchView(viewName) {
     state.view = viewName;
+    if (viewName !== 'chat' && cloudPollTimer) { clearTimeout(cloudPollTimer); cloudPollTimer = null; }
     $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${viewName}`));
     $$('.nav-btn').forEach((b) => {
       if (b.dataset.view === viewName) b.setAttribute('aria-current', 'page');
@@ -374,6 +485,7 @@
     });
     try {
       if (viewName === 'overview') await loadOverview();
+      else if (viewName === 'chat') await loadCloudRuns();
       else if (viewName === 'agents') await loadAgents();
       else if (viewName === 'timeline') await loadTimeline();
       else if (viewName === 'approvals') await loadApprovals();
@@ -472,22 +584,54 @@
     }
   });
 
+  async function queueCloudMode(mode, instructionText = '') {
+    const log = $('#chat-log');
+    try {
+      const out = await api('/api/chief/cloud/dispatch', {
+        method: 'POST',
+        body: JSON.stringify({ instruction: instructionText, mode }),
+      });
+      const disp = await triggerGithubDispatch(out.dispatch_target);
+      const dispNote = disp.dispatched
+        ? 'GitHub Actions workflow dispatched immediately — streaming live progress below…'
+        : (state.ghDispatchToken
+            ? `Queued in Firestore (${esc(disp.reason)}). Poller or manual Dispatch Now will execute it.`
+            : 'Queued in Firestore — add optional fine-grained GitHub PAT in Settings for instant launch, or wait for the 2-hour fallback poller.');
+      log.insertAdjacentHTML(
+        'beforeend',
+        `<div class="chat-bubble agent"><strong>Cloud Run ${esc(out.run_id)} (${esc(out.status)})</strong>\nAgents: ${esc((out.selected_agents || []).join(', '))}\n${dispNote}</div>`
+      );
+      await loadCloudRuns();
+    } catch (err) {
+      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent">⚠ ${esc(err.message)}</div>`);
+      toast(err.message);
+    }
+  }
+
   $('#chat-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const input = $('#chat-input');
     const text = input.value.trim();
     if (!text) return;
+    const engine = ($('#chat-mode-select') && $('#chat-mode-select').value) || 'cloud';
     const log = $('#chat-log');
     log.insertAdjacentHTML('beforeend', `<div class="chat-bubble user">${esc(text)}</div>`);
     input.value = '';
+    if (engine === 'cloud') {
+      await queueCloudMode('queued', text);
+      return;
+    }
     try {
       const out = await api('/api/chief/ask', { method: 'POST', body: JSON.stringify({ instruction: text }) });
       const taskSummary = (out.tasks || []).map((tk) => `• [${tk.status}] ${tk.agent}: ${tk.title}`).join('\n');
-      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent"><strong>Run ${esc(out.run_id)} (${esc(out.status)})</strong>\n${esc(taskSummary)}${out.llm_note ? '\n\n' + esc(out.llm_note) : ''}</div>`);
+      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent"><strong>Local Audit ${esc(out.run_id)} (${esc(out.status)})</strong>\n<em>[Deterministic Tools]</em>\n${esc(taskSummary)}${out.llm_note ? '\n\n' + esc(out.llm_note) : ''}</div>`);
     } catch (err) {
       log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent">⚠ ${esc(err.message)}</div>`);
     }
   });
+  $('#btn-cloud-discover').addEventListener('click', () => queueCloudMode('discover_models', 'Discover available Gemini models and verify free-tier eligibility.'));
+  $('#btn-cloud-test-21').addEventListener('click', () => queueCloudMode('test_all_21', 'Verify tool grounding and live Gemini free-tier reasoning across all 21 LexAgent AI agents.'));
+  $('#btn-refresh-cloud').addEventListener('click', () => loadCloudRuns().catch((e) => toast(e.message)));
   $$('.quick-ask').forEach((b) => b.addEventListener('click', () => { $('#chat-input').value = b.dataset.q; }));
 
   $('#btn-repo-up').addEventListener('click', () => {
@@ -542,15 +686,31 @@
     state.token = val;
     sessionStorage.setItem('lex_owner_token', val);
     await refreshSession();
-    toast(state.role === 'owner' ? 'Owner mode unlocked.' : 'Token invalid — remaining in Preview mode.');
-    switchView('overview');
+    toast(state.role === 'owner' ? 'Owner mode unlocked.' : 'Token invalid — access remains locked.');
+    if (state.role === 'owner') switchView('overview');
   });
   $('#btn-clear-token').addEventListener('click', async () => {
     state.token = '';
     sessionStorage.removeItem('lex_owner_token');
     $('#token-input').value = '';
     await refreshSession();
-    toast('Locked to Preview mode.');
+    toast('Locked.');
+  });
+  $('#btn-save-gh-pat').addEventListener('click', () => {
+    const val = $('#gh-dispatch-input').value.trim();
+    if (!val) return toast('Paste a fine-grained GitHub PAT first.');
+    state.ghDispatchToken = val;
+    sessionStorage.setItem('lex_gh_dispatch_token', val);
+    $('#gh-dispatch-input').value = '';
+    updateRoleUi();
+    toast('GitHub instant dispatch PAT saved to this browser session only.');
+  });
+  $('#btn-clear-gh-pat').addEventListener('click', () => {
+    state.ghDispatchToken = '';
+    sessionStorage.removeItem('lex_gh_dispatch_token');
+    $('#gh-dispatch-input').value = '';
+    updateRoleUi();
+    toast('GitHub dispatch PAT cleared.');
   });
 
   if ('serviceWorker' in navigator) {

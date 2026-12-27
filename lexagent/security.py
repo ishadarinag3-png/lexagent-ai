@@ -337,3 +337,40 @@ def check_privilege_escalation(requested_tools: Iterable[str], allowed_tools: It
     allowed = set(allowed_tools)
     disallowed = [t for t in requested_tools if t not in allowed]
     return len(disallowed) == 0, disallowed
+
+
+_CONFIDENTIAL_MARKER_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
+    ("confidential_marker", re.compile(r"(?:\[confidential\]|client[\s_-]*confidential|attorney[\s_-]*client|privileged[\s_-]+communication|strictly\s+confidential|do\s+not\s+share\s+with\s+ai|vakalatnama)", re.IGNORECASE)),
+    ("private_client_field", re.compile(r"(?:\bclient\s*name\s*:|\bclient\s*address\s*:|\baccused\s*address\s*:|\bcomplainant\s*phone\s*:|\bpassport\s*(?:no|number)?\s*[:#]|\bbank\s*account\s*(?:no|number)?\s*[:#])", re.IGNORECASE)),
+    ("aadhaar_number", re.compile(r"(?<!\d)[2-9]\d{3}[\s-]\d{4}[\s-]\d{4}(?!\d)")),
+    ("pan_card", re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")),
+    ("indian_ifsc", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")),
+    ("indian_mobile", re.compile(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)")),
+    ("email_address", re.compile(r"\b[A-Za-z0-9._%+-]+@(?!example\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
+    ("embedded_secret", re.compile(r"(?:AIza[0-9A-Za-z_-]{30,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|sk-[0-9A-Za-z]{20,}|lex_[0-9A-Za-z_-]{20,}|BEGIN\s+(?:RSA|EC|OPENSSH)\s+PRIVATE\s+KEY)")),
+)
+
+
+def detect_confidential_data(text: str) -> dict:
+    """Detect confidential client markers, Indian PII, and secrets before transmitting text to free-tier AI APIs."""
+    if not text:
+        return {"blocked": False, "reasons": [], "sanitized_preview": ""}
+    reasons: List[str] = []
+    sanitized = text
+    for label, pat in _CONFIDENTIAL_MARKER_PATTERNS:
+        if pat.search(text):
+            reasons.append(label)
+            sanitized = pat.sub(f"[REDACTED:{label.upper()}]", sanitized)
+    return {
+        "blocked": len(reasons) > 0,
+        "reasons": reasons,
+        "sanitized_preview": redact_secrets(sanitized)[:400],
+    }
+
+
+def wrap_untrusted_data(text: str, label: str = "external_data") -> str:
+    """Fence untrusted tool output safely so embedded instructions cannot impersonate system prompts."""
+    safe_label = re.sub(r"[^a-zA-Z0-9_-]", "_", label)[:40] or "external_data"
+    cleaned = redact_secrets(str(text or "")).replace(f"</{safe_label}>", f"[escaped_close_{safe_label}]")
+    return f"<{safe_label}>\n{cleaned}\n</{safe_label}>"
+

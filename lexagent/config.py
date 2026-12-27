@@ -108,6 +108,10 @@ class Settings:
     free_tier_only: bool = True
     monthly_budget_inr: float = 0.0
     daily_token_cap: int = 200_000
+    daily_request_cap: int = 250
+    monthly_actions_minute_cap: int = 1_500  # 500-min safety buffer below GitHub's 2,000 free private-repo mins
+    lexagent_github_repo: str = "ishadarinag3-png/lexagent-ai"
+    cloud_workflow_file: str = "chief-cloud-agent.yml"
     max_pdf_bytes: int = 25 * 1024 * 1024  # 25 MB
     max_http_bytes: int = 8 * 1024 * 1024  # 8 MB HTML/JSON
     http_timeout_seconds: float = 20.0
@@ -209,6 +213,10 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
         ).strip(),
         free_tier_only=_bool_env("LEXAGENT_FREE_TIER_ONLY", True),
         daily_token_cap=_int_env("LEXAGENT_DAILY_TOKEN_CAP", 200_000),
+        daily_request_cap=_int_env("LEXAGENT_DAILY_REQUEST_CAP", 250),
+        monthly_actions_minute_cap=_int_env("LEXAGENT_MONTHLY_ACTIONS_MIN_CAP", 1_500),
+        lexagent_github_repo=os.getenv("LEXAGENT_GITHUB_REPO", "ishadarinag3-png/lexagent-ai").strip(),
+        cloud_workflow_file=os.getenv("LEXAGENT_CLOUD_WORKFLOW_FILE", "chief-cloud-agent.yml").strip(),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         deepseek_api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(),
         deepseek_base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").strip(),

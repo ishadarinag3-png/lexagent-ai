@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexagent-pwa-v4';
+const CACHE_NAME = 'lexagent-pwa-v5';
 const SHELL_ASSETS = [
   '/',
   '/static/styles.css',

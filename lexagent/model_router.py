@@ -11,7 +11,14 @@ import httpx
 
 from lexagent.config import Settings
 from lexagent.db import Database, utc_now_iso
-from lexagent.security import redact_secrets
+from lexagent.security import detect_confidential_data, redact_secrets
+
+# Verified Dec 2026 official Gemini API Free Tier models (paid models like gemini-4-neon are excluded).
+VERIFIED_FREE_GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+)
 
 
 @dataclass(frozen=True)
@@ -34,12 +41,17 @@ class ModelResult:
     tokens_in: int = 0
     tokens_out: int = 0
     estimated_cost_inr: float = 0.0
+    latency_ms: float = 0.0
+    inference_type: str = "live_llm"  # "live_llm" | "blocked_pii" | "blocked_quota" | "unconfigured" | "error"
+    blocked_reason: str = ""
     error: str = ""
     attempts: List[Dict[str, Any]] = field(default_factory=list)
 
 
 class QuotaExhaustedError(Exception):
-    pass
+    def __init__(self, message: str, retry_after_seconds: float = 60.0):
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 
 TransportFn = Callable[[ProviderSpec, str, str, int], Awaitable[Dict[str, Any]]]
@@ -165,13 +177,21 @@ class ModelRouter:
         row = self.db.query_one(
             "SELECT COALESCE(SUM(tokens_in),0) AS tin, COALESCE(SUM(tokens_out),0) AS tout, "
             "COALESCE(SUM(estimated_cost_inr),0.0) AS cost, COUNT(*) AS calls "
-            "FROM usage_ledger WHERE created_at LIKE ?",
+            "FROM usage_ledger WHERE created_at LIKE ? AND status IN ('ok','rate_limited','error')",
             (f"{today}%",),
         ) or {"tin": 0, "tout": 0, "cost": 0.0, "calls": 0}
+        by_model_rows = self.db.query_all(
+            "SELECT model, COUNT(*) AS calls, COALESCE(SUM(tokens_in),0) AS tin, COALESCE(SUM(tokens_out),0) AS tout "
+            "FROM usage_ledger WHERE created_at LIKE ? AND status = 'ok' GROUP BY model ORDER BY calls DESC",
+            (f"{today}%",),
+        )
         total_tokens = int(row["tin"]) + int(row["tout"])
+        calls = int(row["calls"])
         return {
             "date_utc": today,
-            "calls": int(row["calls"]),
+            "calls": calls,
+            "daily_request_cap": self.settings.daily_request_cap,
+            "requests_remaining": max(0, self.settings.daily_request_cap - calls),
             "tokens_in": int(row["tin"]),
             "tokens_out": int(row["tout"]),
             "total_tokens": total_tokens,
@@ -180,6 +200,91 @@ class ModelRouter:
             "estimated_cost_inr": round(float(row["cost"]), 4),
             "budget_inr": self.settings.monthly_budget_inr,
             "free_tier_only": self.settings.free_tier_only,
+            "by_model": by_model_rows,
+        }
+
+    def monthly_cloud_budget(self) -> Dict[str, Any]:
+        month = utc_now_iso()[:7]
+        rows = self.db.query_all(
+            "SELECT id, status, report_json, created_at FROM runs WHERE source IN ('github_actions_cloud', 'github_actions_cron') AND created_at LIKE ?",
+            (f"{month}%",),
+        )
+        mins = 0
+        for r in rows:
+            try:
+                import json as _json
+                rep = _json.loads(r.get("report_json") or "{}")
+                mins += max(1, int(rep.get("billed_minutes_estimate", 1)))
+            except Exception:
+                mins += 1
+        # Add baseline allowance for scheduled daily/weekly cron runs in this month (conservatively 1 min each).
+        cron_events = self.db.query_one(
+            "SELECT COUNT(*) AS n FROM execution_events WHERE event_type = 'cloud_cron_ingested' AND created_at LIKE ?",
+            (f"{month}%",),
+        ) or {"n": 0}
+        est_minutes = mins + int(cron_events["n"])
+        cap = self.settings.monthly_actions_minute_cap
+        return {
+            "month_utc": month,
+            "cloud_runs_count": len(rows),
+            "cron_ingests_count": int(cron_events["n"]),
+            "estimated_billed_minutes": est_minutes,
+            "safe_monthly_minute_cap": cap,
+            "github_free_private_minutes": 2000,
+            "minutes_remaining_before_stop": max(0, cap - est_minutes),
+            "allowed_to_dispatch": est_minutes < cap,
+        }
+
+    def discover_gemini_models(self, *, http_client: Optional[httpx.Client] = None) -> Dict[str, Any]:
+        """Query the live Gemini /v1beta/models catalog and classify free-tier eligibility strictly."""
+        key = self.settings.gemini_api_key
+        if not key:
+            return {"ok": False, "error": "GEMINI_API_KEY is not configured.", "models": [], "free_eligible": []}
+        url = "https://generativelanguage.googleapis.com/v1beta/models"
+        close_client = http_client is None
+        client = http_client or httpx.Client(timeout=20.0, verify=True)
+        try:
+            resp = client.get(url, headers={"x-goog-api-key": key})
+            resp.raise_for_status()
+            data = resp.json()
+        except Exception as exc:
+            return {"ok": False, "error": redact_secrets(str(exc)), "models": [], "free_eligible": []}
+        finally:
+            if close_client:
+                client.close()
+
+        models: List[Dict[str, Any]] = []
+        free_eligible: List[str] = []
+        for m in data.get("models", []):
+            raw_name = str(m.get("name", ""))
+            model_id = raw_name.removeprefix("models/")
+            methods = m.get("supportedGenerationMethods", []) or []
+            supports_gen = "generateContent" in methods
+            if model_id in VERIFIED_FREE_GEMINI_MODELS:
+                eligibility = "verified_free_tier"
+                if supports_gen:
+                    free_eligible.append(model_id)
+            elif "neon" in model_id:
+                eligibility = "paid_only_blocked"
+            else:
+                eligibility = "unverified_blocked_under_zero_budget"
+            models.append(
+                {
+                    "id": model_id,
+                    "display_name": str(m.get("displayName", model_id)),
+                    "supports_generate_content": supports_gen,
+                    "input_token_limit": int(m.get("inputTokenLimit", 0) or 0),
+                    "output_token_limit": int(m.get("outputTokenLimit", 0) or 0),
+                    "free_tier_eligibility": eligibility,
+                }
+            )
+        ordered_free = [mid for mid in VERIFIED_FREE_GEMINI_MODELS if mid in free_eligible]
+        return {
+            "ok": True,
+            "checked_at": utc_now_iso(),
+            "total_models_returned": len(models),
+            "free_eligible": ordered_free,
+            "models": models,
         }
 
     def list_status(self) -> Dict[str, Any]:
@@ -269,7 +374,14 @@ class ModelRouter:
             async with httpx.AsyncClient(timeout=30.0, verify=True) as client:
                 resp = await client.post(url, headers={"x-goog-api-key": self.settings.gemini_api_key}, json=payload)
                 if resp.status_code == 429:
-                    raise QuotaExhaustedError("Gemini free-tier HTTP 429 rate limit reached")
+                    try:
+                        retry_after = float(resp.headers.get("Retry-After", "60"))
+                    except ValueError:
+                        retry_after = 60.0
+                    raise QuotaExhaustedError(
+                        "Gemini free-tier HTTP 429 rate limit reached",
+                        retry_after_seconds=max(10.0, min(600.0, retry_after)),
+                    )
                 resp.raise_for_status()
                 data = resp.json()
                 text = (
@@ -333,7 +445,25 @@ class ModelRouter:
         task_id: Optional[str] = None,
         max_tokens: int = 1024,
         retries_per_provider: int = 1,
+        enforce_pii_guard: bool = True,
     ) -> ModelResult:
+        # Defense-in-depth: never transmit confidential client info / PII to free-tier cloud LLMs.
+        if self.settings.free_tier_only and enforce_pii_guard:
+            pii = detect_confidential_data(user_prompt)
+            if pii["blocked"]:
+                self._record_usage("router", "pii_guard", agent_id, task_id, 0, 0, 0.0, "free", "blocked_pii")
+                return ModelResult(
+                    ok=False,
+                    provider="none",
+                    model="none",
+                    inference_type="blocked_pii",
+                    blocked_reason=",".join(pii["reasons"]),
+                    error=(
+                        f"Blocked before calling free-tier AI provider: detected sensitive/confidential content "
+                        f"({', '.join(pii['reasons'])}). Remove PII/confidential markers before retrying."
+                    ),
+                )
+
         usage = self.daily_usage()
         if usage["total_tokens"] >= self.settings.daily_token_cap:
             self._record_usage("router", "cap", agent_id, task_id, 0, 0, 0.0, "free", "paused_quota_cap")
@@ -341,7 +471,19 @@ class ModelRouter:
                 ok=False,
                 provider="none",
                 model="none",
+                inference_type="blocked_quota",
+                blocked_reason="daily_token_cap",
                 error=f"Daily free-tier token cap reached ({usage['total_tokens']}/{self.settings.daily_token_cap}). Task paused to stay within ₹0 budget.",
+            )
+        if usage["calls"] >= self.settings.daily_request_cap:
+            self._record_usage("router", "cap", agent_id, task_id, 0, 0, 0.0, "free", "paused_request_cap")
+            return ModelResult(
+                ok=False,
+                provider="none",
+                model="none",
+                inference_type="blocked_quota",
+                blocked_reason="daily_request_cap",
+                error=f"Daily free-tier request cap reached ({usage['calls']}/{self.settings.daily_request_cap}). Task paused to preserve free allowance.",
             )
 
         candidates = self._select_candidates(capability)
@@ -350,6 +492,7 @@ class ModelRouter:
                 ok=False,
                 provider="none",
                 model="none",
+                inference_type="unconfigured",
                 error="No free/configured AI model provider available. Supply GEMINI_API_KEY, OPENAI_COMPAT_*, or LOCAL_LLM_* to enable LLM reasoning.",
             )
 
@@ -358,15 +501,17 @@ class ModelRouter:
         last_err = ""
         for spec in candidates:
             for attempt_idx in range(retries_per_provider + 1):
+                t0 = time.monotonic()
                 try:
                     raw = await transport(spec, system_prompt, user_prompt, max_tokens)
+                    lat_ms = round((time.monotonic() - t0) * 1000.0, 2)
                     tin = int(raw.get("tokens_in", 0))
                     tout = int(raw.get("tokens_out", 0))
                     cost = round(((tin + tout) / 1000.0) * spec.cost_per_1k_inr, 6)
                     if self.settings.free_tier_only and cost > 0:
                         raise RuntimeError("Blocked non-zero cost call under ₹0 budget lock")
                     self._record_usage(spec.id, spec.model, agent_id, task_id, tin, tout, cost, spec.tier, "ok")
-                    attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": True})
+                    attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": True, "latency_ms": lat_ms})
                     return ModelResult(
                         ok=True,
                         provider=spec.id,
@@ -375,24 +520,27 @@ class ModelRouter:
                         tokens_in=tin,
                         tokens_out=tout,
                         estimated_cost_inr=cost,
+                        latency_ms=lat_ms,
+                        inference_type="live_llm",
                         attempts=attempts,
                     )
                 except QuotaExhaustedError as exc:
                     last_err = redact_secrets(str(exc))
-                    self._cooldown_until[spec.id] = time.monotonic() + 60.0
+                    self._cooldown_until[spec.id] = time.monotonic() + exc.retry_after_seconds
                     self._record_usage(spec.id, spec.model, agent_id, task_id, 0, 0, 0.0, spec.tier, "rate_limited")
-                    attempts.append({"provider": spec.id, "attempt": attempt_idx + 1, "ok": False, "error": last_err})
+                    attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": False, "error": last_err, "retry_after_s": exc.retry_after_seconds})
                     break  # immediately fall back to next provider
                 except Exception as exc:
                     last_err = redact_secrets(str(exc))
                     self._record_usage(spec.id, spec.model, agent_id, task_id, 0, 0, 0.0, spec.tier, "error")
-                    attempts.append({"provider": spec.id, "attempt": attempt_idx + 1, "ok": False, "error": last_err})
+                    attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": False, "error": last_err})
                     if attempt_idx < retries_per_provider:
                         await asyncio.sleep(0.05 * (2**attempt_idx))
         return ModelResult(
             ok=False,
             provider="fallback_exhausted",
             model="none",
+            inference_type="error",
             error=f"All candidate providers failed: {last_err}",
             attempts=attempts,
         )

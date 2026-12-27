@@ -1,0 +1,98 @@
+name: Chief Cloud AI Agent Worker (₹0 Encrypted Secrets)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Queued LexAgent run ID (leave blank to claim next queued run)"
+        required: false
+        default: ""
+      mode:
+        description: "Execution mode: queued | discover_models | test_all_21"
+        required: false
+        default: "queued"
+        type: choice
+        options:
+          - queued
+          - discover_models
+          - test_all_21
+  schedule:
+    # Fallback poller every 2 hours (360 billed mins/month max = 18% of 2,000 free private-repo minutes).
+    # Instant runs from iPhone use workflow_dispatch directly via fine-grained Actions:write PAT in iPhone session.
+    - cron: "0 */2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lexagent-cloud-worker
+  cancel-in-progress: false
+
+jobs:
+  cloud-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      LEXAGENT_FREE_TIER_ONLY: "true"
+      LEXAGENT_ALLOW_PREVIEW: "false"
+      LEXAGENT_DAILY_TOKEN_CAP: "200000"
+      LEXAGENT_DAILY_REQUEST_CAP: "250"
+      LEXAGENT_MONTHLY_ACTIONS_MIN_CAP: "1500"
+      LEXAGENT_APP_URL: ${{ vars.LEXAGENT_APP_URL }}
+      LEXAGENT_OWNER_TOKEN: ${{ secrets.LEXAGENT_OWNER_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Checkout LexAgent AI
+        uses: actions/checkout@v4
+
+      - name: Check optional CLPA read token availability
+        id: check_clpa
+        env:
+          HAS_CLPA_TOK: ${{ secrets.CLPA_REPO_READ_TOKEN != '' }}
+        run: echo "present=${HAS_CLPA_TOK}" >> "$GITHUB_OUTPUT"
+
+      - name: Optional read-only checkout of CLPA academy repository
+        if: steps.check_clpa.outputs.present == 'true'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases
+          token: ${{ secrets.CLPA_REPO_READ_TOKEN }}
+          path: _clpa_target
+          fetch-depth: 1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install LexAgent runtime (lean, no paid packages)
+        run: pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf
+
+      - name: Check monthly free-tier Actions budget & execute cloud worker
+        id: worker
+        env:
+          INPUT_RUN_ID: ${{ github.event.inputs.run_id }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+        run: |
+          if [ -d "_clpa_target" ]; then
+            export LEXAGENT_TARGET_REPO_PATH="${GITHUB_WORKSPACE}/_clpa_target"
+          fi
+          MODE="${INPUT_MODE:-queued}"
+          RUN_ID="${INPUT_RUN_ID:-}"
+          echo "Starting cloud worker (mode=${MODE}, run_id=${RUN_ID:-auto-poll}, gemini_set=$([ -n "${GEMINI_API_KEY:-}" ] && echo yes || echo no))"
+          if [ -n "${RUN_ID}" ]; then
+            python -m lexagent.cli run-cloud --run-id "${RUN_ID}" --mode "${MODE}" --pace 2.5 > cloud_agent_report.json
+          else
+            python -m lexagent.cli run-cloud --mode "${MODE}" --pace 2.5 > cloud_agent_report.json
+          fi
+          python -c "import json; d=json.load(open('cloud_agent_report.json')); print('STATUS:', d.get('status'), '| SUMMARY:', d.get('summary',''))"
+
+      - name: Upload redacted execution artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chief-cloud-agent-${{ github.run_id }}
+          path: cloud_agent_report.json
+          if-no-files-found: ignore
+          retention-days: 30

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -11,17 +13,27 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from lexagent.agents import DEPARTMENTS, get_agent, list_agents_dict
+from lexagent.agents import AGENTS, DEPARTMENTS, get_agent, list_agents_dict
 from lexagent.antigravity_adapter import sdk_capabilities_report
 from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
-from lexagent.security import SecurityError, redact_secrets, verify_owner_token, verify_telegram_secret
+from lexagent.db import new_id, utc_now_iso
+from lexagent.security import SecurityError, detect_confidential_data, redact_secrets, verify_owner_token, verify_telegram_secret
 
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
 
 class AskRequest(BaseModel):
     instruction: str = Field(..., min_length=3, max_length=2000)
+
+
+class CloudDispatchRequest(BaseModel):
+    instruction: str = Field(default="", max_length=2000)
+    mode: str = Field(default="queued", pattern="^(queued|discover_models|test_all_21)$")
+
+
+class CloudClaimRequest(BaseModel):
+    worker_id: str = Field(..., min_length=2, max_length=120)
 
 
 class ControlRequest(BaseModel):
@@ -83,7 +95,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+            "img-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'self'"
         )
         return response
 
@@ -397,9 +409,379 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         await asyncio.to_thread(_flush_firestore)
         return {"integrations": integrations}
 
+    def _load_cloud_run(run_id: str) -> Optional[Dict[str, Any]]:
+        row = rt["db"].query_one("SELECT * FROM runs WHERE id = ?", (run_id,))
+        if not row:
+            return None
+        try:
+            rep = json.loads(row.get("report_json") or "{}")
+        except Exception:
+            rep = {}
+        try:
+            sel = json.loads(row.get("selected_agents_json") or "[]")
+        except Exception:
+            sel = []
+        return {
+            "id": row["id"],
+            "goal": row["goal"],
+            "initiated_by": row["initiated_by"],
+            "source": row["source"],
+            "status": row["status"],
+            "selected_agents": sel,
+            "summary": row["summary"],
+            "report": rep,
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+            "completed_at": row["completed_at"],
+        }
+
+    def _cloud_budget_snapshot() -> Dict[str, Any]:
+        return {
+            "gemini": rt["router"].daily_usage(),
+            "actions": rt["router"].monthly_cloud_budget(),
+            "free_tier_only": s.free_tier_only,
+            "github_repo": s.lexagent_github_repo,
+            "workflow_file": s.cloud_workflow_file,
+        }
+
+    @app.get("/api/cloud/budget")
+    def api_cloud_budget(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+        return _cloud_budget_snapshot()
+
+    @app.post("/api/chief/cloud/dispatch")
+    async def api_chief_cloud_dispatch(body: CloudDispatchRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        mode = body.mode
+        raw_goal = body.instruction.strip()
+        if mode == "discover_models":
+            goal = raw_goal or "Discover live Gemini API models and verify free-tier eligibility."
+            selected = ["chief-supervisor", "resource-cost-manager"]
+        elif mode == "test_all_21":
+            goal = raw_goal or "Verify real tool grounding and live Gemini free-tier reasoning across all 21 LexAgent AI agents."
+            selected = [a.id for a in AGENTS]
+        else:
+            if len(raw_goal) < 3:
+                raise HTTPException(status_code=400, detail="Instruction must be at least 3 characters.")
+            goal = raw_goal
+            selected = rt["chief"].plan_instruction(goal)["selected_agents"]
+
+        # Strict confidential client data / PII block before queuing for free-tier Gemini!
+        if s.free_tier_only:
+            pii = detect_confidential_data(goal)
+            if pii["blocked"]:
+                rt["db"].append_event("cybersecurity", "pii_blocked_cloud_dispatch", f"Blocked cloud instruction containing: {', '.join(pii['reasons'])}")
+                await asyncio.to_thread(_flush_firestore)
+                return JSONResponse(
+                    status_code=400,
+                    content={
+                        "ok": False,
+                        "status": "blocked_pii",
+                        "reasons": pii["reasons"],
+                        "error": (
+                            f"Blocked before queueing for free-tier AI: detected sensitive/confidential content "
+                            f"({', '.join(pii['reasons'])}). Remove PII or confidential client details and retry."
+                        ),
+                    },
+                )
+
+        budget = _cloud_budget_snapshot()
+        if not budget["actions"]["allowed_to_dispatch"]:
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "ok": False,
+                    "status": "blocked_actions_quota",
+                    "budget": budget,
+                    "error": f"Monthly GitHub Actions safe minute cap reached ({budget['actions']['estimated_billed_minutes']}/{budget['actions']['safe_monthly_minute_cap']}). Execution paused to stay within 2,000 free minutes.",
+                },
+            )
+        if budget["gemini"]["total_tokens"] >= s.daily_token_cap or budget["gemini"]["calls"] >= s.daily_request_cap:
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "ok": False,
+                    "status": "blocked_quota",
+                    "budget": budget,
+                    "error": "Daily free-tier Gemini token/request cap reached. Run paused until UTC reset.",
+                },
+            )
+
+        run_id = new_id("cloud")
+        now = utc_now_iso()
+        rep = {
+            "run_mode": mode,
+            "execution_type": "github_actions_cloud_llm",
+            "cancel_requested": False,
+            "worker_id": "",
+            "lease_expires_at": "",
+            "completed_keys": [],
+            "checkpoints": {},
+            "agent_outputs": [],
+            "tool_calls_count": 0,
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "models_used": [],
+            "logs": [f"[{now}] Queued by {owner} (mode={mode}, agents={len(selected)})."],
+            "billed_minutes_estimate": 1,
+        }
+        rt["db"].execute(
+            "INSERT INTO runs (id, goal, initiated_by, source, status, selected_agents_json, summary, report_json, created_at, updated_at) "
+            "VALUES (?, ?, ?, 'github_actions_cloud', 'queued_cloud', ?, ?, ?, ?, ?)",
+            (
+                run_id,
+                redact_secrets(goal),
+                owner,
+                json.dumps(selected),
+                f"Queued for cloud AI execution ({len(selected)} agents).",
+                json.dumps(rep, ensure_ascii=False),
+                now,
+                now,
+            ),
+        )
+        for idx, aid in enumerate(selected):
+            rt["queue"].enqueue(
+                goal=redact_secrets(goal),
+                title=f"[Cloud AI] {get_agent(aid).name}",
+                assigned_agent=aid,
+                parent_id=run_id,
+                depends_on=[],
+                input_data={"kind": "cloud_llm", "order": idx, "mode": mode},
+                idempotency_key=f"{run_id}:{aid}",
+                max_retries=2,
+                timeout_seconds=180,
+            )
+        rt["db"].append_event("chief-supervisor", "cloud_run_queued", f"Queued cloud run {run_id} ({mode}, {len(selected)} agents)", {"run_id": run_id})
+        await asyncio.to_thread(_flush_firestore)
+        return {
+            "ok": True,
+            "run_id": run_id,
+            "status": "queued_cloud",
+            "mode": mode,
+            "selected_agents": selected,
+            "dispatch_target": {
+                "repo": s.lexagent_github_repo,
+                "workflow": s.cloud_workflow_file,
+                "ref": "main",
+                "inputs": {"run_id": run_id, "mode": mode},
+            },
+            "budget": budget,
+        }
+
+    @app.get("/api/cloud/runs")
+    def api_cloud_runs(limit: int = 20, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+        rows = rt["db"].query_all(
+            "SELECT id FROM runs WHERE source = 'github_actions_cloud' ORDER BY created_at DESC LIMIT ?",
+            (min(50, max(1, limit)),),
+        )
+        runs = [r for r in (_load_cloud_run(x["id"]) for x in rows) if r is not None]
+        return {"runs": runs, "budget": _cloud_budget_snapshot()}
+
+    @app.get("/api/cloud/runs/{run_id}")
+    def api_cloud_run_detail(run_id: str, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
+        run = _load_cloud_run(run_id)
+        if not run:
+            raise HTTPException(status_code=404, detail="Cloud run not found.")
+        run["tasks"] = rt["queue"].list_tasks(parent_id=run_id, limit=100)
+        return {"run": run}
+
+    @app.get("/api/cloud/queue/next")
+    def api_cloud_queue_next(_owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        now_iso = utc_now_iso()
+        # Pick oldest queued run, OR interrupted running_cloud run whose lease expired.
+        rows = rt["db"].query_all(
+            "SELECT id FROM runs WHERE source = 'github_actions_cloud' AND status IN ('queued_cloud', 'running_cloud') ORDER BY created_at ASC LIMIT 20"
+        )
+        for row in rows:
+            run = _load_cloud_run(row["id"])
+            if not run:
+                continue
+            if run["status"] == "queued_cloud" and not run["report"].get("cancel_requested"):
+                return {"ok": True, "run": run, "control_mode": rt["db"].get_control_mode()["mode"], "budget": _cloud_budget_snapshot()}
+            if run["status"] == "running_cloud":
+                exp = str(run["report"].get("lease_expires_at") or "")
+                if exp and exp < now_iso and not run["report"].get("cancel_requested"):
+                    return {"ok": True, "run": run, "recovered_expired_lease": True, "control_mode": rt["db"].get_control_mode()["mode"], "budget": _cloud_budget_snapshot()}
+        return {"ok": True, "run": None, "control_mode": rt["db"].get_control_mode()["mode"], "budget": _cloud_budget_snapshot()}
+
+    @app.post("/api/cloud/runs/{run_id}/claim")
+    async def api_cloud_run_claim(run_id: str, body: CloudClaimRequest, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        run = _load_cloud_run(run_id)
+        if not run:
+            raise HTTPException(status_code=404, detail="Cloud run not found.")
+        rep = dict(run["report"])
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat()
+        if rep.get("cancel_requested"):
+            return {"ok": False, "status": "cancelled", "error": "Run was cancelled before claim."}
+        rep["worker_id"] = body.worker_id
+        rep["lease_expires_at"] = (now_dt + timedelta(minutes=15)).isoformat()
+        rep.setdefault("logs", []).append(f"[{now}] Claimed by worker {body.worker_id}.")
+        rt["db"].execute(
+            "UPDATE runs SET status = 'running_cloud', report_json = ?, updated_at = ? WHERE id = ?",
+            (json.dumps(rep, ensure_ascii=False), now, run_id),
+        )
+        rt["db"].append_event("chief-supervisor", "cloud_run_claimed", f"Worker {body.worker_id} claimed {run_id}", {"run_id": run_id})
+        await asyncio.to_thread(_flush_firestore)
+        return {
+            "ok": True,
+            "run_id": run_id,
+            "goal": run["goal"],
+            "run_mode": rep.get("run_mode", "queued"),
+            "selected_agents": run["selected_agents"],
+            "completed_keys": rep.get("completed_keys", []),
+            "agent_outputs": rep.get("agent_outputs", []),
+            "checkpoints": rep.get("checkpoints", {}),
+            "control_mode": rt["db"].get_control_mode()["mode"],
+        }
+
+    @app.post("/api/cloud/runs/{run_id}/progress")
+    async def api_cloud_run_progress(run_id: str, request: Request, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        run = _load_cloud_run(run_id)
+        if not run:
+            raise HTTPException(status_code=404, detail="Cloud run not found.")
+        payload = await request.json()
+        rep = dict(run["report"])
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat()
+        rep["lease_expires_at"] = (now_dt + timedelta(minutes=15)).isoformat()
+
+        if payload.get("discovery"):
+            rep["discovery"] = payload["discovery"]
+        if payload.get("billed_minutes_estimate"):
+            rep["billed_minutes_estimate"] = max(int(rep.get("billed_minutes_estimate", 1)), int(payload["billed_minutes_estimate"]))
+        if payload.get("checkpoint"):
+            rep["checkpoints"] = {**(rep.get("checkpoints") or {}), **payload["checkpoint"]}
+        if payload.get("log_entry"):
+            logs = list(rep.get("logs") or [])
+            logs.append(redact_secrets(str(payload["log_entry"]))[:500])
+            rep["logs"] = logs[-80:]
+
+        ao = payload.get("agent_output")
+        if isinstance(ao, dict) and ao.get("agent_id"):
+            outs = [o for o in (rep.get("agent_outputs") or []) if o.get("agent_id") != ao.get("agent_id")]
+            outs.append(ao)
+            rep["agent_outputs"] = outs
+            rep["tokens_in"] = sum(int(o.get("tokens_in", 0)) for o in outs)
+            rep["tokens_out"] = sum(int(o.get("tokens_out", 0)) for o in outs)
+            rep["tool_calls_count"] = sum(len(o.get("tool_calls") or []) for o in outs)
+            rep["models_used"] = sorted({o.get("model", "none") for o in outs if o.get("model") and o.get("model") != "none"})
+            aid = str(ao["agent_id"])
+            rt["chief"]._update_agent_metrics(aid, bool(ao.get("ok")), float(ao.get("latency_ms", 0.0)))
+            rt["db"].execute(
+                "UPDATE tasks SET status = ?, result_json = ?, error_message = ?, updated_at = ?, completed_at = ? WHERE idempotency_key = ?",
+                (
+                    "completed" if ao.get("ok") else "failed",
+                    json.dumps(ao, ensure_ascii=False)[:12000],
+                    redact_secrets(str(ao.get("error", "")))[:500],
+                    now,
+                    now,
+                    f"{run_id}:{aid}",
+                ),
+            )
+            rt["db"].append_event(aid, "cloud_agent_step", f"{ao.get('inference_type')} model={ao.get('model')} ok={ao.get('ok')}", {"run_id": run_id})
+
+        ck = payload.get("completed_key")
+        if ck:
+            keys = set(rep.get("completed_keys") or [])
+            keys.add(str(ck))
+            rep["completed_keys"] = sorted(keys)
+
+        ur = payload.get("usage_record")
+        if isinstance(ur, dict):
+            rt["db"].execute(
+                "INSERT INTO usage_ledger (provider, model, agent_id, task_id, tokens_in, tokens_out, estimated_cost_inr, tier, status, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    str(ur.get("provider", "gemini")),
+                    str(ur.get("model", "none")),
+                    str(ur.get("agent_id", "chief-supervisor")),
+                    run_id,
+                    int(ur.get("tokens_in", 0)),
+                    int(ur.get("tokens_out", 0)),
+                    0.0,
+                    "free",
+                    str(ur.get("status", "ok")),
+                    now,
+                ),
+            )
+
+        for mw in payload.get("memory_writes") or []:
+            if isinstance(mw, dict) and mw.get("namespace") and mw.get("mem_key"):
+                rt["memory"].write(
+                    str(mw["namespace"]),
+                    str(mw["mem_key"]),
+                    redact_secrets(str(mw.get("content", "")))[:4000],
+                    provenance=str(mw.get("provenance", "github-actions-worker")),
+                    source_ref=str(mw.get("source_ref", run_id)),
+                )
+
+        new_status = str(payload.get("status") or run["status"])
+        new_summary = redact_secrets(str(payload.get("summary") or run["summary"]))[:400]
+        completed_at = now if new_status in {"completed", "completed_with_issues", "cancelled", "failed", "blocked_pii", "blocked_quota"} else run["completed_at"]
+        rt["db"].execute(
+            "UPDATE runs SET status = ?, summary = ?, report_json = ?, updated_at = ?, completed_at = ? WHERE id = ?",
+            (new_status, new_summary, json.dumps(rep, ensure_ascii=False), now, completed_at, run_id),
+        )
+        await asyncio.to_thread(_flush_firestore)
+        return {
+            "ok": True,
+            "control_mode": rt["db"].get_control_mode()["mode"],
+            "cancel_requested": bool(rep.get("cancel_requested", False)),
+        }
+
+    @app.post("/api/cloud/runs/{run_id}/cancel")
+    async def api_cloud_run_cancel(run_id: str, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        run = _load_cloud_run(run_id)
+        if not run:
+            raise HTTPException(status_code=404, detail="Cloud run not found.")
+        rep = dict(run["report"])
+        rep["cancel_requested"] = True
+        now = utc_now_iso()
+        new_status = "cancelled" if run["status"] == "queued_cloud" else run["status"]
+        rep.setdefault("logs", []).append(f"[{now}] Cancel requested by {owner}.")
+        rt["db"].execute(
+            "UPDATE runs SET status = ?, report_json = ?, updated_at = ?, completed_at = ? WHERE id = ?",
+            (new_status, json.dumps(rep, ensure_ascii=False), now, now if new_status == "cancelled" else run["completed_at"], run_id),
+        )
+        rt["db"].append_event("chief-supervisor", "cloud_run_cancelled", f"Cancel requested for {run_id} by {owner}")
+        await asyncio.to_thread(_flush_firestore)
+        return {"ok": True, "run_id": run_id, "status": new_status, "cancel_requested": True}
+
+    @app.post("/api/cloud/runs/{run_id}/resume")
+    async def api_cloud_run_resume(run_id: str, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        run = _load_cloud_run(run_id)
+        if not run:
+            raise HTTPException(status_code=404, detail="Cloud run not found.")
+        rep = dict(run["report"])
+        now = utc_now_iso()
+        rep["cancel_requested"] = False
+        rep["lease_expires_at"] = ""
+        rep.setdefault("logs", []).append(f"[{now}] Re-queued from checkpoint by {owner} (skipping {len(rep.get('completed_keys', []))} completed agents).")
+        rt["db"].execute(
+            "UPDATE runs SET status = 'queued_cloud', report_json = ?, updated_at = ?, completed_at = NULL WHERE id = ?",
+            (json.dumps(rep, ensure_ascii=False), now, run_id),
+        )
+        rt["db"].append_event("chief-supervisor", "cloud_run_resumed", f"Resumed {run_id} from checkpoint by {owner}")
+        await asyncio.to_thread(_flush_firestore)
+        return {
+            "ok": True,
+            "run_id": run_id,
+            "status": "queued_cloud",
+            "completed_keys": rep.get("completed_keys", []),
+            "dispatch_target": {
+                "repo": s.lexagent_github_repo,
+                "workflow": s.cloud_workflow_file,
+                "ref": "main",
+                "inputs": {"run_id": run_id, "mode": rep.get("run_mode", "queued")},
+            },
+        }
+
     @app.get("/api/models")
     def api_models(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
-        return rt["router"].list_status()
+        data = rt["router"].list_status()
+        data["cloud_budget"] = _cloud_budget_snapshot()
+        disc_rows = rt["memory"].search("discovered_gemini_models", namespace_prefix="shared/models", limit=1)
+        data["discovered_models"] = json.loads(disc_rows[0]["content"]) if disc_rows else None
+        return data
 
     @app.get("/api/register")
     def api_register(_role: str = Depends(require_read_access)) -> Dict[str, Any]:

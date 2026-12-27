@@ -38,7 +38,7 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <button id="auth-pill" class="role-pill" type="button">Preview</button>
+      <button id="auth-pill" class="role-pill" type="button">Sign In</button>
     </div>
   </header>
 
@@ -98,20 +98,37 @@
     <section id="view-chat" class="view" aria-label="Chief Agent Chat">
       <div class="card">
         <h2>Chief Supervisory Agent</h2>
-        <p class="meta">Decomposes instructions into a real DAG, activates only the minimal specialist team, runs independent verification, and persists evidence.</p>
+        <p class="meta">Cloud AI mode queues encrypted instructions in Firestore and runs real free-tier Gemini reasoning via GitHub Actions (zero secrets on Cloud Run). Confidential client data &amp; PII are automatically blocked before leaving.</p>
         <div id="chat-log" style="margin:0.7rem 0;"></div>
         <form id="chat-form">
+          <div class="field">
+            <label for="chat-mode-select">Execution Engine</label>
+            <select id="chat-mode-select" class="input">
+              <option value="cloud">Cloud AI Worker (GitHub Actions + Gemini Free Tier)</option>
+              <option value="local">Instant Tool Audit (Deterministic, No LLM)</option>
+            </select>
+          </div>
           <div class="field">
             <label for="chat-input" class="sr-only">Instruction</label>
             <textarea id="chat-input" required minlength="3" maxlength="2000" data-i18n-placeholder="askPlaceholder" placeholder="Instruct the Chief Supervisory Agent..."></textarea>
           </div>
           <div class="btn-row">
             <button type="submit" class="btn primary" data-i18n="sendBtn">Delegate to Chief</button>
+            <button id="btn-cloud-discover" type="button" class="btn navy sm">Discover Free Models</button>
+            <button id="btn-cloud-test-21" type="button" class="btn sm">Test All 21 Agents (AI)</button>
             <button type="button" class="btn sm quick-ask" data-q="Audit security and database integrity">Security Audit</button>
             <button type="button" class="btn sm quick-ask" data-q="Probe Supreme Court and P&H High Court legal sources">Court Discovery</button>
             <button type="button" class="btn sm quick-ask" data-q="Map repository architecture and check ₹0 budget">Repo + Cost</button>
           </div>
         </form>
+      </div>
+      <div class="card">
+        <div class="item-head">
+          <h3>Cloud AI Queue &amp; Live Execution Trace</h3>
+          <button id="btn-refresh-cloud" class="btn sm" type="button">Refresh</button>
+        </div>
+        <p class="meta" id="cloud-budget-inline">Loading free-tier quotas…</p>
+        <div id="cloud-runs-list" class="list"></div>
       </div>
     </section>
 
@@ -276,6 +293,19 @@
           <button id="btn-save-token" class="btn primary" type="button" data-i18n="settingsUnlockBtn">Unlock Owner Mode</button>
           <button id="btn-clear-token" class="btn" type="button" data-i18n="settingsLockBtn">Lock (Preview Mode)</button>
         </div>
+      </div>
+      <div class="card">
+        <h2>GitHub Instant Dispatch (Optional)</h2>
+        <p class="meta">For instant iPhone-to-GitHub Actions launch without waiting for the 2-hour fallback poller. Use a fine-grained PAT scoped <strong>only</strong> to <code>ishadarinag3-png/lexagent-ai</code> with <strong>Actions: Read and write</strong>. Stored solely in this iPhone browser session — never sent to Cloud Run or Firestore.</p>
+        <div class="field">
+          <label for="gh-dispatch-input">Fine-Grained GitHub PAT (Actions:write)</label>
+          <input id="gh-dispatch-input" class="input" type="password" placeholder="github_pat_...">
+        </div>
+        <div class="btn-row">
+          <button id="btn-save-gh-pat" class="btn navy" type="button">Save for Instant Dispatch</button>
+          <button id="btn-clear-gh-pat" class="btn" type="button">Clear PAT</button>
+        </div>
+        <p class="meta" id="gh-pat-status" style="margin-top:0.4rem;"></p>
       </div>
     </section>
   </main>

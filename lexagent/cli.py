@@ -86,6 +86,16 @@ def main(argv: list[str] | None = None) -> int:
     p_pdf.add_argument("pdf_url")
     p_pdf.add_argument("--court", default="SCI")
 
+    p_cloud = sub.add_parser("run-cloud", help="Execute a queued cloud run via GitHub Actions worker")
+    p_cloud.add_argument("--run-id", default="")
+    p_cloud.add_argument("--mode", default="queued", choices=["queued", "discover_models", "test_all_21"])
+    p_cloud.add_argument("--pace", type=float, default=2.0)
+
+    sub.add_parser("discover-models", help="Query live Gemini /v1beta/models catalog and classify free-tier eligibility")
+
+    p_21 = sub.add_parser("test-all-21", help="Run tool-grounded live Gemini test across all 21 agents")
+    p_21.add_argument("--pace", type=float, default=2.0)
+
     p_srv = sub.add_parser("serve", help="Start the FastAPI + Mobile PWA server")
     p_srv.add_argument("--host", default=None)
     p_srv.add_argument("--port", type=int, default=None)
@@ -147,6 +157,23 @@ def main(argv: list[str] | None = None) -> int:
             staged["verification"] = {k: v for k, v in verified.items() if k != "judgment"}
         print(json.dumps(staged, indent=2, ensure_ascii=False))
         return 0 if staged.get("ok") else 1
+
+    if args.cmd == "run-cloud":
+        from lexagent.cloud_worker import execute_cloud_run
+        out = asyncio.run(execute_cloud_run(run_id=args.run_id, mode=args.mode, settings=s, pace_seconds=args.pace))
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0 if out.get("ok") or out.get("status") in {"idle_no_queued_runs", "paused", "cancelled"} else 1
+
+    if args.cmd == "discover-models":
+        out = rt["router"].discover_gemini_models()
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0 if out.get("ok") else 1
+
+    if args.cmd == "test-all-21":
+        from lexagent.cloud_worker import execute_cloud_run
+        out = asyncio.run(execute_cloud_run(mode="test_all_21", settings=s, pace_seconds=args.pace))
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0 if out.get("ok") else 1
 
     if args.cmd == "telegram-poll":
         asyncio.run(rt["telegram"].poll_forever())
