@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import os
+import secrets
 import sys
 from typing import Any, Dict
 
@@ -22,7 +23,7 @@ from lexagent.maintenance import MaintenanceScheduler
 from lexagent.memory import MemoryStore
 from lexagent.model_router import ModelRouter
 from lexagent.queue import TaskQueue
-from lexagent.security import generate_owner_token
+from lexagent.security import generate_owner_token, hash_token
 from lexagent.telegram_bot import TelegramBotController
 
 
@@ -68,6 +69,12 @@ def main(argv: list[str] | None = None) -> int:
     p_init = sub.add_parser("init-owner-token", help="Generate a local owner bearer token in data/owner_token.secret (chmod 600)")
     p_init.add_argument("--force", action="store_true", help="Overwrite existing token (revokes all sessions)")
     sub.add_parser("rotate-owner-token", help="Rotate owner token file and revoke all existing sessions")
+    p_svc = sub.add_parser(
+        "generate-service-token",
+        help="Generate a scoped service token (shown once); store only its SHA-256 hash in env",
+    )
+    p_svc.add_argument("--scope", required=True, choices=["read", "worker"],
+                       help="read = sanitized /api/service/* only; worker = cloud claim/progress/ingest only")
     sub.add_parser("status", help="Show live summary status")
     sub.add_parser("health-check", help="Run all integration probes")
     sub.add_parser("verify-audit", help="Verify SQLite integrity & SHA-256 audit hash chain")
@@ -103,6 +110,23 @@ def main(argv: list[str] | None = None) -> int:
     p_srv.add_argument("--port", type=int, default=None)
 
     args = parser.parse_args(argv)
+
+    if args.cmd == "generate-service-token":
+        # No runtime/DB needed. Raw token is printed ONCE to the owner's
+        # local terminal; only its SHA-256 hash is ever stored (in env).
+        # Rotation = generate a new token, replace the hash env var,
+        # restart/redeploy. Revocation = remove/blank the hash env var
+        # and restart/redeploy. Never commit or log the raw token.
+        env_name = "LEXAGENT_READ_TOKEN_HASH" if args.scope == "read" else "LEXAGENT_WORKER_TOKEN_HASH"
+        token = f"lex_{args.scope}_{secrets.token_urlsafe(32)}"
+        print("Scoped service token (shown once — store it in your secret manager now):")
+        print(token)
+        print(f"Set this environment variable on the server (hash only, safe to store):")
+        print(f"{env_name}={hash_token(token)}")
+        print("Rotate: re-run this command, replace the hash, restart/redeploy.")
+        print("Revoke: remove/blank the hash variable, restart/redeploy.")
+        return 0
+
     rt = build_runtime()
     s: Settings = rt["settings"]
 
