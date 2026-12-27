@@ -10,7 +10,7 @@ services:
       - key: LEXAGENT_FREE_TIER_ONLY
         value: "true"
       - key: LEXAGENT_ALLOW_PREVIEW
-        value: "true"
+        value: "false"
       - key: LEXAGENT_OWNER_TOKEN
         sync: false
       - key: GEMINI_API_KEY

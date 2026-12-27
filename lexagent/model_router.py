@@ -63,13 +63,40 @@ class ModelRouter:
     def _build_catalog(self) -> List[ProviderSpec]:
         return [
             ProviderSpec(
-                id="gemini",
-                name="Google Gemini API (Free Tier)",
+                id="gemini-hydrogen",
+                name="Google Gemini 4 Hydrogen (Free Tier)",
+                tier="free",
+                capabilities=("complex", "standard"),
+                model="gemini-4-hydrogen",
+                cost_per_1k_inr=0.0,
+                notes="Strongest verified free-tier Gemini model (1M context, thinking tokens included free). Free-tier data may be used by Google to improve products — do not send confidential client data.",
+            ),
+            ProviderSpec(
+                id="gemini-flash",
+                name="Google Gemini 3.8 Flash (Free Tier)",
                 tier="free",
                 capabilities=("complex", "standard", "fast"),
-                model="gemini-2.5-flash",
+                model="gemini-3.8-flash",
                 cost_per_1k_inr=0.0,
-                notes="Requires GEMINI_API_KEY from AI Studio (free tier quotas enforced; pauses on 429).",
+                notes="Distinct free-tier fallback for software engineering, autonomous agents, and complex reasoning.",
+            ),
+            ProviderSpec(
+                id="gemini-flash-lite",
+                name="Google Gemini 3.5 Flash-Lite (Free Tier)",
+                tier="free",
+                capabilities=("fast", "standard", "complex"),
+                model="gemini-3.5-flash-lite",
+                cost_per_1k_inr=0.0,
+                notes="High-volume free-tier fallback for extraction, classification, translation, and monitoring.",
+            ),
+            ProviderSpec(
+                id="gemini-neon-paid",
+                name="Google Gemini 4 Neon (Paid Only)",
+                tier="paid_blocked" if self.settings.free_tier_only else "paid",
+                capabilities=("complex",),
+                model="gemini-4-neon",
+                cost_per_1k_inr=0.25,
+                notes="Verified unavailable on Gemini API Free Tier. Blocked when FREE_TIER_ONLY=true.",
             ),
             ProviderSpec(
                 id="antigravity-sdk",
@@ -78,7 +105,7 @@ class ModelRouter:
                 capabilities=("complex", "standard"),
                 model="sdk-default",
                 cost_per_1k_inr=0.0,
-                notes="Uses google-antigravity v0.1.24 with SubagentConfig/BudgetConfig/policies.",
+                notes="Uses google-antigravity v0.1.24 with SubagentConfig/BudgetConfig/policies (dedicated agent runtime).",
             ),
             ProviderSpec(
                 id="deepseek",
@@ -87,7 +114,7 @@ class ModelRouter:
                 capabilities=("complex", "standard"),
                 model="deepseek-chat",
                 cost_per_1k_inr=0.02,
-                notes="Note: Free DeepSeek web chat does NOT include free API credit. Disabled when FREE_TIER_ONLY=true unless an explicitly free endpoint is configured.",
+                notes="Free DeepSeek web chat does NOT include free API credit. Disabled when FREE_TIER_ONLY=true.",
             ),
             ProviderSpec(
                 id="openai-compat",
@@ -96,7 +123,7 @@ class ModelRouter:
                 capabilities=("complex", "standard", "fast"),
                 model=self.settings.openai_compat_model or "unconfigured",
                 cost_per_1k_inr=0.0,
-                notes="Supports any OpenAI-compatible API key/base URL (e.g., free-tier open-source models).",
+                notes="Supports any free OpenAI-compatible API endpoint.",
             ),
             ProviderSpec(
                 id="local-openai",
@@ -114,12 +141,12 @@ class ModelRouter:
                 capabilities=("standard",),
                 model="unconfigured",
                 cost_per_1k_inr=0.0,
-                notes="No verified public Muse AI API endpoint available. Supply MUSE_AI_BASE_URL + MUSE_AI_API_KEY only if officially authorized.",
+                notes="No verified public Muse AI API endpoint available.",
             ),
         ]
 
     def is_configured(self, provider_id: str) -> bool:
-        if provider_id == "gemini":
+        if provider_id in {"gemini-hydrogen", "gemini-flash", "gemini-flash-lite", "gemini-neon-paid"}:
             return bool(self.settings.gemini_api_key)
         if provider_id == "antigravity-sdk":
             return bool(self.settings.gemini_api_key or self.settings.local_llm_base_url or self.settings.litert_model_path)
@@ -195,13 +222,20 @@ class ModelRouter:
                 continue
             if self.settings.free_tier_only and p.cost_per_1k_inr > 0:
                 continue
-            if p.tier in {"paid_blocked", "unverified"} and not (p.id == "muse-ai" and self.is_configured("muse-ai")):
+            if p.tier in {"paid_blocked", "paid", "unverified"} and not (p.id == "muse-ai" and self.is_configured("muse-ai")):
                 continue
             if not self.is_configured(p.id) and self.custom_transport is None:
                 continue
             if self._cooldown_until.get(p.id, 0) > now:
                 continue
             candidates.append(p)
+        pref_order = {
+            "complex": ("gemini-hydrogen", "gemini-flash", "gemini-flash-lite", "openai-compat", "local-openai"),
+            "standard": ("gemini-flash", "gemini-hydrogen", "gemini-flash-lite", "openai-compat", "local-openai"),
+            "fast": ("gemini-flash-lite", "gemini-flash", "openai-compat", "local-openai"),
+        }.get(capability, ())
+        order_idx = {pid: i for i, pid in enumerate(pref_order)}
+        candidates.sort(key=lambda p: order_idx.get(p.id, 99))
         return candidates
 
     def _record_usage(
@@ -225,7 +259,7 @@ class ModelRouter:
     async def _default_http_call(
         self, spec: ProviderSpec, system_prompt: str, user_prompt: str, max_tokens: int
     ) -> Dict[str, Any]:
-        if spec.id == "gemini":
+        if spec.id.startswith("gemini-"):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{spec.model}:generateContent"
             payload = {
                 "system_instruction": {"parts": [{"text": system_prompt}]},

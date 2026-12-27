@@ -23,7 +23,7 @@ async def test_router_fallback_on_429_and_zero_budget_enforcement(tmp_path, tmp_
 
     async def fake_transport(spec, _sys, _usr, _max):
         called.append(spec.id)
-        if spec.id == "gemini":
+        if spec.id.startswith("gemini-"):
             raise QuotaExhaustedError("429 rate limit")
         return {"text": "fallback ok", "tokens_in": 20, "tokens_out": 15}
 
@@ -31,13 +31,14 @@ async def test_router_fallback_on_429_and_zero_budget_enforcement(tmp_path, tmp_
     status = router.list_status()
     ds = next(p for p in status["providers"] if p["id"] == "deepseek")
     assert ds["status"] == "blocked_by_zero_budget"
+    neon = next(p for p in status["providers"] if p["id"] == "gemini-neon-paid")
+    assert neon["status"] == "blocked_by_zero_budget"
 
     res = await router.complete(capability="complex", system_prompt="sys", user_prompt="usr", agent_id="chief-supervisor")
     assert res.ok is True
     assert res.provider == "openai-compat"
     assert res.estimated_cost_inr == 0.0
-    assert called[0] == "gemini"
-    assert "openai-compat" in called
+    assert called == ["gemini-hydrogen", "gemini-flash", "gemini-flash-lite", "openai-compat"]
 
     # Verify daily token cap pauses execution cleanly.
     s_cap = Settings(data_dir=tmp_path / "data", free_tier_only=True, daily_token_cap=10, gemini_api_key="AIza_x")
