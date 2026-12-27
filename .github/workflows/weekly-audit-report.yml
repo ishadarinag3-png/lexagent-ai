@@ -9,22 +9,31 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: lexagent-weekly
+  cancel-in-progress: false
+
 jobs:
   weekly-report:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       LEXAGENT_FREE_TIER_ONLY: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Install LexAgent runtime
-        run: pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf google-antigravity
+        run: pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --no-deps -e .
       - name: Generate weekly development register & security report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python -m lexagent.cli run-schedule sched-weekly-audit-report > weekly_report.json
       - name: Upload weekly report artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: weekly-audit-report-${{ github.run_id }}
           path: weekly_report.json
@@ -32,13 +41,13 @@ jobs:
       - name: Sync weekly report to persistent LexAgent database (when configured)
         env:
           LEXAGENT_APP_URL: ${{ vars.LEXAGENT_APP_URL }}
-          LEXAGENT_OWNER_TOKEN: ${{ secrets.LEXAGENT_OWNER_TOKEN }}
+          LEXAGENT_WORKER_TOKEN: ${{ secrets.LEXAGENT_WORKER_TOKEN || secrets.LEXAGENT_OWNER_TOKEN }}
         run: |
-          if [ -n "${LEXAGENT_APP_URL:-}" ] && [ -n "${LEXAGENT_OWNER_TOKEN:-}" ]; then
+          if [ -n "${LEXAGENT_APP_URL:-}" ] && [ -n "${LEXAGENT_WORKER_TOKEN:-}" ]; then
             curl -fsS -X POST "${LEXAGENT_APP_URL%/}/api/schedules/ingest" \
-              -H "Authorization: Bearer ${LEXAGENT_OWNER_TOKEN}" \
+              -H "Authorization: Bearer ${LEXAGENT_WORKER_TOKEN}" \
               -H "Content-Type: application/json" \
               --data-binary @weekly_report.json
           else
-            echo "Skipping DB ingest: set LEXAGENT_APP_URL var and LEXAGENT_OWNER_TOKEN secret to enable live mobile sync."
+            echo "Skipping DB ingest: set LEXAGENT_APP_URL var and LEXAGENT_WORKER_TOKEN secret to enable live mobile sync."
           fi

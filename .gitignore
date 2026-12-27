@@ -18,3 +18,5 @@ data/owner_token.secret
 node_modules/
 vendor/
 .DS_Store
+
+*.egg-info/
