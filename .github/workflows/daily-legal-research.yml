@@ -1,0 +1,32 @@
+name: Daily Official Court Discovery (₹0 Cron)
+
+on:
+  schedule:
+    # 03:00 UTC (08:30 IST) daily — executes even when iPhone & PC are off
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover-courts:
+    runs-on: ubuntu-latest
+    env:
+      LEXAGENT_FREE_TIER_ONLY: "true"
+      LEXAGENT_ALLOW_PREVIEW: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install LexAgent runtime
+        run: pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf google-antigravity
+      - name: Run daily judgment source discovery schedule
+        run: python -m lexagent.cli run-schedule sched-daily-judgments > daily_judgments_report.json
+      - name: Upload discovery report artifact (no production writes)
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-judgments-report-${{ github.run_id }}
+          path: daily_judgments_report.json
+          retention-days: 30

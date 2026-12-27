@@ -1,0 +1,361 @@
+"""Durable task queue with DAG deps, idempotency, worker leases, heartbeats, checkpoints, retries, approvals, and A2A bus."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Sequence
+
+from lexagent.db import Database, new_id, utc_now_iso
+from lexagent.security import redact_secrets
+
+
+def _future_iso(seconds: int) -> str:
+    return (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat()
+
+
+def _parse_json(raw: Optional[str], default: Any) -> Any:
+    if not raw:
+        return default
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        return default
+
+
+class TaskQueue:
+    """SQLite-backed durable orchestration queue."""
+
+    def __init__(self, db: Database):
+        self.db = db
+
+    def enqueue(
+        self,
+        *,
+        goal: str,
+        title: str,
+        assigned_agent: str,
+        description: str = "",
+        parent_id: Optional[str] = None,
+        depends_on: Optional[Sequence[str]] = None,
+        idempotency_key: Optional[str] = None,
+        input_data: Optional[Dict[str, Any]] = None,
+        priority: int = 5,
+        max_retries: int = 2,
+        timeout_seconds: int = 300,
+        requires_approval: bool = False,
+    ) -> Dict[str, Any]:
+        if idempotency_key:
+            existing = self.db.query_one("SELECT * FROM tasks WHERE idempotency_key = ?", (idempotency_key,))
+            if existing:
+                return self._hydrate(existing)
+        task_id = new_id("tsk")
+        now = utc_now_iso()
+        deps = list(depends_on or [])
+        status = "awaiting_approval" if requires_approval else ("pending" if deps else "queued")
+        approval_status = "pending" if requires_approval else "none"
+        self.db.execute(
+            "INSERT INTO tasks ("
+            "id, parent_id, goal, title, description, assigned_agent, status, priority, depends_on_json, "
+            "idempotency_key, input_json, checkpoint_json, result_json, error_message, attempts, max_retries, "
+            "timeout_seconds, requires_approval, approval_status, created_at, updated_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', '{}', '', 0, ?, ?, ?, ?, ?, ?)",
+            (
+                task_id,
+                parent_id,
+                redact_secrets(goal),
+                redact_secrets(title)[:240],
+                redact_secrets(description)[:2000],
+                assigned_agent,
+                status,
+                priority,
+                json.dumps(deps),
+                idempotency_key,
+                redact_secrets(json.dumps(input_data or {}, ensure_ascii=False)),
+                max_retries,
+                timeout_seconds,
+                1 if requires_approval else 0,
+                approval_status,
+                now,
+                now,
+            ),
+        )
+        self.db.append_event(
+            assigned_agent,
+            "task_enqueued",
+            f"Task queued: {title}",
+            {"priority": priority, "depends_on": deps, "requires_approval": requires_approval},
+            task_id=task_id,
+        )
+        return self.get(task_id)  # type: ignore[return-value]
+
+    def _hydrate(self, row: Dict[str, Any]) -> Dict[str, Any]:
+        d = dict(row)
+        d["depends_on"] = _parse_json(d.pop("depends_on_json", "[]"), [])
+        d["input"] = _parse_json(d.pop("input_json", "{}"), {})
+        d["checkpoint"] = _parse_json(d.pop("checkpoint_json", "{}"), {})
+        d["result"] = _parse_json(d.pop("result_json", "{}"), {})
+        d["requires_approval"] = bool(d.get("requires_approval"))
+        return d
+
+    def get(self, task_id: str) -> Optional[Dict[str, Any]]:
+        row = self.db.query_one("SELECT * FROM tasks WHERE id = ?", (task_id,))
+        return self._hydrate(row) if row else None
+
+    def list_tasks(
+        self,
+        *,
+        status: Optional[str] = None,
+        parent_id: Optional[str] = None,
+        agent_id: Optional[str] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        sql = "SELECT * FROM tasks WHERE 1=1"
+        params: List[Any] = []
+        if status:
+            sql += " AND status = ?"
+            params.append(status)
+        if parent_id:
+            sql += " AND parent_id = ?"
+            params.append(parent_id)
+        if agent_id:
+            sql += " AND assigned_agent = ?"
+            params.append(agent_id)
+        sql += " ORDER BY created_at DESC LIMIT ?"
+        params.append(limit)
+        return [self._hydrate(r) for r in self.db.query_all(sql, tuple(params))]
+
+    def ready_tasks(self, parent_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Promote pending tasks whose DAG dependencies are all completed; return runnable tasks."""
+        mode = self.db.get_control_mode()["mode"]
+        if mode != "running":
+            return []
+        self.recover_expired_leases()
+        sql = "SELECT * FROM tasks WHERE status IN ('pending','queued')"
+        params: List[Any] = []
+        if parent_id:
+            sql += " AND parent_id = ?"
+            params.append(parent_id)
+        sql += " ORDER BY priority ASC, created_at ASC"
+        rows = self.db.query_all(sql, tuple(params))
+        runnable: List[Dict[str, Any]] = []
+        for r in rows:
+            t = self._hydrate(r)
+            if t["requires_approval"] and t["approval_status"] != "approved":
+                continue
+            deps = t["depends_on"]
+            if not deps:
+                runnable.append(t)
+                continue
+            placeholders = ",".join("?" for _ in deps)
+            dep_rows = self.db.query_all(
+                f"SELECT id, status FROM tasks WHERE id IN ({placeholders})", tuple(deps)
+            )
+            status_map = {dr["id"]: dr["status"] for dr in dep_rows}
+            if any(status_map.get(d) in {"failed", "cancelled"} for d in deps):
+                self.mark_blocked(t["id"], "Upstream dependency failed or was cancelled.")
+                continue
+            if all(status_map.get(d) == "completed" for d in deps):
+                if t["status"] == "pending":
+                    self.db.execute(
+                        "UPDATE tasks SET status = 'queued', updated_at = ? WHERE id = ?",
+                        (utc_now_iso(), t["id"]),
+                    )
+                    t["status"] = "queued"
+                runnable.append(t)
+        return runnable
+
+    def claim_lease(self, task_id: str, worker_id: str, lease_seconds: int = 120) -> bool:
+        now = utc_now_iso()
+        exp = _future_iso(lease_seconds)
+        with self.db.transaction() as conn:
+            row = conn.execute("SELECT status, attempts, max_retries FROM tasks WHERE id = ?", (task_id,)).fetchone()
+            if not row or row["status"] not in {"queued", "pending"}:
+                return False
+            conn.execute(
+                "UPDATE tasks SET status = 'running', lease_owner = ?, lease_expires_at = ?, heartbeat_at = ?, "
+                "attempts = attempts + 1, updated_at = ? WHERE id = ?",
+                (worker_id, exp, now, now, task_id),
+            )
+        self.db.append_event(worker_id, "lease_claimed", f"Claimed lease for {task_id}", {"expires_at": exp}, task_id=task_id)
+        return True
+
+    def heartbeat(self, task_id: str, worker_id: str, lease_seconds: int = 120) -> bool:
+        now = utc_now_iso()
+        exp = _future_iso(lease_seconds)
+        with self.db.transaction() as conn:
+            cur = conn.execute(
+                "UPDATE tasks SET heartbeat_at = ?, lease_expires_at = ?, updated_at = ? "
+                "WHERE id = ? AND lease_owner = ? AND status = 'running'",
+                (now, exp, now, task_id, worker_id),
+            )
+            return cur.rowcount == 1
+
+    def save_checkpoint(self, task_id: str, checkpoint: Dict[str, Any]) -> None:
+        now = utc_now_iso()
+        self.db.execute(
+            "UPDATE tasks SET checkpoint_json = ?, updated_at = ? WHERE id = ?",
+            (redact_secrets(json.dumps(checkpoint, ensure_ascii=False)), now, task_id),
+        )
+        self.db.append_event("chief-supervisor", "checkpoint_saved", f"Checkpoint saved for {task_id}", checkpoint, task_id=task_id)
+
+    def complete(self, task_id: str, agent_id: str, result: Dict[str, Any]) -> None:
+        now = utc_now_iso()
+        self.db.execute(
+            "UPDATE tasks SET status = 'completed', result_json = ?, error_message = '', lease_owner = NULL, "
+            "lease_expires_at = NULL, updated_at = ?, completed_at = ? WHERE id = ?",
+            (redact_secrets(json.dumps(result, ensure_ascii=False)), now, now, task_id),
+        )
+        self.db.append_event(agent_id, "task_completed", f"Completed {task_id}", {"keys": list(result.keys())}, task_id=task_id)
+
+    def fail_or_retry(self, task_id: str, agent_id: str, error: str, checkpoint: Optional[Dict[str, Any]] = None) -> str:
+        """Bounded retry logic: requeue if attempts <= max_retries, else mark failed."""
+        now = utc_now_iso()
+        clean_err = redact_secrets(error)[:1500]
+        row = self.db.query_one("SELECT attempts, max_retries FROM tasks WHERE id = ?", (task_id,))
+        attempts = int(row["attempts"]) if row else 1
+        max_retries = int(row["max_retries"]) if row else 0
+        if attempts <= max_retries:
+            new_status = "queued"
+            evt_type = "task_retry_scheduled"
+        else:
+            new_status = "failed"
+            evt_type = "task_failed"
+        cp_clause = ", checkpoint_json = ?" if checkpoint is not None else ""
+        params: List[Any] = [new_status, clean_err, now]
+        if checkpoint is not None:
+            params.append(redact_secrets(json.dumps(checkpoint, ensure_ascii=False)))
+        params.append(task_id)
+        self.db.execute(
+            f"UPDATE tasks SET status = ?, error_message = ?, lease_owner = NULL, lease_expires_at = NULL, updated_at = ?{cp_clause} WHERE id = ?",
+            tuple(params),
+        )
+        self.db.append_event(agent_id, evt_type, clean_err, {"attempts": attempts, "max_retries": max_retries}, task_id=task_id)
+        return new_status
+
+    def mark_blocked(self, task_id: str, reason: str) -> None:
+        self.db.execute(
+            "UPDATE tasks SET status = 'blocked', error_message = ?, updated_at = ? WHERE id = ?",
+            (redact_secrets(reason)[:500], utc_now_iso(), task_id),
+        )
+        self.db.append_event("chief-supervisor", "task_blocked", reason, task_id=task_id)
+
+    def reassign(self, task_id: str, new_agent: str, reason: str) -> None:
+        self.db.execute(
+            "UPDATE tasks SET assigned_agent = ?, status = 'queued', lease_owner = NULL, lease_expires_at = NULL, updated_at = ? WHERE id = ?",
+            (new_agent, utc_now_iso(), task_id),
+        )
+        self.send_message("chief-supervisor", new_agent, "handoff", {"reason": reason}, task_id=task_id)
+        self.db.append_event("chief-supervisor", "task_reassigned", f"Reassigned {task_id} -> {new_agent}: {reason}", task_id=task_id)
+
+    def recover_expired_leases(self) -> int:
+        now = utc_now_iso()
+        expired = self.db.query_all(
+            "SELECT id, assigned_agent, attempts, max_retries FROM tasks WHERE status = 'running' AND lease_expires_at < ?",
+            (now,),
+        )
+        for row in expired:
+            self.fail_or_retry(row["id"], row["assigned_agent"], "Worker lease expired — recovered automatically")
+        return len(expired)
+
+    def send_message(
+        self,
+        from_agent: str,
+        to_agent: str,
+        msg_type: str,
+        payload: Dict[str, Any],
+        *,
+        task_id: Optional[str] = None,
+        provenance: str = "internal",
+    ) -> str:
+        msg_id = new_id("msg")
+        self.db.execute(
+            "INSERT INTO agent_messages (id, task_id, from_agent, to_agent, msg_type, payload_json, provenance, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                msg_id,
+                task_id,
+                from_agent,
+                to_agent,
+                msg_type,
+                redact_secrets(json.dumps(payload, ensure_ascii=False)),
+                provenance,
+                utc_now_iso(),
+            ),
+        )
+        return msg_id
+
+    def list_messages(self, task_id: Optional[str] = None, limit: int = 100) -> List[Dict[str, Any]]:
+        if task_id:
+            rows = self.db.query_all(
+                "SELECT * FROM agent_messages WHERE task_id = ? ORDER BY created_at ASC LIMIT ?", (task_id, limit)
+            )
+        else:
+            rows = self.db.query_all("SELECT * FROM agent_messages ORDER BY created_at DESC LIMIT ?", (limit,))
+        for r in rows:
+            r["payload"] = _parse_json(r.pop("payload_json", "{}"), {})
+        return rows
+
+    def request_approval(
+        self,
+        *,
+        action_type: str,
+        title: str,
+        requested_by: str,
+        rationale: str = "",
+        payload: Optional[Dict[str, Any]] = None,
+        task_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        aid = new_id("apr")
+        now = utc_now_iso()
+        self.db.execute(
+            "INSERT INTO approvals (id, task_id, action_type, title, rationale, payload_json, requested_by, status, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
+            (
+                aid,
+                task_id,
+                action_type,
+                redact_secrets(title)[:240],
+                redact_secrets(rationale)[:1000],
+                redact_secrets(json.dumps(payload or {}, ensure_ascii=False)),
+                requested_by,
+                now,
+            ),
+        )
+        self.db.append_event(requested_by, "approval_requested", f"Approval requested: {title}", {"approval_id": aid, "action_type": action_type}, task_id=task_id)
+        return self.db.query_one("SELECT * FROM approvals WHERE id = ?", (aid,)) or {"id": aid}
+
+    def decide_approval(self, approval_id: str, decision: str, decided_by: str, note: str = "") -> Optional[Dict[str, Any]]:
+        if decision not in {"approved", "rejected"}:
+            raise ValueError("decision must be 'approved' or 'rejected'")
+        row = self.db.query_one("SELECT * FROM approvals WHERE id = ?", (approval_id,))
+        if not row:
+            return None
+        now = utc_now_iso()
+        self.db.execute(
+            "UPDATE approvals SET status = ?, decided_by = ?, decision_note = ?, decided_at = ? WHERE id = ?",
+            (decision, decided_by, redact_secrets(note)[:500], now, approval_id),
+        )
+        if row.get("task_id"):
+            new_task_status = "queued" if decision == "approved" else "cancelled"
+            self.db.execute(
+                "UPDATE tasks SET approval_status = ?, status = ?, updated_at = ? WHERE id = ?",
+                (decision, new_task_status, now, row["task_id"]),
+            )
+        self.db.append_event(
+            "chief-supervisor",
+            f"approval_{decision}",
+            f"Approval {approval_id} {decision} by {decided_by}",
+            {"note": note},
+            task_id=row.get("task_id"),
+        )
+        return self.db.query_one("SELECT * FROM approvals WHERE id = ?", (approval_id,))
+
+    def list_approvals(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        if status:
+            rows = self.db.query_all("SELECT * FROM approvals WHERE status = ? ORDER BY created_at DESC", (status,))
+        else:
+            rows = self.db.query_all("SELECT * FROM approvals ORDER BY created_at DESC")
+        for r in rows:
+            r["payload"] = _parse_json(r.pop("payload_json", "{}"), {})
+        return rows

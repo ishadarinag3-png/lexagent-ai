@@ -1,0 +1,36 @@
+name: Daily Health, Integrity & Security Audit (₹0 Cron)
+
+on:
+  schedule:
+    # 04:00 UTC (09:30 IST) daily
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-and-security:
+    runs-on: ubuntu-latest
+    env:
+      LEXAGENT_FREE_TIER_ONLY: "true"
+      LEXAGENT_TARGET_WEBSITE_URL: ${{ vars.LEXAGENT_TARGET_WEBSITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install LexAgent runtime
+        run: pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf google-antigravity
+      - name: Run health, integrity & security schedule
+        run: python -m lexagent.cli run-schedule sched-daily-health-security > daily_health_report.json
+      - name: Run SQLite backup verification
+        run: python -m lexagent.cli run-schedule sched-backup-verify > backup_verify_report.json
+      - name: Upload audit artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-health-security-${{ github.run_id }}
+          path: |
+            daily_health_report.json
+            backup_verify_report.json
+          retention-days: 30

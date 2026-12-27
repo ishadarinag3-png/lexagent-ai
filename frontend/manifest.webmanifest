@@ -1,0 +1,19 @@
+{
+  "name": "LexAgent AI — Command Centre",
+  "short_name": "LexAgent AI",
+  "description": "Autonomous Multi-Agent LegalTech Development, Research and Maintenance Command Centre for Criminal Law Practice Academy.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F4EA",
+  "theme_color": "#782C3C",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

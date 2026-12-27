@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('lex_color_scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+      if (localStorage.getItem('lex_reading') === '1') {
+        document.documentElement.dataset.reading = 'true';
+      }
+    } catch (_) {}
+  </script>
+  <meta name="theme-color" content="#782C3C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LexAgent AI">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <title>LexAgent AI — Command Centre</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button id="drawer-open" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <img src="/icon.svg" alt="" width="32" height="32">
+      <div class="brand-text">
+        <span class="brand-title">LexAgent AI</span>
+        <span class="brand-sub" data-i18n="brandSub">CLPA Autonomous Workforce</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="auth-pill" class="role-pill" type="button">Preview</button>
+    </div>
+  </header>
+
+  <!-- Scroll-snap navigation drawer -->
+  <dialog class="Drawer" id="drawer" aria-label="Command navigation">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+          <h2 style="color:var(--gold);margin:0;font-size:1.1rem;" data-i18n="drawerTitle">Command Navigation</h2>
+          <button id="drawer-close" class="icon-btn" type="button" aria-label="Close menu" autofocus>✕</button>
+        </div>
+        <button class="drawer-link" data-view="overview" type="button" data-i18n="navOverview">Home</button>
+        <button class="drawer-link" data-view="chat" type="button" data-i18n="navChat">Chief</button>
+        <button class="drawer-link" data-view="agents" type="button" data-i18n="navAgents">Agents (21)</button>
+        <button class="drawer-link" data-view="timeline" type="button" data-i18n="drawerTimeline">Timeline &amp; Audit Chain</button>
+        <button class="drawer-link" data-view="approvals" type="button" data-i18n="drawerApprovals">Owner Approvals</button>
+        <button class="drawer-link" data-view="repo" type="button" data-i18n="drawerRepo">Repo Explorer &amp; Diffs</button>
+        <button class="drawer-link" data-view="judgments" type="button" data-i18n="navJudgments">Courts &amp; Judgments</button>
+        <button class="drawer-link" data-view="schedules" type="button" data-i18n="drawerSchedules">Schedules &amp; Cron</button>
+        <button class="drawer-link" data-view="integrations" type="button" data-i18n="drawerIntegrations">Integrations Status</button>
+        <button class="drawer-link" data-view="models" type="button" data-i18n="drawerModels">AI Models &amp; ₹0 Budget</button>
+        <button class="drawer-link" data-view="memory" type="button" data-i18n="drawerMemory">Memory &amp; Register</button>
+        <button class="drawer-link" data-view="settings" type="button" data-i18n="drawerSettings">Language, Theme &amp; Auth</button>
+      </nav>
+    </div>
+  </dialog>
+
+  <main class="main-wrap">
+    <div id="mode-banner" class="banner" hidden></div>
+
+    <!-- 1. OVERVIEW -->
+    <section id="view-overview" class="view active" aria-label="Overview">
+      <div class="grid-kpi" id="kpi-grid"></div>
+      <div class="card">
+        <h2>Chief Command Controls</h2>
+        <p class="meta" id="repo-target-meta">Target: loading…</p>
+        <div class="btn-row">
+          <button id="btn-run-all" class="btn primary" type="button" data-i18n="runAgents">Run Agents</button>
+          <button id="btn-pause" class="btn" type="button" data-i18n="pause">Pause</button>
+          <button id="btn-resume" class="btn navy" type="button" data-i18n="resume">Resume</button>
+          <button id="btn-stop" class="btn danger" type="button" data-i18n="emergencyStop">Emergency Stop</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Recent Runs</h3>
+          <div id="recent-runs" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Runtime &amp; Antigravity SDK</h3>
+          <div id="sdk-summary" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CHIEF AGENT CHAT -->
+    <section id="view-chat" class="view" aria-label="Chief Agent Chat">
+      <div class="card">
+        <h2>Chief Supervisory Agent</h2>
+        <p class="meta">Decomposes instructions into a real DAG, activates only the minimal specialist team, runs independent verification, and persists evidence.</p>
+        <div id="chat-log" style="margin:0.7rem 0;"></div>
+        <form id="chat-form">
+          <div class="field">
+            <label for="chat-input" class="sr-only">Instruction</label>
+            <textarea id="chat-input" required minlength="3" maxlength="2000" data-i18n-placeholder="askPlaceholder" placeholder="Instruct the Chief Supervisory Agent..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn primary" data-i18n="sendBtn">Delegate to Chief</button>
+            <button type="button" class="btn sm quick-ask" data-q="Audit security and database integrity">Security Audit</button>
+            <button type="button" class="btn sm quick-ask" data-q="Probe Supreme Court and P&H High Court legal sources">Court Discovery</button>
+            <button type="button" class="btn sm quick-ask" data-q="Map repository architecture and check ₹0 budget">Repo + Cost</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. AGENTS (21) -->
+    <section id="view-agents" class="view" aria-label="Agent Hierarchy">
+      <div class="card">
+        <h2>21-Agent Workforce Hierarchy</h2>
+        <div id="dept-tabs" class="tablist" role="tablist" aria-label="Departments"></div>
+        <div id="agents-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 4. TIMELINE & AUDIT CHAIN -->
+    <section id="view-timeline" class="view" aria-label="Timeline and Audit Chain">
+      <div class="card">
+        <div class="item-head">
+          <h2>Execution Timeline &amp; Hash Chain</h2>
+          <span id="chain-badge" class="badge">checking…</span>
+        </div>
+        <div id="tasks-list" class="list" style="margin-bottom:1rem;"></div>
+        <h3>Tamper-Evident Audit Events</h3>
+        <div id="events-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 5. APPROVALS -->
+    <section id="view-approvals" class="view" aria-label="Owner Approvals">
+      <div class="card">
+        <h2>Owner Approval Queue</h2>
+        <p class="meta">Production deploys, merges to main, destructive operations, DB writes, credential changes, financial actions, and judgment publication require explicit Owner approval.</p>
+        <div id="approvals-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 6. REPO EXPLORER & DIFFS -->
+    <section id="view-repo" class="view" aria-label="Repository Explorer">
+      <div class="card">
+        <div class="item-head">
+          <h2>CLPA Repository Explorer &amp; Git Diffs</h2>
+          <button id="btn-sec-scan" class="btn sm primary" type="button">Run Security Scan</button>
+        </div>
+        <div id="sec-scan-result"></div>
+        <div class="field" style="margin-top:0.6rem;">
+          <label for="repo-path-display">Current Path</label>
+          <div style="display:flex;gap:0.4rem;">
+            <input id="repo-path-display" class="input" value="" readonly>
+            <button id="btn-repo-up" class="btn sm" type="button">Up</button>
+          </div>
+        </div>
+        <div id="repo-tree" class="list"></div>
+        <pre id="repo-file-view" class="codebox" hidden></pre>
+      </div>
+      <div class="card">
+        <h3>Pull Requests, CI Runs &amp; Working Diff</h3>
+        <div id="repo-prs" class="list"></div>
+        <pre id="repo-diff-view" class="codebox"></pre>
+      </div>
+    </section>
+
+    <!-- 7. JUDGMENTS & RESEARCH -->
+    <section id="view-judgments" class="view" aria-label="Judgments Research">
+      <div class="card">
+        <h2>Official Court Sources</h2>
+        <p class="meta">Strict HTTPS + TLS verification + SSRF allowlist. Never bypasses CAPTCHAs. Prioritizes Supreme Court of India &amp; Punjab and Haryana High Court.</p>
+        <div id="sources-list" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>Fetch Official PDF &amp; Verify Hash</h2>
+        <form id="fetch-pdf-form">
+          <div class="field">
+            <label for="pdf-url-input">Authorized PDF URL (https://api.sci.gov.in/…)</label>
+            <input id="pdf-url-input" class="input" type="url" placeholder="https://api.sci.gov.in/supremecourt/...">
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="submit">Fetch, Hash &amp; Verify</button>
+          </div>
+        </form>
+        <div id="fetch-pdf-result"></div>
+      </div>
+      <div class="card">
+        <h2>Hybrid Legal Search &amp; Verification Queue</h2>
+        <form id="jdg-search-form" style="display:flex;gap:0.4rem;margin-bottom:0.7rem;">
+          <input id="jdg-search-input" class="input" placeholder="Search NDPS, BNSS, citation, court…">
+          <button class="btn navy" type="submit">Search</button>
+        </form>
+        <div id="judgments-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 8. SCHEDULES -->
+    <section id="view-schedules" class="view" aria-label="Schedules">
+      <div class="card">
+        <h2>Scheduled Autonomous Maintenance</h2>
+        <p class="meta">Powered by GitHub Actions free-tier cron workflows when your iPhone and computer are switched off (Antigravity Cloud Automations require paid plans).</p>
+        <div id="schedules-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 9. INTEGRATIONS -->
+    <section id="view-integrations" class="view" aria-label="Integrations">
+      <div class="card">
+        <div class="item-head">
+          <h2>Website Integrations Panel</h2>
+          <button id="btn-check-int" class="btn sm primary" type="button">Run Live Probes</button>
+        </div>
+        <div id="integrations-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 10. MODELS & COST -->
+    <section id="view-models" class="view" aria-label="AI Models and Cost">
+      <div class="card">
+        <h2>Multi-Provider Model Router &amp; ₹0 Budget Guard</h2>
+        <div id="budget-summary" class="list" style="margin-bottom:0.7rem;"></div>
+        <div id="models-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 11. MEMORY & REGISTER -->
+    <section id="view-memory" class="view" aria-label="Memory and Register">
+      <div class="card">
+        <h2>Persistent Versioned Memory</h2>
+        <form id="mem-search-form" style="display:flex;gap:0.4rem;margin-bottom:0.7rem;">
+          <input id="mem-search-input" class="input" placeholder="Search agent memory…">
+          <button class="btn navy" type="submit">Search</button>
+        </form>
+        <div id="memory-list" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>Persistent Development Register</h2>
+        <div id="register-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 12. SETTINGS -->
+    <section id="view-settings" class="view" aria-label="Settings">
+      <div class="card">
+        <h2>Language / ਭਾਸ਼ਾ / भाषा</h2>
+        <div class="btn-row">
+          <button class="btn lang-btn" data-lang="en" type="button">English</button>
+          <button class="btn lang-btn" data-lang="pa" type="button">ਪੰਜਾਬੀ (Gurmukhi)</button>
+          <button class="btn lang-btn" data-lang="hi" type="button">हिन्दी (Devanagari)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Display Mode</h2>
+        <div class="btn-row">
+          <button class="btn theme-btn" data-theme="light" type="button">Classical Light</button>
+          <button class="btn theme-btn" data-theme="dark" type="button">Imperial Dark</button>
+          <button class="btn theme-btn" data-theme="reading" type="button">Focused Reading</button>
+          <button class="btn theme-btn" data-theme="system" type="button">System Default</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Owner Authentication</h2>
+        <p class="meta">Stored locally in this browser session only (never sent to third parties). Without a token, the app runs in read-only Preview mode.</p>
+        <div class="field">
+          <label for="token-input">Owner Bearer Token</label>
+          <input id="token-input" class="input" type="password" placeholder="lex_...">
+        </div>
+        <div class="btn-row">
+          <button id="btn-save-token" class="btn primary" type="button">Unlock Owner Mode</button>
+          <button id="btn-clear-token" class="btn" type="button">Lock (Preview Mode)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-btn" data-view="overview" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+      <span data-i18n="navOverview">Home</span>
+    </button>
+    <button class="nav-btn" data-view="chat" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span data-i18n="navChat">Chief</span>
+    </button>
+    <button class="nav-btn" data-view="agents" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+      <span data-i18n="navAgents">Agents</span>
+    </button>
+    <button class="nav-btn" data-view="judgments" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M6 8l-3 7h6L6 8zm12 0l-3 7h6l-3-7zM8 21h8"/></svg>
+      <span data-i18n="navJudgments">Courts</span>
+    </button>
+    <button class="nav-btn" data-view="settings" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.2.6.8 1 1.5 1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.3.4-1.51 1z"/></svg>
+      <span data-i18n="navOps">Ops</span>
+    </button>
+  </nav>
+
+  <!-- Native Modal Dialog: Emergency Stop Confirmation -->
+  <dialog id="confirm-stop-dialog" aria-labelledby="stop-title" closedby="any">
+    <h1 id="stop-title" style="font-size:1.25rem;">Activate Emergency Stop?</h1>
+    <p>This immediately halts all scheduled and queued agent execution until you explicitly resume.</p>
+    <form method="dialog" class="btn-row" style="justify-content:flex-end;">
+      <button class="btn" value="cancel" autofocus>Cancel</button>
+      <button class="btn danger" value="stop">Confirm Emergency Stop</button>
+    </form>
+  </dialog>
+
+  <!-- Native Modal Dialog: Detail Inspector -->
+  <dialog id="detail-dialog" aria-labelledby="detail-title" closedby="any">
+    <h1 id="detail-title" style="font-size:1.15rem;">Inspector</h1>
+    <div id="detail-body"></div>
+    <form method="dialog" class="btn-row" style="justify-content:flex-end;">
+      <button class="btn" value="close" autofocus>Close</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

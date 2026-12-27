@@ -1,0 +1,229 @@
+"""Runtime configuration, isolation constants, and strict ₹0 budget guardrails."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Tuple
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+# Official Indian judicial & statutory repositories permitted for TLS-verified access.
+APPROVED_COURT_HOSTS: Tuple[str, ...] = (
+    "sci.gov.in",
+    "www.sci.gov.in",
+    "api.sci.gov.in",
+    "escr.sci.gov.in",
+    "highcourtchd.gov.in",
+    "www.highcourtchd.gov.in",
+    "phhc.gov.in",
+    "www.phhc.gov.in",
+    "judgments.ecourts.gov.in",
+    "ecourts.gov.in",
+    "services.ecourts.gov.in",
+    "sangrur.dcourts.gov.in",
+    "districts.ecourts.gov.in",
+    "www.indiacode.nic.in",
+    "indiacode.nic.in",
+    "egazette.gov.in",
+    "www.egazette.gov.in",
+    "legislative.gov.in",
+    "www.mha.gov.in",
+    "mha.gov.in",
+    "punjab.gov.in",
+    "www.punjab.gov.in",
+    "github.com",
+    "api.github.com",
+)
+
+# Forbidden Civil Academy identifiers — preserves Criminal Law Practice Academy isolation.
+FORBIDDEN_CROSS_ACADEMY_PATTERNS: Tuple[str, ...] = (
+    "civil-law-practice",
+    "civil_law_practice",
+    "civil-academy",
+    "civil_academy",
+    "civil-litigation",
+    "civil_db",
+)
+
+# Files/paths that autonomous agents are NEVER allowed to modify.
+PROTECTED_SELF_PATHS: Tuple[str, ...] = (
+    "lexagent/security.py",
+    "lexagent/config.py",
+    ".env",
+    "data/owner_token.secret",
+    "firestore.rules",
+)
+
+# Actions that always require explicit human owner approval.
+OWNER_APPROVAL_ACTIONS: Tuple[str, ...] = (
+    "production_deploy",
+    "destructive_operation",
+    "sensitive_db_write",
+    "financial_commitment",
+    "credential_change",
+    "permission_change",
+    "merge_to_main",
+    "publish_judgment",
+)
+
+
+def _bool_env(name: str, default: bool) -> bool:
+    val = os.getenv(name)
+    if val is None or val.strip() == "":
+        return default
+    return val.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _int_env(name: str, default: int) -> int:
+    val = os.getenv(name)
+    if val is None or val.strip() == "":
+        return default
+    try:
+        return int(val.strip())
+    except ValueError:
+        return default
+
+
+@dataclass(frozen=True)
+class Settings:
+    app_name: str = "LexAgent AI"
+    version: str = "0.1.0"
+    owner_email: str = "babbushergill73@gmail.com"
+    owner_token: str = ""
+    allow_preview: bool = True
+
+    # Target LegalTech project (CLPA)
+    target_repo: str = "ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases"
+    target_repo_path: Path = Path(
+        "/home/antigravity/ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases"
+    )
+    target_website_url: str = ""
+    firebase_project_id: str = "intelligent-cosine-kghtt"
+    firestore_database_id: str = "ai-studio-c194453a-9f2e-4abf-80c2-d86a48ee2b34"
+    academy_id: str = "criminal-law-practice-academy"
+
+    # Budget & quota controls (strict ₹0 default)
+    free_tier_only: bool = True
+    monthly_budget_inr: float = 0.0
+    daily_token_cap: int = 200_000
+    max_pdf_bytes: int = 25 * 1024 * 1024  # 25 MB
+    max_http_bytes: int = 8 * 1024 * 1024  # 8 MB HTML/JSON
+    http_timeout_seconds: float = 20.0
+
+    # AI providers
+    gemini_api_key: str = ""
+    deepseek_api_key: str = ""
+    deepseek_base_url: str = "https://api.deepseek.com/v1"
+    openai_compat_api_key: str = ""
+    openai_compat_base_url: str = ""
+    openai_compat_model: str = ""
+    muse_ai_api_key: str = ""
+    muse_ai_base_url: str = ""
+    local_llm_base_url: str = ""
+    local_llm_model: str = ""
+    litert_model_path: str = ""
+
+    # Telegram bot
+    telegram_bot_token: str = ""
+    telegram_allowed_user_id: str = ""
+    telegram_webhook_secret: str = ""
+
+    # Storage & server
+    data_dir: Path = ROOT_DIR / "data"
+    host: str = "127.0.0.1"
+    port: int = 8090
+    allowed_hosts: Tuple[str, ...] = field(default_factory=lambda: APPROVED_COURT_HOSTS)
+
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "lexagent.db"
+
+    @property
+    def downloads_dir(self) -> Path:
+        return self.data_dir / "downloads"
+
+    @property
+    def worktrees_dir(self) -> Path:
+        return self.data_dir / "worktrees"
+
+    @property
+    def owner_token_file(self) -> Path:
+        return self.data_dir / "owner_token.secret"
+
+    def ensure_dirs(self) -> None:
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.downloads_dir.mkdir(parents=True, exist_ok=True)
+        self.worktrees_dir.mkdir(parents=True, exist_ok=True)
+
+    def resolve_owner_token(self) -> str:
+        if self.owner_token:
+            return self.owner_token
+        if self.owner_token_file.is_file():
+            return self.owner_token_file.read_text(encoding="utf-8").strip()
+        return ""
+
+    def assert_isolation(self) -> None:
+        for val in (
+            self.academy_id,
+            self.target_repo,
+            str(self.target_repo_path),
+            self.firebase_project_id,
+            self.firestore_database_id,
+        ):
+            lower = val.lower()
+            for pat in FORBIDDEN_CROSS_ACADEMY_PATTERNS:
+                if pat in lower:
+                    raise RuntimeError(
+                        f"[Isolation Guard] Refusing cross-academy identifier matching '{pat}'."
+                    )
+
+
+def load_settings(data_dir: Path | str | None = None) -> Settings:
+    dd = Path(data_dir) if data_dir else Path(os.getenv("LEXAGENT_DATA_DIR", str(ROOT_DIR / "data")))
+    if not dd.is_absolute():
+        dd = (ROOT_DIR / dd).resolve()
+    repo_path = Path(
+        os.getenv(
+            "LEXAGENT_TARGET_REPO_PATH",
+            "/home/antigravity/ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases",
+        )
+    )
+    settings = Settings(
+        owner_email=os.getenv("LEXAGENT_OWNER_EMAIL", "babbushergill73@gmail.com").strip().lower(),
+        owner_token=os.getenv("LEXAGENT_OWNER_TOKEN", "").strip(),
+        allow_preview=_bool_env("LEXAGENT_ALLOW_PREVIEW", True),
+        target_repo=os.getenv(
+            "LEXAGENT_TARGET_REPO",
+            "ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases",
+        ).strip(),
+        target_repo_path=repo_path,
+        target_website_url=os.getenv("LEXAGENT_TARGET_WEBSITE_URL", "").strip(),
+        firebase_project_id=os.getenv("LEXAGENT_FIREBASE_PROJECT_ID", "intelligent-cosine-kghtt").strip(),
+        firestore_database_id=os.getenv(
+            "LEXAGENT_FIRESTORE_DATABASE_ID",
+            "ai-studio-c194453a-9f2e-4abf-80c2-d86a48ee2b34",
+        ).strip(),
+        free_tier_only=_bool_env("LEXAGENT_FREE_TIER_ONLY", True),
+        daily_token_cap=_int_env("LEXAGENT_DAILY_TOKEN_CAP", 200_000),
+        gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+        deepseek_api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(),
+        deepseek_base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").strip(),
+        openai_compat_api_key=os.getenv("OPENAI_COMPAT_API_KEY", "").strip(),
+        openai_compat_base_url=os.getenv("OPENAI_COMPAT_BASE_URL", "").strip(),
+        openai_compat_model=os.getenv("OPENAI_COMPAT_MODEL", "").strip(),
+        muse_ai_api_key=os.getenv("MUSE_AI_API_KEY", "").strip(),
+        muse_ai_base_url=os.getenv("MUSE_AI_BASE_URL", "").strip(),
+        local_llm_base_url=os.getenv("LOCAL_LLM_BASE_URL", "").strip(),
+        local_llm_model=os.getenv("LOCAL_LLM_MODEL", "").strip(),
+        litert_model_path=os.getenv("LITERT_MODEL_PATH", "").strip(),
+        telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
+        telegram_allowed_user_id=os.getenv("TELEGRAM_ALLOWED_USER_ID", "").strip(),
+        telegram_webhook_secret=os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip(),
+        data_dir=dd,
+        host=os.getenv("LEXAGENT_HOST", "127.0.0.1").strip(),
+        port=_int_env("LEXAGENT_PORT", 8090),
+    )
+    settings.assert_isolation()
+    return settings

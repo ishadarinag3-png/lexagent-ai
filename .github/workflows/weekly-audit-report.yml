@@ -1,0 +1,31 @@
+name: Weekly Security & Progress Report (₹0 Cron)
+
+on:
+  schedule:
+    # Every Monday at 05:00 UTC (10:30 IST)
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-report:
+    runs-on: ubuntu-latest
+    env:
+      LEXAGENT_FREE_TIER_ONLY: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install LexAgent runtime
+        run: pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf google-antigravity
+      - name: Generate weekly development register & security report
+        run: python -m lexagent.cli run-schedule sched-weekly-audit-report > weekly_report.json
+      - name: Upload weekly report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-audit-report-${{ github.run_id }}
+          path: weekly_report.json
+          retention-days: 90
