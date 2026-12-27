@@ -35,6 +35,7 @@ from lexagent.auth_sessions import (
 from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
+from lexagent.openhands import install_routes as install_openhands_routes
 from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, verify_owner_token, verify_scoped_token, verify_telegram_secret
 
 FRONTEND_DIR = ROOT_DIR / "frontend"
@@ -1191,6 +1192,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         def serve_index():
             return FileResponse(FRONTEND_DIR / "index.html", media_type="text/html; charset=utf-8")
 
+    install_openhands_routes(app, rt["chief"], require_owner)
     return app
 
 
