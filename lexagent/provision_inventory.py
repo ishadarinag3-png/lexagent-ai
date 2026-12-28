@@ -77,6 +77,8 @@ def _git(repo: Path, *args: str) -> str:
 
 def inventory_checkout(repo: Path) -> dict:
     repo = repo.resolve()
+    if Path(_git(repo, "rev-parse", "--show-toplevel")).resolve() != repo:
+        raise ValueError("Inventory requires the repository root.")
     remote = _git(repo, "remote", "get-url", "origin")
     if remote not in {"https://github.com/"+V5, "https://github.com/"+V5+".git", "git@github.com:"+V5+".git"}:
         raise ValueError("Unapproved repository.")
@@ -86,15 +88,24 @@ def inventory_checkout(repo: Path) -> dict:
     data = {}
     for name in FILES:
         file = repo / name
-        if not file.exists():
+        # Distinguish an absent committed path from a missing working-tree
+        # file. Never silently omit tracked material or accept a symlink blob
+        # whose target text happens to match a replacement regular file.
+        entry = _git(repo, "ls-tree", "-z", "--full-tree", revision, "--", name)
+        if not entry:
+            if file.exists() or file.is_symlink():
+                raise ValueError("Unexpected untracked inventory path.")
             continue
+        matched = re.fullmatch(r"100(?:644|755) blob ([a-f0-9]{40})\t" + re.escape(name) + r"\x00", entry)
+        if matched is None:
+            raise ValueError("Unexpected committed inventory file type.")
         if file.resolve() != file or not file.is_file():
             raise ValueError("Unexpected file type.")
         with file.open("rb") as f:
             raw = f.read(MAX_BYTES+1)
         if len(raw) > MAX_BYTES:
             raise ValueError("Inventory file exceeds bound.")
-        blob = _git(repo, "rev-parse", f"{revision}:{name}")
+        blob = matched.group(1)
         if sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() != blob:
             raise ValueError("File differs from pinned Git blob.")
         data[name] = raw
