@@ -43,6 +43,80 @@ from lexagent import service_tasks as _svc_tasks
 
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
+# Hard ceiling on request bodies. No endpoint accepts uploads and the largest
+# legitimate field is 8,000 characters, so 128 KiB is generous headroom while
+# bounding memory a single unauthenticated request can force the app to hold.
+MAX_REQUEST_BODY_BYTES = 128 * 1024
+
+
+class BodySizeLimitMiddleware:
+    """Pure-ASGI guard: reject bodies over MAX_REQUEST_BODY_BYTES with 413.
+
+    Declared Content-Length is checked without reading; streamed/chunked
+    bodies are buffered only up to the ceiling (bounded memory) and replayed
+    to the app, so downstream parsing sees an ordinary request.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http" or scope.get("method") in ("GET", "HEAD", "OPTIONS"):
+            await self.app(scope, receive, send)
+            return
+        for name, value in scope.get("headers", []):
+            if name.lower() == b"content-length":
+                try:
+                    declared = int(value)
+                except (TypeError, ValueError):
+                    declared = -1
+                if declared > MAX_REQUEST_BODY_BYTES:
+                    await self._reject(send)
+                    return
+                break
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            if message["type"] != "http.request":
+                continue
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > MAX_REQUEST_BODY_BYTES:
+                await self._reject(send)
+                return
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                break
+        replayed = False
+
+        async def replay_receive():
+            nonlocal replayed
+            if not replayed:
+                replayed = True
+                return {"type": "http.request", "body": bytes(body), "more_body": False}
+            return {"type": "http.disconnect"}
+
+        await self.app(scope, replay_receive, send)
+
+    @staticmethod
+    async def _reject(send):
+        payload = json.dumps(
+            {"error": "Request body too large", "code": "request_body_too_large"}
+        ).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 413,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(payload)).encode()),
+                    (b"x-content-type-options", b"nosniff"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": payload})
+
 
 class AskRequest(BaseModel):
     instruction: str = Field(..., min_length=3, max_length=2000)
@@ -117,6 +191,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     s: Settings = rt["settings"]
 
     app = FastAPI(title="LexAgent AI Command Centre", version=s.version, docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(BodySizeLimitMiddleware)
     app.state.rt = rt
     _failed_logins: Dict[str, List[float]] = defaultdict(list)
     _auth_failures: Dict[str, List[float]] = defaultdict(list)
