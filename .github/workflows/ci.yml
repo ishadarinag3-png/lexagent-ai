@@ -2,15 +2,16 @@ name: LexAgent CI Quality & Security Gates
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**"]
+    branches: [main, "feat/**", "fix/**", "integration/**", "review/**"]
   pull_request:
-    branches: [main, "codex/**", "review/**", "fix/**", "feat/**"]
+    branches: [main, "codex/**", "review/**", "fix/**", "feat/**", "integration/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: lexagent-ci
+  group: lexagent-ci-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
