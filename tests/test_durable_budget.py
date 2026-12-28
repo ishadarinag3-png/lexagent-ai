@@ -9,7 +9,7 @@ from lexagent.durable_budget import DurableBudget
 def test_shared_atomic_budget_two_clients_and_restart(tmp_settings):
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     fields = {"date": {"stringValue": day}, "enabled": {"booleanValue": True},
-              "free_tier_verified": {"booleanValue": True},
+              "free_tier_verified": {"booleanValue": True}, "verified_by": {"stringValue": tmp_settings.owner_email}, "provider": {"stringValue": "test-provider"}, "authority_version": {"integerValue": "1"}, "verified_at": {"stringValue": datetime.now(timezone.utc).isoformat()},
               "calls": {"integerValue": str(tmp_settings.daily_request_cap - 1)},
               "tokens": {"integerValue": "0"},
               "request_cap": {"integerValue": str(tmp_settings.daily_request_cap)},

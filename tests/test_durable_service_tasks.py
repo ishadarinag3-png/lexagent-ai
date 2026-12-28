@@ -16,14 +16,14 @@ from lexagent.service_tasks import ServiceTaskError
 from lexagent.security import hash_token
 from lexagent.openhands_adapter import V5
 from test_durable_execution import durable
-from test_service_tasks import READ, WORKER, SUBMIT, APPROVE, _h
+from test_service_tasks import READ, WORKER, SUBMIT, APPROVE, OWNER, STAT, _h
 
 
 def install(tmp_settings, durable, **kwargs):
     fs, _ = durable
     config = dict(read_token_hash=hash_token(READ), worker_token_hash=hash_token(WORKER),
                   task_submit_token_hash=hash_token(SUBMIT), task_approve_token_hash=hash_token(APPROVE),
-                  task_approve_token_expires_at="2099-01-01T00:00:00+00:00", execution_mode="mock")
+                  task_approve_token_expires_at="2099-01-01T00:00:00+00:00", statutory_read_token_hash=hash_token(STAT), execution_mode="mock")
     config.update(kwargs)
     s = tmp_settings.__class__(**{**tmp_settings.__dict__, **config})
     app = create_app(s)
@@ -37,7 +37,7 @@ def submit(c, key="idem-key-0001", instruction="Audit repository"):
 
 
 def mint(c, task):
-    return c.post(f"/api/service/tasks/{task}/approval-authorization", headers=_h(APPROVE))
+    return c.post(f"/api/service/tasks/{task}/approval-authorization", headers=_h(OWNER))
 
 
 def approve(c, task, receipt):
@@ -88,11 +88,11 @@ def test_concurrent_approval_atomic_and_expiry(tmp_settings, durable):
     c, s, app = install(tmp_settings, durable)
     store = DurableServiceTasks(fs.make(), s, clock=lambda: fs.now)
     tid = store.submit("Audit repository", "idem-key-0001", "service:task_submit", app.state.rt["chief"].plan_instruction)["id"]
-    nonce = store.mint(tid, "service:task_approve")
+    nonce = store.mint(tid, s.owner_email)
     fs.now += timedelta(minutes=6)
     with pytest.raises(ServiceTaskError):
         store.approve(tid, "service:task_approve", nonce["content_hash"], nonce["approval_authorization"])
-    nonce = store.mint(tid, "service:task_approve")
+    nonce = store.mint(tid, s.owner_email)
     barrier = threading.Barrier(2)
     fs.before_commit = lambda writes: barrier.wait(timeout=5) if len(writes) == 3 else None
     def go(_):

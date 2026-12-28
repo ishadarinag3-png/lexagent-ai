@@ -15,7 +15,7 @@ from lexagent.durable_provisions import DurableProvisions, TABLE, source_manifes
 from lexagent.service_tasks import ServiceTaskError
 from test_durable_execution import durable
 from test_durable_service_tasks import install
-from test_service_tasks import READ, SUBMIT, APPROVE, WORKER, _h, _client
+from test_service_tasks import READ, STAT, SUBMIT, APPROVE, WORKER, _h, _client
 
 BASE = "/api/service/provisions"
 
@@ -28,22 +28,22 @@ def candidate(index=0, **extra):
 def test_manifest_staging_duplicate_and_owner_review(tmp_settings, durable):
     fs, _ = durable
     c, s, _ = install(tmp_settings, durable)
-    sources = c.get("/api/service/provision-sources", headers=_h(READ))
+    sources = c.get("/api/service/provision-sources", headers=_h(STAT))
     assert sources.status_code == 200
     assert sources.json()["count"] == 3
     assert all(x["source_as_of"] == "2025-10-06" for x in sources.json()["items"])
-    assert c.get(BASE, headers=_h(READ)).json() == {"items": [], "count": 0}
-    body = candidate(source_sha256="a" * 64)
+    assert c.get(BASE, headers=_h(STAT)).json() == {"items": [], "count": 0}
+    body = candidate()
     staged = c.post(BASE, headers=_h(SUBMIT), json=body)
     assert staged.status_code == 201, staged.text
     row = staged.json()
     assert row["created"] is True and row["status"] == "pending_review"
-    assert row["source_sha256_asserted"] is True and row["source_sha256"] == "a" * 64
+    assert "source_sha256" not in row
     assert row["id"] == "prov_" + sha256(body["source_url"].encode()).hexdigest()
     assert c.post(BASE, headers=_h(SUBMIT), json=body).status_code == 200
     # Replacement app uses the same canonical Firestore rather than SQLite.
     new, _, _ = install(tmp_settings, durable)
-    listed = new.get(BASE, headers=_h(READ)).json()
+    listed = new.get(BASE, headers=_h(STAT)).json()
     assert listed["count"] == 1 and listed["items"][0] == {k:v for k,v in row.items() if k != "created"}
     review_path = BASE + "/" + row["id"] + "/review"
     for token in (APPROVE, SUBMIT, READ, WORKER):
@@ -52,16 +52,16 @@ def test_manifest_staging_duplicate_and_owner_review(tmp_settings, durable):
     done = new.post(review_path, headers=_h(s.owner_token), json={"decision": "approved"})
     assert done.status_code == 200, done.text
     assert done.json()["status"] == "approved_metadata_only"
-    assert done.json()["source_sha256_asserted"] is True
+    assert "source_sha256" not in done.json()
     assert new.post(review_path, headers=_h(s.owner_token), json={"decision": "rejected"}).status_code == 409
     replay = new.post(BASE, headers=_h(SUBMIT), json=body)
     assert replay.status_code == 200 and replay.json()["status"] == "approved_metadata_only"
     assert replay.json()["created"] is False
-    assert new.post(BASE, headers=_h(SUBMIT), json=candidate(source_sha256="b" * 64)).status_code == 409
-    assert new.post(BASE, headers=_h(SUBMIT), json=candidate()).status_code == 409
+    assert new.post(BASE, headers=_h(SUBMIT), json=candidate(source_sha256="b" * 64)).status_code == 422  # caller hash rejected
+    assert new.post(BASE, headers=_h(SUBMIT), json=candidate()).status_code == 200
     canonical = [x for name, x in fs.docs.items() if f"/lex_{TABLE}/" in name]
     assert len(canonical) == 1
-    assert "published" not in json.dumps(canonical) and "source_sha256_asserted" in json.dumps(canonical)
+    assert "published" not in json.dumps(canonical) and "source_sha256" not in json.dumps(canonical)
 
 
 def test_reject_scope_privacy_and_strict_manifest(tmp_settings, durable):
@@ -94,10 +94,11 @@ def test_reject_scope_privacy_and_strict_manifest(tmp_settings, durable):
     for raw in (duplicate_json, 'not-json-' + private, private * 100):
         response = c.post(BASE, headers=_h(SUBMIT), content=raw)
         assert response.status_code == 422 and private not in response.text
-    assert c.get(BASE, headers=_h(READ)).json()["count"] == 0
+    assert c.get(BASE, headers=_h(STAT)).json()["count"] == 0
     assert private not in json.dumps(fs.docs)
-    # Owner can stage without a hash, and its absent/unverified state is preserved.
-    out = c.post(BASE, headers=_h(s.owner_token), json=valid)
+    # Submit scope stages without a hash; owner token has no fallback
+    assert c.post(BASE, headers=_h(s.owner_token), json=valid).status_code == 401
+    out = c.post(BASE, headers=_h(SUBMIT), json=valid)
     assert out.status_code == 201 and "source_sha256" not in out.json()
     path = BASE + "/" + out.json()["id"] + "/review"
     assert c.post(path, headers=_h(s.owner_token), json={"decision": "published"}).status_code == 422
@@ -108,7 +109,7 @@ def test_reject_scope_privacy_and_strict_manifest(tmp_settings, durable):
 
 def test_canonical_unavailable_and_control_stops_writes(tmp_settings, durable):
     c, s = _client(tmp_settings)
-    assert c.get(BASE, headers=_h(READ)).status_code == 409
+    assert c.get(BASE, headers=_h(STAT)).status_code == 409
     assert c.post(BASE, headers=_h(SUBMIT), json=candidate()).status_code == 409
     c, s, _ = install(tmp_settings, durable)
     row = c.post(BASE, headers=_h(SUBMIT), json=candidate()).json()
@@ -116,7 +117,7 @@ def test_canonical_unavailable_and_control_stops_writes(tmp_settings, durable):
     assert c.post("/api/control", headers=owner, json={"mode": "emergency_stop"}).status_code == 200
     assert c.post(BASE, headers=_h(SUBMIT), json=candidate(1)).status_code == 409
     assert c.post(BASE + "/" + row["id"] + "/review", headers=owner, json={"decision": "approved"}).status_code == 409
-    assert c.get(BASE, headers=_h(READ)).json()["items"][0]["status"] == "pending_review"
+    assert c.get(BASE, headers=_h(STAT)).json()["items"][0]["status"] == "pending_review"
     assert c.post(BASE, headers=_h(SUBMIT), json=candidate()).status_code == 200  # read-only replay
     assert c.post("/api/control", headers=owner, json={"mode": "running"}).status_code == 200
     assert c.post(BASE + "/" + row["id"] + "/review", headers=owner, json={"decision": "approved"}).status_code == 200
@@ -136,7 +137,7 @@ def test_concurrent_submissions_and_reviews_commit_once(tmp_settings, durable):
             fs.before_commit = None
     def submit(i):
         try:
-            return store().submit(candidate(source_sha256=str(i) * 64), "service:task_submit")["status"]
+            return store().submit(candidate(), "service:task_submit")["status"]
         except (ServiceTaskError, ExecutionDenied):
             return "denied"
     assert sorted(race(submit)) == ["denied", "pending_review"]
@@ -161,11 +162,11 @@ def test_ambiguous_commit_and_corruption_fail_closed(tmp_settings, durable):
     c, _, _ = install(tmp_settings, durable)
     fs.ambiguous = True
     assert c.post(BASE, headers=_h(SUBMIT), json=candidate()).status_code == 409
-    rows = c.get(BASE, headers=_h(READ)).json()["items"]
+    rows = c.get(BASE, headers=_h(STAT)).json()["items"]
     assert len(rows) == 1
     assert c.post(BASE, headers=_h(SUBMIT), json=candidate()).status_code == 200
     # Any corrupted state (including arbitrary text) is denied, not re-exposed.
     corrupt = {**rows[0], "private": "untrusted-existing-data"}
     fs.put(TABLE, rows[0]["id"], _fields(corrupt))
-    response = c.get(BASE, headers=_h(READ))
+    response = c.get(BASE, headers=_h(STAT))
     assert response.status_code == 409 and "untrusted-existing-data" not in response.text

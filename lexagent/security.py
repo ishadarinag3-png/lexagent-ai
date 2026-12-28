@@ -387,7 +387,7 @@ def verify_scoped_token(presented: Optional[str], settings: Settings, scope: str
     elif scope == "read":
         expected_hash = (getattr(settings, "read_token_hash", "") or "").strip().lower()
         expires_at = (getattr(settings, "read_token_expires_at", "") or "").strip()
-    elif scope in ("task_submit", "task_approve"):
+    elif scope in ("task_submit", "task_approve", "statutory_read"):
         expected_hash = (getattr(settings, f"{scope}_token_hash", "") or "").strip().lower()
         expires_at = (getattr(settings, f"{scope}_token_expires_at", "") or "").strip()
     else:
@@ -395,7 +395,7 @@ def verify_scoped_token(presented: Optional[str], settings: Settings, scope: str
     # Scope collapse guard: identical hash across scopes/owner fails closed.
     all_hashes = [
         (getattr(settings, f"{s}_token_hash", "") or "").strip().lower()
-        for s in ("worker", "read", "task_submit", "task_approve")
+        for s in ("worker", "read", "task_submit", "task_approve", "statutory_read")
     ]
     owner_raw = ""
     try:

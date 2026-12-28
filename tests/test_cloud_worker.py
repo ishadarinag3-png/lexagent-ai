@@ -9,7 +9,7 @@ from lexagent.api import create_app
 from lexagent.cloud_worker import execute_cloud_run
 from lexagent.db import Database
 from lexagent.model_router import ModelRouter, ProviderSpec
-from lexagent.security import detect_confidential_data
+from lexagent.security import detect_confidential_data, hash_token
 
 
 def test_confidential_data_guard_blocks_pii_and_allows_normal_prompts():
@@ -82,9 +82,12 @@ async def test_model_router_blocks_pii_and_daily_request_cap(tmp_settings):
 
 
 def test_cloud_queue_dispatch_claim_progress_cancel_resume_and_recovery(tmp_settings):
-    app = create_app(tmp_settings)
+    worker_tok = "worker-token-" + "w" * 32
+    s = tmp_settings.__class__(**{**tmp_settings.__dict__, "worker_token_hash": hash_token(worker_tok)})
+    app = create_app(s)
     client = TestClient(app)
     hdr = {"Authorization": f"Bearer {tmp_settings.owner_token}"}
+    whdr = {"Authorization": f"Bearer {worker_tok}"}
 
     # Unauthenticated blocked
     assert client.post("/api/chief/cloud/dispatch", json={"instruction": "hi test"}).status_code == 401
@@ -103,15 +106,15 @@ def test_cloud_queue_dispatch_claim_progress_cancel_resume_and_recovery(tmp_sett
     assert set(body["dispatch_target"]["inputs"].keys()) == {"run_id", "mode"}
 
     # Queue next + claim
-    nxt = client.get("/api/cloud/queue/next", headers=hdr).json()
+    nxt = client.get("/api/cloud/queue/next", headers=whdr).json()
     assert nxt["run"]["id"] == run_id
-    claim = client.post(f"/api/cloud/runs/{run_id}/claim", headers=hdr, json={"worker_id": "gha-test-1"}).json()
+    claim = client.post(f"/api/cloud/runs/{run_id}/claim", headers=whdr, json={"worker_id": "gha-test-1"}).json()
     assert claim["ok"] is True
 
     # Progress update stores output, tokens, memory, and checkpoint
     prog = client.post(
         f"/api/cloud/runs/{run_id}/progress",
-        headers=hdr,
+        headers=whdr,
         json={
             "status": "running_cloud",
             "agent_output": {
@@ -144,16 +147,16 @@ def test_cloud_queue_dispatch_claim_progress_cancel_resume_and_recovery(tmp_sett
     assert "chief-supervisor" in res["completed_keys"]
 
     # Expired lease recovery picks up interrupted running_cloud run
-    client.post(f"/api/cloud/runs/{run_id}/claim", headers=hdr, json={"worker_id": "gha-crashed"})
+    client.post(f"/api/cloud/runs/{run_id}/claim", headers=whdr, json={"worker_id": "gha-crashed"})
     rt_db = app.state.rt["db"]
     raw_rep = json.loads(rt_db.query_one("SELECT report_json FROM runs WHERE id = ?", (run_id,))["report_json"])
     raw_rep["lease_expires_at"] = "2020-01-01T00:00:00+00:00"
     rt_db.execute("UPDATE runs SET report_json = ? WHERE id = ?", (json.dumps(raw_rep), run_id))
-    rec = client.get("/api/cloud/queue/next", headers=hdr).json()
+    rec = client.get("/api/cloud/queue/next", headers=whdr).json()
     assert rec["run"]["id"] == run_id and rec.get("recovered_expired_lease") is True
 
     # Budget check exposed cleanly
-    bud = client.get("/api/cloud/budget", headers=hdr).json()
+    bud = client.get("/api/cloud/budget", headers=whdr).json()
     assert bud["actions"]["safe_monthly_minute_cap"] == 1500
     assert bud["gemini"]["total_tokens"] == 160
 

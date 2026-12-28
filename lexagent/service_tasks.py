@@ -264,8 +264,8 @@ def approve_task(db: Database, settings: Any, task_id: str, decided_by: str,
                 "SELECT * FROM approval_authorizations WHERE task_id=? AND token_hash=?"
                 " AND used_at IS NULL", (task_id,
                 hashlib.sha256(approval_authorization.encode()).hexdigest())).fetchone()
-            if auth is None:
-                raise ServiceTaskError(403, "Approval authorization invalid or already used.")
+            if auth is None or "@" not in str(auth["created_by"]):
+                raise ServiceTaskError(403, "Approval authorization must be owner-minted; standing credential cannot self-approve.")
             if datetime.now(timezone.utc).isoformat() >= auth["expires_at"]:
                 raise ServiceTaskError(403, "Approval authorization expired.")
             actual_hash = row.get("content_hash") or hashlib.sha256(row["instruction"].encode()).hexdigest()

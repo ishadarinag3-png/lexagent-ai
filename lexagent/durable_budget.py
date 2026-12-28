@@ -10,6 +10,22 @@ from uuid import uuid4
 import httpx
 
 
+def _authority_ok(fields, settings):
+    """Boolean alone is self-asserted: require owner-attributed, provider-named,
+    versioned authority verified within 24h, else fail closed."""
+    try:
+        if fields["enabled"]["booleanValue"] is not True: return False
+        if fields["free_tier_verified"]["booleanValue"] is not True: return False
+        if fields["verified_by"]["stringValue"] != settings.owner_email: return False
+        if not fields["provider"]["stringValue"].strip(): return False
+        if int(fields["authority_version"]["integerValue"]) < 1: return False
+        when = datetime.fromisoformat(fields["verified_at"]["stringValue"].replace("Z","+00:00"))
+        if when.tzinfo is None: when = when.replace(tzinfo=timezone.utc)
+        age = datetime.now(timezone.utc) - when
+        return age.total_seconds() >= -300 and age.total_seconds() <= 86400
+    except Exception:
+        return False
+
 class DurableBudget:
     def __init__(self, sync, settings):
         self.sync, self.settings = sync, settings
@@ -24,8 +40,7 @@ class DurableBudget:
             r.raise_for_status()
             fields = r.json()["fields"]
             if (self.settings.free_tier_only is not True
-                    or fields["enabled"]["booleanValue"] is not True
-                    or fields["free_tier_verified"]["booleanValue"] is not True
+                    or not _authority_ok(fields, self.settings)
                     or fields["date"]["stringValue"] != date
                     or int(fields["request_cap"]["integerValue"]) != self.settings.daily_request_cap
                     or int(fields["token_cap"]["integerValue"]) != self.settings.daily_token_cap):
@@ -55,9 +70,7 @@ class DurableBudget:
             doc = response.json()
             fields = doc["fields"]
             # Only owner-provisioned, reconciled, explicitly enabled counters.
-            if fields["enabled"]["booleanValue"] is not True or fields["date"]["stringValue"] != date:
-                return False
-            if fields["free_tier_verified"]["booleanValue"] is not True:
+            if not _authority_ok(fields, self.settings) or fields["date"]["stringValue"] != date:
                 return False
             calls = int(fields["calls"]["integerValue"])
             used = int(fields["tokens"]["integerValue"])

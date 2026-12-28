@@ -102,6 +102,8 @@ class Settings:
     task_approve_token_hash: str = field(default="", repr=False)  # scope task:approve only (Phase 3)
     task_submit_token_expires_at: str = ""
     task_approve_token_expires_at: str = ""
+    statutory_read_token_hash: str = field(default="", repr=False)
+    statutory_read_token_expires_at: str = ""
     execution_mode: str = "mock"  # service tasks: mock default, no credits
     real_dispatch_enabled: bool = False  # owner enable flag, default off
     app_host_allowlist: str = ""  # comma-separated hosts for LEXAGENT_APP_URL validation
@@ -223,6 +225,8 @@ def load_settings(data_dir: Path | str | None = None) -> Settings:
         task_approve_token_hash=os.getenv("LEXAGENT_TASK_APPROVE_TOKEN_HASH", "").strip().lower(),
         task_submit_token_expires_at=os.getenv("LEXAGENT_TASK_SUBMIT_TOKEN_EXPIRES_AT", "").strip(),
         task_approve_token_expires_at=os.getenv("LEXAGENT_TASK_APPROVE_TOKEN_EXPIRES_AT", "").strip(),
+        statutory_read_token_hash=os.getenv("LEXAGENT_STATUTORY_READ_TOKEN_HASH", "").strip().lower(),
+        statutory_read_token_expires_at=os.getenv("LEXAGENT_STATUTORY_READ_TOKEN_EXPIRES_AT", "").strip(),
         execution_mode=os.getenv("LEXAGENT_EXECUTION_MODE", "mock").strip().lower() or "mock",
         real_dispatch_enabled=_bool_env("LEXAGENT_REAL_DISPATCH_ENABLED", False),
         app_host_allowlist=os.getenv("LEXAGENT_APP_HOST_ALLOWLIST", "").strip(),
