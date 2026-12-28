@@ -74,7 +74,7 @@ def durable(tmp_settings):
     fs.put("execution_monthly", month, _fields({"month": month, "enabled": True,
            "free_tier_verified": True, "cap": tmp_settings.monthly_actions_minute_cap, "reserved_minutes": 0}))
     fs.put("budget_authority", day, {"date": {"stringValue": day}, "enabled": {"booleanValue": True},
-           "free_tier_verified": {"booleanValue": True}, "calls": {"integerValue": "0"}, "tokens": {"integerValue": "0"},
+           "free_tier_verified": {"booleanValue": True}, "verified_by": {"stringValue": tmp_settings.owner_email}, "provider": {"stringValue": "test-provider"}, "authority_version": {"integerValue": "1"}, "verified_at": {"stringValue": fs.now.isoformat()}, "calls": {"integerValue": "0"}, "tokens": {"integerValue": "0"},
            "request_cap": {"integerValue": str(tmp_settings.daily_request_cap)},
            "token_cap": {"integerValue": str(tmp_settings.daily_token_cap)}})
     def make():

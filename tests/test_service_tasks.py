@@ -11,13 +11,15 @@ READ = "read-token-" + "r" * 32
 WORKER = "worker-token-" + "w" * 32
 SUBMIT = "submit-token-" + "s" * 32
 APPROVE = "approve-token-" + "a" * 32
+OWNER = "lex_test_owner_token_1234567890abcdef"
+STAT = "statutory-token-" + "t" * 32
 
 
 def _client(tmp_settings, **kw):
     base = dict(read_token_hash=hash_token(READ), worker_token_hash=hash_token(WORKER),
                 task_submit_token_hash=hash_token(SUBMIT),
                 task_approve_token_hash=hash_token(APPROVE),
-                task_approve_token_expires_at="2099-01-01T00:00:00+00:00", execution_mode="mock")
+                task_approve_token_expires_at="2099-01-01T00:00:00+00:00", statutory_read_token_hash=hash_token(STAT), execution_mode="mock")
     base.update(kw)
     s = tmp_settings.__class__(**{**tmp_settings.__dict__, **base})
     return TestClient(create_app(s)), s
@@ -28,7 +30,7 @@ def _h(tok):
 
 
 def _approve(c, tid, **kw):
-    mint = c.post(f"/api/service/tasks/{tid}/approval-authorization", headers=_h(APPROVE))
+    mint = c.post(f"/api/service/tasks/{tid}/approval-authorization", headers=_h(OWNER))
     assert mint.status_code == 200, mint.text
     body = {"approval_authorization": mint.json()["approval_authorization"], **kw}
     return c.post(f"/api/service/tasks/{tid}/approve", headers=_h(APPROVE), json=body)
@@ -78,10 +80,10 @@ def test_auth_matrix_no_scope_expansion(tmp_settings):
     # scoped tokens never owner
     for tok in (SUBMIT, APPROVE, READ, WORKER):
         assert c.get("/api/register", headers=_h(tok)).status_code == 401
-    # owner may submit/approve via owner fallback
+    # RC1: owner token has NO specialist-scope fallback
     r = c.post("/api/service/tasks", headers=_h(tmp_settings.owner_token),
                json={"instruction": "Check integration health", "idempotency_key": "idem-owner-1"})
-    assert r.status_code == 201
+    assert r.status_code == 401
 
 
 def test_reject_pause_cancel_and_injection(tmp_settings):
@@ -122,7 +124,7 @@ def test_restart_recovery_no_duplicate(tmp_settings):
     assert _approve(c2, tid).json()["status"] == "completed"
     c3 = TestClient(create_app(s))
     assert c3.get(f"/api/service/tasks/{tid}", headers=_h(READ)).json()["status"] == "completed"
-    assert c3.post(f"/api/service/tasks/{tid}/approval-authorization", headers=_h(APPROVE)).status_code == 409
+    assert c3.post(f"/api/service/tasks/{tid}/approval-authorization", headers=_h(APPROVE)).status_code == 401  # standing approve cannot mint
 
 
 def test_expired_submit_token_fails_closed(tmp_settings):
@@ -160,7 +162,10 @@ def test_idempotency_mismatch_credential_and_distinct_hashes(tmp_settings):
 def test_approve_expiry_mandatory(tmp_settings):
     c, _ = _client(tmp_settings, task_approve_token_expires_at="")
     tid = _submit(c, key="idem-noexpiry").json()["id"]
-    assert c.post(f"/api/service/tasks/{tid}/approval-authorization", headers=_h(APPROVE)).status_code == 401
+    mint = c.post(f"/api/service/tasks/{tid}/approval-authorization", headers=_h(OWNER))
+    assert mint.status_code == 200
+    assert c.post(f"/api/service/tasks/{tid}/approve", headers=_h(APPROVE),
+                  json={"approval_authorization": mint.json()["approval_authorization"]}).status_code == 401
 
 
 def test_concurrent_duplicate_submit_and_double_approve(tmp_settings):
@@ -183,7 +188,7 @@ def test_concurrent_duplicate_submit_and_double_approve(tmp_settings):
     [th.start() for th in threads]; [th.join() for th in threads]
     assert len(set(results)) == 1 and not errors
     tid = results[0]
-    nonce = st.mint_approval_authorization(db, tid, "service:task_approve")["approval_authorization"]
+    nonce = st.mint_approval_authorization(db, tid, s.owner_email)["approval_authorization"]
     outcomes = []
     def do_approve():
         try:
@@ -225,7 +230,7 @@ def test_emergency_stop_concurrent_approve_never_executes(tmp_settings):
     tid = _submit(c, key="idem-stop-race").json()["id"]
     db = Database(s.db_path)
     db.set_control_mode("emergency_stop", "test", "race")
-    nonce = st.mint_approval_authorization(db, tid, "service:task_approve")["approval_authorization"]
+    nonce = st.mint_approval_authorization(db, tid, s.owner_email)["approval_authorization"]
     outcomes = []
     def attempt():
         try:

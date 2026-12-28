@@ -22,7 +22,7 @@ _SOURCES = (
     ("The Bharatiya Nagarik Suraksha Sanhita, 2023", "2023-46", "73f93470-5f6a-4f0f-bc23-1309e32b9554"),
     ("The Bharatiya Sakshya Adhiniyam, 2023", "2023-47", "fa0f7526-d871-41f2-a644-2a42952211f5"),
 )
-STATUSES = frozenset({"pending_review", "approved_metadata_only", "rejected"})
+STATUSES = frozenset({"pending_review", "approved_metadata_only", "rejected", "superseded"})
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
@@ -69,7 +69,7 @@ def _known_source(candidate_id):
 def _view(row, source):
     # Prevent accidental response or re-persistence of arbitrary document data.
     mandatory = {"id", "act", "source_url", "status", "created_at"}
-    optional = {"source_sha256", "source_sha256_asserted", "reviewed_at"}
+    optional = {"source_sha256", "source_sha256_asserted", "reviewed_at", "superseded_at", "superseded_by", "supersede_reason", "previous_status", "generation"}
     if (not isinstance(row, dict) or not mandatory <= row.keys() or not row.keys() <= mandatory | optional
             or row["id"] != _candidate_id(source["source_url"]) or row["act"] != source["act"]
             or row["source_url"] != source["source_url"] or not isinstance(row["status"], str) or row["status"] not in STATUSES
@@ -82,10 +82,14 @@ def _view(row, source):
     if row["status"] == "pending_review":
         if "reviewed_at" in row:
             raise ExecutionDenied("Invalid pending review state.")
+    elif row["status"] == "superseded":
+        if not _timestamp(row.get("superseded_at")) or not isinstance(row.get("supersede_reason"), str):
+            raise ExecutionDenied("Invalid superseded state.")
     elif not _timestamp(row.get("reviewed_at")):
         raise ExecutionDenied("Invalid completed review state.")
     return {k: row[k] for k in ("id", "act", "source_url", "status", "source_sha256",
-                                 "source_sha256_asserted", "created_at") if k in row}
+                                 "source_sha256_asserted", "created_at", "superseded_at",
+                                 "superseded_by", "supersede_reason", "previous_status", "generation") if k in row}
 
 
 class DurableProvisions(DurableExecution):
@@ -117,25 +121,25 @@ class DurableProvisions(DurableExecution):
                        if source["act"] == act and source["source_url"] == url), None)
         if source is None:
             raise _bad_payload()
-        provided_hash = payload.get("source_sha256")
-        if "source_sha256" in payload and not _asserted_hash(provided_hash):
-            raise _bad_payload()
+        # Caller-asserted hashes are rejected entirely until byte verification
+        # exists: an asserted digest must never occupy the canonical slot.
+        if "source_sha256" in payload:
+            raise ServiceTaskError(422, "Caller-asserted source_sha256 rejected; byte verification required.")
+        provided_hash = None
         candidate_id = _candidate_id(source["source_url"])
-        old, _ = self._read(TABLE, candidate_id, optional=True)
+        old, old_stamp = self._read(TABLE, candidate_id, optional=True)
+        generation = 1
         if old is not None:
             current = _view(old, source)
-            if current.get("source_sha256") != provided_hash:
-                raise ServiceTaskError(409, "Existing candidate metadata is immutable; hash assertion conflicts.")
-            # Replay is read-only and cannot change status, timestamps or review.
-            return {**current, "created": False}
+            if current["status"] != "superseded":
+                return {**current, "created": False}
+            generation = int(old.get("generation", 1)) + 1
         _, guard = self._running()
         row = {"id": candidate_id, "act": source["act"], "source_url": source["source_url"],
-               "status": "pending_review", "created_at": self.clock().isoformat()}
-        if provided_hash is not None:
-            row.update(source_sha256=provided_hash, source_sha256_asserted=True)
+               "status": "pending_review", "created_at": self.clock().isoformat(), "generation": generation}
         # Validate before writing, so no invalid record can be staged.
         public = _view(row, source)
-        self._commit([guard, self._write(TABLE, candidate_id, row, None)])
+        self._commit([guard, self._write(TABLE, candidate_id, row, old_stamp if old is not None else None)])
         return {**public, "created": True}
 
     def review(self, candidate_id, payload, actor):
@@ -153,6 +157,30 @@ class DurableProvisions(DurableExecution):
         _, guard = self._running()
         row.update(status="approved_metadata_only" if payload["decision"] == "approved" else "rejected",
                    reviewed_at=self.clock().isoformat())
+        public = _view(row, source)
+        self._commit([guard, self._write(TABLE, candidate_id, row, stamp)])
+        return public
+
+    def supersede(self, candidate_id, payload, actor):
+        """Audited correction: owner supersedes a record; history fields retained,
+        resubmission then creates next generation. Never silently edits."""
+        if actor != self.settings.owner_email:
+            raise ServiceTaskError(403, "Owner supersession required.")
+        if (not isinstance(payload, dict) or payload.keys() != {"reason"}
+                or not isinstance(payload["reason"], str) or not (3 <= len(payload["reason"].strip()) <= 500)):
+            raise ServiceTaskError(422, "Specify supersession reason (3-500 chars).")
+        source = _known_source(candidate_id)
+        row, stamp = self._read(TABLE, candidate_id, optional=True)
+        if row is None:
+            raise ServiceTaskError(404, "Statute metadata candidate not found.")
+        _view(row, source)
+        if row["status"] == "superseded":
+            raise ServiceTaskError(409, "Candidate already superseded.")
+        _, guard = self._running()
+        row.update(previous_status=row["status"], status="superseded",
+                   superseded_at=self.clock().isoformat(), superseded_by=actor,
+                   supersede_reason=payload["reason"].strip())
+        row.pop("reviewed_at", None)
         public = _view(row, source)
         self._commit([guard, self._write(TABLE, candidate_id, row, stamp)])
         return public

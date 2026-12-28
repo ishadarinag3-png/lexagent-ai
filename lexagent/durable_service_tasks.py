@@ -189,7 +189,7 @@ class DurableServiceTasks(DurableExecution):
         nonce = row.get("nonce", {})
         if (not authorization or nonce.get("hash") != digest(authorization)
                 or nonce.get("epoch") != control["epoch"] or nonce.get("version") != row["version"]
-                or nonce.get("actor") != ("owner" if "@" in actor else actor)
+                or nonce.get("actor") != "owner" or actor != "service:task_approve"
                 or nonce.get("expires_at", "") <= self.now().isoformat()):
             raise ServiceTaskError(403, "Fresh single-use authorization required.")
         if not expected_hash or expected_hash != row["content_hash"]:

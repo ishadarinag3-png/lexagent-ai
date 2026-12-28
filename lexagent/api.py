@@ -312,11 +312,46 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return True
 
     def _scoped_or_owner(request: Request, authorization: Optional[str], scope: str) -> str:
+        # Specialist scopes are scoped-token only: owner token is NOT a fallback,
+        # so a leaked owner credential cannot silently act as every service scope
+        # and scoped audit attribution stays exact.
         bearer = _extract_bearer(authorization)
         if _scoped_check(request, bearer, scope):
             return f"service:{scope}"
-        # Owner (bearer/cookie, CSRF on mutations) remains accepted during migration.
+        raise HTTPException(status_code=401, detail=f"Scoped {scope} credential required.")
+
+    def require_fresh_owner(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        """Fresh owner authorization for minting approval nonces.
+
+        Owner bearer presentation is fresh by presentation. Cookie sessions must
+        have been created/rotated within 15 minutes (step-up), otherwise 403.
+        Standing task_approve credential alone can never mint: it can only
+        present an owner-minted, single-use, task/content/epoch-bound nonce.
+        """
+        actor = require_owner(request, authorization)
+        if getattr(request.state, "auth_method", "") == "cookie":
+            sess = getattr(request.state, "session_row", None) or {}
+            from datetime import datetime, timezone, timedelta
+            stamp = str(sess.get("last_rotated_at") or sess.get("created_at") or "")
+            try:
+                when = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                if when.tzinfo is None: when = when.replace(tzinfo=timezone.utc)
+            except ValueError:
+                raise HTTPException(status_code=403, detail="Fresh owner step-up authentication required.")
+            if datetime.now(timezone.utc) - when > timedelta(minutes=15):
+                raise HTTPException(status_code=403, detail="Fresh owner step-up authentication required.")
+        return actor
+
+    def require_emergency_operator(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        # Pause/cancel/reject stay immediate: scoped approve OR owner, no nonce,
+        # no step-up delay for emergency stopping.
+        bearer = _extract_bearer(authorization)
+        if _scoped_check(request, bearer, "task_approve"):
+            return "service:task_approve"
         return require_owner(request, authorization)
+
+    def require_statutory_read(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
+        return _scoped_or_owner(request, authorization, "statutory_read")
 
     def require_worker(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
         bearer = _extract_bearer(authorization)
@@ -353,7 +388,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         for scope in ("read", "task_submit", "task_approve"):
             if _scoped_check(request, bearer, scope):
                 return f"service:{scope}"
-        return require_owner(request, authorization)
+        raise HTTPException(status_code=401, detail="Scoped task-read credential required.")
 
     @app.get("/api/health")
     def api_health() -> Dict[str, Any]:
@@ -1330,13 +1365,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             raise HTTPException(status_code=422, detail="Invalid statute metadata request.") from None
 
     @app.get("/api/service/provision-sources")
-    def api_statute_sources(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
+    def api_statute_sources(_role: str = Depends(require_statutory_read)) -> Dict[str, Any]:
         from lexagent.durable_provisions import source_manifest
         items = source_manifest()
         return {"items": items, "count": len(items)}
 
     @app.get("/api/service/provisions")
-    def api_statute_candidates(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
+    def api_statute_candidates(_role: str = Depends(require_statutory_read)) -> Dict[str, Any]:
         items = _provisions().list_metadata()
         return {"items": items, "count": len(items)}
 
@@ -1358,6 +1393,15 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         body = await _provision_payload(request)
         try:
             return await asyncio.to_thread(_provisions().review, candidate_id, body, owner)
+        except _svc_tasks.ServiceTaskError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
+
+    @app.post("/api/service/provisions/{candidate_id}/supersede")
+    async def api_statute_supersede(candidate_id: str, request: Request,
+                                    owner: str = Depends(require_fresh_owner)) -> Dict[str, Any]:
+        body = await _provision_payload(request)
+        try:
+            return await asyncio.to_thread(_provisions().supersede, candidate_id, body, owner)
         except _svc_tasks.ServiceTaskError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
 
@@ -1448,7 +1492,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
     @app.post("/api/service/tasks/{task_id}/approval-authorization")
-    def api_service_task_mint(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+    def api_service_task_mint(task_id: str, role: str = Depends(require_fresh_owner)) -> Dict[str, Any]:
         try:
             durable = _durable_service()
             return durable.mint(task_id, role) if durable is not None else _svc_tasks.mint_approval_authorization(rt["db"], task_id, role)
@@ -1463,15 +1507,15 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                             approval_authorization=(body.approval_authorization if body else ""))
 
     @app.post("/api/service/tasks/{task_id}/reject")
-    def api_service_task_reject(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+    def api_service_task_reject(task_id: str, role: str = Depends(require_emergency_operator)) -> Dict[str, Any]:
         return _task_action(task_id, role, "reject")
 
     @app.post("/api/service/tasks/{task_id}/pause")
-    def api_service_task_pause(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+    def api_service_task_pause(task_id: str, role: str = Depends(require_emergency_operator)) -> Dict[str, Any]:
         return _task_action(task_id, role, "pause")
 
     @app.post("/api/service/tasks/{task_id}/cancel")
-    def api_service_task_cancel(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
+    def api_service_task_cancel(task_id: str, role: str = Depends(require_emergency_operator)) -> Dict[str, Any]:
         return _task_action(task_id, role, "cancel")
 
     @app.post("/api/telegram/webhook")
