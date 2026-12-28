@@ -335,7 +335,12 @@ class ChiefSupervisor:
     async def _run_single_task(self, task: Dict[str, Any]) -> None:
         agent_id = task["assigned_agent"]
         task_id = task["id"]
-        if not self.queue.claim_lease(task_id, agent_id, lease_seconds=max(60, task["timeout_seconds"])):
+        evidence = self.queue.claim_lease_with_handoffs(task_id, agent_id, lease_seconds=max(60, task["timeout_seconds"]))
+        if evidence is None:
+            return
+        # Use the freshly committed evidence, not caller-supplied task input.
+        task = {**task, "dependency_evidence": evidence}
+        if self.db.get_control_mode()["mode"] != "running":
             return
         started = time.monotonic()
         try:
@@ -429,7 +434,11 @@ class ChiefSupervisor:
             siblings = self.queue.list_tasks(parent_id=task.get("parent_id"), limit=100)
             failed = [s["title"] for s in siblings if s["id"] != task["id"] and (s["status"] != "completed" or s["result"].get("ok") is not True)]
             chain = self.db.verify_event_chain()
-            verdict = "approved" if (not failed and chain["ok"]) else "issues_flagged"
+            # The auditor sees the same durable negative/positive handoff
+            # receipts as other specialists; they are evidence, not authority.
+            handoffs = task.get("dependency_evidence", [])
+            evidence_ok = all(h["result_ok"] and h["status"] == "completed" for h in handoffs)
+            verdict = "approved" if (not failed and evidence_ok and chain["ok"]) else "issues_flagged"
             self.queue.send_message(
                 "independent-auditor",
                 "chief-supervisor",
