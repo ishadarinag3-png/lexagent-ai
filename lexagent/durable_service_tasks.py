@@ -49,13 +49,13 @@ class DurableServiceTasks(DurableExecution):
         index = index if index is not None else {"pending": {}}
         if not isinstance(index.get("pending"), dict):
             raise ExecutionDenied("Invalid proposal index.")
-        now = self.clock().isoformat()
+        now = self.now().isoformat()
         # Entries have fixed expiration; never extend by replay.
         index["pending"] = {k: v for k, v in index["pending"].items() if v > now}
         return index, stamp
 
     def _status(self, row):
-        if row["status"] in {"pending_owner_approval", "paused"} and row["expires_at"] <= self.clock().isoformat():
+        if row["status"] in {"pending_owner_approval", "paused"} and row["expires_at"] <= self.now().isoformat():
             return "expired"
         return row["status"]
 
@@ -88,7 +88,8 @@ class DurableServiceTasks(DurableExecution):
         result = {"id": row["id"], "status": status, "instruction": None,
                   "content_hash": row["content_hash"], "plan": row["plan"],
                   "estimated": {"tokens": row["estimated_tokens"], "cost_inr": 0},
-                  "actual": {"tokens": 0, "cost_inr": 0, "credits": 0},
+                  "reserved": {"tokens": row.get("reserved_tokens", 0), "cost_inr": 0},
+                  "actual": {"tokens": row.get("actual_tokens", 0), "cost_inr": 0, "credits": 0},
                   "report": report, "created_at": row["created_at"],
                   "updated_at": row["updated_at"], "completed_at": completed_at}
         if created is not None:
@@ -129,14 +130,22 @@ class DurableServiceTasks(DurableExecution):
                 plan = json.loads(json.dumps(AUDIT_PLAN))
             else:
                 raise ServiceTaskError(422, "Only the displayed, fixed engineering templates are available.")
-        now = self.clock()
+        now = self.now()
         row = {"id": task_id, "content_hash": content_hash, "submitted_by": identity,
                "plan": plan, "mode": mode, "status": "pending_owner_approval", "version": 1,
                "estimated_tokens": 500 * max(1, len(plan["tasks"])) if mode == "mock" else 0,
                "created_at": now.isoformat(), "updated_at": now.isoformat(),
                "expires_at": (now + timedelta(days=PROPOSAL_TTL_DAYS)).isoformat(), "completed_at": None}
         index["pending"][task_id] = row["expires_at"]
-        self._commit([self._write(TABLE, task_id, row, None), self._write(INDEX, "global", index, stamp)])
+        try:
+            self._commit([self._write(TABLE, task_id, row, None), self._write(INDEX, "global", index, stamp),
+                          self._audit("proposal_submitted", task_id, identity,
+                                      content_hash=content_hash, mode=mode)])
+        except ExecutionDenied:
+            existing, _ = self._read(TABLE, task_id, optional=True)  # ambiguous commit reconcile
+            if existing and existing["content_hash"] == content_hash and existing["submitted_by"] == identity:
+                return self._view(existing, created=False)
+            raise
         return self._view(row, created=True)
 
     def fetch(self, task_id):
@@ -163,10 +172,12 @@ class DurableServiceTasks(DurableExecution):
         if self._status(row) not in {"pending_owner_approval", "paused"}:
             raise ServiceTaskError(409, "Task is not awaiting approval.")
         raw = "apv_" + secrets.token_urlsafe(32)
-        expires = (self.clock() + timedelta(minutes=5)).isoformat()
+        expires = (self.now() + timedelta(minutes=5)).isoformat()
         row["nonce"] = {"hash": digest(raw), "expires_at": expires, "epoch": control["epoch"],
                         "version": row["version"], "actor": "owner" if "@" in actor else actor}
-        self._commit([guard, self._write(TABLE, task_id, row, stamp)])
+        self._commit([guard, self._write(TABLE, task_id, row, stamp),
+                      self._audit("approval_minted", task_id, row["nonce"]["actor"],
+                                  epoch=control["epoch"], version=row["version"])])
         return {"approval_authorization": raw, "task_id": task_id,
                 "content_hash": row["content_hash"], "expires_at": expires}
 
@@ -179,15 +190,16 @@ class DurableServiceTasks(DurableExecution):
         if (not authorization or nonce.get("hash") != digest(authorization)
                 or nonce.get("epoch") != control["epoch"] or nonce.get("version") != row["version"]
                 or nonce.get("actor") != ("owner" if "@" in actor else actor)
-                or nonce.get("expires_at", "") <= self.clock().isoformat()):
+                or nonce.get("expires_at", "") <= self.now().isoformat()):
             raise ServiceTaskError(403, "Fresh single-use authorization required.")
         if not expected_hash or expected_hash != row["content_hash"]:
             raise ServiceTaskError(409, "Approval content hash mismatch.")
         index, index_stamp = self._index()
         index["pending"].pop(task_id, None)
         row.pop("nonce", None)
-        now = self.clock().isoformat()
-        row.update(version=row["version"] + 1, updated_at=now)
+        now = self.now().isoformat()
+        row.update(version=row["version"] + 1, updated_at=now,
+                   reserved_tokens=row["estimated_tokens"], actual_tokens=0)
         extra = []
         if row["mode"] == "mock":
             if (type(self.settings.daily_token_cap) is not int or self.settings.daily_token_cap <= 0
@@ -216,10 +228,13 @@ class DurableServiceTasks(DurableExecution):
                      self._write("execution_monthly", monthly["month"], monthly, month_stamp)]
             row.update(status="queued_cloud", run_id=run_id)
         self._commit([guard, self._write(TABLE, task_id, row, stamp),
-                      self._write(INDEX, "global", index, index_stamp), *extra])
+                      self._write(INDEX, "global", index, index_stamp), *extra,
+                      self._audit("proposal_approved", task_id, "owner" if "@" in actor else actor,
+                                  content_hash=row["content_hash"], epoch=control["epoch"],
+                                  reserved_tokens=row["reserved_tokens"], actual_tokens=0)])
         return self._view(row)
 
-    def action(self, task_id, action):
+    def action(self, task_id, action, actor=""):
         row, stamp = self._row(task_id)
         if row.get("run_id"):
             if action != "cancel":
@@ -234,8 +249,9 @@ class DurableServiceTasks(DurableExecution):
         if new_status != "paused":
             index["pending"].pop(task_id, None)
         row.pop("nonce", None)
-        now = self.clock().isoformat()
+        now = self.now().isoformat()
         row.update(status=new_status, version=row["version"] + 1, updated_at=now,
                    completed_at=now if new_status != "paused" else None)
-        self._commit([self._write(TABLE, task_id, row, stamp), self._write(INDEX, "global", index, index_stamp)])
+        self._commit([self._write(TABLE, task_id, row, stamp), self._write(INDEX, "global", index, index_stamp),
+                      self._audit("proposal_" + new_status, task_id, actor, version=row["version"])])
         return self._view(row)

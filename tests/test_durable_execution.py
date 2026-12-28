@@ -125,7 +125,7 @@ def test_concurrent_leases_and_monthly_reservations(durable):
     fs, make = durable
     queue(make())
     barrier = threading.Barrier(2)
-    fs.before_commit = lambda writes: barrier.wait(timeout=5) if len(writes) == 4 else None
+    fs.before_commit = lambda writes: barrier.wait(timeout=5) if len(writes) >= 4 else None
     def attempt(worker):
         try:
             return make().claim("run-1", worker)["ok"]
@@ -146,7 +146,7 @@ def test_concurrent_distinct_jobs_cannot_overspend_month(durable, tmp_settings):
     fs.put("execution_monthly", month, _fields({"month": month, "enabled": True,
            "free_tier_verified": True, "cap": cap, "reserved_minutes": cap - ATTEMPT_MINUTES}))
     barrier = threading.Barrier(2)
-    fs.before_commit = lambda writes: barrier.wait(timeout=5) if len(writes) == 4 else None
+    fs.before_commit = lambda writes: barrier.wait(timeout=5) if len(writes) >= 4 else None
     def attempt(run):
         try:
             return make().claim(run, "worker-a")["ok"]
@@ -338,7 +338,7 @@ def test_guard_prevents_concurrent_stop_during_claim(durable):
     fs, make = durable
     queue(make())
     def interrupt(writes):
-        if len(writes) == 4:
+        if len(writes) >= 5:
             fs.before_commit = None
             make().set_control("emergency_stop")
     fs.before_commit = interrupt

@@ -16,6 +16,7 @@ from lexagent.chief import ChiefSupervisor
 from lexagent.config import Settings, load_settings
 from lexagent.db import Database
 from lexagent.dev_tools import DevWorkspace
+from lexagent.durable_execution import require_durable_production
 from lexagent.firestore_sync import FirestoreSync
 from lexagent.integrations import IntegrationManager
 from lexagent.legal_research import LegalResearchEngine
@@ -35,6 +36,8 @@ def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
     s.ensure_dirs()
     db = Database(s.db_path)
     fs_sync = FirestoreSync.from_settings(s)
+    if fs_sync is None and require_durable_production():
+        raise RuntimeError("Production requires durable Firestore state; refusing silent SQLite fallback.")
     if fs_sync is not None:
         # Do not start from an empty/stale SQLite replica and then overwrite
         # durable records when a configured Firestore cold-start read fails.

@@ -4,8 +4,11 @@ Firestore REST conditional commits atomically compare every document involved.
 A failed/ambiguous commit is never treated as authorization or retried blindly.
 Interrupted in-flight work is quarantined, not automatically replayed.
 """
+import hashlib
 import json
+import os
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -21,6 +24,13 @@ ATTEMPT_MINUTES = 12
 TERMINAL = {"completed", "completed_with_issues", "failed", "cancelled",
             "blocked_pii", "blocked_quota", "blocked_budget_unverified", "needs_review"}
 MODES = {"running", "paused", "emergency_stop"}
+AUDIT_TABLE = "execution_audit"
+
+
+def require_durable_production():
+    """Production (or explicit opt-in) must never silently use SQLite state."""
+    return (os.getenv("LEXAGENT_ENVIRONMENT", "").strip().lower() in {"prod", "production"}
+            or os.getenv("LEXAGENT_REQUIRE_DURABLE", "").strip().lower() in {"1", "true", "yes", "on"})
 
 
 class ExecutionDenied(Exception):
@@ -47,6 +57,7 @@ def _fields(state):
 class DurableExecution:
     def __init__(self, sync, settings, clock=_now):
         self.fs, self.settings, self.clock = sync, settings, clock
+        self._server_anchor = None  # (server datetime, monotonic) from Firestore updateTime
 
     def _read(self, table, key, *, optional=False):
         _id(key)
@@ -61,6 +72,12 @@ class DurableExecution:
             state = json.loads(d["fields"]["state"]["stringValue"])
             if not isinstance(state, dict) or not isinstance(d["updateTime"], str) or not d["updateTime"]:
                 raise ValueError("bad state")
+            try:
+                parsed = datetime.fromisoformat(d["updateTime"].replace("Z", "+00:00"))
+                if parsed.tzinfo is not None:
+                    self._server_anchor = (parsed.astimezone(timezone.utc), time.monotonic())
+            except (ValueError, AttributeError):
+                pass
             return state, d["updateTime"]
         except (httpx.HTTPError, ValueError, KeyError, TypeError, RuntimeError) as exc:
             raise ExecutionDenied("Shared execution authority unavailable.") from exc
@@ -80,6 +97,31 @@ class DurableExecution:
         except (httpx.HTTPError, ValueError, TypeError, RuntimeError) as exc:
             raise ExecutionDenied("Shared commit denied or uncertain; do not retry blindly.") from exc
 
+    def now(self):
+        """Server-authoritative time: Firestore updateTime anchored to monotonic clock.
+
+        Falls back to injected/local clock only before any server timestamp seen
+        (offline tests). Client wall-clock skew cannot extend/shorten leases
+        once anchored.
+        """
+        if self._server_anchor is not None:
+            anchor, mono = self._server_anchor
+            return anchor + timedelta(seconds=max(0.0, time.monotonic() - mono))
+        return self.clock()
+
+    def _audit(self, event, entity, actor="", **meta):
+        """Append-only audit write: create-only precondition, never updated/deleted."""
+        safe = {k: v for k, v in meta.items() if isinstance(v, (str, int, float, bool)) or v is None}
+        state = {"event": event, "entity": str(entity)[:160], "actor": str(actor)[:120],
+                 "at": self.now().isoformat(), "meta": safe}
+        state["hash"] = hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
+        return self._write(AUDIT_TABLE, uuid4().hex, state, None)
+
+    def audit_events(self, entity=None):
+        rows = [json.loads(r["state"]) for r in self.fs.list_rows(AUDIT_TABLE)]
+        rows = [r for r in rows if entity is None or r.get("entity") == entity]
+        return sorted(rows, key=lambda r: r["at"])
+
     def control(self):
         state, stamp = self._read("execution_control", "global")
         if state.get("mode") not in MODES or type(state.get("epoch")) is not int or state["epoch"] < 1:
@@ -97,7 +139,8 @@ class DurableExecution:
         if old is None and mode == "running":
             raise ExecutionDenied("Initialize shared control in stopped mode first.")
         state = {"mode": mode, "epoch": (old or {}).get("epoch", 0) + 1}
-        self._commit([self._write("execution_control", "global", state, stamp)])
+        self._commit([self._write("execution_control", "global", state, stamp),
+                      self._audit("control_" + mode, "global", epoch=state["epoch"])])
         return state
 
     def _running(self):
@@ -107,7 +150,7 @@ class DurableExecution:
         return control, self._write("execution_control", "global", control, stamp)
 
     def _monthly(self):
-        month = self.clock().strftime("%Y-%m")
+        month = self.now().strftime("%Y-%m")
         state, stamp = self._read("execution_monthly", month)
         cap = self.settings.monthly_actions_minute_cap
         used = state.get("reserved_minutes")
@@ -126,14 +169,16 @@ class DurableExecution:
         if lease:
             job, _, _, _ = self._leased(*lease)
             active = job.get("reserved_month") == month["month"]
+        actual = month.get("actual_minutes", 0)
         return {"month_utc": month["month"], "estimated_billed_minutes": month["reserved_minutes"],
+                "actual_minutes": actual, "reserved_vs_actual_variance": month["reserved_minutes"] - actual,
                 "safe_monthly_minute_cap": month["cap"],
                 "github_free_private_minutes": 2000,
                 "minutes_remaining_before_stop": month["cap"] - month["reserved_minutes"],
                 "allowed_to_dispatch": active or month["reserved_minutes"] + ATTEMPT_MINUTES <= month["cap"],
                 "accounting": "conservative_reserved_minutes_not_provider_billing"}
 
-    def create(self, run_id, goal, agents, mode):
+    def create(self, run_id, goal, agents, mode, assigned_worker=""):
         _, guard = self._running()
         if not self.budget()["allowed_to_dispatch"]:
             raise ExecutionDenied("Monthly cap exhausted.")
@@ -142,13 +187,30 @@ class DurableExecution:
                 or any(a not in AGENT_BY_ID for a in agents)
                 or mode not in {"queued", "test_all_21", "discover_models"}):
             raise ExecutionDenied("Invalid or confidential work.")
-        now = self.clock().isoformat()
+        if assigned_worker:
+            _id(assigned_worker)
+        existing = self.get(run_id)
+        if existing is not None:
+            if (existing.get("goal") == redact_secrets(goal) and existing.get("selected_agents") == agents
+                    and existing.get("run_mode") == mode
+                    and existing.get("assigned_worker", "") == assigned_worker):
+                return {**existing, "created": False}
+            raise ExecutionDenied("Idempotency payload conflict.")
+        now = self.now().isoformat()
         job = {"id": _id(run_id), "goal": redact_secrets(goal), "selected_agents": agents,
+               "assigned_worker": assigned_worker,
                "run_mode": mode, "status": "queued_cloud", "fence": 0, "epoch": 0,
                "worker_id": "", "expires": "", "inflight": None, "completed_keys": [],
                "agent_outputs": [], "created_at": now, "updated_at": now, "completed_at": None}
-        self._commit([guard, self._write("execution_jobs", run_id, job, None)])
-        return job
+        try:
+            self._commit([guard, self._write("execution_jobs", run_id, job, None),
+                          self._audit("job_created", run_id, assigned_worker=assigned_worker)])
+        except ExecutionDenied:
+            existing = self.get(run_id)  # ambiguous commit: reconcile, never duplicate
+            if existing is not None and existing.get("goal") == job["goal"]:
+                return {**existing, "created": False}
+            raise
+        return {**job, "created": True}
 
     def get(self, run_id):
         return self._read("execution_jobs", run_id, optional=True)[0]
@@ -165,7 +227,7 @@ class DurableExecution:
 
     def _expired(self, job):
         try:
-            return datetime.fromisoformat(job["expires"]) <= self.clock()
+            return datetime.fromisoformat(job["expires"]) <= self.now()
         except (ValueError, TypeError, KeyError):
             raise ExecutionDenied("Invalid lease expiry.")
 
@@ -193,13 +255,16 @@ class DurableExecution:
         control, guard = self._running()
         job, stamp = self._read("execution_jobs", run_id)
         self._validate_repository_job_mode(job)
+        if job.get("assigned_worker") and job["assigned_worker"] != worker:
+            raise ExecutionDenied("Worker credential is not bound to this job.")
         if job["status"] == "running_cloud":
             if job["epoch"] == control["epoch"] and not self._expired(job):
                 raise ExecutionDenied("Active lease.")
             if job["inflight"] is not None:
                 job.update(status="needs_review", fence=job["fence"] + 1,
-                           updated_at=self.clock().isoformat())
-                self._commit([guard, self._write("execution_jobs", run_id, job, stamp)])
+                           updated_at=self.now().isoformat())
+                self._commit([guard, self._write("execution_jobs", run_id, job, stamp),
+                              self._audit("job_quarantined_interrupted", run_id, worker, fence=job["fence"])])
                 raise ExecutionDenied("Interrupted work requires owner reconciliation.")
         elif job["status"] != "queued_cloud":
             raise ExecutionDenied("Run is not claimable.")
@@ -208,13 +273,17 @@ class DurableExecution:
             raise ExecutionDenied("Monthly cap exhausted.")
         monthly["reserved_minutes"] += ATTEMPT_MINUTES
         job.update(status="running_cloud", worker_id=worker, fence=job["fence"] + 1,
-                   epoch=control["epoch"], expires=(self.clock()+LEASE).isoformat(),
-                   reserved_month=monthly["month"], updated_at=self.clock().isoformat())
+                   epoch=control["epoch"], expires=(self.now()+LEASE).isoformat(),
+                   reserved_month=monthly["month"], claimed_at=self.now().isoformat(),
+                   updated_at=self.now().isoformat())
         receipt = {"run_id": run_id, "fence": job["fence"], "month": monthly["month"],
-                   "minutes": ATTEMPT_MINUTES}
+                   "minutes": ATTEMPT_MINUTES, "reserved_minutes": ATTEMPT_MINUTES,
+                   "actual_minutes": None, "status": "reserved", "worker_id": worker}
         self._commit([guard, self._write("execution_jobs", run_id, job, stamp),
                       self._write("execution_monthly", monthly["month"], monthly, month_stamp),
-                      self._write("execution_attempts", uuid4().hex, receipt, None)])
+                      self._write("execution_attempts", uuid4().hex, receipt, None),
+                      self._audit("job_claimed", run_id, worker, fence=job["fence"],
+                                  reserved_minutes=ATTEMPT_MINUTES)])
         return {**job, "ok": True, "run_id": run_id, "control_mode": "running"}
 
     def _leased(self, run_id, worker, fence):
@@ -223,7 +292,7 @@ class DurableExecution:
         self._validate_repository_job_mode(job)
         if (type(fence) is not int or job["fence"] != fence or job["worker_id"] != worker
                 or job["status"] != "running_cloud" or job["epoch"] != control["epoch"]
-                or self._expired(job) or job.get("reserved_month") != self.clock().strftime("%Y-%m")):
+                or self._expired(job) or job.get("reserved_month") != self.now().strftime("%Y-%m")):
             raise ExecutionDenied("Stale or invalid lease.")
         return job, stamp, control, guard
 
@@ -232,10 +301,18 @@ class DurableExecution:
         allowed = ["metadata-discovery"] if job["run_mode"] == "discover_models" else job["selected_agents"]
         if agent not in allowed or job["inflight"] is not None or agent in job["completed_keys"]:
             raise ExecutionDenied("Step is not authorized or already started.")
-        job.update(inflight=agent, expires=(self.clock()+LEASE).isoformat(),
-                   updated_at=self.clock().isoformat())
-        self._commit([guard, self._write("execution_jobs", run_id, job, stamp)])
+        job.update(inflight=agent, expires=(self.now()+LEASE).isoformat(),
+                   updated_at=self.now().isoformat())
+        self._commit([guard, self._write("execution_jobs", run_id, job, stamp),
+                      self._audit("step_begun", run_id, worker, fence=fence, agent=agent)])
         return {"ok": True}
+
+    def heartbeat(self, run_id, worker, fence):
+        job, stamp, _, guard = self._leased(run_id, worker, fence)
+        job.update(expires=(self.now()+LEASE).isoformat(), updated_at=self.now().isoformat())
+        self._commit([guard, self._write("execution_jobs", run_id, job, stamp),
+                      self._audit("lease_heartbeat", run_id, worker, fence=fence)])
+        return {"ok": True, "lease_expires_at": job["expires"], "fence": fence}
 
     def reservation_guards(self, run_id, worker, fence, tokens):
         job, stamp, _, guard = self._leased(run_id, worker, fence)
@@ -322,9 +399,30 @@ class DurableExecution:
                 raise ExecutionDenied("Failed steps cannot be marked completed.")
             if status.startswith("completed") and set(job["completed_keys"]) != required:
                 raise ExecutionDenied("Incomplete run.")
-            job["completed_at"] = self.clock().isoformat()
-        job.update(status=status, updated_at=self.clock().isoformat(), expires=(self.clock()+LEASE).isoformat())
-        self._commit([guard, self._write("execution_jobs", run_id, job, stamp)])
+            job["completed_at"] = self.now().isoformat()
+        job.update(status=status, updated_at=self.now().isoformat(), expires=(self.now()+LEASE).isoformat())
+        writes = [guard, self._write("execution_jobs", run_id, job, stamp),
+                  self._audit("job_progress", run_id, worker, fence=fence, status=status,
+                              completed_key=key or "")]
+        if status in TERMINAL:
+            # Reserved-vs-actual: reservation is never refunded against the cap;
+            # actual elapsed minutes are reconciled alongside it.
+            try:
+                started = datetime.fromisoformat(job.get("claimed_at") or job["created_at"])
+                actual = min(ATTEMPT_MINUTES, max(0, int((self.now() - started).total_seconds() // 60)))
+            except (ValueError, TypeError):
+                actual = ATTEMPT_MINUTES
+            job["actual_minutes"] = actual
+            job["reserved_minutes"] = ATTEMPT_MINUTES
+            month_key = job.get("reserved_month") or self.now().strftime("%Y-%m")
+            monthly, month_stamp = self._read("execution_monthly", month_key)
+            monthly["actual_minutes"] = monthly.get("actual_minutes", 0) + actual
+            writes[1] = self._write("execution_jobs", run_id, job, stamp)
+            writes.append(self._write("execution_monthly", month_key, monthly, month_stamp))
+            writes.append(self._audit("job_terminal_reconciled", run_id, worker, fence=fence,
+                                      status=status, reserved_minutes=ATTEMPT_MINUTES,
+                                      actual_minutes=actual))
+        self._commit(writes)
         return {"ok": True, "control_mode": "running", "cancel_requested": False}
 
     def cancel(self, run_id):
@@ -333,9 +431,10 @@ class DurableExecution:
             raise ExecutionDenied("Terminal run cannot be changed.")
         # In-flight effects may have occurred; do not silently permit a retry.
         job.update(status="needs_review" if job["inflight"] else "cancelled",
-                   fence=job["fence"] + 1, updated_at=self.clock().isoformat(),
-                   completed_at=self.clock().isoformat())
-        self._commit([self._write("execution_jobs", run_id, job, stamp)])
+                   fence=job["fence"] + 1, updated_at=self.now().isoformat(),
+                   completed_at=self.now().isoformat())
+        self._commit([self._write("execution_jobs", run_id, job, stamp),
+                      self._audit("job_cancelled", run_id, fence=job["fence"], status=job["status"])])
         return job
 
     def resume(self, run_id):
@@ -344,8 +443,9 @@ class DurableExecution:
         if job["status"] != "running_cloud" or job["inflight"] is not None or (
                 job["epoch"] == control["epoch"] and not self._expired(job)):
             raise ExecutionDenied("Only safely interrupted work can resume.")
-        job.update(status="queued_cloud", fence=job["fence"] + 1, updated_at=self.clock().isoformat())
-        self._commit([guard, self._write("execution_jobs", run_id, job, stamp)])
+        job.update(status="queued_cloud", fence=job["fence"] + 1, updated_at=self.now().isoformat())
+        self._commit([guard, self._write("execution_jobs", run_id, job, stamp),
+                      self._audit("job_resumed", run_id, fence=job["fence"])])
         return job
 
     @staticmethod

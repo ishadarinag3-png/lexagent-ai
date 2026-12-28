@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -35,7 +36,7 @@ from lexagent.auth_sessions import (
 from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
-from lexagent.durable_execution import DurableExecution, ExecutionDenied
+from lexagent.durable_execution import DurableExecution, ExecutionDenied, require_durable_production
 from lexagent.openhands import install_routes as install_openhands_routes
 from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, verify_owner_token, verify_scoped_token, verify_telegram_secret
 from lexagent import service_tasks as _svc_tasks
@@ -318,7 +319,25 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return require_owner(request, authorization)
 
     def require_worker(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
-        return _scoped_or_owner(request, authorization, "worker")
+        bearer = _extract_bearer(authorization)
+        if _scoped_check(request, bearer, "worker"):
+            # Optional credential->worker binding: hash-only map, fail closed if configured.
+            raw = os.getenv("LEXAGENT_WORKER_CREDENTIAL_BINDINGS", "").strip()
+            if raw:
+                try:
+                    bindings = json.loads(raw)
+                except ValueError:
+                    raise HTTPException(status_code=503, detail="Worker binding misconfigured.")
+                worker = bindings.get(hash_token(bearer)) if isinstance(bindings, dict) else None
+                if not isinstance(worker, str) or not worker:
+                    raise HTTPException(status_code=403, detail="Worker credential is not bound to an identity.")
+                return f"service:worker:{worker}"
+            return "service:worker"
+        return require_owner(request, authorization)
+
+    def _check_bound_worker(role: str, claimed: str) -> None:
+        if role.startswith("service:worker:") and role.split(":", 2)[2] != claimed:
+            raise HTTPException(status_code=403, detail="Worker identity mismatch.")
 
     def require_read_service(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
         return _scoped_or_owner(request, authorization, "read")
@@ -559,6 +578,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     def _execution():
         fs = rt.get("firestore_sync")
+        if fs is None and require_durable_production():
+            raise HTTPException(status_code=503, detail="Durable Firestore state required in production.")
         return DurableExecution(fs, s) if fs is not None else None
 
     @app.exception_handler(ExecutionDenied)
@@ -829,6 +850,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/cloud/budget/reserve")
     def reserve_cloud_budget(body: BudgetReservationRequest, _role: str = Depends(require_worker)):
+        _check_bound_worker(_role, body.worker_id)
         require_running()
         if not s.free_tier_only:
             raise HTTPException(status_code=409, detail="Budget authorization denied.")
@@ -1025,6 +1047,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/cloud/runs/{run_id}/claim")
     async def api_cloud_run_claim(run_id: str, body: CloudClaimRequest, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
+        _check_bound_worker(_owner, body.worker_id)
         require_running()
         durable = _execution()
         if durable is not None:
@@ -1074,7 +1097,19 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         payload = await request.json()
         if not isinstance(payload, dict):
             raise HTTPException(status_code=400, detail="Invalid step payload.")
+        _check_bound_worker(_role, str(payload.get("worker_id") or ""))
         return durable.begin_step(run_id, payload.get("worker_id"), payload.get("fence"), payload.get("agent_id"))
+
+    @app.post("/api/cloud/runs/{run_id}/heartbeat")
+    async def api_cloud_run_heartbeat(run_id: str, request: Request, _role: str = Depends(require_worker)):
+        durable = _execution()
+        if durable is None:
+            raise HTTPException(status_code=503, detail="Shared execution unavailable.")
+        payload = await request.json()
+        if not isinstance(payload, dict):
+            raise HTTPException(status_code=400, detail="Invalid heartbeat payload.")
+        _check_bound_worker(_role, str(payload.get("worker_id") or ""))
+        return durable.heartbeat(run_id, payload.get("worker_id"), payload.get("fence"))
 
     @app.post("/api/cloud/runs/{run_id}/progress")
     async def api_cloud_run_progress(run_id: str, request: Request, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
@@ -1083,6 +1118,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             payload = await request.json()
             if not isinstance(payload, dict):
                 raise HTTPException(status_code=400, detail="Invalid progress payload.")
+            _check_bound_worker(_owner, str(payload.get("worker_id") or ""))
             return durable.progress(run_id, payload.get("worker_id"), payload.get("fence"), payload)
         run = _load_cloud_run(run_id)
         if not run:
@@ -1351,6 +1387,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def _durable_service():
         from lexagent.durable_service_tasks import DurableServiceTasks
         fs = rt.get("firestore_sync")
+        if fs is None and require_durable_production():
+            raise HTTPException(status_code=503, detail="Durable Firestore state required in production.")
         return DurableServiceTasks(fs, s) if fs is not None else None
 
     @app.get("/api/service/task-capabilities")
@@ -1398,7 +1436,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             durable = _durable_service()
             if durable is not None:
                 return (durable.approve(task_id, role, expected_hash, approval_authorization) if action == "approve"
-                        else durable.action(task_id, action))
+                        else durable.action(task_id, action, role))
             if action == "approve":
                 return _svc_tasks.approve_task(rt["db"], s, task_id, role,
                                                expected_content_hash=expected_hash,
