@@ -14,7 +14,31 @@ class DurableBudget:
     def __init__(self, sync, settings):
         self.sync, self.settings = sync, settings
 
-    def reserve(self, tokens: int, *, receipt_id: str | None = None) -> bool:
+    def snapshot(self):
+        """Read current authoritative reserved usage, not a lagging SQLite ledger."""
+        date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        try:
+            fs = self.sync
+            r = fs._client.get(f"{fs.base_url}/{fs.collection_name('budget_authority')}/{date}",
+                               headers=fs._headers())
+            r.raise_for_status()
+            fields = r.json()["fields"]
+            if (self.settings.free_tier_only is not True
+                    or fields["enabled"]["booleanValue"] is not True
+                    or fields["free_tier_verified"]["booleanValue"] is not True
+                    or fields["date"]["stringValue"] != date
+                    or int(fields["request_cap"]["integerValue"]) != self.settings.daily_request_cap
+                    or int(fields["token_cap"]["integerValue"]) != self.settings.daily_token_cap):
+                return None
+            calls, tokens = int(fields["calls"]["integerValue"]), int(fields["tokens"]["integerValue"])
+            if min(calls, tokens) < 0:
+                return None
+            return {"date_utc": date, "calls": calls, "total_tokens": tokens,
+                    "accounting": "reserved_not_provider_billing"}
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+            return None
+
+    def reserve(self, tokens: int, *, receipt_id: str | None = None, guard_writes=()) -> bool:
         if self.settings.free_tier_only is not True or type(tokens) is not int or tokens < 0:
             return False
         rid = receipt_id or uuid4().hex
@@ -60,9 +84,9 @@ class DurableBudget:
                  "currentDocument": {"exists": False}},
             ]
             result = fs._client.post(f"{fs.base_url}:commit", headers=fs._headers(),
-                                     json={"writes": writes})
+                                     json={"writes": [*writes, *guard_writes]})
             result.raise_for_status()
             body = result.json()
-            return bool(body.get("commitTime")) and len(body.get("writeResults", [])) == 2
+            return bool(body.get("commitTime")) and len(body.get("writeResults", [])) == 2 + len(guard_writes)
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
             return False

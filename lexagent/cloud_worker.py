@@ -254,6 +254,7 @@ class CloudBridgeClient:
     def __init__(self, app_url: str, owner_token: str, http_client: Optional[httpx.Client] = None, *, allowlist: str = ""):
         self.app_url = validate_app_url(app_url, allowlist or os.getenv("LEXAGENT_APP_HOST_ALLOWLIST", ""))
         self.owner_token = owner_token.strip()
+        self.lease = {}
         self._client = http_client or httpx.Client(timeout=25.0, verify=True)
 
     def _headers(self) -> Dict[str, str]:
@@ -269,23 +270,33 @@ class CloudBridgeClient:
         return r.json()
 
     def get_budget(self) -> Dict[str, Any]:
-        r = self._client.get(f"{self.app_url}/api/cloud/budget", headers=self._headers())
+        r = self._client.get(f"{self.app_url}/api/cloud/budget", headers=self._headers(), params=self.lease)
         r.raise_for_status()
         return r.json()
 
     def reserve_budget(self, tokens: int) -> bool:
         r = self._client.post(f"{self.app_url}/api/cloud/budget/reserve",
-                              headers=self._headers(), json={"tokens": tokens})
+                              headers=self._headers(), json={"tokens": tokens, **self.lease})
         r.raise_for_status()
         return r.json().get("reserved") is True
 
     def claim(self, run_id: str, worker_id: str) -> Dict[str, Any]:
         r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/claim", headers=self._headers(), json={"worker_id": worker_id})
         r.raise_for_status()
-        return r.json()
+        data = r.json()
+        if data.get("ok") and type(data.get("fence")) is int and data["fence"] > 0:
+            self.lease = {"run_id": run_id, "worker_id": worker_id, "fence": data["fence"]}
+        return data
+
+    def begin_step(self, run_id, agent_id):
+        r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/begin-step",
+                              headers=self._headers(), json={**self.lease, "agent_id": agent_id})
+        r.raise_for_status()
+        if r.json().get("ok") is not True:
+            raise RuntimeError("Step authorization denied.")
 
     def progress(self, run_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
-        r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/progress", headers=self._headers(), json=payload)
+        r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/progress", headers=self._headers(), json={**payload, **self.lease})
         r.raise_for_status()
         return r.json()
 
@@ -354,8 +365,30 @@ async def execute_cloud_run(
         rt["router"].shared_reserve = bridge.reserve_budget
 
 
+    # Real HTTP workers must hold a durable fenced lease before any discovery or work.
+    # Mocked bridge tests keep their existing protocol.
+    fenced_claim = None
+    if isinstance(bridge, CloudBridgeClient):
+        try:
+            if not run_id:
+                nxt = bridge.get_next()
+                if not nxt.get("run"):
+                    return {"ok": True, "status": "idle_no_queued_runs"}
+                run_id = str(nxt["run"]["id"])
+            fenced_claim = bridge.claim(run_id, worker_id)
+            if not fenced_claim.get("ok") or not bridge.lease:
+                return {"ok": False, "status": "blocked_lease_unverified"}
+            mode = fenced_claim.get("run_mode", mode)
+        except (httpx.HTTPError, ValueError, RuntimeError, KeyError, TypeError):
+            return {"ok": False, "status": "blocked_lease_unverified"}
+
     # 2. Live Gemini model discovery mode
     if mode == "discover_models":
+        if fenced_claim:
+            try:
+                bridge.begin_step(run_id, "metadata-discovery")
+            except (httpx.HTTPError, ValueError, RuntimeError):
+                return {"ok": False, "status": "blocked_lease_unverified"}
         disc = rt["router"].discover_gemini_models()
         out = {
             "ok": bool(disc.get("ok")),
@@ -371,6 +404,7 @@ async def execute_cloud_run(
                 run_id,
                 {
                     "status": "completed" if disc.get("ok") else "failed",
+                    **({"completed_key": "metadata-discovery"} if fenced_claim else {}),
                     "summary": f"Model discovery: {len(disc.get('free_eligible', []))} verified free-tier models available.",
                     "log_entry": f"[{utc_now_iso()}] Discovered {disc.get('total_models_returned', 0)} models; free eligible: {disc.get('free_eligible', [])}",
                     "discovery": disc,
@@ -396,7 +430,7 @@ async def execute_cloud_run(
             if not nxt.get("run"):
                 return {"ok": True, "status": "idle_no_queued_runs", "worker_id": worker_id, "billed_minutes_estimate": 1}
             run_id = str(nxt["run"]["id"])
-        claim_data = bridge.claim(run_id, worker_id)
+        claim_data = fenced_claim or bridge.claim(run_id, worker_id)
         if not claim_data.get("ok"):
             return {"ok": False, "status": "claim_failed", "detail": claim_data}
         mode = claim_data.get("run_mode") or mode
@@ -460,6 +494,11 @@ async def execute_cloud_run(
                 stop_reason = "Budget authorization unavailable or exhausted."
                 break
 
+        if fenced_claim:
+            try:
+                bridge.begin_step(run_id, aid)
+            except (httpx.HTTPError, ValueError, RuntimeError):
+                return {"ok": False, "status": "blocked_lease_unverified", "run_id": run_id}
         step_extra = upstream_summary if aid == "independent-auditor" else None
         step_out = await run_agent_step(
             rt,
@@ -499,8 +538,9 @@ async def execute_cloud_run(
 
         # Sync checkpoint & check Cancel / Pause / Emergency Stop after every single agent!
         if bridge is not None:
-            hb = bridge.progress(
-                run_id,
+            try:
+                hb = bridge.progress(
+                    run_id,
                 {
                     "status": "running_cloud",
                     "agent_output": step_out,
@@ -511,7 +551,11 @@ async def execute_cloud_run(
                     "discovery": discovery if idx == 0 else None,
                     "billed_minutes_estimate": max(1, int((time.monotonic() - t_start) // 60) + 1),
                 },
-            )
+                )
+            except (httpx.HTTPError, ValueError, RuntimeError):
+                return {"ok": False, "status": "blocked_lease_unverified", "run_id": run_id}
+            if fenced_claim and hb.get("ok") is not True:
+                return {"ok": False, "status": "blocked_lease_unverified", "run_id": run_id}
             if hb.get("cancel_requested"):
                 final_status = "cancelled"
                 stop_reason = "Cancelled by Owner from iPhone PWA."

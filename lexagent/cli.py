@@ -42,9 +42,7 @@ def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
     memory = MemoryStore(db)
     queue = TaskQueue(db)
     router = ModelRouter(s, db)
-    if fs_sync is not None:
-        from lexagent.durable_budget import DurableBudget
-        router.shared_reserve = DurableBudget(fs_sync, s).reserve
+    # Live provider access requires the fenced worker bridge; local direct execution is denied.
     dev = DevWorkspace(s)
     legal = LegalResearchEngine(s, db)
     integrations = IntegrationManager(s, db, dev)

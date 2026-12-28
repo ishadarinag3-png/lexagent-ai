@@ -35,6 +35,7 @@ from lexagent.auth_sessions import (
 from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
+from lexagent.durable_execution import DurableExecution, ExecutionDenied
 from lexagent.openhands import install_routes as install_openhands_routes
 from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, verify_owner_token, verify_scoped_token, verify_telegram_secret
 from lexagent import service_tasks as _svc_tasks
@@ -59,6 +60,9 @@ class CloudDispatchRequest(BaseModel):
 
 class BudgetReservationRequest(BaseModel):
     tokens: int = Field(ge=0, strict=True)
+    run_id: str = Field(default="", max_length=120)
+    worker_id: str = Field(default="", max_length=120)
+    fence: int = Field(default=0, strict=True, ge=0)
 
 
 class CloudClaimRequest(BaseModel):
@@ -553,8 +557,19 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="Run not found.")
         return out
 
+    def _execution():
+        fs = rt.get("firestore_sync")
+        return DurableExecution(fs, s) if fs is not None else None
+
+    @app.exception_handler(ExecutionDenied)
+    async def shared_execution_denied(_request: Request, _exc: ExecutionDenied):
+        return JSONResponse(status_code=409, content={"ok": False, "detail": "Shared execution authorization denied or unavailable."})
+
     @app.post("/api/control")
     def api_control(body: ControlRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        durable = _execution()
+        if durable is not None:
+            durable.set_control(body.mode)
         res = rt["db"].set_control_mode(body.mode, owner, body.reason)
         if rt.get("firestore_sync") is not None:
             rt["firestore_sync"].push_single_latest(rt["db"], "system_control", "id", 1)
@@ -761,6 +776,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"integrations": integrations}
 
     def _load_cloud_run(run_id: str) -> Optional[Dict[str, Any]]:
+        durable = _execution()
+        if durable is not None:
+            job = durable.get(run_id)
+            return durable.view(job) if job else None
         row = rt["db"].query_one("SELECT * FROM runs WHERE id = ? AND source = 'github_actions_cloud'", (run_id,))
         if not row:
             return None
@@ -786,34 +805,47 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "completed_at": row["completed_at"],
         }
 
-    def _cloud_budget_snapshot() -> Dict[str, Any]:
+    def _cloud_budget_snapshot(lease=None) -> Dict[str, Any]:
+        durable = _execution()
+        actions = durable.budget(lease) if durable is not None else rt["router"].monthly_cloud_budget()
+        gemini = rt["router"].daily_usage()
+        if durable is not None:
+            from lexagent.durable_budget import DurableBudget
+            shared = DurableBudget(rt["firestore_sync"], s).snapshot()
+            if shared is None:
+                raise ExecutionDenied("Shared daily budget unavailable.")
+            gemini.update(shared)
         return {
-            "gemini": rt["router"].daily_usage(),
-            "actions": rt["router"].monthly_cloud_budget(),
+            "gemini": gemini,
+            "actions": actions,
             "free_tier_only": s.free_tier_only,
             "github_repo": s.lexagent_github_repo,
             "workflow_file": s.cloud_workflow_file,
         }
 
     @app.get("/api/cloud/budget")
-    def api_cloud_budget(_role: str = Depends(require_worker)) -> Dict[str, Any]:
-        return _cloud_budget_snapshot()
+    def api_cloud_budget(run_id: str = "", worker_id: str = "", fence: int = 0, _role: str = Depends(require_worker)) -> Dict[str, Any]:
+        return _cloud_budget_snapshot((run_id, worker_id, fence) if run_id else None)
 
     @app.post("/api/cloud/budget/reserve")
     def reserve_cloud_budget(body: BudgetReservationRequest, _role: str = Depends(require_worker)):
         require_running()
-        if not s.free_tier_only or not _cloud_budget_snapshot()["actions"]["allowed_to_dispatch"]:
+        if not s.free_tier_only:
             raise HTTPException(status_code=409, detail="Budget authorization denied.")
         fs = rt.get("firestore_sync")
         if fs is None:
             raise HTTPException(status_code=503, detail="Shared budget unavailable.")
         from lexagent.durable_budget import DurableBudget
-        if not DurableBudget(fs, s).reserve(body.tokens):
+        guard = _execution().reservation_guards(body.run_id, body.worker_id, body.fence, body.tokens)
+        if not DurableBudget(fs, s).reserve(body.tokens, guard_writes=guard):
             raise HTTPException(status_code=409, detail="Shared reservation denied.")
         return {"reserved": True}
 
     def require_running() -> None:
-        if rt["db"].get_control_mode()["mode"] != "running":
+        durable = _execution()
+        if durable is not None:
+            durable._running()
+        elif rt["db"].get_control_mode()["mode"] != "running":
             raise HTTPException(status_code=409, detail="Cloud execution is stopped.")
 
     @app.post("/api/chief/cloud/dispatch")
@@ -876,6 +908,17 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
         run_id = new_id("cloud")
         now = utc_now_iso()
+        durable = _execution()
+        if durable is not None:
+            if mode == "test_all_21":
+                selected = [a.id for a in AGENTS]
+            elif mode != "discover_models":
+                selected = list(dict.fromkeys(["chief-supervisor", *selected, "independent-auditor"]))
+            durable.create(run_id, goal, selected, mode)
+            return {"ok": True, "run_id": run_id, "status": "queued_cloud", "mode": mode,
+                    "selected_agents": selected, "budget": budget,
+                    "dispatch_target": {"repo": s.lexagent_github_repo, "workflow": s.cloud_workflow_file,
+                                        "ref": "main", "inputs": {"run_id": run_id, "mode": mode}}}
         rep = {
             "run_mode": mode,
             "execution_type": "github_actions_cloud_llm",
@@ -937,6 +980,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/api/cloud/runs")
     def api_cloud_runs(limit: int = 20, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
+        durable = _execution()
+        if durable is not None:
+            jobs = durable.list()[-min(50, max(1, limit)):]
+            return {"runs": [durable.view(j) for j in reversed(jobs)], "budget": _cloud_budget_snapshot()}
         rows = rt["db"].query_all(
             "SELECT id FROM runs WHERE source = 'github_actions_cloud' ORDER BY created_at DESC LIMIT ?",
             (min(50, max(1, limit)),),
@@ -954,6 +1001,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/api/cloud/queue/next")
     def api_cloud_queue_next(_owner: str = Depends(require_worker)) -> Dict[str, Any]:
+        durable = _execution()
+        if durable is not None:
+            job = durable.next()
+            return {"ok": True, "run": {"id": job["id"]} if job else None,
+                    "control_mode": durable.control()[0]["mode"], "budget": _cloud_budget_snapshot()}
         now_iso = utc_now_iso()
         # Pick oldest queued run, OR interrupted running_cloud run whose lease expired.
         rows = rt["db"].query_all(
@@ -974,6 +1026,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.post("/api/cloud/runs/{run_id}/claim")
     async def api_cloud_run_claim(run_id: str, body: CloudClaimRequest, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
         require_running()
+        durable = _execution()
+        if durable is not None:
+            return durable.claim(run_id, body.worker_id)
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1011,8 +1066,24 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "control_mode": rt["db"].get_control_mode()["mode"],
         }
 
+    @app.post("/api/cloud/runs/{run_id}/begin-step")
+    async def api_cloud_begin_step(run_id: str, request: Request, _role: str = Depends(require_worker)):
+        durable = _execution()
+        if durable is None:
+            raise HTTPException(status_code=503, detail="Shared execution unavailable.")
+        payload = await request.json()
+        if not isinstance(payload, dict):
+            raise HTTPException(status_code=400, detail="Invalid step payload.")
+        return durable.begin_step(run_id, payload.get("worker_id"), payload.get("fence"), payload.get("agent_id"))
+
     @app.post("/api/cloud/runs/{run_id}/progress")
     async def api_cloud_run_progress(run_id: str, request: Request, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
+        durable = _execution()
+        if durable is not None:
+            payload = await request.json()
+            if not isinstance(payload, dict):
+                raise HTTPException(status_code=400, detail="Invalid progress payload.")
+            return durable.progress(run_id, payload.get("worker_id"), payload.get("fence"), payload)
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1113,6 +1184,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/cloud/runs/{run_id}/cancel")
     async def api_cloud_run_cancel(run_id: str, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        durable = _execution()
+        if durable is not None:
+            job = durable.cancel(run_id)
+            return {"ok": True, "run_id": run_id, "status": job["status"], "cancel_requested": True}
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1132,6 +1207,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.post("/api/cloud/runs/{run_id}/resume")
     async def api_cloud_run_resume(run_id: str, owner: str = Depends(require_owner)) -> Dict[str, Any]:
         require_running()
+        durable = _execution()
+        if durable is not None:
+            job = durable.resume(run_id)
+            return {"ok": True, "run_id": run_id, "status": job["status"], "completed_keys": job["completed_keys"]}
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1174,7 +1253,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/api/service/health")
     def api_service_health(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
-        return {"ok": True, "name": s.app_name, "version": s.version, "mode": rt["db"].get_control_mode()["mode"]}
+        durable = _execution()
+        mode = durable.control()[0]["mode"] if durable is not None else rt["db"].get_control_mode()["mode"]
+        return {"ok": True, "name": s.app_name, "version": s.version, "mode": mode}
 
     @app.get("/api/service/agents")
     def api_service_agents(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
@@ -1191,6 +1272,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/api/service/runs")
     def api_service_runs(limit: int = 10, _role: str = Depends(require_read_service)) -> Dict[str, Any]:
+        durable = _execution()
+        if durable is not None:
+            rows = rt["db"].query_all("SELECT id, status, created_at, completed_at FROM runs WHERE source != 'github_actions_cloud' ORDER BY created_at DESC LIMIT ?", (min(25, max(1, limit)),))
+            rows += [{k: j[k] for k in ("id", "status", "created_at", "completed_at")} for j in durable.list()]
+            return {"runs": sorted(rows, key=lambda j: j["created_at"], reverse=True)[:min(25, max(1, limit))]}
         rows = rt["db"].query_all(
             "SELECT id, status, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT ?",
             (min(25, max(1, limit)),))
