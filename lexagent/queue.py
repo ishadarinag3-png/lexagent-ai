@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Sequence
 
+from lexagent.agents import AGENT_BY_ID
 from lexagent.db import Database, new_id, utc_now_iso
 from lexagent.security import redact_secrets
 
@@ -153,8 +155,11 @@ class TaskQueue:
                 continue
             placeholders = ",".join("?" for _ in deps)
             dep_rows = self.db.query_all(
-                f"SELECT id, status FROM tasks WHERE id IN ({placeholders})", tuple(deps)
+                f"SELECT id, status, parent_id FROM tasks WHERE id IN ({placeholders})", tuple(deps)
             )
+            if any(dr["parent_id"] != t["parent_id"] for dr in dep_rows):
+                self.mark_blocked(t["id"], "Upstream dependency belongs to a different run.")
+                continue
             status_map = {dr["id"]: dr["status"] for dr in dep_rows}
             # The read-only independent auditor must see negative evidence, too.
             # Never grant this dependency exception to ordinary specialists.
@@ -177,25 +182,86 @@ class TaskQueue:
         return runnable
 
     def claim_lease(self, task_id: str, worker_id: str, lease_seconds: int = 120) -> bool:
+        return self._claim(task_id, worker_id, lease_seconds, handoffs=False) is not None
+
+    def claim_lease_with_handoffs(self, task_id: str, worker_id: str,
+                                  lease_seconds: int = 120) -> Optional[List[Dict[str, Any]]]:
+        """Chief-local atomic claim plus run-bound prerequisite evidence.
+
+        The worker is the registered specialist selected by Chief, not a remote
+        caller. An empty list is a successful root claim; None denies execution.
+        Only metadata and a digest of persisted evidence cross agent boundaries.
+        """
+        return self._claim(task_id, worker_id, lease_seconds, handoffs=True)
+
+    def _claim(self, task_id: str, worker_id: str, lease_seconds: int,
+               *, handoffs: bool) -> Optional[List[Dict[str, Any]]]:
         now = utc_now_iso()
         exp = _future_iso(lease_seconds)
+        evidence: List[Dict[str, Any]] = []
         with self.db.transaction() as conn:
-            row = conn.execute("SELECT status, attempts, max_retries, assigned_agent, requires_approval, approval_status FROM tasks WHERE id = ?", (task_id,)).fetchone()
+            row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
             mode = conn.execute("SELECT mode FROM system_control WHERE id = 1").fetchone()
             if not row or row["status"] != "queued" or not mode or mode["mode"] != "running":
-                return False
+                return None
             enabled = conn.execute("SELECT enabled FROM agent_state WHERE agent_id = ?", (row["assigned_agent"],)).fetchone()
             if (enabled is not None and not enabled["enabled"]) or (row["requires_approval"] and row["approval_status"] != "approved"):
-                return False
+                return None
             if row["attempts"] > row["max_retries"]:
-                return False
+                return None
+            if handoffs:
+                if worker_id != row["assigned_agent"] or worker_id not in AGENT_BY_ID or not row["parent_id"]:
+                    return None
+                try:
+                    deps = json.loads(row["depends_on_json"])
+                    inp = json.loads(row["input_json"])
+                except (TypeError, ValueError):
+                    return None
+                if (not isinstance(deps, list) or len(deps) > len(AGENT_BY_ID) - 1
+                        or any(not isinstance(d, str) or not d or d == task_id for d in deps)
+                        or len(set(deps)) != len(deps) or not isinstance(inp, dict)):
+                    return None
+                is_audit = worker_id == "independent-auditor" and inp.get("kind") == "independent_audit"
+                # Revalidate from the canonical local queue inside the same
+                # transaction as claim; never trust stale planner/ready output.
+                for dep in deps:
+                    source = conn.execute("SELECT id, parent_id, assigned_agent, status, result_json FROM tasks WHERE id = ?", (dep,)).fetchone()
+                    if (source is None or source["parent_id"] != row["parent_id"]
+                            or source["assigned_agent"] not in AGENT_BY_ID):
+                        return None
+                    if source["status"] not in ({"completed", "failed", "blocked", "cancelled"} if is_audit else {"completed"}):
+                        return None
+                    raw = source["result_json"]
+                    try:
+                        result = json.loads(raw)
+                    except (TypeError, ValueError):
+                        return None
+                    ok = source["status"] == "completed" and isinstance(result, dict) and result.get("ok") is True
+                    if not is_audit and not ok:
+                        return None
+                    evidence.append({
+                        "run_id": row["parent_id"], "source_task_id": source["id"],
+                        "source_agent": source["assigned_agent"], "target_task_id": task_id,
+                        "target_agent": worker_id, "status": source["status"], "result_ok": ok,
+                        "result_sha256": sha256(raw.encode("utf-8")).hexdigest(),
+                    })
+                # Stable identity prevents duplicate messages on retry/restart;
+                # a changed prerequisite result creates a different receipt.
+                for item in evidence:
+                    payload = json.dumps(item, sort_keys=True, separators=(",", ":"))
+                    msg_id = "msg_handoff_" + sha256(payload.encode("utf-8")).hexdigest()
+                    conn.execute(
+                        "INSERT OR IGNORE INTO agent_messages (id, task_id, from_agent, to_agent, msg_type, payload_json, provenance, created_at) "
+                        "VALUES (?, ?, ?, ?, 'handoff', ?, 'dependency_evidence', ?)",
+                        (msg_id, task_id, item["source_agent"], worker_id, payload, now),
+                    )
             conn.execute(
                 "UPDATE tasks SET status = 'running', lease_owner = ?, lease_expires_at = ?, heartbeat_at = ?, "
                 "attempts = attempts + 1, updated_at = ? WHERE id = ?",
                 (worker_id, exp, now, now, task_id),
             )
-        self.db.append_event(worker_id, "lease_claimed", f"Claimed lease for {task_id}", {"expires_at": exp}, task_id=task_id)
-        return True
+        self.db.append_event(worker_id, "lease_claimed", f"Claimed lease for {task_id}", {"expires_at": exp, "handoff_count": len(evidence)}, task_id=task_id)
+        return evidence
 
     def heartbeat(self, task_id: str, worker_id: str, lease_seconds: int = 120) -> bool:
         now = utc_now_iso()
