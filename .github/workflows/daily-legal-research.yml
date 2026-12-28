@@ -45,10 +45,11 @@ jobs:
           LEXAGENT_WORKER_TOKEN: ${{ secrets.LEXAGENT_WORKER_TOKEN }}
         run: |
           if [ -n "${LEXAGENT_APP_URL:-}" ] && [ -n "${LEXAGENT_WORKER_TOKEN:-}" ]; then
-            curl -fsS -X POST "${LEXAGENT_APP_URL%/}/api/schedules/ingest" \
+            code=$(curl -fsS -o /dev/null -w '%{http_code}' -X POST "${LEXAGENT_APP_URL%/}/api/schedules/ingest" \
               -H "Authorization: Bearer ${LEXAGENT_WORKER_TOKEN}" \
               -H "Content-Type: application/json" \
-              --data-binary @daily_judgments_report.json
+              --data-binary @daily_judgments_report.json)
+            [[ "$code" == 2?? ]] || { echo "Ingest not accepted: HTTP $code"; exit 1; }
           else
             echo "Skipping DB ingest: set LEXAGENT_APP_URL var and LEXAGENT_WORKER_TOKEN secret to enable live mobile sync."
           fi

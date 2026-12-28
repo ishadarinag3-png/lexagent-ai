@@ -20,6 +20,7 @@ from pypdf import PdfReader
 
 from lexagent.config import Settings
 from lexagent.db import Database, new_id, utc_now_iso
+from lexagent.pdf_signature import signature_report
 from lexagent.security import (
     SecurityError,
     redact_secrets,
@@ -156,6 +157,9 @@ SUBJECT_KEYWORDS: Dict[str, Tuple[str, ...]] = {
     "economic_and_ni": ("138", "cheque", "negotiable instruments", "cheating", "forgery", "pmla", "fraud"),
     "special_statutes": ("pocso", "juvenile", "sc/st", "arms act", "excise", "domestic violence"),
 }
+
+
+SIGN_IN_PATH = re.compile(r"log[-_]?in|sign[-_]?in|/auth|/sso|//accounts\.", re.IGNORECASE)
 
 
 def _pdf_offset(raw: bytes) -> Optional[int]:
@@ -347,16 +351,29 @@ class LegalResearchEngine:
         validate_outbound_url(src.portal_url, self.settings.allowed_hosts, resolve_dns=True)
         try:
             with httpx.Client(timeout=10.0, verify=True, follow_redirects=False) as client:
-                resp = client.get(src.portal_url, headers={"User-Agent": "LexAgent-AI/0.1 (Academic Legal Research)"})
+                url = src.portal_url
+                for _ in range(4):
+                    resp = client.get(url, headers={"User-Agent": "LexAgent-AI/0.1 (Academic Legal Research)"})
+                    if not 300 <= resp.status_code < 400:
+                        break
+                    target = urljoin(url, resp.headers.get("location", ""))
+                    if target == url or SIGN_IN_PATH.search(target):
+                        break
+                    try:
+                        validate_outbound_url(target, self.settings.allowed_hosts, resolve_dns=True)
+                    except SecurityError:
+                        break
+                    url = target
             captcha_hit = bool(CAPTCHA_MARKERS.search(resp.text[:20_000]))
+            redirected = 300 <= resp.status_code < 400  # sign-in wall, unapproved host or loop
             return {
                 "code": src.code,
                 "url": src.portal_url,
-                "reachable": resp.status_code < 500,
+                "reachable": resp.status_code < 500 and not redirected,
                 "status_code": resp.status_code,
                 "tls_verified": True,
                 "captcha_detected": captcha_hit,
-                "manual_required": captcha_hit or resp.status_code in {401, 403, 429},
+                "manual_required": captcha_hit or redirected or resp.status_code in {401, 403, 429},
                 "ocr_available": self.ocr_available,
             }
         except httpx.ConnectError as exc:
@@ -656,11 +673,13 @@ class LegalResearchEngine:
             checks["pdf_magic_bytes"] = _pdf_offset(raw) is not None
             recomputed = sha256_bytes(raw)
             checks["sha256_match"] = recomputed == row["content_hash"]
+            signature = signature_report(raw)
             if not checks["sha256_match"]:
                 issues.append(f"SHA-256 mismatch: stored {row['content_hash']} vs recomputed {recomputed}")
         else:
             checks["pdf_magic_bytes"] = False
             checks["sha256_match"] = False
+            signature = None
             issues.append("Local PDF artifact missing for hash verification.")
 
         # 3. Grounded metadata check (extracted text present & non-empty title)
@@ -687,6 +706,7 @@ class LegalResearchEngine:
         ver["integrity_passed"] = all_ok
         ver["local_integrity_passed"] = local_integrity_ok
         ver["authenticity_confirmed"] = False
+        ver["signature"] = signature  # evidence only; never sets authenticity_confirmed
         ver["publication_status"] = "manual_review_required"
         ver["independent_checks"] = checks
         ver["issues"] = issues
