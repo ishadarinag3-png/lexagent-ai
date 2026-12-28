@@ -112,6 +112,7 @@ class BodySizeLimitMiddleware:
                     (b"content-type", b"application/json"),
                     (b"content-length", str(len(payload)).encode()),
                     (b"x-content-type-options", b"nosniff"),
+                    (b"cache-control", b"no-store"),
                 ],
             }
         )
@@ -294,7 +295,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         if _is_https(request):
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-        if request.url.path.startswith("/api/auth/"):
+        # No API response (owner data, task state, or errors) may be stored
+        # by browsers/intermediaries; static PWA assets stay cacheable.
+        if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
 
