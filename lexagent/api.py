@@ -1263,6 +1263,68 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             {"id": a.id, "number": a.number, "name": a.name, "department": a.department, "role": a.role}
             for a in AGENTS]}
 
+    def _provisions():
+        from lexagent.durable_provisions import DurableProvisions
+        fs = rt.get("firestore_sync")
+        if fs is None:
+            raise ExecutionDenied("Canonical statute candidate storage unavailable.")
+        return DurableProvisions(fs, s)
+
+    async def _provision_payload(request: Request) -> Dict[str, Any]:
+        # Intentional small, strict JSON boundary: reject unknown/private data
+        # without echoing raw caller input through validation error responses.
+        def unique_keys(pairs):
+            out = {}
+            for key, value in pairs:
+                if key in out:
+                    raise ValueError("duplicate key")
+                out[key] = value
+            return out
+        try:
+            raw = bytearray()
+            async for chunk in request.stream():
+                if len(raw) + len(chunk) > 2048:
+                    raise ValueError("body too large")
+                raw.extend(chunk)
+            body = json.loads(raw, object_pairs_hook=unique_keys)
+            if not isinstance(body, dict):
+                raise ValueError("object required")
+            return body
+        except (ValueError, UnicodeError, RecursionError):
+            raise HTTPException(status_code=422, detail="Invalid statute metadata request.") from None
+
+    @app.get("/api/service/provision-sources")
+    def api_statute_sources(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
+        from lexagent.durable_provisions import source_manifest
+        items = source_manifest()
+        return {"items": items, "count": len(items)}
+
+    @app.get("/api/service/provisions")
+    def api_statute_candidates(_role: str = Depends(require_read_service)) -> Dict[str, Any]:
+        items = _provisions().list_metadata()
+        return {"items": items, "count": len(items)}
+
+    @app.post("/api/service/provisions", status_code=201)
+    async def api_statute_submit(request: Request, response: Response,
+                                 role: str = Depends(require_task_submit)) -> Dict[str, Any]:
+        body = await _provision_payload(request)
+        try:
+            out = await asyncio.to_thread(_provisions().submit, body, role)
+        except _svc_tasks.ServiceTaskError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
+        if not out["created"]:
+            response.status_code = 200
+        return out
+
+    @app.post("/api/service/provisions/{candidate_id}/review")
+    async def api_statute_review(candidate_id: str, request: Request,
+                                 owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        body = await _provision_payload(request)
+        try:
+            return await asyncio.to_thread(_provisions().review, candidate_id, body, owner)
+        except _svc_tasks.ServiceTaskError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail) from None
+
     @app.get("/api/service/tasks")
     def api_service_tasks(limit: int = 20, _role: str = Depends(require_read_service)) -> Dict[str, Any]:
         rows = rt["db"].query_all(
