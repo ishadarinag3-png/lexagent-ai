@@ -707,6 +707,9 @@ class LegalResearchEngine:
         ver["local_integrity_passed"] = local_integrity_ok
         ver["authenticity_confirmed"] = False
         ver["signature"] = signature  # evidence only; never sets authenticity_confirmed
+        if signature:
+            served = signature["as_served"]
+            ver["signature_status"] = "valid" if served["valid"] else "failed" if served["present"] else "unsigned"
         ver["publication_status"] = "manual_review_required"
         ver["independent_checks"] = checks
         ver["issues"] = issues

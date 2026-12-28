@@ -244,7 +244,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     def _client_ip(request: Request) -> str:
         if getattr(s, "trust_proxy", False):
-            xff = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            # Only the last entry is appended by the trusted proxy; earlier ones are client-supplied.
+            xff = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
             if xff:
                 return xff
         return request.client.host if request.client else "unknown"
@@ -855,7 +856,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/judgments/sources/{code}/probe")
     async def api_probe_source(code: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return await asyncio.to_thread(rt["legal"].probe_source, code)
+        try:
+            return await asyncio.to_thread(rt["legal"].probe_source, code)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.get("/api/judgments")
     def api_list_judgments(status: Optional[str] = None, q: str = "", include_unverified: bool = False, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
@@ -1018,7 +1022,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.post("/api/schedules/ingest")
     async def api_ingest_schedule(request: Request, owner: str = Depends(require_worker)) -> Dict[str, Any]:
         """Receives unattended GitHub Actions cron reports and persists them to durable Firestore."""
-        payload = await request.json()
+        try:
+            payload = await request.json()
+        except ValueError:
+            payload = None
+        if not isinstance(payload, dict):
+            raise HTTPException(status_code=400, detail="Report must be a JSON object.")
         sched_id = str(payload.get("schedule_id", "github-actions")).strip()[:80]
         status = str(payload.get("status", "ok")).strip()[:32]
         summary = redact_secrets(str(payload.get("summary", "")))[:400]

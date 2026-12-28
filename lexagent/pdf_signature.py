@@ -111,10 +111,13 @@ def _check(pdf: bytes, trust: Trust) -> str:
         raise _Failed("Signer certificate is not embedded")
 
     content = signed_data["encap_content_info"]["content"].native
+    weak = ""
     if content is None:
         content = signed
     elif content != hashlib.sha1(signed).digest():  # adbe.pkcs7.sha1 signs a digest of the document
         raise _Failed("Document was altered: digest does not match")
+    else:
+        weak = "; document is bound only by SHA-1, which is open to collision attacks"
 
     name = signer["digest_algorithm"]["algorithm"].native
     algorithm = {"sha1": hashes.SHA1, "sha256": hashes.SHA256, "sha384": hashes.SHA384, "sha512": hashes.SHA512}.get(name)
@@ -128,6 +131,13 @@ def _check(pdf: bytes, trust: Trust) -> str:
         content = b"\x31" + signer["signed_attrs"].dump()[1:]
     _verify_bytes(leaf, signer["signature"].native, content, algorithm())
 
+    try:
+        usage = leaf.extensions.get_extension_for_class(x509.KeyUsage).value
+    except x509.ExtensionNotFound:
+        usage = None
+    if usage and not (usage.digital_signature or usage.content_commitment):
+        raise _Failed("Signer certificate is not issued for signing")
+
     who = ", ".join(a.value for oid in (NameOID.COMMON_NAME, NameOID.ORGANIZATION_NAME)
                     for a in leaf.subject.get_attributes_for_oid(oid))
     chain = _chain(leaf, embedded, trust)
@@ -138,7 +148,7 @@ def _check(pdf: bytes, trust: Trust) -> str:
         if not cert.not_valid_before_utc <= when <= cert.not_valid_after_utc:
             raise _Failed(f"Signed by {who} on {when.date()}, outside certificate validity "
                           f"(ended {cert.not_valid_after_utc.date()})")
-    return f"{who}; chains to {chain[-1].subject.rfc4514_string()}; signed {when.date()}"
+    return f"{who}; chains to {chain[-1].subject.rfc4514_string()}; signed {when.date()}{weak}"
 
 
 def verify_signature(pdf: bytes, trust: Optional[Trust] = None) -> Dict[str, Any]:

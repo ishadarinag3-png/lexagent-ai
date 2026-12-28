@@ -16,15 +16,17 @@ from lexagent.pdf_signature import Trust, india_pki, signature_report, verify_si
 NOW = datetime.now(timezone.utc)
 
 
-def _cert(name, key, issuer=None, *, ca=False, days=30):
+def _cert(name, key, issuer=None, *, ca=False, days=30, usage=None):
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)])
     issuer_cert, issuer_key = issuer or (None, key)
-    return (x509.CertificateBuilder().subject_name(subject)
+    builder = (x509.CertificateBuilder().subject_name(subject)
             .issuer_name(issuer_cert.subject if issuer_cert else subject)
             .public_key(key.public_key()).serial_number(x509.random_serial_number())
             .not_valid_before(NOW - timedelta(days=1)).not_valid_after(NOW + timedelta(days=days))
-            .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True)
-            .sign(issuer_key, hashes.SHA256()))
+            .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True))
+    if usage:
+        builder = builder.add_extension(usage, critical=True)
+    return builder.sign(issuer_key, hashes.SHA256())
 
 
 def _key():
@@ -37,7 +39,7 @@ LEAF = _cert("Synthetic Signer", LEAF_KEY, (ROOT, ROOT_KEY))
 TRUST = Trust([ROOT])
 
 
-def signed_pdf(kind="detached", signed_at=NOW):
+def signed_pdf(kind="detached", signed_at=NOW, signer=LEAF):
     width = 8000
     head = (f"%PDF-1.7\nSYNTHETIC FIXTURE\n/M (D:{signed_at:%Y%m%d%H%M%S}Z) "
             "/ByteRange [0 AAAAAAAA BBBBBBBB CCCCCCCC] /Contents ")
@@ -46,7 +48,7 @@ def signed_pdf(kind="detached", signed_at=NOW):
     header = (head.replace("AAAAAAAA", f"{length:08d}").replace("BBBBBBBB", f"{resume:08d}")
               .replace("CCCCCCCC", f"{len(tail):08d}"))
     content = (header + tail).encode()
-    builder = pkcs7.PKCS7SignatureBuilder().add_signer(LEAF, LEAF_KEY, hashes.SHA256())
+    builder = pkcs7.PKCS7SignatureBuilder().add_signer(signer, LEAF_KEY, hashes.SHA256())
     options = [pkcs7.PKCS7Options.Binary, pkcs7.PKCS7Options.NoAttributes]
     if kind == "detached":
         builder, options = builder.set_data(content), [*options, pkcs7.PKCS7Options.DetachedSignature]
@@ -101,5 +103,14 @@ def test_verification_records_signature_evidence_without_confirming_authenticity
     verification = engine.verify_judgment(record["id"])["judgment"]["verification"]
     assert verification["signature"]["as_served"]["present"] is True
     assert verification["signature"]["as_served"]["valid"] is False  # throwaway CA, not CCA India
+    assert verification["signature_status"] == "failed"
     assert verification["authenticity_confirmed"] is False
     assert original.read_bytes().startswith(b"%PDF-")
+
+
+def test_sha1_binding_is_disclosed_and_encryption_certificates_are_refused():
+    assert "SHA-1" in verify_signature(signed_pdf("sha1"), TRUST)["detail"]
+    assert "SHA-1" not in verify_signature(signed_pdf("detached"), TRUST)["detail"]
+    encrypt_only = x509.KeyUsage(False, False, True, False, False, False, False, False, False)
+    signer = _cert("Encryption only", LEAF_KEY, (ROOT, ROOT_KEY), usage=encrypt_only)
+    assert "not issued for signing" in verify_signature(signed_pdf(signer=signer), TRUST)["detail"]
