@@ -30,8 +30,26 @@ def test_pull_request_triggers_cover_integration_base():
     assert '"review/**"' in line
 
 
-def test_manual_dispatch_and_per_ref_concurrency():
+def test_manual_dispatch_and_concurrency():
     text = CI.read_text(encoding="utf-8")
     assert "workflow_dispatch:" in text
-    assert "group: lexagent-ci-${{ github.ref }}" in text
+    assert "concurrency:" in text
     assert "permissions:\n  contents: read" in text
+
+
+def test_push_and_pr_runs_dedupe_by_head_branch():
+    """Push + PR for same head must share one concurrency group.
+
+    At b7fab2e both events ran full CI (2 check runs, double free minutes)
+    because group keyed on github.ref (branch vs refs/pull/N/merge).
+    Keying on head_ref/ref_name lets the later PR run cancel the push run;
+    main is never cancelled.
+    """
+    text = CI.read_text(encoding="utf-8")
+    assert "group: lexagent-ci-${{ github.head_ref || github.ref_name }}" in text
+    assert "cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}" in text
+
+
+def test_push_triggers_cover_codex_branches():
+    line = _trigger_branches("push")
+    assert '"codex/**"' in line
