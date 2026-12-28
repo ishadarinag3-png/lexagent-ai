@@ -225,7 +225,7 @@ def test_judgment_quarantine_filter(tmp_settings):
     base = ("INSERT INTO judgments (id, canonical_key, court_code, court_name, case_title, citation, "
             "summary, extracted_text, lifecycle_status, is_sample, verification_json, created_at, updated_at) "
             "VALUES (?,?,?,?,?,?,?,?,?,?,?,datetime('now'),datetime('now'))")
-    db.execute(base, ("j1", "k1", "SCI", "SC", "Verified Case", "2026 INSC 1", "s", "text", "verified", 0, "{}"))
+    db.execute(base, ("j1", "k1", "SCI", "SC", "Verified Case", "2026 INSC 1", "s", "text", "verified", 0, json.dumps({"authenticity_confirmed": True, "injection_safe": True})))
     db.execute(base, ("j2", "k2", "SCI", "SC", "Pending Case", "2026 INSC 2", "s", "text", "pending_verification", 0, "{}"))
     db.execute(base, ("j3", "k3", "SCI", "SC", "Injected Case", "2026 INSC 3", "s", "text", "verified", 0,
                       json.dumps({"injection_safe": False})))

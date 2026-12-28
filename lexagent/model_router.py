@@ -48,6 +48,10 @@ class ModelResult:
     attempts: List[Dict[str, Any]] = field(default_factory=list)
 
 
+class SharedBudgetDenied(Exception):
+    pass
+
+
 class QuotaExhaustedError(Exception):
     def __init__(self, message: str, retry_after_seconds: float = 60.0):
         super().__init__(message)
@@ -69,6 +73,7 @@ class ModelRouter:
         self.settings = settings
         self.db = db
         self.custom_transport = custom_transport
+        self.shared_reserve = None  # injected by authorized runtime/worker only
         self._cooldown_until: Dict[str, float] = {}
         self.providers = self._build_catalog()
 
@@ -240,6 +245,8 @@ class ModelRouter:
         key = self.settings.gemini_api_key
         if not key:
             return {"ok": False, "error": "GEMINI_API_KEY is not configured.", "models": [], "free_eligible": []}
+        if http_client is None and not self._reserve_shared(0):
+            return {"ok": False, "error": "Shared budget not authorized.", "models": [], "free_eligible": []}
         url = "https://generativelanguage.googleapis.com/v1beta/models"
         close_client = http_client is None
         client = http_client or httpx.Client(timeout=20.0, verify=True)
@@ -392,10 +399,24 @@ class ModelRouter:
             (provider, model, tin, tout, cost, tier, status, row_id),
         )
 
+    def _reserve_shared(self, tokens: int) -> bool:
+        # Never make a credentialed real cloud request on local-only accounting.
+        try:
+            return (self.settings.free_tier_only is True
+                    and self.db.get_control_mode()["mode"] == "running"
+                    and self.shared_reserve is not None and self.shared_reserve(tokens) is True)
+        except Exception:
+            return False
+
     async def _default_http_call(
         self, spec: ProviderSpec, system_prompt: str, user_prompt: str, max_tokens: int
     ) -> Dict[str, Any]:
         if spec.id.startswith("gemini-"):
+            # Count every actual HTTP attempt, including fallback and retries.
+            # Conservative UTF-8 bytes estimate; not a provider-enforced ceiling.
+            estimate = len(system_prompt.encode("utf-8")) + len(user_prompt.encode("utf-8")) + max_tokens + 256
+            if not self._reserve_shared(estimate):
+                raise SharedBudgetDenied("Shared budget reservation denied")
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{spec.model}:generateContent"
             payload = {
                 "system_instruction": {"parts": [{"text": system_prompt}]},
@@ -437,6 +458,10 @@ class ModelRouter:
                 base, key = self.settings.deepseek_base_url, self.settings.deepseek_api_key
             else:
                 base, key = self.settings.muse_ai_base_url, self.settings.muse_ai_api_key
+            if spec.id != "local-openai":
+                estimate = len(system_prompt.encode("utf-8")) + len(user_prompt.encode("utf-8")) + max_tokens + 256
+                if not self._reserve_shared(estimate):
+                    raise SharedBudgetDenied("Shared budget reservation denied")
             headers = {"Content-Type": "application/json"}
             if key:
                 headers["Authorization"] = f"Bearer {key}"
@@ -541,6 +566,10 @@ class ModelRouter:
                         inference_type="live_llm",
                         attempts=attempts,
                     )
+                except SharedBudgetDenied:
+                    self._settle_reservation(reservation_id, "router", "blocked", est_in, max_tokens, 0.0, "free", "error")
+                    return ModelResult(ok=False, provider="none", model="none", inference_type="blocked_quota",
+                                       blocked_reason="shared_budget_unverified", error="Shared budget reservation denied")
                 except QuotaExhaustedError as exc:
                     last_err = redact_secrets(str(exc))
                     self._cooldown_until[spec.id] = time.monotonic() + exc.retry_after_seconds

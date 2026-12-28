@@ -51,7 +51,7 @@ def sdk_capabilities_report(settings: Settings) -> Dict[str, Any]:
         "local_openai_configured": bool(settings.local_llm_base_url),
         "litert_model_configured": bool(settings.litert_model_path),
         "live_sdk_execution_ready": bool(
-            SDK_AVAILABLE and (settings.gemini_api_key or settings.local_llm_base_url or settings.litert_model_path)
+            SDK_AVAILABLE and not settings.gemini_api_key and (settings.local_llm_base_url or settings.litert_model_path)
         ),
         "cloud_automations_free_tier": False,
         "cloud_automations_note": (
@@ -196,6 +196,9 @@ async def run_chief_with_sdk(
     custom_tools: Optional[Sequence[Callable[..., Any]]] = None,
 ) -> Dict[str, Any]:
     """Execute a live turn through the native Google Antigravity SDK when credentials exist."""
+    # SDK does not expose a verified per-attempt shared reservation boundary.
+    if settings.gemini_api_key:
+        raise RuntimeError("Live SDK cloud execution is locked until shared per-attempt authorization is implemented.")
     cfg = build_chief_agent_config(
         settings=settings,
         active_specialist_ids=active_specialist_ids,

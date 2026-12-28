@@ -22,6 +22,7 @@ from lexagent.legal_research import LegalResearchEngine
 from lexagent.maintenance import MaintenanceScheduler
 from lexagent.memory import MemoryStore
 from lexagent.model_router import ModelRouter
+from lexagent.openhands_adapter import V5
 from lexagent.queue import TaskQueue
 from lexagent.security import generate_owner_token, hash_token
 from lexagent.telegram_bot import TelegramBotController
@@ -29,21 +30,26 @@ from lexagent.telegram_bot import TelegramBotController
 
 def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
     s = settings or load_settings()
+    if s.target_repo != V5:
+        raise RuntimeError("Only the approved Academy V5 repository is allowed.")
     s.ensure_dirs()
     db = Database(s.db_path)
     fs_sync = FirestoreSync.from_settings(s)
     if fs_sync is not None:
-        try:
-            fs_sync.hydrate_db(db)
-        except Exception as exc:
-            db.append_event("database-engineer", "firestore_hydrate_warning", f"Hydration warning: {exc}")
+        # Do not start from an empty/stale SQLite replica and then overwrite
+        # durable records when a configured Firestore cold-start read fails.
+        fs_sync.hydrate_db(db)
     memory = MemoryStore(db)
     queue = TaskQueue(db)
     router = ModelRouter(s, db)
+    if fs_sync is not None:
+        from lexagent.durable_budget import DurableBudget
+        router.shared_reserve = DurableBudget(fs_sync, s).reserve
     dev = DevWorkspace(s)
     legal = LegalResearchEngine(s, db)
     integrations = IntegrationManager(s, db, dev)
-    chief = ChiefSupervisor(s, db, memory, queue, router, dev, legal, integrations)
+    chief = ChiefSupervisor(s, db, memory, queue, router, dev, legal, integrations,
+                            checkpoint_sink=(lambda: fs_sync.push_all(db)) if fs_sync is not None else None)
     scheduler = MaintenanceScheduler(s, db, chief, dev, legal, integrations)
     telegram = TelegramBotController(s, db, chief, queue, legal, dev)
     return {
@@ -88,6 +94,9 @@ def main(argv: list[str] | None = None) -> int:
     p_ask = sub.add_parser("ask", help="Send an instruction to the Chief Supervisory Agent")
     p_ask.add_argument("instruction")
 
+    p_resume = sub.add_parser("resume-run", help="Resume a persisted unfinished mission by its original run ID")
+    p_resume.add_argument("run_id")
+
     p_probe = sub.add_parser("discover-probe", help="Probe official court repositories")
     p_probe.add_argument("--source", default="ALL")
 
@@ -128,6 +137,19 @@ def main(argv: list[str] | None = None) -> int:
         print("Rotate: re-run this command, replace the hash, restart/redeploy.")
         print("Revoke: remove/blank the hash variable, restart/redeploy.")
         return 0
+
+    # The cloud worker owns authorization; do not initialize runtime or call
+    # the provider directly from a CLI alias.
+    if args.cmd in {"run-cloud", "discover-models", "test-all-21"}:
+        from lexagent.cloud_worker import execute_cloud_run
+        mode = (args.mode if args.cmd == "run-cloud" else
+                "discover_models" if args.cmd == "discover-models" else "test_all_21")
+        out = asyncio.run(execute_cloud_run(
+            run_id=getattr(args, "run_id", ""), mode=mode,
+            settings=load_settings(), pace_seconds=getattr(args, "pace", 2.0),
+        ))
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0 if out.get("ok") or out.get("status") in {"idle_no_queued_runs", "paused", "cancelled"} else 1
 
     rt = build_runtime()
     s: Settings = rt["settings"]
@@ -180,6 +202,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0 if out.get("ok") else 1
 
+    if args.cmd == "resume-run":
+        out = asyncio.run(rt["chief"].resume_run(args.run_id))
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0 if out.get("ok") else 1
+
     if args.cmd == "discover-probe":
         codes = [c["code"] for c in rt["legal"].list_sources()] if args.source.upper() == "ALL" else [args.source.upper()]
         out = [rt["legal"].probe_source(c) for c in codes]
@@ -193,23 +220,6 @@ def main(argv: list[str] | None = None) -> int:
             staged["verification"] = {k: v for k, v in verified.items() if k != "judgment"}
         print(json.dumps(staged, indent=2, ensure_ascii=False))
         return 0 if staged.get("ok") else 1
-
-    if args.cmd == "run-cloud":
-        from lexagent.cloud_worker import execute_cloud_run
-        out = asyncio.run(execute_cloud_run(run_id=args.run_id, mode=args.mode, settings=s, pace_seconds=args.pace))
-        print(json.dumps(out, indent=2, ensure_ascii=False))
-        return 0 if out.get("ok") or out.get("status") in {"idle_no_queued_runs", "paused", "cancelled"} else 1
-
-    if args.cmd == "discover-models":
-        out = rt["router"].discover_gemini_models()
-        print(json.dumps(out, indent=2, ensure_ascii=False))
-        return 0 if out.get("ok") else 1
-
-    if args.cmd == "test-all-21":
-        from lexagent.cloud_worker import execute_cloud_run
-        out = asyncio.run(execute_cloud_run(mode="test_all_21", settings=s, pace_seconds=args.pace))
-        print(json.dumps(out, indent=2, ensure_ascii=False))
-        return 0 if out.get("ok") else 1
 
     if args.cmd == "telegram-poll":
         asyncio.run(rt["telegram"].poll_forever())

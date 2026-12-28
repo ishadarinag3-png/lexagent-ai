@@ -35,6 +35,7 @@ from lexagent.auth_sessions import (
 from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
+from lexagent.openhands import install_routes as install_openhands_routes
 from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, verify_owner_token, verify_scoped_token, verify_telegram_secret
 from lexagent import service_tasks as _svc_tasks
 
@@ -54,6 +55,10 @@ class LoginRequest(BaseModel):
 class CloudDispatchRequest(BaseModel):
     instruction: str = Field(default="", max_length=2000)
     mode: str = Field(default="queued", pattern="^(queued|discover_models|test_all_21)$")
+
+
+class BudgetReservationRequest(BaseModel):
+    tokens: int = Field(ge=0, strict=True)
 
 
 class CloudClaimRequest(BaseModel):
@@ -478,7 +483,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/overview")
     def api_overview(role: str = Depends(require_read_access)) -> Dict[str, Any]:
         rep = rt["chief"].run_dev_summary_report()
-        runs = rt["db"].query_all("SELECT id, goal, status, summary, selected_agents_json, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT 8")
+        runs = rt["db"].query_all("SELECT id, goal, source, status, summary, selected_agents_json, created_at, completed_at FROM runs ORDER BY created_at DESC LIMIT 8")
         if role == "preview":
             runs = [{k: (redact_secrets(str(v))[:160] if k in {"goal", "summary"} else v) for k, v in r.items()} for r in runs]
             rep = {"status": "preview_sanitized"}
@@ -529,8 +534,6 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.post("/api/chief/ask")
     async def api_chief_ask(body: AskRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
         out = await rt["chief"].execute_instruction(body.instruction, initiated_by=owner, source="pwa")
-        if rt.get("firestore_sync") is not None:
-            out["persistence"] = await asyncio.to_thread(rt["firestore_sync"].push_all, rt["db"])
         return out
 
     @app.post("/api/chief/run-all")
@@ -540,8 +543,14 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             initiated_by=owner,
             source="pwa_run_button",
         )
-        if rt.get("firestore_sync") is not None:
-            out["persistence"] = await asyncio.to_thread(rt["firestore_sync"].push_all, rt["db"])
+        return out
+
+    @app.post("/api/chief/runs/{run_id}/resume")
+    async def api_resume_run(run_id: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        try:
+            out = await rt["chief"].resume_run(run_id)
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Run not found.")
         return out
 
     @app.post("/api/control")
@@ -630,35 +639,14 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     async def api_probe_source(code: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
         return await asyncio.to_thread(rt["legal"].probe_source, code)
 
-    def _judgment_public_safe(row: Dict[str, Any]) -> bool:
-        """Quarantine contract (Dot owns legal_research.py): only verified+,
-        non-sample, injection-safe judgments are returned by default."""
-        if row.get("is_sample"):
-            return False
-        if str(row.get("lifecycle_status", "")) not in {"verified", "approved_for_publication", "published"}:
-            return False
-        ver = row.get("verification") or row.get("verification_json") or {}
-        if isinstance(ver, str):
-            try:
-                ver = json.loads(ver or "{}")
-            except Exception:
-                ver = {}
-        if isinstance(ver, dict) and ver.get("injection_safe") is False:
-            return False
-        return True
-
     @app.get("/api/judgments")
     def api_list_judgments(status: Optional[str] = None, q: str = "", include_unverified: bool = False, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
         if include_unverified and _role != "owner":
             raise HTTPException(status_code=403, detail="Unverified judgments require owner authentication.")
         if q.strip():
-            rows = rt["legal"].hybrid_search(q, limit=25)
-            if not include_unverified:
-                rows = [r for r in rows if _judgment_public_safe(r)]
+            rows = rt["legal"].hybrid_search(q, limit=25, scope="review" if include_unverified else "authority")
             return {"mode": "hybrid_fts5_tfidf", "judgments": rows}
-        rows = rt["legal"].list_judgments(status=status, include_samples=True, limit=60)
-        if not include_unverified:
-            rows = [r for r in rows if _judgment_public_safe(r)]
+        rows = rt["legal"].list_judgments(status=status, include_samples=True, limit=60, authority_only=not include_unverified)
         for r in rows:
             r["extracted_text"] = redact_secrets(r["extracted_text"][:500]) if _role == "preview" else r["extracted_text"][:500]
         return {"mode": "list", "judgments": rows}
@@ -715,6 +703,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         try:
             out = await rt["scheduler"].run_schedule(schedule_id, triggered_by=owner)
             out["persistence"] = await asyncio.to_thread(_flush_firestore)
+            if out["persistence"].get("error"):
+                raise HTTPException(status_code=503, detail="Schedule state could not be persisted.")
             return out
         except KeyError:
             raise HTTPException(status_code=404, detail="Schedule not found.")
@@ -771,7 +761,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"integrations": integrations}
 
     def _load_cloud_run(run_id: str) -> Optional[Dict[str, Any]]:
-        row = rt["db"].query_one("SELECT * FROM runs WHERE id = ?", (run_id,))
+        row = rt["db"].query_one("SELECT * FROM runs WHERE id = ? AND source = 'github_actions_cloud'", (run_id,))
         if not row:
             return None
         try:
@@ -806,11 +796,29 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         }
 
     @app.get("/api/cloud/budget")
-    def api_cloud_budget(_role: str = Depends(require_read_access)) -> Dict[str, Any]:
+    def api_cloud_budget(_role: str = Depends(require_worker)) -> Dict[str, Any]:
         return _cloud_budget_snapshot()
+
+    @app.post("/api/cloud/budget/reserve")
+    def reserve_cloud_budget(body: BudgetReservationRequest, _role: str = Depends(require_worker)):
+        require_running()
+        if not s.free_tier_only or not _cloud_budget_snapshot()["actions"]["allowed_to_dispatch"]:
+            raise HTTPException(status_code=409, detail="Budget authorization denied.")
+        fs = rt.get("firestore_sync")
+        if fs is None:
+            raise HTTPException(status_code=503, detail="Shared budget unavailable.")
+        from lexagent.durable_budget import DurableBudget
+        if not DurableBudget(fs, s).reserve(body.tokens):
+            raise HTTPException(status_code=409, detail="Shared reservation denied.")
+        return {"reserved": True}
+
+    def require_running() -> None:
+        if rt["db"].get_control_mode()["mode"] != "running":
+            raise HTTPException(status_code=409, detail="Cloud execution is stopped.")
 
     @app.post("/api/chief/cloud/dispatch")
     async def api_chief_cloud_dispatch(body: CloudDispatchRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        require_running()
         mode = body.mode
         raw_goal = body.instruction.strip()
         if mode == "discover_models":
@@ -965,6 +973,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/cloud/runs/{run_id}/claim")
     async def api_cloud_run_claim(run_id: str, body: CloudClaimRequest, _owner: str = Depends(require_worker)) -> Dict[str, Any]:
+        require_running()
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1122,6 +1131,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/cloud/runs/{run_id}/resume")
     async def api_cloud_run_resume(run_id: str, owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        require_running()
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1281,6 +1291,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         def serve_index():
             return FileResponse(FRONTEND_DIR / "index.html", media_type="text/html; charset=utf-8")
 
+    install_openhands_routes(app, rt["chief"], require_owner)
     return app
 
 

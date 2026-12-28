@@ -33,9 +33,18 @@ def test_api_preview_vs_owner_rbac_and_pwa_assets(tmp_settings):
     run_res = client.post("/api/chief/ask", headers=hdr, json={"instruction": "Audit security and check ₹0 cost budget"})
     assert run_res.status_code == 200
     body = run_res.json()
-    assert body["ok"] is True
+    # This fixture has no real target checkout or integration credentials. A
+    # successful HTTP response must not pretend those specialist checks passed.
+    assert body["ok"] is False
+    assert body["status"] == "completed_with_issues"
     assert "cybersecurity" in body["selected_agents"]
     assert "independent-auditor" in body["selected_agents"]
+    assert body["planning_source"] == "rule_based"
+    assert client.post(f"/api/chief/runs/{body['run_id']}/resume").status_code == 401
+    assert client.post("/api/chief/runs/missing/resume", headers=hdr).status_code == 404
+    # A real local cost-ledger tool and the independent audit can complete.
+    cost_run = client.post("/api/chief/ask", headers=hdr, json={"instruction": "Review cost budget"})
+    assert cost_run.status_code == 200 and cost_run.json()["ok"] is True
 
     # Telegram webhook rejects missing/bad secret.
     assert client.post("/api/telegram/webhook", json={"message": {"from": {"id": 99887766}, "text": "/status"}}).status_code == 401

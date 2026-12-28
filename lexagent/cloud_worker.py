@@ -15,6 +15,7 @@ import asyncio
 import json
 import os
 import time
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, urlparse
 
@@ -272,6 +273,12 @@ class CloudBridgeClient:
         r.raise_for_status()
         return r.json()
 
+    def reserve_budget(self, tokens: int) -> bool:
+        r = self._client.post(f"{self.app_url}/api/cloud/budget/reserve",
+                              headers=self._headers(), json={"tokens": tokens})
+        r.raise_for_status()
+        return r.json().get("reserved") is True
+
     def claim(self, run_id: str, worker_id: str) -> Dict[str, Any]:
         r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/claim", headers=self._headers(), json={"worker_id": worker_id})
         r.raise_for_status()
@@ -281,6 +288,33 @@ class CloudBridgeClient:
         r = self._client.post(f"{self.app_url}/api/cloud/runs/{quote(run_id, safe='')}/progress", headers=self._headers(), json=payload)
         r.raise_for_status()
         return r.json()
+
+
+def budget_denial(bridge: Any, settings: Settings) -> Optional[Dict[str, Any]]:
+    """Validate fresh, typed budget evidence before any cloud work. Never echo it."""
+    if bridge is None:
+        return {"ok": False, "status": "blocked_budget_unverified"}
+    try:
+        budget = bridge.get_budget()
+        actions, gemini = budget["actions"], budget["gemini"]
+        now = datetime.now(timezone.utc)
+        if actions["allowed_to_dispatch"] is False:
+            return {"ok": False, "status": "blocked_actions_quota"}
+        if (actions["allowed_to_dispatch"] is not True
+                or actions["month_utc"] != now.strftime("%Y-%m")
+                or gemini["date_utc"] != now.strftime("%Y-%m-%d")):
+            raise ValueError("missing or stale budget")
+        tokens, calls = gemini["total_tokens"], gemini["calls"]
+        if any(type(n) is not int or n < 0 for n in (tokens, calls)):
+            raise ValueError("invalid counters")
+        if any(type(n) is not int or n <= 0 for n in
+               (settings.daily_token_cap, settings.daily_request_cap)):
+            raise ValueError("invalid caps")
+        if tokens >= settings.daily_token_cap or calls >= settings.daily_request_cap:
+            return {"ok": False, "status": "blocked_quota"}
+    except Exception:
+        return {"ok": False, "status": "blocked_budget_unverified"}
+    return None
 
 
 async def execute_cloud_run(
@@ -294,7 +328,6 @@ async def execute_cloud_run(
     """Execute a queued cloud run, model discovery, or full 21-agent live verification sweep."""
     t_start = time.monotonic()
     s = settings or load_settings()
-    rt = build_runtime(s)
     worker_id = f"gha-{os.getenv('GITHUB_RUN_ID', 'local')}-{new_id('wrk')[-6:]}"
 
     app_url = os.getenv("LEXAGENT_APP_URL", "").strip()
@@ -310,20 +343,16 @@ async def execute_cloud_run(
         except ValueError as exc:
             return {"ok": False, "status": "blocked_invalid_app_url", "error": _safe_str(exc, 300)}
 
-    # 1. Check monthly GitHub Actions free-tier minutes guard before starting work.
+    # No credentialed or metadata-only execution without verified authorization.
+    # Local deterministic runs with no Gemini credential remain available.
+    if bridge is not None or s.gemini_api_key or mode == "discover_models":
+        denial = budget_denial(bridge, s)
+        if denial:
+            return denial
+    rt = build_runtime(s)
     if bridge is not None:
-        try:
-            b = bridge.get_budget()
-        except Exception as exc:
-            # Fail closed: no budget proof => no model calls.
-            return {"ok": False, "status": "blocked_budget_unverified",
-                    "error": f"Budget check failed; aborting without model calls: {_safe_str(exc, 200)}",
-                    "billed_minutes_estimate": 1}
-        if not b.get("actions", {}).get("allowed_to_dispatch", False):
-            return {"ok": False, "status": "blocked_actions_quota", "budget": b, "billed_minutes_estimate": 1}
-        gem = b.get("gemini", {})
-        if int(gem.get("total_tokens", 0)) >= s.daily_token_cap or int(gem.get("calls", 0)) >= s.daily_request_cap:
-            return {"ok": False, "status": "blocked_quota", "budget": b, "billed_minutes_estimate": 1}
+        rt["router"].shared_reserve = bridge.reserve_budget
+
 
     # 2. Live Gemini model discovery mode
     if mode == "discover_models":
@@ -421,6 +450,15 @@ async def execute_cloud_run(
         # Pace free-tier requests gently to avoid unnecessary RPM 429 bursts.
         if idx > 0 and use_llm and pace_seconds > 0:
             await asyncio.sleep(pace_seconds)
+
+        # Recheck after pacing, before each subsequent specialist (including the
+        # first if metadata discovery already consumed the initial authorization).
+        if bridge is not None and (idx > 0 or use_llm):
+            denial = budget_denial(bridge, s)
+            if denial:
+                final_status = denial["status"]
+                stop_reason = "Budget authorization unavailable or exhausted."
+                break
 
         step_extra = upstream_summary if aid == "independent-auditor" else None
         step_out = await run_agent_step(
