@@ -201,7 +201,7 @@ def test_pending_cap_and_ambiguous_submit(tmp_settings, durable):
     fs, _ = durable
     c, _, _ = install(tmp_settings, durable)
     fs.ambiguous = True
-    assert submit(c).status_code == 409
+    assert submit(c).status_code == 200  # ambiguous commit reconciled idempotently
     new, _, _ = install(tmp_settings, durable)
     assert submit(new).status_code == 200
     for i in range(PENDING_CAP - 1):

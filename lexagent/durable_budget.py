@@ -33,7 +33,10 @@ class DurableBudget:
             calls, tokens = int(fields["calls"]["integerValue"]), int(fields["tokens"]["integerValue"])
             if min(calls, tokens) < 0:
                 return None
+            actual = int(fields.get("actual_tokens", {}).get("integerValue", "0"))
             return {"date_utc": date, "calls": calls, "total_tokens": tokens,
+                    "reserved_tokens": tokens, "actual_tokens": actual,
+                    "reserved_vs_actual_variance": tokens - actual,
                     "accounting": "reserved_not_provider_billing"}
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
             return None
@@ -47,6 +50,17 @@ class DurableBudget:
         date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         try:
             fs = self.sync
+            # Idempotent duplicate reconciliation: same receipt+payload already
+            # reserved (e.g. ambiguous commit) returns success without re-charge.
+            prior = fs._client.get(
+                f"{fs.base_url}/{fs.collection_name('budget_attempts')}/{rid}",
+                headers=fs._headers())
+            if prior.status_code == 200 and "status" in prior.json().get("fields", {}):
+                f = prior.json()["fields"]
+                return (f["date"]["stringValue"] == date
+                        and int(f["tokens"]["integerValue"]) == tokens)
+            if prior.status_code not in (200, 404):
+                return False
             # A dedicated authority document, not the asynchronously copied ledger.
             name = fs._doc_path("budget_authority", date)
             url = f"{fs.base_url}/{fs.collection_name('budget_authority')}/{date}"
@@ -75,6 +89,7 @@ class DurableBudget:
                        "tokens": {"integerValue": str(used + tokens)}}
             receipt = {
                 "date": {"stringValue": date}, "tokens": {"integerValue": str(tokens)},
+                "actual_tokens": {"integerValue": "-1"},
                 "status": {"stringValue": "reserved_no_replay"},
             }
             writes = [
@@ -88,5 +103,33 @@ class DurableBudget:
             result.raise_for_status()
             body = result.json()
             return bool(body.get("commitTime")) and len(body.get("writeResults", [])) == 2 + len(guard_writes)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
+            return False
+
+
+    def reconcile_actual(self, receipt_id, actual_tokens):
+        """Record reserved-vs-actual once; reservation counter is never refunded."""
+        if type(actual_tokens) is not int or actual_tokens < 0:
+            return False
+        rid = receipt_id or ""
+        if len(rid) != 32 or any(ch not in "0123456789abcdef" for ch in rid):
+            return False
+        try:
+            fs = self.sync
+            url = f"{fs.base_url}/{fs.collection_name('budget_attempts')}/{rid}"
+            doc = fs._client.get(url, headers=fs._headers())
+            doc.raise_for_status()
+            body = doc.json(); fields = body["fields"]
+            prior = int(fields.get("actual_tokens", {}).get("integerValue", "-1"))
+            if prior >= 0:
+                return prior == actual_tokens  # idempotent; conflicting actual denied
+            updated = {**fields, "actual_tokens": {"integerValue": str(actual_tokens)},
+                       "status": {"stringValue": "reconciled"}}
+            result = fs._client.post(f"{fs.base_url}:commit", headers=fs._headers(), json={"writes": [
+                {"update": {"name": fs._doc_path("budget_attempts", rid), "fields": updated},
+                 "currentDocument": {"updateTime": body["updateTime"]}}]})
+            result.raise_for_status()
+            out = result.json()
+            return bool(out.get("commitTime")) and len(out.get("writeResults", [])) == 1
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, RuntimeError):
             return False
