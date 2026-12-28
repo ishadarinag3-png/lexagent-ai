@@ -281,13 +281,18 @@ class FirestoreSync:
             return counts
         all_writes: List[Dict[str, Any]] = []
         pending_hashes: Dict[str, str] = {}
+        oversized: List[str] = []
         for table, pk_col in SYNC_TABLES:
             rows = db.query_all(f"SELECT * FROM {table}")
             counts[table] = 0
             for row in rows:
                 name = self._doc_path(table, _sanitize_doc_id(row[pk_col]))
                 fields = {k: _to_fs_value(v) for k, v in row.items()}
-                self._check_document_size(fields)
+                try:
+                    self._check_document_size(fields)
+                except ValueError:
+                    oversized.append(f"{table}/{_sanitize_doc_id(row[pk_col])}")
+                    continue
                 digest = hashlib.sha256(json.dumps(fields, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
                 if self._last_pushed.get(name) == digest:
                     continue
@@ -303,6 +308,11 @@ class FirestoreSync:
                 pending_hashes[name] = digest
         self._commit_writes(all_writes)
         self._last_pushed.update(pending_hashes)
+        if oversized:
+            raise ValueError(
+                f"{len(oversized)} record(s) exceed the Firestore document limit and were not synced "
+                f"(nothing was truncated): {', '.join(oversized[:5])}"
+            )
         return counts
 
     def push_single_latest(self, db: Any, table: str, pk_col: str, pk_val: Any) -> bool:
