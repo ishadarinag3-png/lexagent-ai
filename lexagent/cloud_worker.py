@@ -484,7 +484,7 @@ async def execute_cloud_run(
     if "independent-auditor" not in selected_agents:
         selected_agents.append("independent-auditor")
 
-    if mode == "website_audit":
+    if mode in {"website_audit", "website_repair"}:
         if not fenced_claim:
             return {"ok": False, "status": "blocked_lease_unverified"}
         revision = verify_audit_checkout(rt)
@@ -493,7 +493,7 @@ async def execute_cloud_run(
             return {"ok": False, "status": "blocked_checkout_unverified", "run_id": run_id}
 
     # 4. Run live model discovery first (strict ₹0 allowlist check) when GEMINI_API_KEY is present
-    discovery = rt["router"].discover_gemini_models() if s.gemini_api_key and mode != "website_audit" else {"ok": False, "error": "GEMINI_API_KEY not set in worker environment", "free_eligible": []}
+    discovery = rt["router"].discover_gemini_models() if s.gemini_api_key and mode not in {"website_audit", "website_repair"} else {"ok": False, "error": "GEMINI_API_KEY not set in worker environment", "free_eligible": []}
 
     outputs: List[Dict[str, Any]] = list(prior_outputs)
     upstream_summary: Dict[str, Any] = {
@@ -503,7 +503,7 @@ async def execute_cloud_run(
     models_used = sorted({o.get("model", "none") for o in outputs if o.get("model") and o.get("model") != "none"})
     total_in = sum(int(o.get("tokens_in", 0)) for o in outputs)
     total_out = sum(int(o.get("tokens_out", 0)) for o in outputs)
-    use_llm = bool(s.gemini_api_key) and mode != "website_audit"
+    use_llm = bool(s.gemini_api_key) and mode not in {"website_audit", "website_repair"}
     final_status = "completed"
     stop_reason = ""
 
@@ -531,20 +531,36 @@ async def execute_cloud_run(
                 bridge.begin_step(run_id, aid)
             except (httpx.HTTPError, ValueError, RuntimeError):
                 return {"ok": False, "status": "blocked_lease_unverified", "run_id": run_id}
-        if mode == "website_audit" and verify_audit_checkout(rt) != revision:
+        if mode in {"website_audit", "website_repair"} and verify_audit_checkout(rt) != revision:
             # The started step remains in-flight; ambiguous state is quarantined, never replayed.
             return {"ok": False, "status": "blocked_checkout_changed", "run_id": run_id}
         step_extra = upstream_summary if aid == "independent-auditor" else None
-        step_out = await run_agent_step(
-            rt,
-            aid,
-            goal,
-            run_id=run_id,
-            extra_context=step_extra,
-            max_tokens=220 if mode == "test_all_21" else 420,
-            use_llm=use_llm,
-        )
-        if mode == "website_audit":
+        if mode == "website_repair" and aid == "debugging-repair":
+            from lexagent.repair_candidate import prepare_checkout, RepairDenied
+            started = time.monotonic()
+            try:
+                candidate = await asyncio.to_thread(prepare_checkout, rt["dev"].repo_path, revision)
+                evidence = {"repair": candidate.evidence}
+                ok = True
+            except (RepairDenied, OSError, ValueError, TimeoutError, RuntimeError):
+                evidence = {}
+                ok = False
+            step_out = {"agent_id": aid, "ok": ok, "inference_type": "deterministic_only",
+                        "provider": "none", "model": "none", "tokens_in": 0, "tokens_out": 0,
+                        "latency_ms": round((time.monotonic() - started)*1000, 1), "evidence": evidence,
+                        "response": "Prepared tested candidate (not published)." if ok else "Repair recipe blocked or failed.",
+                        "error": "" if ok else "Repair recipe blocked or failed."}
+        else:
+            step_out = await run_agent_step(
+                rt,
+                aid,
+                goal,
+                run_id=run_id,
+                extra_context=step_extra,
+                max_tokens=220 if mode == "test_all_21" else 420,
+                use_llm=use_llm,
+            )
+        if mode in {"website_audit", "website_repair"}:
             if verify_audit_checkout(rt) != revision:
                 return {"ok": False, "status": "blocked_checkout_changed", "run_id": run_id}
             step_out["revision"] = revision

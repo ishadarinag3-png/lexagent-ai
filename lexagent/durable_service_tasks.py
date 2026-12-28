@@ -12,6 +12,7 @@ import httpx
 from lexagent.durable_execution import DurableExecution, ExecutionDenied, ATTEMPT_MINUTES
 from lexagent.security import detect_confidential_data, redact_secrets, scan_untrusted_text
 from lexagent.service_tasks import ServiceTaskError, PENDING_CAP, PROPOSAL_TTL_DAYS
+from lexagent.repair_candidate import REPAIR_GOAL, REPAIR_ID
 
 TABLE = "service_proposals"
 INDEX = "service_pending"
@@ -21,6 +22,13 @@ AUDIT_PLAN = {"selected_agents": AUDIT_AGENTS, "tasks": [
     {"key": "arch", "agent": "software-architect", "title": "Inspect repository architecture", "kind": "map_repo"},
     {"key": "qa", "agent": "qa-testing", "title": "Inspect test inventory (not test execution)", "kind": "qa_check"},
     {"key": "sec", "agent": "cybersecurity", "title": "Run local static security checks", "kind": "security_scan"},
+    {"key": "audit", "agent": "independent-auditor", "title": "Check audit integrity", "kind": "independent_audit"},
+]}
+
+
+REPAIR_AGENTS = ["chief-supervisor", "debugging-repair", "independent-auditor"]
+REPAIR_PLAN = {"selected_agents": REPAIR_AGENTS, "tasks": [
+    {"key": "repair", "agent": "debugging-repair", "title": "Prepare pinned origin-guard candidate and run fixed regression", "kind": REPAIR_ID},
     {"key": "audit", "agent": "independent-auditor", "title": "Check audit integrity", "kind": "independent_audit"},
 ]}
 
@@ -61,12 +69,22 @@ class DurableServiceTasks(DurableExecution):
                 raise ExecutionDenied("Linked execution missing.")
             status = job["status"]
             completed_at = job["completed_at"]
-            report = {"executor": "deterministic_cloud_audit", "summary": ("Read-only repository inspection; no model or repository write." if status == "completed" else "Read-only audit queued or not completed; no success claimed."),
+            repair = row["mode"] == "deterministic_cloud_repair"
+            report = {"executor": row["mode"], "summary": (
+                "Pinned repair candidate prepared and regression verified; not published." if repair and status == "completed" else
+                "Repair candidate queued or not completed; no publication." if repair else
+                "Read-only repository inspection; no model or repository write." if status == "completed" else
+                "Read-only audit queued or not completed; no success claimed."),
                       "steps": [{"key": o["agent_id"], "agent": o["agent_id"], "status": "completed" if o["ok"] else "failed",
                                  "summary": "Recorded deterministic tool outcome."} for o in job["agent_outputs"]],
                       "test_results": {"mocked": False, "passed": 0, "failed": 0},
                       "run_id": job["id"], "revision": job.get("revision"),
                       "metrics": [o.get("metrics", {}) for o in job["agent_outputs"]]}
+            if repair:
+                candidate = next((o.get("repair") for o in job["agent_outputs"] if o.get("repair")), None)
+                if candidate:
+                    report["repair"] = candidate
+                    report["test_results"] = {"mocked": False, "passed": candidate["tests_passed"], "failed": candidate["tests_failed"]}
         result = {"id": row["id"], "status": status, "instruction": None,
                   "content_hash": row["content_hash"], "plan": row["plan"],
                   "estimated": {"tokens": row["estimated_tokens"], "cost_inr": 0},
@@ -94,7 +112,7 @@ class DurableServiceTasks(DurableExecution):
         index, stamp = self._index()
         if len(index["pending"]) >= PENDING_CAP:
             raise ServiceTaskError(429, "Pending proposal cap reached.")
-        if self.settings.execution_mode not in {"mock", "audit"}:
+        if self.settings.execution_mode not in {"mock", "audit", "repair"}:
             raise ServiceTaskError(409, "Unsupported execution mode.")
         mode = "mock" if self.settings.execution_mode == "mock" else "deterministic_cloud_audit"
         if mode == "mock":
@@ -104,9 +122,13 @@ class DurableServiceTasks(DurableExecution):
                 {k: t[k] for k in ("key", "agent", "title", "kind") if k in t} for t in raw["tasks"]]}
         else:
             # No arbitrary instructions are executed by the cloud audit template.
-            if instruction != AUDIT_GOAL:
-                raise ServiceTaskError(422, "Real audit requires the displayed fixed read-only instruction.")
-            plan = json.loads(json.dumps(AUDIT_PLAN))
+            if instruction == REPAIR_GOAL and self.settings.execution_mode == "repair":
+                mode = "deterministic_cloud_repair"
+                plan = json.loads(json.dumps(REPAIR_PLAN))
+            elif instruction == AUDIT_GOAL:
+                plan = json.loads(json.dumps(AUDIT_PLAN))
+            else:
+                raise ServiceTaskError(422, "Only the displayed, fixed engineering templates are available.")
         now = self.clock()
         row = {"id": task_id, "content_hash": content_hash, "submitted_by": identity,
                "plan": plan, "mode": mode, "status": "pending_owner_approval", "version": 1,
@@ -176,14 +198,17 @@ class DurableServiceTasks(DurableExecution):
             row.update(status="completed", completed_at=now, report={"executor": "mock", "steps": steps,
                        "summary": "Deterministic mock only.", "test_results": {"mocked": True, "passed": len(steps), "failed": 0}})
         else:
-            if not self.settings.real_dispatch_enabled or self.settings.execution_mode != "audit":
-                raise ServiceTaskError(409, "Deterministic cloud audit is disabled.")
+            repair = row["mode"] == "deterministic_cloud_repair"
+            if (not self.settings.real_dispatch_enabled or
+                    self.settings.execution_mode not in ({"repair"} if repair else {"audit", "repair"})):
+                raise ServiceTaskError(409, "Deterministic execution is disabled.")
             monthly, month_stamp = self._monthly()
             if monthly["reserved_minutes"] + ATTEMPT_MINUTES > monthly["cap"]:
                 raise ServiceTaskError(409, "Monthly budget unavailable.")
             run_id = "cloud_" + digest(task_id)
-            job = {"id": run_id, "goal": AUDIT_GOAL, "selected_agents": AUDIT_AGENTS,
-                   "run_mode": "website_audit", "status": "queued_cloud", "fence": 0, "epoch": 0,
+            job = {"id": run_id, "goal": REPAIR_GOAL if repair else AUDIT_GOAL,
+                   "selected_agents": REPAIR_AGENTS if repair else AUDIT_AGENTS,
+                   "run_mode": "website_repair" if repair else "website_audit", "status": "queued_cloud", "fence": 0, "epoch": 0,
                    "worker_id": "", "expires": "", "inflight": None, "completed_keys": [],
                    "agent_outputs": [], "created_at": now, "updated_at": now, "completed_at": None}
             # Bind approval, single-use token consumption and job creation atomically.

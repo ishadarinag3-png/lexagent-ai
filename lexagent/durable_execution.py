@@ -179,10 +179,20 @@ class DurableExecution:
                 return job
         return None
 
+    def _validate_repository_job_mode(self, job):
+        mode = job.get("run_mode")
+        if mode == "website_repair" and (self.settings.real_dispatch_enabled is not True
+                                         or self.settings.execution_mode != "repair"):
+            raise ExecutionDenied("Repository repair mode is disabled.")
+        if mode == "website_audit" and (self.settings.real_dispatch_enabled is not True
+                                        or self.settings.execution_mode not in {"audit", "repair"}):
+            raise ExecutionDenied("Repository audit mode is disabled.")
+
     def claim(self, run_id, worker):
         _id(worker)
         control, guard = self._running()
         job, stamp = self._read("execution_jobs", run_id)
+        self._validate_repository_job_mode(job)
         if job["status"] == "running_cloud":
             if job["epoch"] == control["epoch"] and not self._expired(job):
                 raise ExecutionDenied("Active lease.")
@@ -210,6 +220,7 @@ class DurableExecution:
     def _leased(self, run_id, worker, fence):
         control, guard = self._running()
         job, stamp = self._read("execution_jobs", run_id)
+        self._validate_repository_job_mode(job)
         if (type(fence) is not int or job["fence"] != fence or job["worker_id"] != worker
                 or job["status"] != "running_cloud" or job["epoch"] != control["epoch"]
                 or self._expired(job) or job.get("reserved_month") != self.clock().strftime("%Y-%m")):
@@ -228,8 +239,8 @@ class DurableExecution:
 
     def reservation_guards(self, run_id, worker, fence, tokens):
         job, stamp, _, guard = self._leased(run_id, worker, fence)
-        if job["run_mode"] == "website_audit":
-            raise ExecutionDenied("Deterministic audit has no provider authority.")
+        if job["run_mode"] in {"website_audit", "website_repair"}:
+            raise ExecutionDenied("Deterministic repository jobs have no provider authority.")
         if tokens > 0 and job["inflight"] is None:
             raise ExecutionDenied("No authorized in-flight step.")
         # Validate month again, including explicit disable, and bind its version.
@@ -264,7 +275,7 @@ class DurableExecution:
                     safe.update(model=entry["model"], provider="gemini")
                 latency = entry.get("latency_ms", 0)
                 safe["latency_ms"] = latency if type(latency) in (int, float) and 0 <= latency <= 3_600_000 else 0
-                if job["run_mode"] == "website_audit":
+                if job["run_mode"] in {"website_audit", "website_repair"}:
                     revision = entry.get("revision")
                     if (not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
                             or kind != "deterministic_only" or safe["tokens_in"] or safe["tokens_out"]
@@ -286,6 +297,20 @@ class DurableExecution:
                                     if type(v) is int and 0 <= v <= 10000000:
                                         metrics[f] = v
                     safe["metrics"] = metrics
+                    if job["run_mode"] == "website_repair" and key == "debugging-repair" and entry["ok"]:
+                        from lexagent.repair_candidate import (REPAIR_ID, SOURCE_SHA256, CANDIDATE_SHA256, PATCH_SHA256,
+                                                               CASES, EXPECTED_BASELINE_FAILURES)
+                        proof = evidence.get("repair") if isinstance(evidence, dict) else None
+                        if (not isinstance(proof, dict) or proof.get("recipe") != REPAIR_ID
+                                or proof.get("source_sha256") != SOURCE_SHA256
+                                or proof.get("candidate_sha256") != CANDIDATE_SHA256
+                                or proof.get("patch_sha256") != PATCH_SHA256
+                                or any(type(proof.get(k)) is not int for k in ("baseline_failed", "tests_passed", "tests_failed"))
+                                or proof.get("baseline_failed") != len(EXPECTED_BASELINE_FAILURES)
+                                or proof.get("tests_passed") != len(CASES) or proof.get("tests_failed") != 0):
+                            raise ExecutionDenied("Missing or invalid reviewed repair evidence.")
+                        safe["repair"] = {k: proof[k] for k in ("recipe", "source_sha256", "candidate_sha256",
+                                                        "patch_sha256", "baseline_failed", "tests_passed", "tests_failed")}
                 job["agent_outputs"].append(safe)
             job["completed_keys"].append(key)
             job["inflight"] = None

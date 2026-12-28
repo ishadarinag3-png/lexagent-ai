@@ -1294,9 +1294,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/service/task-capabilities")
     def api_service_task_capabilities(_role: str = Depends(require_read_service)):
         from lexagent.durable_service_tasks import AUDIT_GOAL
+        from lexagent.repair_candidate import REPAIR_GOAL
         return {"mock_default": s.execution_mode == "mock",
                 "deterministic_cloud_audit_enabled": bool(rt.get("firestore_sync") is not None
-                     and s.execution_mode == "audit" and s.real_dispatch_enabled and s.free_tier_only),
+                     and s.execution_mode in {"audit", "repair"} and s.real_dispatch_enabled and s.free_tier_only),
+                "deterministic_repair_candidate_enabled": bool(rt.get("firestore_sync") is not None
+                     and s.execution_mode == "repair" and s.real_dispatch_enabled and s.free_tier_only),
+                "repair_candidate_instruction": REPAIR_GOAL,
                 "read_only_audit_instruction": AUDIT_GOAL, "repository": s.target_repo,
                 "repository_writes_enabled": False, "live_model_enabled_for_audit": False}
 
