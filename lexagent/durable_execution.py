@@ -228,6 +228,8 @@ class DurableExecution:
 
     def reservation_guards(self, run_id, worker, fence, tokens):
         job, stamp, _, guard = self._leased(run_id, worker, fence)
+        if job["run_mode"] == "website_audit":
+            raise ExecutionDenied("Deterministic audit has no provider authority.")
         if tokens > 0 and job["inflight"] is None:
             raise ExecutionDenied("No authorized in-flight step.")
         # Validate month again, including explicit disable, and bind its version.
@@ -262,6 +264,28 @@ class DurableExecution:
                     safe.update(model=entry["model"], provider="gemini")
                 latency = entry.get("latency_ms", 0)
                 safe["latency_ms"] = latency if type(latency) in (int, float) and 0 <= latency <= 3_600_000 else 0
+                if job["run_mode"] == "website_audit":
+                    revision = entry.get("revision")
+                    if (not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
+                            or kind != "deterministic_only" or safe["tokens_in"] or safe["tokens_out"]
+                            or entry.get("model") != "none" or entry.get("provider") != "none"
+                            or (job.get("revision") and job["revision"] != revision)):
+                        raise ExecutionDenied("Invalid deterministic audit evidence.")
+                    job["revision"] = revision
+                    safe["revision"] = revision
+                    # Numeric evidence only; no file names, source snippets or credentials.
+                    evidence = entry.get("evidence") or {}
+                    metrics = {}
+                    if isinstance(evidence, dict):
+                        for section, fields in {"repo_map": ("files_sampled",), "tests": ("unit_test_files",),
+                                                "security_scan": ("files_scanned", "findings_count")}.items():
+                            values = evidence.get(section, {})
+                            if isinstance(values, dict):
+                                for f in fields:
+                                    v = values.get(f)
+                                    if type(v) is int and 0 <= v <= 10000000:
+                                        metrics[f] = v
+                    safe["metrics"] = metrics
                 job["agent_outputs"].append(safe)
             job["completed_keys"].append(key)
             job["inflight"] = None
@@ -269,6 +293,8 @@ class DurableExecution:
             if job["inflight"] is not None:
                 raise ExecutionDenied("Cannot finish uncertain in-flight work.")
             required = {"metadata-discovery"} if job["run_mode"] == "discover_models" else set(job["selected_agents"])
+            if status == "completed" and any(not o["ok"] for o in job["agent_outputs"]):
+                raise ExecutionDenied("Failed steps cannot be marked completed.")
             if status.startswith("completed") and set(job["completed_keys"]) != required:
                 raise ExecutionDenied("Incomplete run.")
             job["completed_at"] = self.clock().isoformat()

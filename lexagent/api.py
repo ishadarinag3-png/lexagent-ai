@@ -1268,6 +1268,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         rows = rt["db"].query_all(
             "SELECT id, assigned_agent, status, created_at, updated_at, completed_at FROM tasks ORDER BY created_at DESC LIMIT ?",
             (min(50, max(1, limit)),))
+        durable = _durable_service()
+        if durable is not None:
+            rows += durable.list_metadata(min(50, max(1, limit)))
+            rows = sorted(rows, key=lambda task: task["created_at"], reverse=True)[:min(50, max(1, limit))]
         return {"tasks": rows}
 
     @app.get("/api/service/runs")
@@ -1282,12 +1286,28 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             (min(25, max(1, limit)),))
         return {"runs": rows}
 
+    def _durable_service():
+        from lexagent.durable_service_tasks import DurableServiceTasks
+        fs = rt.get("firestore_sync")
+        return DurableServiceTasks(fs, s) if fs is not None else None
+
+    @app.get("/api/service/task-capabilities")
+    def api_service_task_capabilities(_role: str = Depends(require_read_service)):
+        from lexagent.durable_service_tasks import AUDIT_GOAL
+        return {"mock_default": s.execution_mode == "mock",
+                "deterministic_cloud_audit_enabled": bool(rt.get("firestore_sync") is not None
+                     and s.execution_mode == "audit" and s.real_dispatch_enabled and s.free_tier_only),
+                "read_only_audit_instruction": AUDIT_GOAL, "repository": s.target_repo,
+                "repository_writes_enabled": False, "live_model_enabled_for_audit": False}
+
     @app.post("/api/service/tasks", status_code=201)
     def api_service_task_submit(body: ServiceTaskSubmitRequest, response: Response,
                                 role: str = Depends(require_task_submit)) -> Dict[str, Any]:
         try:
-            out = _svc_tasks.submit_task(rt["db"], rt["chief"].plan_instruction,
-                                         body.instruction, body.idempotency_key, role)
+            durable = _durable_service()
+            out = (durable.submit(body.instruction, body.idempotency_key, role, rt["chief"].plan_instruction)
+                   if durable is not None else _svc_tasks.submit_task(rt["db"], rt["chief"].plan_instruction,
+                                         body.instruction, body.idempotency_key, role))
         except _svc_tasks.ServiceTaskError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
         if not out.get("created", True):
@@ -1297,6 +1317,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/service/tasks/{task_id}")
     def api_service_task_get(task_id: str, role: str = Depends(require_task_read)) -> Dict[str, Any]:
         try:
+            durable = _durable_service()
+            if durable is not None:
+                return durable.fetch(task_id)
             # Read scope never sees the full instruction text.
             return _svc_tasks.get_task(rt["db"], task_id,
                                        include_instruction=(role != "service:read"))
@@ -1306,6 +1329,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def _task_action(task_id: str, role: str, action: str, expected_hash: str = "",
                      approval_authorization: str = "") -> Dict[str, Any]:
         try:
+            durable = _durable_service()
+            if durable is not None:
+                return (durable.approve(task_id, role, expected_hash, approval_authorization) if action == "approve"
+                        else durable.action(task_id, action))
             if action == "approve":
                 return _svc_tasks.approve_task(rt["db"], s, task_id, role,
                                                expected_content_hash=expected_hash,
@@ -1319,7 +1346,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.post("/api/service/tasks/{task_id}/approval-authorization")
     def api_service_task_mint(task_id: str, role: str = Depends(require_task_approve)) -> Dict[str, Any]:
         try:
-            return _svc_tasks.mint_approval_authorization(rt["db"], task_id, role)
+            durable = _durable_service()
+            return durable.mint(task_id, role) if durable is not None else _svc_tasks.mint_approval_authorization(rt["db"], task_id, role)
         except _svc_tasks.ServiceTaskError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 

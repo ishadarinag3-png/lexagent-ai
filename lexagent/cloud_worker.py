@@ -25,11 +25,34 @@ from lexagent.agents import AGENT_BY_ID, AGENTS
 from lexagent.cli import build_runtime
 from lexagent.config import Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
-from lexagent.security import detect_confidential_data, redact_secrets, sanitize_for_llm, wrap_untrusted_data
+from lexagent.security import detect_confidential_data, redact_secrets, sanitize_for_llm, wrap_untrusted_data, run_safe_command
+from lexagent.openhands_adapter import V5
+import re
 
 
 def _safe_str(val: Any, limit: int = 2400) -> str:
     return redact_secrets(str(val or ""))[:limit]
+
+
+def verify_audit_checkout(rt):
+    """Verify the exact local V5 Git remote and clean checkout; no fetch or write."""
+    try:
+        dev = rt["dev"]
+        if not dev.is_available() or rt["settings"].target_repo != V5:
+            return None
+        def git(*args):
+            result = run_safe_command(["git", *args], dev.repo_path, timeout_seconds=10)
+            return result.stdout.strip() if result.returncode == 0 else None
+        remote = git("remote", "get-url", "origin")
+        if remote not in {"https://github.com/" + V5, "https://github.com/" + V5 + ".git",
+                          "git@github.com:" + V5 + ".git"}:
+            return None
+        if git("status", "--porcelain", "--untracked-files=all") != "":
+            return None
+        revision = git("rev-parse", "HEAD")
+        return revision if revision and re.fullmatch(r"[a-f0-9]{40}", revision) else None
+    except Exception:
+        return None
 
 
 async def _gather_specialist_context(rt: Dict[str, Any], agent_id: str, goal: str) -> Dict[str, Any]:
@@ -54,7 +77,7 @@ async def _gather_specialist_context(rt: Dict[str, Any], agent_id: str, goal: st
         elif agent_id == "qa-testing":
             tests_dir = rt["dev"].repo_path / "tests" if rt["dev"].is_available() else None
             unit_files = sorted(p.name for p in (tests_dir / "unit").glob("*.ts")) if (tests_dir and (tests_dir / "unit").is_dir()) else []
-            tool_calls.append({"tool": "inspect_test_suite", "ok": True, "ms": round((time.monotonic() - t0) * 1000, 1)})
+            tool_calls.append({"tool": "inspect_test_suite", "ok": rt["dev"].is_available(), "ms": round((time.monotonic() - t0) * 1000, 1)})
             evidence["tests"] = {"repo_available": rt["dev"].is_available(), "unit_test_files": len(unit_files), "sample_files": unit_files[:15]}
         elif agent_id == "performance-optimizer":
             res = await asyncio.to_thread(rt["dev"].map_repository, 300) if rt["dev"].is_available() else {"ok": False, "note": "Target repo unavailable."}
@@ -168,6 +191,7 @@ async def run_agent_step(
     }
 
     if not use_llm:
+        entry["ok"] = bool(ctx["tool_calls"]) and all(c.get("ok") is True for c in ctx["tool_calls"])
         entry["response"] = f"[Deterministic Tool Run — No LLM invoked] Tool evidence captured for {spec.name}."
         entry["latency_ms"] = round((time.monotonic() - t0) * 1000.0, 1)
         return entry
@@ -460,8 +484,16 @@ async def execute_cloud_run(
     if "independent-auditor" not in selected_agents:
         selected_agents.append("independent-auditor")
 
+    if mode == "website_audit":
+        if not fenced_claim:
+            return {"ok": False, "status": "blocked_lease_unverified"}
+        revision = verify_audit_checkout(rt)
+        if not revision or (fenced_claim.get("revision") and fenced_claim["revision"] != revision):
+            bridge.progress(run_id, {"status": "failed", "summary": "V5 checkout missing, dirty, or wrong remote."})
+            return {"ok": False, "status": "blocked_checkout_unverified", "run_id": run_id}
+
     # 4. Run live model discovery first (strict ₹0 allowlist check) when GEMINI_API_KEY is present
-    discovery = rt["router"].discover_gemini_models() if s.gemini_api_key else {"ok": False, "error": "GEMINI_API_KEY not set in worker environment", "free_eligible": []}
+    discovery = rt["router"].discover_gemini_models() if s.gemini_api_key and mode != "website_audit" else {"ok": False, "error": "GEMINI_API_KEY not set in worker environment", "free_eligible": []}
 
     outputs: List[Dict[str, Any]] = list(prior_outputs)
     upstream_summary: Dict[str, Any] = {
@@ -471,7 +503,7 @@ async def execute_cloud_run(
     models_used = sorted({o.get("model", "none") for o in outputs if o.get("model") and o.get("model") != "none"})
     total_in = sum(int(o.get("tokens_in", 0)) for o in outputs)
     total_out = sum(int(o.get("tokens_out", 0)) for o in outputs)
-    use_llm = bool(s.gemini_api_key)
+    use_llm = bool(s.gemini_api_key) and mode != "website_audit"
     final_status = "completed"
     stop_reason = ""
 
@@ -499,6 +531,9 @@ async def execute_cloud_run(
                 bridge.begin_step(run_id, aid)
             except (httpx.HTTPError, ValueError, RuntimeError):
                 return {"ok": False, "status": "blocked_lease_unverified", "run_id": run_id}
+        if mode == "website_audit" and verify_audit_checkout(rt) != revision:
+            # The started step remains in-flight; ambiguous state is quarantined, never replayed.
+            return {"ok": False, "status": "blocked_checkout_changed", "run_id": run_id}
         step_extra = upstream_summary if aid == "independent-auditor" else None
         step_out = await run_agent_step(
             rt,
@@ -509,6 +544,10 @@ async def execute_cloud_run(
             max_tokens=220 if mode == "test_all_21" else 420,
             use_llm=use_llm,
         )
+        if mode == "website_audit":
+            if verify_audit_checkout(rt) != revision:
+                return {"ok": False, "status": "blocked_checkout_changed", "run_id": run_id}
+            step_out["revision"] = revision
         outputs.append(step_out)
         completed_keys.add(aid)
         upstream_summary[aid] = {"ok": step_out["ok"], "model": step_out["model"], "summary": _safe_str(step_out["response"], 220)}
