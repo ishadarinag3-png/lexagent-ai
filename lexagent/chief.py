@@ -334,6 +334,12 @@ class ChiefSupervisor:
         started = time.monotonic()
         try:
             result = await asyncio.wait_for(self._dispatch_tool(task), timeout=float(task["timeout_seconds"]))
+        except Exception as exc:
+            # Only tool exceptions are classified as tool failures. A failed
+            # commit is uncertain persistence, never a second outcome.
+            status = self.queue.finish_supervised(task_id, agent_id, claim, {"ok": False},
+                                                  error=redact_secrets(str(exc)))
+        else:
             if not isinstance(result, dict) or result.get("ok") is not True:
                 evidence = result if isinstance(result, dict) else {"error": "Tool returned a non-object result."}
                 err = str(evidence.get("error") or "Specialist tool did not report a successful result.")
@@ -341,9 +347,6 @@ class ChiefSupervisor:
                     error=err, retryable=evidence.get("retryable") is not False)
             else:
                 status = self.queue.finish_supervised(task_id, agent_id, claim, result)
-        except Exception as exc:
-            status = self.queue.finish_supervised(task_id, agent_id, claim, {"ok": False},
-                                                  error=redact_secrets(str(exc)))
         if status is not None:
             self._update_agent_metrics(agent_id, status == "completed",
                                        (time.monotonic() - started) * 1000.0)

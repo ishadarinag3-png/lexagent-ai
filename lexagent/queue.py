@@ -328,7 +328,8 @@ class TaskQueue:
                 "attempts = attempts + 1, updated_at = ? WHERE id = ?",
                 (worker_id, exp, now, now, task_id),
             )
-        self.db.append_event(worker_id, "lease_claimed", f"Claimed lease for {task_id}", {"expires_at": exp, "handoff_count": len(evidence)}, task_id=task_id)
+            self.db.append_event_in_transaction(conn, worker_id, "lease_claimed",
+                f"Claimed lease for {task_id}", {"expires_at": exp, "handoff_count": len(evidence)}, task_id)
         if fenced:
             return {"evidence": evidence, "attempt": row["attempts"] + 1,
                     "claim_stamp": now, "control_stamp": mode["updated_at"],
@@ -397,10 +398,9 @@ class TaskQueue:
                          "VALUES (?,?,?,?,?,?,?,?)",
                          (msg_id, task_id, agent_id, "chief-supervisor", kind,
                           json.dumps(payload), "supervised_result", now))
-        event = "task_completed" if ok else ("task_retry_scheduled" if status == "queued" else "task_failed")
-        self.db.append_event(agent_id, event, f"Supervised task {status}",
-                             {"attempt": fence["attempt"], "result_sha256": payload["result_sha256"]},
-                             task_id=task_id)
+            event = "task_completed" if ok else ("task_retry_scheduled" if status == "queued" else "task_failed")
+            self.db.append_event_in_transaction(conn, agent_id, event, f"Supervised task {status}",
+                {"attempt": fence["attempt"], "result_sha256": payload["result_sha256"]}, task_id)
         return status
 
     def heartbeat(self, task_id: str, worker_id: str, lease_seconds: int = 120) -> bool:
@@ -466,8 +466,8 @@ class TaskQueue:
             changed = conn.execute(
                 "UPDATE tasks SET status='blocked', error_message=?, updated_at=? WHERE id=? AND status IN ('pending','queued')",
                 (redact_secrets(reason)[:500], utc_now_iso(), task_id)).rowcount
-        if changed:
-            self.db.append_event("chief-supervisor", "task_blocked", reason, task_id=task_id)
+            if changed:
+                self.db.append_event_in_transaction(conn, "chief-supervisor", "task_blocked", reason, task_id=task_id)
 
     def reassign(self, task_id: str, new_agent: str, reason: str) -> None:
         self.db.execute(
@@ -489,10 +489,9 @@ class TaskQueue:
                 conn.execute("UPDATE tasks SET status=?, error_message=?, lease_owner=NULL, "
                              "lease_expires_at=NULL, updated_at=? WHERE id=?",
                              (status, "Worker lease expired — recovered automatically", now, row["id"]))
-                recovered.append((row["id"], row["assigned_agent"], status))
-        for task_id, agent, status in recovered:
-            self.db.append_event(agent, "task_lease_expired", f"Expired lease recovered: {status}",
-                                 task_id=task_id)
+                self.db.append_event_in_transaction(conn, row["assigned_agent"], "task_lease_expired",
+                    f"Expired lease recovered: {status}", task_id=row["id"])
+                recovered.append(row["id"])
         return len(recovered)
 
     def send_message(
