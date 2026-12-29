@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Sequence
 
+from lexagent.agents import AGENT_BY_ID
 from lexagent.db import Database, new_id, utc_now_iso
 from lexagent.security import redact_secrets
 
@@ -153,8 +155,11 @@ class TaskQueue:
                 continue
             placeholders = ",".join("?" for _ in deps)
             dep_rows = self.db.query_all(
-                f"SELECT id, status FROM tasks WHERE id IN ({placeholders})", tuple(deps)
+                f"SELECT id, status, parent_id FROM tasks WHERE id IN ({placeholders})", tuple(deps)
             )
+            if any(dr["parent_id"] != t["parent_id"] for dr in dep_rows):
+                self.mark_blocked(t["id"], "Upstream dependency belongs to a different run.")
+                continue
             status_map = {dr["id"]: dr["status"] for dr in dep_rows}
             # The read-only independent auditor must see negative evidence, too.
             # Never grant this dependency exception to ordinary specialists.
@@ -169,7 +174,7 @@ class TaskQueue:
             if all(status_map[d] in terminal if is_audit else status_map[d] == "completed" for d in deps):
                 if t["status"] == "pending":
                     self.db.execute(
-                        "UPDATE tasks SET status = 'queued', updated_at = ? WHERE id = ?",
+                        "UPDATE tasks SET status = 'queued', updated_at = ? WHERE id = ? AND status='pending'",
                         (utc_now_iso(), t["id"]),
                     )
                     t["status"] = "queued"
@@ -177,25 +182,162 @@ class TaskQueue:
         return runnable
 
     def claim_lease(self, task_id: str, worker_id: str, lease_seconds: int = 120) -> bool:
-        now = utc_now_iso()
-        exp = _future_iso(lease_seconds)
+        return self._claim(task_id, worker_id, lease_seconds, handoffs=False) is not None
+
+    def claim_lease_with_handoffs(self, task_id: str, worker_id: str,
+                                  lease_seconds: int = 120) -> Optional[List[Dict[str, Any]]]:
+        """Chief-local atomic claim plus run-bound prerequisite evidence.
+
+        The worker is the registered specialist selected by Chief, not a remote
+        caller. An empty list is a successful root claim; None denies execution.
+        Only metadata and a digest of persisted evidence cross agent boundaries.
+        """
+        return self._claim(task_id, worker_id, lease_seconds, handoffs=True)
+
+    def claim_supervised(self, task_id: str, agent_id: str, lease_seconds: int = 120):
+        """Chief-only claim: return evidence plus the exact committed attempt/control fence."""
+        return self._claim(task_id, agent_id, lease_seconds, handoffs=True, fenced=True)
+
+    def _claim(self, task_id: str, worker_id: str, lease_seconds: int,
+               *, handoffs: bool, fenced: bool = False):
+        evidence: List[Dict[str, Any]] = []
         with self.db.transaction() as conn:
-            row = conn.execute("SELECT status, attempts, max_retries, assigned_agent, requires_approval, approval_status FROM tasks WHERE id = ?", (task_id,)).fetchone()
-            mode = conn.execute("SELECT mode FROM system_control WHERE id = 1").fetchone()
+            now = utc_now_iso()
+            exp = _future_iso(lease_seconds)
+            row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+            mode = conn.execute("SELECT mode, updated_at FROM system_control WHERE id = 1").fetchone()
             if not row or row["status"] != "queued" or not mode or mode["mode"] != "running":
-                return False
+                return None
             enabled = conn.execute("SELECT enabled FROM agent_state WHERE agent_id = ?", (row["assigned_agent"],)).fetchone()
             if (enabled is not None and not enabled["enabled"]) or (row["requires_approval"] and row["approval_status"] != "approved"):
-                return False
+                return None
             if row["attempts"] > row["max_retries"]:
-                return False
+                return None
+            if handoffs:
+                if worker_id != row["assigned_agent"] or worker_id not in AGENT_BY_ID or not row["parent_id"]:
+                    return None
+                try:
+                    deps = json.loads(row["depends_on_json"])
+                    inp = json.loads(row["input_json"])
+                except (TypeError, ValueError):
+                    return None
+                if (not isinstance(deps, list) or len(deps) > len(AGENT_BY_ID) - 1
+                        or any(not isinstance(d, str) or not d or d == task_id for d in deps)
+                        or len(set(deps)) != len(deps) or not isinstance(inp, dict)):
+                    return None
+                is_audit = worker_id == "independent-auditor" and inp.get("kind") == "independent_audit"
+                # Revalidate from the canonical local queue inside the same
+                # transaction as claim; never trust stale planner/ready output.
+                for dep in deps:
+                    source = conn.execute("SELECT id, parent_id, assigned_agent, status, result_json FROM tasks WHERE id = ?", (dep,)).fetchone()
+                    if (source is None or source["parent_id"] != row["parent_id"]
+                            or source["assigned_agent"] not in AGENT_BY_ID):
+                        return None
+                    if source["status"] not in ({"completed", "failed", "blocked", "cancelled"} if is_audit else {"completed"}):
+                        return None
+                    raw = source["result_json"]
+                    try:
+                        result = json.loads(raw)
+                    except (TypeError, ValueError):
+                        return None
+                    ok = source["status"] == "completed" and isinstance(result, dict) and result.get("ok") is True
+                    if not is_audit and not ok:
+                        return None
+                    evidence.append({
+                        "run_id": row["parent_id"], "source_task_id": source["id"],
+                        "source_agent": source["assigned_agent"], "target_task_id": task_id,
+                        "target_agent": worker_id, "status": source["status"], "result_ok": ok,
+                        "result_sha256": sha256(raw.encode("utf-8")).hexdigest(),
+                    })
+                # Stable identity prevents duplicate messages on retry/restart;
+                # a changed prerequisite result creates a different receipt.
+                for item in evidence:
+                    payload = json.dumps(item, sort_keys=True, separators=(",", ":"))
+                    msg_id = "msg_handoff_" + sha256(payload.encode("utf-8")).hexdigest()
+                    conn.execute(
+                        "INSERT OR IGNORE INTO agent_messages (id, task_id, from_agent, to_agent, msg_type, payload_json, provenance, created_at) "
+                        "VALUES (?, ?, ?, ?, 'handoff', ?, 'dependency_evidence', ?)",
+                        (msg_id, task_id, item["source_agent"], worker_id, payload, now),
+                    )
             conn.execute(
                 "UPDATE tasks SET status = 'running', lease_owner = ?, lease_expires_at = ?, heartbeat_at = ?, "
                 "attempts = attempts + 1, updated_at = ? WHERE id = ?",
                 (worker_id, exp, now, now, task_id),
             )
-        self.db.append_event(worker_id, "lease_claimed", f"Claimed lease for {task_id}", {"expires_at": exp}, task_id=task_id)
+        self.db.append_event(worker_id, "lease_claimed", f"Claimed lease for {task_id}", {"expires_at": exp, "handoff_count": len(evidence)}, task_id=task_id)
+        if fenced:
+            return {"evidence": evidence, "attempt": row["attempts"] + 1,
+                    "claim_stamp": now, "control_stamp": mode["updated_at"],
+                    "task": self._hydrate(dict(row))}
+        return evidence
+
+    @staticmethod
+    def _supervised_row(conn, task_id, agent_id, fence, now):
+        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+        control = conn.execute("SELECT mode, updated_at FROM system_control WHERE id=1").fetchone()
+        enabled = conn.execute("SELECT enabled FROM agent_state WHERE agent_id=?", (agent_id,)).fetchone()
+        if (not row or not control or control["mode"] != "running"
+                or control["updated_at"] != fence["control_stamp"]
+                or row["status"] != "running" or row["lease_owner"] != agent_id
+                or row["assigned_agent"] != agent_id or row["attempts"] != fence["attempt"]
+                or row["heartbeat_at"] != fence["claim_stamp"]
+                or not row["lease_expires_at"] or row["lease_expires_at"] <= now
+                or (enabled is not None and not enabled["enabled"])
+                or (row["requires_approval"] and row["approval_status"] != "approved")):
+            return None
+        return row
+
+    def prepare_supervised(self, task_id, agent_id, fence):
+        """Persist the executing checkpoint only while this exact claim is valid."""
+        with self.db.transaction() as conn:
+            now = utc_now_iso()
+            row = self._supervised_row(conn, task_id, agent_id, fence, now)
+            if row is None:
+                return False
+            cp = {**_parse_json(row["checkpoint_json"], {}), "stage": "executing",
+                  "agent": agent_id, "attempt": fence["attempt"]}
+            conn.execute("UPDATE tasks SET checkpoint_json=?, updated_at=? WHERE id=?",
+                         (redact_secrets(json.dumps(cp, ensure_ascii=False)), now, task_id))
         return True
+
+    def finish_supervised(self, task_id, agent_id, fence, result, *, error="", retryable=True):
+        """Commit outcome and sanitized Chief report atomically; stale results cannot become evidence."""
+        ok = isinstance(result, dict) and result.get("ok") is True and not error
+        result = result if isinstance(result, dict) else {"ok": False}
+        raw = redact_secrets(json.dumps(result, ensure_ascii=False))
+        clean_error = redact_secrets(error)[:1500]
+        with self.db.transaction() as conn:
+            now = utc_now_iso()
+            row = self._supervised_row(conn, task_id, agent_id, fence, now)
+            if row is None:
+                return None
+            status = "completed" if ok else (
+                "queued" if retryable and row["attempts"] <= row["max_retries"] else "failed")
+            cp = _parse_json(row["checkpoint_json"], {})
+            if not ok:
+                cp.update(stage="failed", last_error=clean_error)
+            conn.execute("UPDATE tasks SET status=?, result_json=?, error_message=?, checkpoint_json=?, "
+                         "lease_owner=NULL, lease_expires_at=NULL, updated_at=?, completed_at=? WHERE id=?",
+                         (status, raw, clean_error, redact_secrets(json.dumps(cp, ensure_ascii=False)),
+                          now, now if ok else None, task_id))
+            payload = {"attempt": fence["attempt"], "ok": ok, "status": status,
+                       "result_sha256": sha256(raw.encode()).hexdigest()}
+            kind = "report" if ok else "escalation"
+            if ok and agent_id == "independent-auditor" and result.get("verdict") in {"approved", "issues_flagged"}:
+                payload["verdict"] = result["verdict"]
+                kind = "review_result"
+            msg_id = "msg_supervised_" + sha256(
+                json.dumps([task_id, fence["attempt"], fence["claim_stamp"]]).encode()).hexdigest()
+            conn.execute("INSERT INTO agent_messages "
+                         "(id,task_id,from_agent,to_agent,msg_type,payload_json,provenance,created_at) "
+                         "VALUES (?,?,?,?,?,?,?,?)",
+                         (msg_id, task_id, agent_id, "chief-supervisor", kind,
+                          json.dumps(payload), "supervised_result", now))
+        event = "task_completed" if ok else ("task_retry_scheduled" if status == "queued" else "task_failed")
+        self.db.append_event(agent_id, event, f"Supervised task {status}",
+                             {"attempt": fence["attempt"], "result_sha256": payload["result_sha256"]},
+                             task_id=task_id)
+        return status
 
     def heartbeat(self, task_id: str, worker_id: str, lease_seconds: int = 120) -> bool:
         now = utc_now_iso()
@@ -256,11 +398,12 @@ class TaskQueue:
         return new_status
 
     def mark_blocked(self, task_id: str, reason: str) -> None:
-        self.db.execute(
-            "UPDATE tasks SET status = 'blocked', error_message = ?, updated_at = ? WHERE id = ?",
-            (redact_secrets(reason)[:500], utc_now_iso(), task_id),
-        )
-        self.db.append_event("chief-supervisor", "task_blocked", reason, task_id=task_id)
+        with self.db.transaction() as conn:
+            changed = conn.execute(
+                "UPDATE tasks SET status='blocked', error_message=?, updated_at=? WHERE id=? AND status IN ('pending','queued')",
+                (redact_secrets(reason)[:500], utc_now_iso(), task_id)).rowcount
+        if changed:
+            self.db.append_event("chief-supervisor", "task_blocked", reason, task_id=task_id)
 
     def reassign(self, task_id: str, new_agent: str, reason: str) -> None:
         self.db.execute(
@@ -271,14 +414,22 @@ class TaskQueue:
         self.db.append_event("chief-supervisor", "task_reassigned", f"Reassigned {task_id} -> {new_agent}: {reason}", task_id=task_id)
 
     def recover_expired_leases(self) -> int:
-        now = utc_now_iso()
-        expired = self.db.query_all(
-            "SELECT id, assigned_agent, attempts, max_retries FROM tasks WHERE status = 'running' AND lease_expires_at < ?",
-            (now,),
-        )
-        for row in expired:
-            self.fail_or_retry(row["id"], row["assigned_agent"], "Worker lease expired — recovered automatically")
-        return len(expired)
+        recovered = []
+        with self.db.transaction() as conn:
+            now = utc_now_iso()
+            expired = conn.execute(
+                "SELECT id, assigned_agent, attempts, max_retries FROM tasks WHERE status='running' AND lease_expires_at <= ?",
+                (now,)).fetchall()
+            for row in expired:
+                status = "queued" if row["attempts"] <= row["max_retries"] else "failed"
+                conn.execute("UPDATE tasks SET status=?, error_message=?, lease_owner=NULL, "
+                             "lease_expires_at=NULL, updated_at=? WHERE id=?",
+                             (status, "Worker lease expired — recovered automatically", now, row["id"]))
+                recovered.append((row["id"], row["assigned_agent"], status))
+        for task_id, agent, status in recovered:
+            self.db.append_event(agent, "task_lease_expired", f"Expired lease recovered: {status}",
+                                 task_id=task_id)
+        return len(recovered)
 
     def send_message(
         self,

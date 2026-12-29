@@ -335,28 +335,28 @@ class ChiefSupervisor:
     async def _run_single_task(self, task: Dict[str, Any]) -> None:
         agent_id = task["assigned_agent"]
         task_id = task["id"]
-        if not self.queue.claim_lease(task_id, agent_id, lease_seconds=max(60, task["timeout_seconds"])):
+        claim = self.queue.claim_supervised(task_id, agent_id, lease_seconds=max(60, task["timeout_seconds"]))
+        if claim is None:
+            return
+        task = {**claim["task"], "dependency_evidence": claim["evidence"]}
+        if not self.queue.prepare_supervised(task_id, agent_id, claim):
             return
         started = time.monotonic()
         try:
-            self.queue.save_checkpoint(task_id, {**task["checkpoint"], "stage": "executing", "agent": agent_id, "attempt": task["attempts"] + 1})
             result = await asyncio.wait_for(self._dispatch_tool(task), timeout=float(task["timeout_seconds"]))
             if not isinstance(result, dict) or result.get("ok") is not True:
                 evidence = result if isinstance(result, dict) else {"error": "Tool returned a non-object result."}
                 err = str(evidence.get("error") or "Specialist tool did not report a successful result.")
-                new_status = self.queue.fail_or_retry(task_id, agent_id, err, checkpoint={"stage": "failed", "last_error": err}, result=evidence, retryable=evidence.get("retryable") is not False)
-                self.queue.send_message(agent_id, "chief-supervisor", "escalation", {"ok": False, "error": err, "new_status": new_status}, task_id=task_id)
-                self._update_agent_metrics(agent_id, False, (time.monotonic() - started) * 1000.0)
-                return
-            self.queue.heartbeat(task_id, agent_id)
-            self.queue.complete(task_id, agent_id, result)
-            self.queue.send_message(agent_id, "chief-supervisor", "report", {"ok": True, "summary": str(result)[:300]}, task_id=task_id)
-            self._update_agent_metrics(agent_id, True, (time.monotonic() - started) * 1000.0)
+                status = self.queue.finish_supervised(task_id, agent_id, claim, evidence,
+                    error=err, retryable=evidence.get("retryable") is not False)
+            else:
+                status = self.queue.finish_supervised(task_id, agent_id, claim, result)
         except Exception as exc:
-            err = redact_secrets(str(exc))
-            new_status = self.queue.fail_or_retry(task_id, agent_id, err, checkpoint={"stage": "failed", "last_error": err})
-            self.queue.send_message(agent_id, "chief-supervisor", "escalation", {"ok": False, "error": err, "new_status": new_status}, task_id=task_id)
-            self._update_agent_metrics(agent_id, False, (time.monotonic() - started) * 1000.0)
+            status = self.queue.finish_supervised(task_id, agent_id, claim, {"ok": False},
+                                                  error=redact_secrets(str(exc)))
+        if status is not None:
+            self._update_agent_metrics(agent_id, status == "completed",
+                                       (time.monotonic() - started) * 1000.0)
 
     async def _dispatch_tool(self, task: Dict[str, Any]) -> Dict[str, Any]:
         inp = task.get("input", {})
@@ -429,14 +429,11 @@ class ChiefSupervisor:
             siblings = self.queue.list_tasks(parent_id=task.get("parent_id"), limit=100)
             failed = [s["title"] for s in siblings if s["id"] != task["id"] and (s["status"] != "completed" or s["result"].get("ok") is not True)]
             chain = self.db.verify_event_chain()
-            verdict = "approved" if (not failed and chain["ok"]) else "issues_flagged"
-            self.queue.send_message(
-                "independent-auditor",
-                "chief-supervisor",
-                "review_result",
-                {"verdict": verdict, "failed_siblings": failed, "audit_chain_ok": chain["ok"]},
-                task_id=task["id"],
-            )
+            # The auditor sees the same durable negative/positive handoff
+            # receipts as other specialists; they are evidence, not authority.
+            handoffs = task.get("dependency_evidence", [])
+            evidence_ok = all(h["result_ok"] and h["status"] == "completed" for h in handoffs)
+            verdict = "approved" if (not failed and evidence_ok and chain["ok"]) else "issues_flagged"
             return {"ok": chain["ok"], "verdict": verdict, "failed_siblings": failed, "audit_chain": chain}
 
         # An unimplemented capability must never look like successful work.

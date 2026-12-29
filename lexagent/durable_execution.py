@@ -15,6 +15,7 @@ from uuid import uuid4
 import httpx
 
 from lexagent.agents import AGENT_BY_ID
+from lexagent.agent_handoffs import receipts_for
 from lexagent.model_router import VERIFIED_FREE_GEMINI_MODELS
 from lexagent.security import detect_confidential_data, redact_secrets
 
@@ -301,11 +302,28 @@ class DurableExecution:
         allowed = ["metadata-discovery"] if job["run_mode"] == "discover_models" else job["selected_agents"]
         if agent not in allowed or job["inflight"] is not None or agent in job["completed_keys"]:
             raise ExecutionDenied("Step is not authorized or already started.")
+        # For supervised cloud runs, only the next server-selected agent may begin.
+        # Fixed deterministic audit/repair protocols retain their existing authorization.
+        if job["run_mode"] in {"queued", "test_all_21"}:
+            completed = job["completed_keys"]
+            if completed != allowed[:len(completed)] or agent != allowed[len(completed)]:
+                raise ExecutionDenied("Step is out of authorized order.")
+        try:
+            if job["id"] != run_id:
+                raise ValueError("Run mismatch.")
+            receipts = [] if agent == "metadata-discovery" else receipts_for(job, agent)
+            handoffs = job.setdefault("agent_handoffs", {})
+            if not isinstance(handoffs, dict) or agent in handoffs:
+                raise ValueError("Duplicate handoff destination.")
+            handoffs[agent] = receipts
+        except (ValueError, TypeError, KeyError, IndexError) as exc:
+            raise ExecutionDenied("Canonical handoff evidence unavailable.") from exc
         job.update(inflight=agent, expires=(self.now()+LEASE).isoformat(),
                    updated_at=self.now().isoformat())
         self._commit([guard, self._write("execution_jobs", run_id, job, stamp),
-                      self._audit("step_begun", run_id, worker, fence=fence, agent=agent)])
-        return {"ok": True}
+                      self._audit("step_begun", run_id, worker, fence=fence, agent=agent,
+                                  handoff_count=len(receipts))])
+        return {"ok": True, "handoffs": receipts}
 
     def heartbeat(self, run_id, worker, fence):
         job, stamp, _, guard = self._leased(run_id, worker, fence)
@@ -347,11 +365,24 @@ class DurableExecution:
                         raise ExecutionDenied("Invalid usage.")
                     safe[field] = v
                 kind = entry.get("inference_type")
-                safe["inference_type"] = kind if kind in {"live_llm", "deterministic_only", "blocked_pii", "blocked_quota", "error", "mock"} else "error"
+                safe["inference_type"] = kind if isinstance(kind, str) and kind in {"live_llm", "deterministic_only", "blocked_pii", "blocked_quota", "error", "mock"} else "error"
                 if entry.get("model") in VERIFIED_FREE_GEMINI_MODELS and entry.get("provider") == "gemini":
                     safe.update(model=entry["model"], provider="gemini")
                 latency = entry.get("latency_ms", 0)
                 safe["latency_ms"] = latency if type(latency) in (int, float) and 0 <= latency <= 3_600_000 else 0
+                # Numeric evidence only; no file names, source snippets or credentials.
+                evidence = entry.get("evidence") or {}
+                metrics = {}
+                if isinstance(evidence, dict):
+                    for section, fields in {"repo_map": ("files_sampled",), "tests": ("unit_test_files",),
+                                            "security_scan": ("files_scanned", "findings_count")}.items():
+                        values = evidence.get(section, {})
+                        if isinstance(values, dict):
+                            for f in fields:
+                                v = values.get(f)
+                                if type(v) is int and 0 <= v <= 10000000:
+                                    metrics[f] = v
+                safe["metrics"] = metrics
                 if job["run_mode"] in {"website_audit", "website_repair"}:
                     revision = entry.get("revision")
                     if (not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
@@ -361,19 +392,6 @@ class DurableExecution:
                         raise ExecutionDenied("Invalid deterministic audit evidence.")
                     job["revision"] = revision
                     safe["revision"] = revision
-                    # Numeric evidence only; no file names, source snippets or credentials.
-                    evidence = entry.get("evidence") or {}
-                    metrics = {}
-                    if isinstance(evidence, dict):
-                        for section, fields in {"repo_map": ("files_sampled",), "tests": ("unit_test_files",),
-                                                "security_scan": ("files_scanned", "findings_count")}.items():
-                            values = evidence.get(section, {})
-                            if isinstance(values, dict):
-                                for f in fields:
-                                    v = values.get(f)
-                                    if type(v) is int and 0 <= v <= 10000000:
-                                        metrics[f] = v
-                    safe["metrics"] = metrics
                     if job["run_mode"] == "website_repair" and key == "debugging-repair" and entry["ok"]:
                         from lexagent.repair_candidate import (REPAIR_ID, SOURCE_SHA256, CANDIDATE_SHA256, PATCH_SHA256,
                                                                CASES, EXPECTED_BASELINE_FAILURES)
