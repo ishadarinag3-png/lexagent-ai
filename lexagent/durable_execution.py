@@ -15,7 +15,7 @@ from uuid import uuid4
 import httpx
 
 from lexagent.agents import AGENT_BY_ID
-from lexagent.agent_handoffs import receipts_for
+from lexagent.agent_handoffs import receipts_for, project_handoff_output
 from lexagent.model_router import VERIFIED_FREE_GEMINI_MODELS
 from lexagent.security import detect_confidential_data, redact_secrets
 
@@ -356,33 +356,19 @@ class DurableExecution:
             if key != "metadata-discovery":
                 if not isinstance(entry, dict) or entry.get("agent_id") != key or type(entry.get("ok")) is not bool:
                     raise ExecutionDenied("Invalid step result.")
-                # Store only allowlisted telemetry, never raw prompts, output, evidence or logs.
-                safe = {"agent_id": key, "ok": entry["ok"], "response": "", "error": "",
-                        "tool_calls": [], "model": "none", "provider": "none"}
-                for field in ("tokens_in", "tokens_out"):
-                    v = entry.get(field, 0)
-                    if type(v) is not int or not 0 <= v <= 10_000_000:
-                        raise ExecutionDenied("Invalid usage.")
-                    safe[field] = v
+                # Canonical projection also used by the worker to check complete
+                # receipt delivery. No raw prompts, output, evidence or logs stored.
+                try:
+                    safe = {**project_handoff_output(key, entry), "response": "", "error": "",
+                            "tool_calls": [], "model": "none", "provider": "none"}
+                except (TypeError, ValueError, KeyError) as exc:
+                    raise ExecutionDenied("Invalid step evidence.") from exc
                 kind = entry.get("inference_type")
-                safe["inference_type"] = kind if isinstance(kind, str) and kind in {"live_llm", "deterministic_only", "blocked_pii", "blocked_quota", "error", "mock"} else "error"
                 if entry.get("model") in VERIFIED_FREE_GEMINI_MODELS and entry.get("provider") == "gemini":
                     safe.update(model=entry["model"], provider="gemini")
                 latency = entry.get("latency_ms", 0)
                 safe["latency_ms"] = latency if type(latency) in (int, float) and 0 <= latency <= 3_600_000 else 0
-                # Numeric evidence only; no file names, source snippets or credentials.
                 evidence = entry.get("evidence") or {}
-                metrics = {}
-                if isinstance(evidence, dict):
-                    for section, fields in {"repo_map": ("files_sampled",), "tests": ("unit_test_files",),
-                                            "security_scan": ("files_scanned", "findings_count")}.items():
-                        values = evidence.get(section, {})
-                        if isinstance(values, dict):
-                            for f in fields:
-                                v = values.get(f)
-                                if type(v) is int and 0 <= v <= 10000000:
-                                    metrics[f] = v
-                safe["metrics"] = metrics
                 if job["run_mode"] in {"website_audit", "website_repair"}:
                     revision = entry.get("revision")
                     if (not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
