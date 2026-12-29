@@ -51,14 +51,16 @@
     const method = (opts.method || 'GET').toUpperCase();
     const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-      const csrf = state.csrfToken || readCookie('lex_csrf');
+      const csrf = readCookie('lex_csrf') || state.csrfToken;
       if (csrf) headers['X-CSRF-Token'] = csrf;
     }
     const res = await fetch(path, { ...opts, method, headers, credentials: 'same-origin' });
     let data = {};
     try { data = await res.json(); } catch (_) {}
     if (!res.ok) {
-      throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+      const error = new Error(data.detail || data.error || `HTTP ${res.status}`);
+      error.status = res.status;
+      throw error;
     }
     return data;
   }
@@ -116,7 +118,7 @@
       if (curStatus) {
         const s = state.session;
         curStatus.textContent = s
-          ? `Signed in on ${s.device_label} (${s.remember_device ? 'persistent, auto-renewing' : 'session only'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
+          ? `Signed in on ${s.device_label} (${s.remember_device ? 'remembered device' : 'session only'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
           : 'Signed in as Owner.';
       }
     } else if (state.role === 'preview' && state.previewEnabled) {
@@ -137,7 +139,7 @@
       if (btnLogoutAll) btnLogoutAll.hidden = true;
       if (btnLogout) btnLogout.hidden = true;
       if (devSec) devSec.hidden = true;
-      if (curStatus) curStatus.textContent = state.role === 'checking' ? 'Checking persistent session…' : 'Signed out — enter your Owner token once to remember this device.';
+      if (curStatus) curStatus.textContent = state.role === 'checking' ? 'Checking persistent session…' : state.role === 'unavailable' ? 'Session service temporarily unavailable. Refresh before entering your token again.' : 'Signed out — enter your Owner token once to remember this device.';
     }
 
     const ghStatus = $('#gh-pat-status');
@@ -158,7 +160,7 @@
       state.session = s.session || null;
       updateRoleUi();
     } catch (_) {
-      state.role = 'anonymous';
+      state.role = 'unavailable';
       state.previewEnabled = false;
       state.csrfToken = '';
       state.session = null;
@@ -860,6 +862,10 @@
 
   applyI18n();
   refreshSession().then(() => {
+    if (state.role === 'unavailable') {
+      toast('Session service unavailable. Refresh before signing in again.');
+      return switchView('settings');
+    }
     if (state.role === 'anonymous') {
       toast('Sign in once with your Owner token to remember this device.');
       return switchView('settings');
