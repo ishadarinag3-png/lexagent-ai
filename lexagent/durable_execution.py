@@ -10,6 +10,7 @@ import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from uuid import uuid4
 
 import httpx
@@ -58,7 +59,7 @@ def _fields(state):
 class DurableExecution:
     def __init__(self, sync, settings, clock=_now):
         self.fs, self.settings, self.clock = sync, settings, clock
-        self._server_anchor = None  # (server datetime, monotonic) from Firestore updateTime
+        self._server_anchor = None  # (response Date, monotonic); updateTime is only a CAS version
 
     def _read(self, table, key, *, optional=False):
         _id(key)
@@ -67,18 +68,14 @@ class DurableExecution:
                 f"{self.fs.base_url}/{self.fs.collection_name(table)}/{key}",
                 headers=self.fs._headers())
             if r.status_code == 404 and optional:
+                self._observe_response_time(r)
                 return None, None
             r.raise_for_status()
+            self._observe_response_time(r)
             d = r.json()
             state = json.loads(d["fields"]["state"]["stringValue"])
             if not isinstance(state, dict) or not isinstance(d["updateTime"], str) or not d["updateTime"]:
                 raise ValueError("bad state")
-            try:
-                parsed = datetime.fromisoformat(d["updateTime"].replace("Z", "+00:00"))
-                if parsed.tzinfo is not None:
-                    self._server_anchor = (parsed.astimezone(timezone.utc), time.monotonic())
-            except (ValueError, AttributeError):
-                pass
             return state, d["updateTime"]
         except (httpx.HTTPError, ValueError, KeyError, TypeError, RuntimeError) as exc:
             raise ExecutionDenied("Shared execution authority unavailable.") from exc
@@ -95,15 +92,36 @@ class DurableExecution:
             body = r.json()
             if not body.get("commitTime") or len(body.get("writeResults", [])) != len(writes):
                 raise ValueError("unconfirmed commit")
+            self._observe_response_time(r)
         except (httpx.HTTPError, ValueError, TypeError, RuntimeError) as exc:
             raise ExecutionDenied("Shared commit denied or uncertain; do not retry blindly.") from exc
 
-    def now(self):
-        """Server-authoritative time: Firestore updateTime anchored to monotonic clock.
+    def _observe_response_time(self, response):
+        """Advance the monotonic anchor from a current HTTPS response Date.
 
-        Falls back to injected/local clock only before any server timestamp seen
-        (offline tests). Client wall-clock skew cannot extend/shorten leases
-        once anchored.
+        A document's updateTime may be arbitrarily old (including on a cold
+        start), so must never be interpreted as the time of this read.
+        Date has second precision; older/reordered responses cannot reset it.
+        A missing/invalid Date leaves the existing anchor unchanged.
+        """
+        try:
+            parsed = parsedate_to_datetime(response.headers.get("Date", ""))
+            if parsed.tzinfo is None:
+                return
+            parsed = parsed.astimezone(timezone.utc)
+        except (ValueError, TypeError, OverflowError):
+            return
+        mono = time.monotonic()
+        if self._server_anchor is not None:
+            anchor, previous_mono = self._server_anchor
+            parsed = max(parsed, anchor + timedelta(seconds=max(0.0, mono - previous_mono)))
+        self._server_anchor = (parsed, mono)
+
+    def now(self):
+        """Use a monotonic response-time anchor or the lease authority host's UTC clock.
+
+        The fallback is the API server's clock, not an untrusted worker time.
+        Firestore updateTime is used exclusively as a conditional-write version.
         """
         if self._server_anchor is not None:
             anchor, mono = self._server_anchor
@@ -190,11 +208,14 @@ class DurableExecution:
             raise ExecutionDenied("Invalid or confidential work.")
         if assigned_worker:
             _id(assigned_worker)
+        def matches_request(existing):
+            return (existing is not None and existing.get("goal") == redact_secrets(goal)
+                    and existing.get("selected_agents") == agents and existing.get("run_mode") == mode
+                    and existing.get("assigned_worker", "") == assigned_worker)
+
         existing = self.get(run_id)
         if existing is not None:
-            if (existing.get("goal") == redact_secrets(goal) and existing.get("selected_agents") == agents
-                    and existing.get("run_mode") == mode
-                    and existing.get("assigned_worker", "") == assigned_worker):
+            if matches_request(existing):
                 return {**existing, "created": False}
             raise ExecutionDenied("Idempotency payload conflict.")
         now = self.now().isoformat()
@@ -208,7 +229,7 @@ class DurableExecution:
                           self._audit("job_created", run_id, assigned_worker=assigned_worker)])
         except ExecutionDenied:
             existing = self.get(run_id)  # ambiguous commit: reconcile, never duplicate
-            if existing is not None and existing.get("goal") == job["goal"]:
+            if matches_request(existing):
                 return {**existing, "created": False}
             raise
         return {**job, "created": True}
