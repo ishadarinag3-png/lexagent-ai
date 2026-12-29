@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -304,6 +305,17 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.exception_handler(SecurityError)
     async def handle_sec_error(_request: Request, exc: SecurityError):
         return JSONResponse(status_code=exc.status_code, content={"error": str(exc), "code": exc.code})
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(_request: Request, exc: RequestValidationError):
+        # FastAPI's default 422 echoes the raw submitted ``input`` (whole
+        # body for body errors), reflecting credentials/client PII back to
+        # the caller. Keep loc/msg/type for usability, drop input/ctx/url.
+        detail = [
+            {"loc": list(err.get("loc", ())), "msg": err.get("msg", "Invalid value"), "type": err.get("type", "value_error")}
+            for err in exc.errors()
+        ]
+        return JSONResponse(status_code=422, content={"detail": detail})
 
     def _extract_bearer(auth_header: Optional[str]) -> str:
         if not auth_header:
