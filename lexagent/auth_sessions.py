@@ -169,14 +169,17 @@ def resolve_session(db: Database, raw_token: Optional[str]) -> Optional[Dict[str
     needs_renewal = (now - last_seen) >= timedelta(hours=RENEW_AFTER_HOURS)
     needs_rotation = (not used_prev) and ((now - last_rot) >= timedelta(days=ROTATE_AFTER_DAYS))
     out = dict(row)
-    out["_needs_renewal"] = needs_renewal
+    out["_used_prev"] = used_prev
+    out["_needs_renewal"] = needs_renewal and not used_prev
     out["_needs_rotation"] = needs_rotation
     return out
 
 
-def renew_session(db: Database, session_id: str) -> Optional[Dict[str, Any]]:
+def renew_session(db: Database, session_id: str, *, raw_token: str = "") -> Optional[Dict[str, Any]]:
     row = db.query_one("SELECT * FROM owner_sessions WHERE id = ? AND status = 'active'", (session_id,))
     if not row:
+        return None
+    if raw_token and (not hmac.compare_digest(row["token_hash"], hash_token(raw_token)) or resolve_session(db, raw_token) is None):
         return None
     now = _utcnow()
     ttl = timedelta(days=PERSISTENT_TTL_DAYS) if bool(row.get("remember_device", 1)) else timedelta(hours=EPHEMERAL_TTL_HOURS)
@@ -201,14 +204,19 @@ def renew_session(db: Database, session_id: str) -> Optional[Dict[str, Any]]:
     return db.query_one("SELECT * FROM owner_sessions WHERE id = ?", (session_id,))
 
 
-def rotate_session(db: Database, session_id: str, *, allow_grace: bool = False) -> Optional[Tuple[str, Dict[str, Any]]]:
+def rotate_session(db: Database, session_id: str, *, allow_grace: bool = False, raw_token: str = "") -> Optional[Tuple[str, Dict[str, Any]]]:
     """Rotate opaque session token & CSRF token in place. Explicit rotation revokes old token immediately."""
     row = db.query_one("SELECT * FROM owner_sessions WHERE id = ? AND status = 'active'", (session_id,))
     if not row:
         return None
+    if raw_token and (not hmac.compare_digest(row["token_hash"], hash_token(raw_token)) or resolve_session(db, raw_token) is None):
+        return None
     now = _utcnow()
     ttl = timedelta(days=PERSISTENT_TTL_DAYS) if bool(row.get("remember_device", 1)) else timedelta(hours=EPHEMERAL_TTL_HOURS)
-    exp = now + ttl
+    created = _parse_iso(row.get("created_at", ""))
+    if not created or created + ttl <= now:
+        return None
+    exp = min(now + ttl, created + ttl)
     new_raw = f"lxs_{secrets.token_urlsafe(36)}"
     new_csrf = secrets.token_urlsafe(24)
     prev_hash = row["token_hash"] if allow_grace else ""
@@ -257,6 +265,8 @@ def list_sessions(db: Database, *, current_session_id: str = "", include_revoked
 
 def verify_csrf(session_row: Dict[str, Any], header_token: Optional[str], *, origin: Optional[str], referer: Optional[str], host: Optional[str]) -> bool:
     """Validate X-CSRF-Token in constant time + enforce same-origin when Origin/Referer is present."""
+    if session_row.get("_used_prev"):
+        return False
     expected = str(session_row.get("csrf_token") or "")
     if not expected or not header_token:
         return False
@@ -270,3 +280,10 @@ def verify_csrf(session_row: Dict[str, Any], header_token: Optional[str], *, ori
                 if parsed.hostname and parsed.hostname.lower() != req_host:
                     return False
     return True
+
+
+def session_is_fresh(row: Dict[str, Any], now: Optional[datetime] = None) -> bool:
+    """Only a genuine bearer-authenticated login is step-up, never cookie rotation."""
+    created = _parse_iso(str(row.get("created_at") or ""))
+    now = now or _utcnow()
+    return bool(created and not row.get("_used_prev") and timedelta(0) <= now - created <= timedelta(minutes=15))
