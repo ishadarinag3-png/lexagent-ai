@@ -148,42 +148,20 @@ class ChiefSupervisor:
 
     async def execute_instruction(self, instruction: str, *, initiated_by: str = "owner", source: str = "api") -> Dict[str, Any]:
         """Plan and execute a multi-agent DAG with parallel execution and real A2A handoffs."""
-        mode = self.db.get_control_mode()["mode"]
+        control = self.db.get_control_mode()
+        mode = control["mode"]
         if mode != "running":
             return {"ok": False, "status": mode, "error": f"Execution blocked because system mode is '{mode}'."}
 
         run_id = new_id("run")
         plan, planning_source, llm_plan_note = await self._select_plan(instruction, run_id)
-        now = utc_now_iso()
-        self.db.execute(
-            "INSERT INTO runs (id, goal, initiated_by, source, status, selected_agents_json, summary, report_json, created_at, updated_at) "
-            "VALUES (?, ?, ?, ?, 'running', ?, '', ?, ?, ?)",
-            (run_id, redact_secrets(instruction), initiated_by, source, json.dumps(plan["selected_agents"]), json.dumps({"planning_source": planning_source, "llm_note": llm_plan_note}), now, now),
-        )
-        self.db.append_event("chief-supervisor", "run_started", f"Chief planned {len(plan['tasks'])} tasks for {len(plan['selected_agents'])} agents", {"run_id": run_id, "selected_agents": plan["selected_agents"]})
-
-        key_to_task_id: Dict[str, str] = {}
-        for t in plan["tasks"]:
-            dep_ids = [key_to_task_id[dk] for dk in t["depends_on"] if dk in key_to_task_id]
-            enq = self.queue.enqueue(
-                goal=instruction,
-                title=t["title"],
-                assigned_agent=t["agent"],
-                parent_id=run_id,
-                depends_on=dep_ids,
-                input_data={"kind": t["kind"], **t.get("input", {})},
-                idempotency_key=f"{run_id}:{t['key']}",
-                max_retries=2,
-                timeout_seconds=AGENT_BY_ID[t["agent"]].budget.timeout_seconds,
-            )
-            key_to_task_id[t["key"]] = enq["id"]
-            self.queue.send_message(
-                "chief-supervisor",
-                t["agent"],
-                "delegate",
-                {"title": t["title"], "kind": t["kind"], "depends_on": dep_ids},
-                task_id=enq["id"],
-            )
+        if not self.queue.admit_supervised_run(
+            run_id=run_id, instruction=instruction, initiated_by=initiated_by, source=source,
+            plan=plan, planning_source=planning_source, llm_note=llm_plan_note,
+            control_stamp=control["updated_at"],
+        ):
+            return {"ok": False, "status": "planning_interrupted",
+                    "error": "Execution control changed during planning; submit a new instruction."}
 
         return await self._finish_run(run_id, plan["selected_agents"], llm_plan_note, instruction, planning_source)
 
@@ -197,7 +175,19 @@ class ChiefSupervisor:
         if self.db.get_control_mode()["mode"] != "running":
             return {"ok": False, "run_id": run_id, "status": self.db.get_control_mode()["mode"]}
         previous_report = json.loads(row["report_json"] or "{}")
-        return await self._finish_run(run_id, json.loads(row["selected_agents_json"]), previous_report.get("llm_note", ""), row["goal"], previous_report.get("planning_source", "rule_based"))
+        selected = json.loads(row["selected_agents_json"])
+        # Older checkpoints may predate atomic admission. Never execute an
+        # incomplete recovered plan or silently replan it with different tools.
+        tasks = self.queue.list_tasks(parent_id=run_id, limit=len(AGENT_BY_ID) + 1)
+        assigned = [t["assigned_agent"] for t in tasks]
+        auditors = [t for t in tasks if t["assigned_agent"] == "independent-auditor"]
+        if (not isinstance(selected, list) or len(assigned) != len(set(assigned))
+                or set(assigned) != set(selected) - {"chief-supervisor"}
+                or len(auditors) != 1 or auditors[0]["input"].get("kind") != "independent_audit"
+                or set(auditors[0]["depends_on"]) != {t["id"] for t in tasks if t != auditors[0]}):
+            return {"ok": False, "run_id": run_id, "status": "plan_incomplete",
+                    "error": "Persisted mission is incomplete; inspect the checkpoint before submitting new work."}
+        return await self._finish_run(run_id, selected, previous_report.get("llm_note", ""), row["goal"], previous_report.get("planning_source", "rule_based"))
 
     async def _finish_run(self, run_id: str, selected_agents: List[str], llm_note: str, instruction: str, planning_source: str = "rule_based") -> Dict[str, Any]:
         # Flush the queued plan before any tool runs, then flush wave checkpoints.

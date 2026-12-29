@@ -353,23 +353,33 @@ class Database:
         task_id: Optional[str] = None,
     ) -> str:
         """Append a tamper-evident hash-chained execution event."""
+        with self.transaction() as conn:
+            return self.append_event_in_transaction(conn, agent_id, event_type, summary, details, task_id)
+
+    def append_event_in_transaction(
+        self, conn: sqlite3.Connection, agent_id: str, event_type: str,
+        summary: str, details: Optional[Dict[str, Any]] = None,
+        task_id: Optional[str] = None,
+    ) -> str:
+        """Append to the audit chain in the caller's existing write transaction."""
+        if not conn.in_transaction:
+            raise RuntimeError("Audit event requires an active transaction.")
         event_id = new_id("evt")
         now = utc_now_iso()
         clean_summary = redact_secrets(summary)[:1000]
         details_str = redact_secrets(json.dumps(details or {}, ensure_ascii=False, sort_keys=True))[:16_000]
-        with self.transaction() as conn:
-            prev = conn.execute(
-                "SELECT entry_hash FROM execution_events ORDER BY seq DESC LIMIT 1"
-            ).fetchone()
-            prev_hash = prev["entry_hash"] if prev else "GENESIS"
-            payload = f"{prev_hash}|{event_id}|{task_id or ''}|{agent_id}|{event_type}|{clean_summary}|{details_str}|{now}"
-            entry_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-            conn.execute(
-                "INSERT INTO execution_events "
-                "(event_id, task_id, agent_id, event_type, summary, details_json, prev_hash, entry_hash, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (event_id, task_id, agent_id, event_type, clean_summary, details_str, prev_hash, entry_hash, now),
-            )
+        prev = conn.execute(
+            "SELECT entry_hash FROM execution_events ORDER BY seq DESC LIMIT 1"
+        ).fetchone()
+        prev_hash = prev["entry_hash"] if prev else "GENESIS"
+        payload = f"{prev_hash}|{event_id}|{task_id or ''}|{agent_id}|{event_type}|{clean_summary}|{details_str}|{now}"
+        entry_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        conn.execute(
+            "INSERT INTO execution_events "
+            "(event_id, task_id, agent_id, event_type, summary, details_json, prev_hash, entry_hash, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (event_id, task_id, agent_id, event_type, clean_summary, details_str, prev_hash, entry_hash, now),
+        )
         return event_id
 
     def verify_event_chain(self) -> Dict[str, Any]:

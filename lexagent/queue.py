@@ -31,6 +31,70 @@ class TaskQueue:
     def __init__(self, db: Database):
         self.db = db
 
+    def admit_supervised_run(
+        self, *, run_id: str, instruction: str, initiated_by: str, source: str,
+        plan: Dict[str, Any], planning_source: str, llm_note: str, control_stamp: str,
+    ) -> bool:
+        """Atomically admit a validated local Chief plan and all delegations.
+
+        No runnable partial DAG is visible if any write fails. A stop/resume
+        during planning invalidates the admission, even if mode is running again.
+        """
+        selected = plan["selected_agents"]
+        tasks = plan["tasks"]
+        if (not isinstance(selected, list) or not all(isinstance(a, str) and a in AGENT_BY_ID for a in selected)
+                or len(selected) != len(set(selected)) or "chief-supervisor" not in selected
+                or not isinstance(tasks, list) or not 1 <= len(tasks) < len(AGENT_BY_ID)):
+            raise ValueError("Invalid Chief plan roster.")
+        key_to_id: Dict[str, str] = {}
+        assigned = set()
+        for t in tasks:
+            key, agent, deps = t["key"], t["agent"], t["depends_on"]
+            if (not isinstance(key, str) or not key or key in key_to_id
+                    or agent not in selected or agent == "chief-supervisor" or agent in assigned
+                    or not isinstance(deps, list) or any(not isinstance(d, str) or d not in key_to_id for d in deps)
+                    or len(deps) != len(set(deps)) or not isinstance(t.get("input", {}), dict)
+                    or "kind" in t.get("input", {}) or not isinstance(t["kind"], str)):
+                raise ValueError("Invalid Chief plan task or dependency.")
+            key_to_id[key] = new_id("tsk")
+            assigned.add(agent)
+        audit = tasks[-1]
+        if (assigned != set(selected) - {"chief-supervisor"} or audit["agent"] != "independent-auditor"
+                or audit["kind"] != "independent_audit" or set(audit["depends_on"]) != set(key_to_id) - {audit["key"]}):
+            raise ValueError("Chief plan must end with complete independent audit fan-in.")
+        with self.db.transaction() as conn:
+            control = conn.execute("SELECT mode, updated_at FROM system_control WHERE id=1").fetchone()
+            if not control or control["mode"] != "running" or control["updated_at"] != control_stamp:
+                return False
+            now = utc_now_iso()
+            conn.execute(
+                "INSERT INTO runs (id,goal,initiated_by,source,status,selected_agents_json,summary,report_json,created_at,updated_at) "
+                "VALUES (?,?,?,?,'running',?,'',?,?,?)",
+                (run_id, redact_secrets(instruction), initiated_by, source, json.dumps(selected),
+                 json.dumps({"planning_source": planning_source, "llm_note": llm_note}), now, now))
+            self.db.append_event_in_transaction(conn, "chief-supervisor", "run_started",
+                f"Chief planned {len(tasks)} tasks for {len(selected)} agents",
+                {"run_id": run_id, "selected_agents": selected})
+            for t in tasks:
+                task_id = key_to_id[t["key"]]
+                deps = [key_to_id[key] for key in t["depends_on"]]
+                agent, title = t["agent"], redact_secrets(t["title"])[:240]
+                conn.execute(
+                    "INSERT INTO tasks (id,parent_id,goal,title,assigned_agent,status,depends_on_json,idempotency_key,"
+                    "input_json,timeout_seconds,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (task_id, run_id, redact_secrets(instruction), title, agent,
+                     "pending" if deps else "queued", json.dumps(deps), f"{run_id}:{t['key']}",
+                     redact_secrets(json.dumps({"kind": t["kind"], **t.get("input", {})}, ensure_ascii=False)),
+                     AGENT_BY_ID[agent].budget.timeout_seconds, now, now))
+                self.db.append_event_in_transaction(conn, agent, "task_enqueued", f"Task queued: {title}",
+                    {"priority": 5, "depends_on": deps, "requires_approval": False}, task_id)
+                conn.execute(
+                    "INSERT INTO agent_messages (id,task_id,from_agent,to_agent,msg_type,payload_json,provenance,created_at) "
+                    "VALUES (?,?,?,?,'delegate',?,'internal',?)",
+                    (new_id("msg"), task_id, "chief-supervisor", agent,
+                     json.dumps({"title": title, "kind": t["kind"], "depends_on": deps}, ensure_ascii=False), now))
+        return True
+
     def enqueue(
         self,
         *,
