@@ -277,9 +277,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, secure=secure, samesite="lax")
         response.delete_cookie(key=CSRF_COOKIE_NAME, path="/", httponly=False, secure=secure, samesite="lax")
 
-    @app.middleware("http")
-    async def security_headers(request: Request, call_next):
-        response = await call_next(request)
+    def _apply_security_headers(request: Request, response: Response) -> None:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
@@ -300,6 +298,24 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         # by browsers/intermediaries; static PWA assets stay cacheable.
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        _apply_security_headers(request, response)
+        return response
+
+    @app.exception_handler(Exception)
+    async def handle_internal_error(request: Request, _exc: Exception):
+        # Starlette runs this handler in ServerErrorMiddleware, outside the
+        # security-header middleware, so headers must be applied here too.
+        # Never reflect the exception message: it may embed credentials,
+        # filesystem paths or client data.
+        response = JSONResponse(
+            status_code=500,
+            content={"error": "Internal server error", "code": "internal_error"},
+        )
+        _apply_security_headers(request, response)
         return response
 
     @app.exception_handler(SecurityError)
