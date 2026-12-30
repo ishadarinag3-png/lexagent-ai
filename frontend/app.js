@@ -1,1245 +1,2134 @@
-(() => {
-  'use strict';
+/**
+ * LexAgent AI V2 — Visual Autonomous AI Command Centre (Main Controller)
+ * Drop-in ES module frontend for the Python FastAPI backend (ishadarinag3-png/lexagent-ai).
+ *
+ * Security & Honesty invariants:
+ * - Zero raw Owner or scoped tokens in localStorage (HttpOnly cookie + CSRF only).
+ * - Zero fabricated metrics, fake animations, or random progress percentages.
+ * - Cloud work is queued server-side; no privileged GitHub credential is accepted by the browser.
+ * - Preserves clear separation between SAMPLE records and real verified judgments.
+ */
 
-  // Proactively scrub any legacy raw Owner token left in browser storage.
+import {
+  LexAPI,
+  setCsrfToken,
+  readCookie,
+  esc,
+  detectRuntimeVersion,
+  clientSidePiiCheck,
+} from './api.js';
+import {
+  normalizeAgentStatus,
+  computeMissionProgress,
+  answerActivityQuestion,
+} from './activity.js';
+import {
+  STATUS_META,
+  renderAgentNetwork,
+  renderVirtualOffice,
+  renderMissionWorkflow,
+} from './visuals.js';
+
+const APP_VERSION = '2.0.1';
+// Remove obsolete browser-stored dispatch credentials from earlier versions.
+try { sessionStorage.removeItem('lex_gh_dispatch_pat_session'); } catch {}
+
+const state = {
+  view: 'home',
+  vizMode: 'network',
+  lang: 'en',
+  theme: 'system',
+  online: navigator.onLine !== false,
+  role: 'preview',
+  authMethod: 'none',
+  previewAdapter: false,
+  ownerTokenConfigured: false,
+  controlMode: 'unknown',
+  selectedAgentId: '',
+  deptFilter: '',
+  agentSearch: '',
+  currentRepoPath: '',
+  agents: [],
+  departments: [],
+  overview: null,
+  runs: [],
+  tasks: [],
+  messages: [],
+  events: [],
+  chain: null,
+  approvals: [],
+  sources: [],
+  judgments: [],
+  schedules: [],
+  registerItems: [],
+  memoryEntries: [],
+  integrations: [],
+  modelsPayload: null,
+  repoDiff: null,
+  persistence: null,
+  chat: [],
+  swRegistration: null,
+  swWaiting: null,
+  deferredInstallPrompt: null,
+  pollTimer: null,
+  polling: false,
+  toastTimer: null,
+  recognition: null,
+  listening: false,
+};
+
+const QUICK_ACTIONS = [
+  {
+    key: 'qaFindJudgments',
+    sub: 'Official court portals',
+    instruction:
+      'Discover latest criminal law judgments from Supreme Court of India, Punjab & Haryana High Court, and eCourts.',
+    goTab: 'approvals',
+  },
+  {
+    key: 'qaVerifyJudgments',
+    sub: 'Hash & authenticity',
+    instruction:
+      'Verify pending judgments against official court PDFs, %PDF magic bytes, SHA-256 hashes, and citation format.',
+    goTab: 'approvals',
+  },
+  {
+    key: 'qaUpdateStudy',
+    sub: 'BNSS · BNS · BSA',
+    instruction:
+      'Prepare draft study updates cross-referencing verified criminal law judgments with BNS, BNSS, and BSA sections.',
+  },
+  {
+    key: 'qaImproveSite',
+    sub: 'CLPA v5 repo',
+    instruction:
+      'Inspect the target Criminal Law Practice Academy repository for mobile UX, accessibility, and SEO improvements on an isolated branch.',
+  },
+  {
+    key: 'qaRepairBugs',
+    sub: 'Diagnostics & tests',
+    instruction:
+      'Run codebase diagnostics, identify reproducible bugs, and propose safe fixes on an isolated branch without touching main.',
+  },
+  {
+    key: 'qaSecurity',
+    sub: 'Secrets & OWASP',
+    action: 'security-scan',
+  },
+  {
+    key: 'qaPerformance',
+    sub: 'Speed & bundle',
+    instruction:
+      'Audit performance, page load weight, caching headers, and mobile rendering bottlenecks across the portal.',
+  },
+  {
+    key: 'qaDuplicates',
+    sub: 'Hashes & records',
+    instruction:
+      'Check judgment records, statutory notes, and study modules for duplicates by SHA-256 hash and normalized title.',
+  },
+  {
+    key: 'qaDatabase',
+    sub: 'SQLite & Firestore',
+    instruction:
+      'Verify database health, backup readiness, audit hash-chain integrity, and Firestore sync status.',
+  },
+  {
+    key: 'qaReport',
+    sub: 'Verified summary',
+    action: 'completion-report',
+  },
+];
+
+// --- Helpers ---
+const $ = (id) => document.getElementById(id);
+
+function t(key) {
+  const dict = window.LEX_I18N?.[state.lang] || window.LEX_I18N?.en || {};
+  return dict[key] || window.LEX_I18N?.en?.[key] || key;
+}
+
+function safePrefGet(key, fallback = '') {
   try {
-    sessionStorage.removeItem('lex_owner_token');
-    localStorage.removeItem('lex_owner_token');
-  } catch (_) {}
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-  const state = {
-    view: 'home',
-    lang: localStorage.getItem('lex_lang') || 'en',
-    theme: localStorage.getItem('lex_reading') === '1'
-      ? 'reading'
-      : (localStorage.getItem('lex_color_scheme') || 'system'),
-    ghDispatchToken: sessionStorage.getItem('lex_gh_dispatch_token') || '',
-    role: 'checking',
-    authMethod: 'none',
-    previewEnabled: false,
-    csrfToken: '',
-    session: null,
-    controlMode: 'unknown',
-    freeTierOnly: null,
-    hasActiveRun: false,
-    dept: 'All',
-    repoPath: '',
-    attachment: null, // { name, size, kind: 'text' | 'pdf', excerpt: '' }
-    recognition: null,
-    recording: false,
-  };
-  let pollTimer = null;
+function safePrefSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch {}
+}
 
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+function fmtTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 19);
+  return d.toLocaleString(state.lang === 'pa' ? 'pa-IN' : state.lang === 'hi' ? 'hi-IN' : 'en-IN', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
-  function readCookie(name) {
-    const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
-    return m ? decodeURIComponent(m[1]) : '';
+function showToast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = String(msg || '');
+  el.hidden = false;
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 3800);
+}
+
+function statusChipHtml(st) {
+  const meta = STATUS_META[st] || STATUS_META.idle;
+  return `<strong style="color:${meta.color};white-space:nowrap;">${esc(meta.glyph)} ${esc(t(meta.labelKey) || meta.fallback)}</strong>`;
+}
+
+function applyTheme(mode) {
+  const valid = ['light', 'dark', 'reading', 'system'].includes(mode) ? mode : 'system';
+  state.theme = valid;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (valid === 'reading') {
+    if (meta) meta.content = 'light';
+    document.documentElement.dataset.reading = 'true';
+    safePrefSet('lex_color_scheme', 'light');
+    safePrefSet('lex_reading', '1');
+  } else {
+    delete document.documentElement.dataset.reading;
+    safePrefSet('lex_reading', '0');
+    const scheme = valid === 'system' ? 'light dark' : valid;
+    if (meta) meta.content = scheme;
+    safePrefSet('lex_color_scheme', valid);
+  }
+  document.querySelectorAll('.theme-btn').forEach((btn) => {
+    const active = btn.dataset.theme === valid;
+    btn.classList.toggle('primary', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function applyLanguage(lang) {
+  const valid = ['en', 'pa', 'hi'].includes(lang) ? lang : 'en';
+  state.lang = valid;
+  document.documentElement.lang = valid;
+  safePrefSet('lex_lang', valid);
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.setAttribute('placeholder', t(key));
+  });
+  document.querySelectorAll('.q-chip').forEach((btn) => {
+    const key = btn.getAttribute('data-q-key');
+    if (key) btn.textContent = t(key);
+  });
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    const active = btn.dataset.lang === valid;
+    btn.classList.toggle('primary', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  renderBanners();
+  renderQuickActions();
+  renderMissionSummary();
+  renderKpis();
+  if (state.view === 'live') renderLiveStage();
+  if (state.view === 'agents') renderAgentsDirectory();
+}
+
+function switchView(view) {
+  const valid = ['home', 'live', 'agents', 'approvals', 'settings'].includes(view) ? view : 'home';
+  state.view = valid;
+  safePrefSet('lex_last_view', valid);
+  if (window.location.hash !== `#${valid}`) {
+    window.history.replaceState(null, '', `#${valid}`);
   }
 
-  function esc(str) {
-    return String(str ?? '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#39;');
-  }
-
-  function formatBytes(bytes) {
-    if (!Number.isFinite(bytes) || bytes < 1024) return `${bytes || 0} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  }
-
-  function t(key) {
-    const dict = (window.LEX_I18N && window.LEX_I18N[state.lang]) || window.LEX_I18N.en;
-    return dict[key] || window.LEX_I18N.en[key] || key;
-  }
-
-  let toastTimer = null;
-  function toast(msg) {
-    const el = $('#toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
-  }
-
-  function friendlyError(err) {
-    const status = err && err.status;
-    const raw = String((err && err.message) || err || '');
-    if (status === 401) {
-      return state.lang === 'pa'
-        ? 'ਕਿਰਪਾ ਕਰਕੇ ਸੈਟਿੰਗਜ਼ ਵਿੱਚ ਆਪਣਾ ਮਾਲਕ ਟੋਕਨ ਇੱਕ ਵਾਰ ਦਰਜ ਕਰੋ।'
-        : 'Please sign in once in Settings with your owner token to run this action.';
-    }
-    if (status === 403 && raw.toLowerCase().includes('fresh owner')) {
-      return state.lang === 'pa'
-        ? 'ਸੁਰੱਖਿਆ ਲਈ, ਇਸ ਖ਼ਾਸ ਮਨਜ਼ੂਰੀ ਤੋਂ ਪਹਿਲਾਂ ਸੈਟਿੰਗਜ਼ ਵਿੱਚ ਦੁਬਾਰਾ ਸਾਈਨ-ਇਨ ਕਰੋ।'
-        : 'For your safety, please re-enter your owner token in Settings before approving this sensitive action.';
-    }
-    if (raw.includes('blocked_pii') || raw.toLowerCase().includes('sensitive/confidential')) {
-      return 'For your privacy, personal or confidential client details were blocked before sending to free AI. Remove names, phone numbers, or IDs and try again.';
-    }
-    if (status === 429 || raw.toLowerCase().includes('quota') || raw.toLowerCase().includes('cap reached')) {
-      return 'Today\'s free quota is paused to keep your bill at ₹0. Try again after the daily reset.';
-    }
-    if (status === 403) {
-      return t('errRestricted');
-    }
-    if (status === 404) {
-      return 'That item could not be found. Tap Refresh to update the list.';
-    }
-    if (status >= 500) {
-      return 'The server ran into a problem. Please wait a moment and tap Refresh.';
-    }
-    if (status === 503) {
-      return 'The service is temporarily unavailable. Please wait a moment and tap Refresh.';
-    }
-    if (raw === 'Failed to fetch') {
-      return 'Cannot reach LexAgent right now. Check your internet connection and try again.';
-    }
-    return raw || 'Something went wrong. Please try again.';
-  }
-
-  function humanStatus(status) {
-    const s = String(status || '').toLowerCase();
-    const map = {
-      ok: ['Ready', 'ok'],
-      connected: ['Connected', 'ok'],
-      completed: ['Completed', 'ok'],
-      verified: ['Verified', 'ok'],
-      approved: ['Approved', 'ok'],
-      approved_for_publication: ['Approved', 'ok'],
-      published: ['Published', 'ok'],
-      ready: ['Ready', 'ok'],
-      active: ['Active', 'ok'],
-      running: ['Running', 'ok'],
-      live_llm: ['Live AI', 'ok'],
-      verified_read_only: ['Verified', 'ok'],
-      queued_cloud: ['Queued', 'warn'],
-      running_cloud: ['Working', 'warn'],
-      pending: ['Pending', 'warn'],
-      pending_verification: ['Checking', 'warn'],
-      paused: ['Paused', 'warn'],
-      incomplete: ['Incomplete', 'warn'],
-      completed_with_issues: ['Needs review', 'warn'],
-      needs_review: ['Needs review', 'warn'],
-      deterministic_only: ['Tool check', 'warn'],
-      degraded: ['Limited', 'warn'],
-      not_configured: ['Not set up', 'warn'],
-      installed_needs_key: ['Needs key', 'warn'],
-      cancelled: ['Stopped', 'warn'],
-      failed: ['Failed', 'err'],
-      error: ['Error', 'err'],
-      rejected: ['Declined', 'err'],
-      revoked: ['Revoked', 'err'],
-      emergency_stop: ['Stopped', 'err'],
-      blocked: ['Blocked', 'err'],
-      blocked_pii: ['Privacy block', 'err'],
-      blocked_quota: ['Quota paused', 'err'],
-      blocked_actions_quota: ['Quota paused', 'err'],
-      blocked_budget_unverified: ['Budget check needed', 'err'],
-      blocked_lease_unverified: ['Worker check needed', 'err'],
-      persistence_blocked: ['Save paused', 'warn'],
-      disabled: ['Paused', 'warn'],
-      idle: ['Ready', 'ok'],
-    };
-    const [label, cls] = map[s] || [String(status || 'Unknown').replaceAll('_', ' '), ''];
-    return { label, cls };
-  }
-
-  function statusBadge(status) {
-    const { label, cls } = humanStatus(status);
-    return `<span class="badge ${cls}">${esc(label)}</span>`;
-  }
-
-  async function api(path, opts = {}) {
-    const method = (opts.method || 'GET').toUpperCase();
-    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
-    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-      const csrf = readCookie('lex_csrf') || state.csrfToken;
-      if (csrf) headers['X-CSRF-Token'] = csrf;
-    }
-    const res = await fetch(path, { ...opts, method, headers, credentials: 'same-origin' });
-    let data = {};
-    try { data = await res.json(); } catch (_) {}
-    if (!res.ok) {
-      const error = new Error(data.detail || data.error || `HTTP ${res.status}`);
-      error.status = res.status;
-      if (res.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/session' && state.role === 'owner') {
-        refreshSession().catch(() => {});
-      }
-      throw error;
-    }
-    return data;
-  }
-
-  function applyI18n() {
-    document.documentElement.lang = state.lang;
-    $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
-    $$('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-    $$('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
-    $$('.theme-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === state.theme)));
-    updateStatusUi();
-  }
-
-  function setTheme(mode) {
-    state.theme = mode;
-    const meta = document.querySelector('meta[name="color-scheme"]');
-    if (mode === 'reading') {
-      document.documentElement.dataset.reading = 'true';
-      meta.content = 'light';
-      localStorage.setItem('lex_reading', '1');
-      localStorage.setItem('lex_color_scheme', 'light');
-    } else if (mode === 'light' || mode === 'dark') {
-      delete document.documentElement.dataset.reading;
-      meta.content = mode;
-      localStorage.setItem('lex_reading', '0');
-      localStorage.setItem('lex_color_scheme', mode);
+  document.querySelectorAll('.view').forEach((sec) => {
+    sec.classList.toggle('active', sec.id === `view-${valid}`);
+  });
+  document.querySelectorAll('.desktop-nav-btn, .bottom-tab').forEach((btn) => {
+    if (btn.dataset.view === valid) {
+      btn.setAttribute('aria-current', 'page');
     } else {
-      delete document.documentElement.dataset.reading;
-      meta.content = 'light dark';
-      localStorage.removeItem('lex_reading');
-      localStorage.removeItem('lex_color_scheme');
+      btn.removeAttribute('aria-current');
     }
-    $$('.theme-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === mode)));
+  });
+
+  if (valid === 'live') {
+    renderLiveStage();
+    renderTimeline();
+  } else if (valid === 'agents') {
+    renderAgentsDirectory();
+  } else if (valid === 'approvals') {
+    renderApprovalsPanel();
+    renderSourcesAndJudgments();
+    renderRepoPanel();
+    renderOpsAccordion();
+  } else if (valid === 'settings') {
+    renderSettingsAuth();
+    renderResources();
+    renderIntegrations();
+    renderPersistence();
+  }
+  syncPolling();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+// --- Data Loading ---
+async function safeLoad(fn, fallback = null) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err?.status === 401 || err?.status === 403 || err?.status === 501) {
+      return fallback;
+    }
+    return fallback;
+  }
+}
+
+function annotateAgentStatuses() {
+  const latest = state.runs[0];
+  const missionTasks = latest ? state.tasks.filter(t => t.parent_id === latest.id) : [];
+  for (const a of state.agents) {
+    a._status = normalizeAgentStatus(a, missionTasks, state.messages, state.online);
+  }
+}
+
+async function bootstrapData() {
+  // Health & session first
+  const [health, sess] = await Promise.all([
+    safeLoad(() => LexAPI.health(), null),
+    safeLoad(() => LexAPI.session(), null),
+  ]);
+
+  if (health) {
+    state.previewAdapter = Boolean(health.preview_adapter || health.runtime === 'nodejs-express');
+    if (health.mode) state.controlMode = health.mode;
+  }
+  if (!sess) { state.role = 'anonymous'; setCsrfToken(''); }
+  if (sess) {
+    state.role = sess.role || (sess.authenticated ? 'owner' : 'preview');
+    state.authMethod = sess.auth_method || 'none';
+    state.ownerTokenConfigured = Boolean(sess.owner_token_configured);
+    if (sess.preview_adapter) state.previewAdapter = true;
+    if (sess.csrf_token) setCsrfToken(sess.csrf_token);
   }
 
-  function updateStatusUi() {
-    const pill = $('#auth-pill');
-    const pillText = $('#status-pill-text');
-    const liveTitle = $('#live-status-title');
-    const liveMeta = $('#live-status-meta');
-    const banner = $('#mode-banner');
-    const curStatus = $('#auth-current-status');
-    const btnRotate = $('#btn-rotate-session');
-    const btnLogoutAll = $('#btn-logout-all');
-    const btnLogout = $('#btn-clear-token');
-    const devSec = $('#devices-section');
+  // Public/read-access payloads
+  const [overview, agentsRes, sourcesRes, jdgRes] = await Promise.all([
+    safeLoad(() => LexAPI.overview(), null),
+    safeLoad(() => LexAPI.agents(), { agents: [], departments: [] }),
+    safeLoad(() => LexAPI.judgmentSources(), { sources: [] }),
+    safeLoad(() => LexAPI.judgments(''), { judgments: [] }),
+  ]);
 
-    // Compute honest pill state: Connected / Executing / Paused / Blocked / Sign In / Offline
-    let pillCls = '';
-    let pillLabel = t('statusSignIn');
-    let title = t('signInTitle');
-    let meta = t('signInMeta');
+  state.overview = overview;
+  if (overview?.summary?.control_mode?.mode) {
+    state.controlMode = overview.summary.control_mode.mode;
+  }
+  state.runs = overview?.recent_runs || [];
+  state.agents = agentsRes?.agents || [];
+  state.departments = agentsRes?.departments || [];
+  state.sources = sourcesRes?.sources || [];
+  state.judgments = jdgRes?.judgments || [];
 
-    if (state.role === 'checking') {
-      pillLabel = '…';
-      title = t('checkingTitle');
-      meta = t('checkingMeta');
-    } else if (state.role === 'unavailable') {
-      pillCls = 'blocked';
-      pillLabel = t('statusUnavailable');
-      title = t('offlineTitle');
-      meta = t('offlineMeta');
-    } else if (state.role === 'anonymous') {
-      pillCls = 'blocked';
-      pillLabel = t('statusSignIn');
-      title = t('signInTitle');
-      meta = t('signInMeta');
-    } else if (state.role === 'preview') {
-      pillCls = 'paused';
-      pillLabel = t('statusPreview');
-      title = t('previewTitle');
-      meta = t('previewMeta');
-    } else if (state.controlMode === 'emergency_stop') {
-      pillCls = 'blocked';
-      pillLabel = t('statusBlocked');
-      title = t('stoppedTitle');
-      meta = t('stoppedMeta');
-    } else if (state.controlMode === 'paused') {
-      pillCls = 'paused';
-      pillLabel = t('statusPaused');
-      title = t('pausedTitle');
-      meta = t('pausedMeta');
-    } else if (state.hasActiveRun) {
-      pillCls = 'executing';
-      pillLabel = t('statusExecuting');
-      title = t('executingTitle');
-      meta = t('executingMeta');
+  // Owner-only payloads
+  if (state.role === 'owner') {
+    await refreshOwnerData();
+  } else {
+    state.tasks = [];
+    state.messages = [];
+    state.events = [];
+    state.chain = null;
+    state.approvals = [];
+    state.schedules = [];
+    state.registerItems = [];
+    state.memoryEntries = [];
+    state.integrations = [];
+    state.modelsPayload = overview?.models || null;
+    state.repoDiff = null;
+    state.persistence = null;
+  }
+
+  annotateAgentStatuses();
+  populateFilterSelects();
+  renderAll();
+}
+
+async function refreshOwnerData() {
+  const [tasksRes, eventsRes, appRes, schedRes, regRes, memRes, intRes, modRes, diffRes, persRes] =
+    await Promise.all([
+      safeLoad(() => LexAPI.tasks(100), { tasks: [], messages: [] }),
+      safeLoad(() => LexAPI.events(120), { events: [], chain: null }),
+      safeLoad(() => LexAPI.approvals(), { approvals: [] }),
+      safeLoad(() => LexAPI.schedules(), { schedules: [] }),
+      safeLoad(() => LexAPI.register(), { items: [] }),
+      safeLoad(() => LexAPI.memory(''), { entries: [] }),
+      safeLoad(() => LexAPI.integrations(), { integrations: [] }),
+      safeLoad(() => LexAPI.models(), null),
+      safeLoad(() => LexAPI.repoDiff(), null),
+      safeLoad(() => LexAPI.persistenceStatus(), null),
+    ]);
+
+  await refreshCloudRuns();
+  state.tasks = tasksRes?.tasks || [];
+  state.messages = tasksRes?.messages || [];
+  state.events = eventsRes?.events || [];
+  state.chain = eventsRes?.chain || null;
+  state.approvals = appRes?.approvals || [];
+  state.schedules = schedRes?.schedules || [];
+  state.registerItems = regRes?.items || [];
+  state.memoryEntries = memRes?.entries || [];
+  state.integrations = intRes?.integrations || [];
+  state.modelsPayload = modRes || state.overview?.models || null;
+  state.repoDiff = diffRes;
+  state.persistence = persRes;
+}
+
+async function refreshCloudRuns() {
+  const cloud = await safeLoad(() => LexAPI.cloudRuns(), null);
+  if (!cloud?.runs) return;
+  const merged = new Map(state.runs.map(r => [r.id, r]));
+  for (const r of cloud.runs) merged.set(r.id, r);
+  state.runs = [...merged.values()].sort((a,b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+}
+
+async function refreshLiveState() {
+  if (state.polling) return;
+  state.polling = true;
+  try {
+  const sess = await safeLoad(() => LexAPI.session(), null);
+  if (!sess || sess.role !== state.role) {
+    state.role = sess?.role || 'anonymous';
+    state.chat = [];
+    setCsrfToken(sess?.csrf_token || '');
+    await bootstrapData();
+    return;
+  }
+  setCsrfToken(sess.csrf_token || '');
+  const [overview, agentsRes] = await Promise.all([
+    safeLoad(() => LexAPI.overview(), state.overview),
+    safeLoad(() => LexAPI.agents(), null),
+  ]);
+  if (overview) {
+    state.overview = overview;
+    state.runs = overview.recent_runs || [];
+    if (overview.summary?.control_mode?.mode) {
+      state.controlMode = overview.summary.control_mode.mode;
+    }
+  }
+  if (agentsRes?.agents) {
+    state.agents = agentsRes.agents;
+  }
+  if (state.role === 'owner') {
+    await refreshCloudRuns();
+    const [tasksRes, eventsRes, appRes] = await Promise.all([
+      safeLoad(() => LexAPI.tasks(100), null),
+      safeLoad(() => LexAPI.events(120), null),
+      safeLoad(() => LexAPI.approvals(), null),
+    ]);
+    if (tasksRes) {
+      state.tasks = tasksRes.tasks || [];
+      state.messages = tasksRes.messages || [];
+    }
+    if (eventsRes) {
+      state.events = eventsRes.events || [];
+      state.chain = eventsRes.chain || null;
+    }
+    if (appRes) {
+      state.approvals = appRes.approvals || [];
+    }
+  }
+  annotateAgentStatuses();
+  renderBanners();
+  renderMissionSummary();
+  renderKpis();
+  if (state.view === 'live') {
+    renderLiveStage();
+    renderTimeline();
+  }
+  syncPolling();
+  } finally { state.polling = false; }
+}
+
+function syncPolling() {
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+  }
+  if (['home', 'live'].includes(state.view) && state.role === 'owner' && !document.hidden && state.online) {
+    state.pollTimer = setInterval(refreshLiveState, 12000);
+  }
+}
+
+// --- Rendering ---
+function renderAll() {
+  renderBanners();
+  renderChat();
+  renderMissionSummary();
+  renderKpis();
+  renderQuickActions();
+  renderLiveStage();
+  renderTimeline();
+  renderAgentsDirectory();
+  renderApprovalsPanel();
+  renderSourcesAndJudgments();
+  renderRepoPanel();
+  renderOpsAccordion();
+  renderSettingsAuth();
+  renderResources();
+  renderIntegrations();
+  renderPersistence();
+}
+
+function renderBanners() {
+  const topBtn = $('topbar-auth-btn');
+  if (topBtn) {
+    if (!state.online) {
+      topBtn.textContent = t('disconnectedBadge');
+      topBtn.classList.remove('owner');
+    } else if (state.role === 'owner') {
+      topBtn.textContent = t('ownerBadge');
+      topBtn.classList.add('owner');
     } else {
-      pillCls = 'connected';
-      pillLabel = t('statusConnected');
-      title = t('connectedTitle');
-      meta = state.freeTierOnly === false ? t('connectedMetaStd') : t('connectedMetaFree');
-    }
-
-    if (pill) pill.className = `status-pill ${pillCls}`.trim();
-    if (pillText) pillText.textContent = pillLabel;
-    if (liveTitle) liveTitle.textContent = title;
-    if (liveMeta) liveMeta.textContent = meta;
-
-    if (banner) {
-      if (state.controlMode === 'emergency_stop') {
-        banner.textContent = `${t('stoppedTitle')} — ${t('stoppedMeta')}`;
-        banner.className = 'banner stopped';
-        banner.hidden = false;
-      } else if (state.role === 'preview' && state.previewEnabled) {
-        banner.textContent = `${t('previewTitle')} — ${t('previewMeta')}`;
-        banner.className = 'banner info';
-        banner.hidden = false;
-      } else {
-        banner.hidden = true;
-      }
-    }
-
-    const signedIn = state.role === 'owner';
-    if (btnRotate) btnRotate.hidden = !signedIn;
-    if (btnLogoutAll) btnLogoutAll.hidden = !signedIn;
-    if (btnLogout) btnLogout.hidden = !signedIn;
-    if (devSec) devSec.hidden = !signedIn;
-
-    if (curStatus) {
-      if (signedIn) {
-        const s = state.session;
-        curStatus.textContent = s
-          ? `Signed in on ${s.device_label} (${s.remember_device ? 'trusted device · 180-day max' : 'session only · 24h'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
-          : 'Signed in as Owner.';
-      } else if (state.role === 'checking') {
-        curStatus.textContent = t('checkingTitle');
-      } else if (state.role === 'unavailable') {
-        curStatus.textContent = t('offlineMeta');
-      } else {
-        curStatus.textContent = t('authNotSignedIn');
-      }
-    }
-
-    const ghStatus = $('#gh-pat-status');
-    if (ghStatus) {
-      ghStatus.textContent = state.ghDispatchToken
-        ? 'Instant dispatch token active for this tab session only.'
-        : 'Optional — not set. Queued cloud tasks run on the scheduled worker when active.';
+      topBtn.textContent = t('previewBadge');
+      topBtn.classList.remove('owner');
     }
   }
 
-  async function refreshSession() {
-    try {
-      const [h, s] = await Promise.all([
-        fetch('/api/health', { credentials: 'same-origin' }).then((r) => r.ok ? r.json() : null).catch(() => null),
-        api('/api/auth/session'),
-      ]);
-      if (h && h.mode) state.controlMode = h.mode;
-      if (h && typeof h.free_tier_only === 'boolean') state.freeTierOnly = h.free_tier_only;
-      state.role = s.role;
-      state.authMethod = s.auth_method || 'none';
-      state.previewEnabled = Boolean(s.preview_enabled);
-      state.csrfToken = s.csrf_token || readCookie('lex_csrf') || '';
-      state.session = s.session || null;
-    } catch (_) {
-      state.role = 'unavailable';
-      state.previewEnabled = false;
-      state.csrfToken = '';
-      state.session = null;
-    }
-    updateStatusUi();
+  const off = $('offline-banner');
+  if (off) {
+    off.hidden = state.online;
+    if (!state.online) off.textContent = t('offlineBanner');
   }
 
-  function appendChatBubble(kind, label, text, meta = '') {
-    const stream = $('#chat-stream');
-    if (!stream) return;
-    const div = document.createElement('div');
-    div.className = `msg ${kind}`;
-    div.innerHTML = `<span class="msg-label">${esc(label)}</span>${esc(text)}${meta ? `<span class="msg-meta">${esc(meta)}</span>` : ''}`;
-    stream.appendChild(div);
+  const mode = $('mode-banner');
+  if (mode) {
+    const msgs = [];
+    if (state.role !== 'owner') msgs.push(t('previewNotice'));
+    if (state.previewAdapter) msgs.push(t('previewAdapterNotice'));
+    if (state.controlMode !== 'running') {
+      msgs.push(state.controlMode === 'unknown' ? 'Execution status unavailable; check connection.' : `System control mode: ${state.controlMode.toUpperCase()}. Execution halted until Owner resumes.`);
+    }
+    mode.hidden = msgs.length === 0;
+    mode.className = `notice-strip ${state.controlMode !== 'running' ? 'error' : ''}`;
+    mode.textContent = msgs.join(' · ');
+  }
+}
+
+function renderChat() {
+  const log = $('chat-log');
+  if (!log) return;
+
+  const pendingApprovals = state.approvals.filter((a) => a.status === 'pending').length;
+  const approvalNote =
+    state.role === 'owner' && pendingApprovals > 0
+      ? `<div class="chat-msg chief"><strong>Action needed:</strong> ${pendingApprovals} item(s) waiting for your decision in the <strong>Approvals</strong> tab.</div>`
+      : '';
+
+  if (!state.chat.length) {
+    const historyHtml = state.runs
+      .slice(0, 4)
+      .reverse()
+      .map(
+        (r) =>
+          `<div class="chat-msg user">${esc(r.goal || 'Mission')}</div>` +
+          `<div class="chat-msg chief">${esc(r.summary || `Status: ${r.status}`)}\n<span class="meta-inline tabular">${esc(r.id)} · ${esc(r.status)} · ${esc(fmtTime(r.created_at))}</span></div>`
+      )
+      .join('');
+    log.innerHTML =
+      historyHtml ||
+      `<div class="chat-msg chief">Chief Supervisory Agent ready. Give an instruction in English, Punjabi (Gurmukhi), or Hindi. Privileged execution requires Owner sign-in in Settings.</div>` +
+        approvalNote;
+    if (historyHtml && approvalNote) log.innerHTML += approvalNote;
+    log.scrollTop = log.scrollHeight;
+    return;
   }
 
-  function renderProgressFromRun(run) {
-    const card = $('#active-progress');
-    if (!card) return;
-    if (!run) {
-      card.hidden = true;
-      state.hasActiveRun = false;
-      updateStatusUi();
-      return;
-    }
-    const rep = run.report || {};
-    const status = String(run.status || '');
-    const active = status === 'queued_cloud' || status === 'running_cloud';
-    state.hasActiveRun = active;
-    card.hidden = false;
-    $('#active-progress-title').textContent = run.goal.length > 70 ? run.goal.slice(0, 68).trimEnd() + '…' : run.goal;
-    const badge = $('#active-progress-badge');
-    const hs = humanStatus(status);
-    badge.textContent = hs.label;
-    badge.className = `badge ${hs.cls}`;
+  log.innerHTML =
+    state.chat
+      .map(
+        (m) =>
+          `<div class="chat-msg ${m.sender === 'user' ? 'user' : 'chief'}">${esc(m.text)}</div>`
+      )
+      .join('') + approvalNote;
+  log.scrollTop = log.scrollHeight;
+}
 
-    const totalAgents = (run.selected_agents || []).length;
-    const doneAgents = (rep.completed_keys || []).length || (rep.agent_outputs || []).length;
-    $('#active-progress-summary').textContent = run.summary
-      || (active ? `${doneAgents} of ${totalAgents || '?'} specialists reported.` : `Status: ${hs.label}`);
+function renderMissionSummary() {
+  const body = $('mission-summary-body');
+  const srcLabel = $('mission-source-label');
+  if (!body) return;
 
-    const steps = [
-      ['Plan', true],
-      ['Delegate', totalAgents > 0],
-      ['Execute', doneAgents > 0 || status === 'running_cloud'],
-      ['Verify', doneAgents > 0 && ['completed', 'completed_with_issues'].includes(status)],
-      ['Report', ['completed', 'completed_with_issues', 'failed', 'cancelled'].includes(status)],
-    ];
-    $('#active-progress-steps').innerHTML = steps.map(([name, reached], i) => {
-      const nextReached = i < steps.length - 1 ? steps[i + 1][1] : false;
-      const cls = reached ? ((active && !nextReached) ? 'active' : 'done') : '';
-      return `<span class="step-chip ${cls}">${esc(name)}</span>`;
-    }).join('');
-    updateStatusUi();
+  const latest = state.runs[0] || null;
+  const p = computeMissionProgress(latest, state.tasks, state.approvals);
+
+  if (srcLabel) {
+    if (!state.online) srcLabel.textContent = 'Offline · cached';
+    else if (state.role !== 'owner') srcLabel.textContent = 'Read-only preview';
+    else if (latest?.status === 'running' || latest?.status === 'running_cloud') {
+      srcLabel.textContent = 'Live active';
+    } else srcLabel.textContent = 'Recorded state';
   }
 
-  async function refreshApprovalBadge() {
-    const el = $('#nav-approval-badge');
-    if (!el) return;
-    if (state.role !== 'owner') { el.hidden = true; return; }
-    try {
-      const [apr, jdg] = await Promise.all([
-        api('/api/approvals'),
-        api('/api/judgments?q='),
-      ]);
-      const pApr = (apr.approvals || []).filter((a) => a.status === 'pending').length;
-      const pJdg = (jdg.judgments || []).filter((j) => !j.is_sample && j.lifecycle_status === 'verified').length;
-      const total = pApr + pJdg;
-      el.textContent = String(total);
-      el.hidden = total === 0;
-    } catch (_) {
-      el.hidden = true;
-    }
+  if (!p.hasMission) {
+    body.innerHTML = `
+      <div class="empty-state">
+        ${esc(p.nextAction)}
+        <div class="meta-inline" style="margin-top:0.35rem;">System mode: <strong>${esc(state.controlMode)}</strong> · Pending approvals: ${p.approvalsPending}</div>
+      </div>`;
+    return;
   }
 
-  async function loadHome() {
-    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
-    const listEl = $('#recent-conversations');
-    if (state.role !== 'owner' && !(state.role === 'preview' && state.previewEnabled)) {
-      if (listEl) listEl.innerHTML = `<p class="meta">${esc(t('signInConvHint'))}</p>`;
-      renderProgressFromRun(null);
-      updateStatusUi();
-      return;
-    }
-    try {
-      const ov = await api('/api/overview');
-      if (ov.summary && ov.summary.control_mode && ov.summary.control_mode.mode) {
-        state.controlMode = ov.summary.control_mode.mode;
-      }
-      let cloudRuns = [];
-      if (state.role === 'owner') {
-        try {
-          const cr = await api('/api/cloud/runs?limit=8');
-          cloudRuns = cr.runs || [];
-        } catch (_) {}
-      }
-      const activeRun = cloudRuns.find((r) => r.status === 'queued_cloud' || r.status === 'running_cloud');
-      renderProgressFromRun(activeRun || cloudRuns[0] || null);
+  const pctBlock =
+    p.percent !== null
+      ? `<div class="progress-track" role="progressbar" aria-valuenow="${p.percent}" aria-valuemin="0" aria-valuemax="100">
+           <div class="progress-fill" style="transform:scaleX(${p.percent / 100});"></div>
+         </div>
+         <div class="meta-inline tabular">${p.completed}/${p.total} recorded tasks completed (${p.percent}%) · ${p.running} running · ${p.pending} pending · ${p.failed + p.blocked} failed/blocked</div>`
+      : `<div class="meta-inline">Status: <strong>${esc(p.missionStatus)}</strong> (task count not yet available in this session)</div>`;
 
-      const combined = [
-        ...cloudRuns.map((r) => ({ ...r, kind: 'cloud' })),
-        ...(ov.recent_runs || []).filter((r) => r.source !== 'github_actions_cloud').map((r) => ({ ...r, kind: 'local' })),
-      ].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 8);
+  const blockersHtml = p.blockers.length
+    ? `<p class="row-body" style="color:var(--st-failed);margin-top:0.45rem;">Blocker: ${esc(p.blockers[0])}</p>`
+    : '';
 
-      if (listEl) {
-        listEl.innerHTML = combined.length
-          ? combined.map((r) => `
-            <button type="button" class="item item-btn open-conv" data-kind="${esc(r.kind)}" data-id="${esc(r.id)}">
-              <div class="item-head">
-                <span class="item-title">${esc(r.goal.length > 76 ? r.goal.slice(0, 74).trimEnd() + '…' : r.goal)}</span>
-                ${statusBadge(r.status)}
-              </div>
-              <div class="meta">${esc(r.summary || 'Tap to view completion report')} · ${esc(String(r.created_at || '').slice(0, 10))}</div>
-            </button>
-          `).join('')
-          : `<p class="meta">${esc(t('noConvYet'))}</p>`;
-        $$('.open-conv', listEl).forEach((b) => b.addEventListener('click', () => {
-          const item = combined.find((x) => x.id === b.dataset.id);
-          if (!item) return;
-          showRunDetails(item);
-        }));
-      }
-      refreshApprovalBadge();
-      if (activeRun && state.view === 'home') {
-        pollTimer = setTimeout(() => { if (state.view === 'home') loadHome().catch(() => {}); }, 8000);
-      }
-    } catch (e) {
-      if (listEl) listEl.innerHTML = `<p class="meta">${esc(friendlyError(e))}</p>`;
-    }
-    updateStatusUi();
+  const canResume =
+    state.role === 'owner' && ['paused', 'failed', 'cancelled'].includes(p.missionStatus);
+
+  body.innerHTML = `
+    <div class="row-top" style="margin-bottom:0.3rem;">
+      <span class="row-title">${esc(p.objective || 'Mission')}</span>
+      <span class="meta-inline tabular">${esc(p.missionStatus)}</span>
+    </div>
+    ${pctBlock}
+    ${blockersHtml}
+    <p class="row-body" style="margin-top:0.45rem;">Next: ${esc(p.nextAction)}</p>
+    <div class="meta-inline" style="margin-top:0.35rem;">Source: ${esc(p.source)} · ${esc(fmtTime(p.createdAt))}</div>
+    ${canResume ? `<div class="btn-row" style="margin-top:0.65rem;"><button type="button" class="btn sm secondary" id="btn-resume-latest">${esc(t('resumeMission'))}</button></div>` : ''}
+  `;
+
+  const resumeBtn = $('btn-resume-latest');
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', () => handleResumeMission(p.id, p.source));
   }
+}
 
-  function showRunDetails(run) {
-    const rep = run.report || {};
-    const outs = rep.agent_outputs || [];
-    const agents = run.selected_agents || [];
-    $('#detail-title').textContent = 'Completion Report';
-    $('#detail-body').innerHTML = `
-      <div class="item-head" style="margin-bottom:0.5rem;">
-        ${statusBadge(run.status)}
-        <span class="meta">${esc(run.kind === 'cloud' ? 'Cloud AI Worker' : 'Local Tool Check')}</span>
-      </div>
-      <p class="body-text"><strong>Request:</strong> ${esc(run.goal)}</p>
-      <p class="body-text"><strong>Result:</strong> ${esc(run.summary || 'Waiting for worker output.')}</p>
-      ${agents.length ? `<p class="meta" style="margin-top:0.5rem;"><strong>Specialists assigned (${agents.length}):</strong> ${esc(agents.join(', '))}</p>` : ''}
-      ${outs.length ? `<div class="list" style="margin-top:0.6rem;">${outs.map((o) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(o.agent_name || o.agent_id)}</span>${statusBadge(o.inference_type || (o.ok ? 'ok' : 'error'))}</div>
-          <p class="meta" style="white-space:pre-wrap;">${esc((o.response || o.error || '').slice(0, 600))}</p>
-        </div>`).join('')}</div>` : ''}
-    `;
-    $('#detail-dialog').showModal();
-  }
+function renderKpis() {
+  const el = $('kpi-strip');
+  if (!el) return;
+  const working = state.agents.filter((a) => a._status === 'working').length;
+  const pendingApp =
+    state.role === 'owner'
+      ? state.approvals.filter((a) => a.status === 'pending').length
+      : state.overview?.summary?.pending_approvals ?? 0;
+  const realVerified = state.judgments.filter(
+    (j) =>
+      !j.is_sample &&
+      ['verified', 'approved_for_publication', 'published'].includes(j.lifecycle_status)
+  ).length;
+  const sampleCount = state.judgments.filter((j) => j.is_sample).length;
+  const usage = state.modelsPayload?.cloud_budget?.gemini || state.overview?.summary?.usage || state.modelsPayload?.usage || {};
+  const tokensUsed = usage.total_tokens;
+  const tokenCap = usage.daily_token_cap;
 
-  async function triggerGithubDispatch(target) {
-    if (!state.ghDispatchToken || !target) return { dispatched: false, reason: 'no_pat' };
-    try {
-      const url = `https://api.github.com/repos/${target.repo}/actions/workflows/${target.workflow}/dispatches`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${state.ghDispatchToken}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ ref: target.ref || 'main', inputs: target.inputs || {} }),
-      });
-      if (res.status === 204 || res.ok) return { dispatched: true };
-      return { dispatched: false, reason: `GitHub HTTP ${res.status}` };
-    } catch (e) {
-      return { dispatched: false, reason: e.message };
-    }
-  }
+  el.innerHTML = `
+    <div class="kpi-cell">
+      <div class="kpi-label">Active Team</div>
+      <div class="kpi-value tabular">${state.agents.length || "Unavailable"}</div>
+      <div class="kpi-note">${working} working now · ${esc(state.controlMode)}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Pending Approvals</div>
+      <div class="kpi-value tabular">${pendingApp}</div>
+      <div class="kpi-note">${state.role === 'owner' ? 'Ready for review' : 'Owner login to decide'}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Verified Judgments</div>
+      <div class="kpi-value tabular">${realVerified}</div>
+      <div class="kpi-note">${sampleCount} SAMPLE study record(s) separate</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">₹0 Free-Tier Guard</div>
+      <div class="kpi-value tabular">${usage.free_tier_only === true ? "On" : "Unverified"}</div>
+      <div class="kpi-note tabular">${Number.isFinite(tokensUsed) && Number.isFinite(tokenCap) ? `${tokensUsed.toLocaleString()} / ${tokenCap.toLocaleString()} tokens` : "Usage unavailable"}</div>
+    </div>
+  `;
+}
 
-  async function submitInstruction(rawText) {
-    let text = rawText.trim();
-    if (text.length < 3) {
-      toast('Please type at least a short request for your Chief Agent.');
-      return;
-    }
-    if (state.role !== 'owner') {
-      $('#chat-input').value = text;
-      toast('Sign in once in Settings to send this request to your team.');
-      await switchView('settings');
-      return;
-    }
-    if (state.attachment && state.attachment.kind === 'text' && state.attachment.excerpt) {
-      text = `${text}\n\n[Attached file excerpt: ${state.attachment.name}]\n${state.attachment.excerpt}`.slice(0, 2000);
-    } else if (state.attachment && state.attachment.kind === 'pdf') {
-      text = `${text}\n\n[Note: User selected local PDF "${state.attachment.name}" (${formatBytes(state.attachment.size)}). Server PDF upload is not enabled in this version — ask the owner to share an official court PDF URL or paste key excerpts.]`.slice(0, 2000);
-    }
-
-    const engine = ($('#chat-mode-select') && $('#chat-mode-select').value) || 'cloud';
-    const sendBtn = $('#btn-send');
-    if (sendBtn) sendBtn.disabled = true;
-    appendChatBubble('user', 'You', rawText.trim(), state.attachment ? `Attachment: ${state.attachment.name}` : '');
-    $('#chat-input').value = '';
-    clearAttachment();
-
-    try {
-      if (engine === 'local') {
-        const out = await api('/api/chief/ask', { method: 'POST', body: JSON.stringify({ instruction: text }) });
-        const lines = (out.tasks || []).map((tk) => `• ${humanStatus(tk.status).label}: ${tk.title}`).join('\n');
-        appendChatBubble(
-          'chief',
-          'Chief Agent (Local Tool Check)',
-          `${out.status === 'completed' ? 'Completed.' : 'Finished with items needing review.'}\n${lines || 'No specialist tasks executed.'}`,
-          'No live AI model was called — deterministic tool checks only.'
-        );
-      } else {
-        const out = await api('/api/chief/cloud/dispatch', {
-          method: 'POST',
-          body: JSON.stringify({ instruction: text, mode: 'queued' }),
-        });
-        const disp = await triggerGithubDispatch(out.dispatch_target);
-        const note = disp.dispatched
-          ? 'Sent to the cloud worker now. Progress will appear above automatically.'
-          : 'Saved in your task queue. Note: Instant cloud launch requires a GitHub dispatch token in Settings → Advanced Settings (otherwise it runs when the scheduled worker checks in).';
-        appendChatBubble(
-          'chief',
-          'Chief Agent',
-          `Got it — I planned this request and selected ${(out.selected_agents || []).length} specialist(s). ${note}`,
-          `Assigned: ${(out.selected_agents || []).join(', ')}`
-        );
-      }
-      await loadHome();
-    } catch (err) {
-      appendChatBubble('chief', 'Chief Agent', friendlyError(err));
-      toast(friendlyError(err));
-    } finally {
-      if (sendBtn) sendBtn.disabled = false;
-    }
-  }
-
-  function clearAttachment() {
-    state.attachment = null;
-    const prev = $('#attachment-preview');
-    if (prev) { prev.hidden = true; prev.innerHTML = ''; }
-    const input = $('#doc-file-input');
-    if (input) input.value = '';
-  }
-
-  function renderAttachmentChip() {
-    const prev = $('#attachment-preview');
-    if (!prev || !state.attachment) return;
-    const a = state.attachment;
-    const note = a.kind === 'pdf'
-      ? 'Local PDF selected. Direct server upload is not enabled yet — paste key text or use Official Court Sources in Advanced Settings to verify a PDF URL.'
-      : `Text excerpt ready (${a.excerpt.length} chars will be attached to your message).`;
-    prev.hidden = false;
-    prev.innerHTML = `<div class="attach-chip"><span>${a.kind === 'pdf' ? '📄' : '📝'} ${esc(a.name)} (${esc(formatBytes(a.size))})</span><button type="button" id="btn-remove-attach" aria-label="Remove attachment">✕</button></div><p class="hint" style="margin:0 0 0.4rem;">${esc(note)}</p>`;
-    $('#btn-remove-attach').addEventListener('click', clearAttachment);
-  }
-
-  function setupVoiceInput() {
-    const btn = $('#btn-voice');
-    if (!btn) return;
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      btn.addEventListener('click', () => {
-        toast('Voice input is not supported in this browser. Use your iPhone keyboard microphone button instead.');
-      });
-      return;
-    }
+function renderQuickActions() {
+  const grid = $('quick-actions-grid');
+  if (!grid) return;
+  grid.innerHTML = QUICK_ACTIONS.map(
+    (qa, idx) => `
+      <button type="button" class="quick-tile" data-qa-idx="${idx}">
+        <span>${esc(t(qa.key))}</span>
+        <small>${esc(qa.sub)}</small>
+      </button>`
+  ).join('');
+  grid.querySelectorAll('.quick-tile').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (state.recording && state.recognition) {
-        state.recognition.stop();
-        return;
-      }
-      try {
-        const rec = new SpeechRec();
-        rec.lang = state.lang === 'pa' ? 'pa-IN' : (state.lang === 'hi' ? 'hi-IN' : 'en-IN');
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        state.recognition = rec;
-        state.recording = true;
-        btn.classList.add('recording');
-        btn.setAttribute('aria-pressed', 'true');
-        toast('Listening… speak your request.');
-        rec.onresult = (ev) => {
-          const spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
-          if (spoken) {
-            const box = $('#chat-input');
-            box.value = (box.value ? `${box.value} ` : '') + spoken;
-            box.focus();
-          }
-        };
-        rec.onerror = (ev) => {
-          if (ev.error === 'not-allowed') toast('Microphone permission denied. Allow microphone access or type your message.');
-          else toast(`Voice input stopped (${ev.error}).`);
-        };
-        rec.onend = () => {
-          state.recording = false;
-          btn.classList.remove('recording');
-          btn.setAttribute('aria-pressed', 'false');
-        };
-        rec.start();
-      } catch (_) {
-        state.recording = false;
-        btn.classList.remove('recording');
-        btn.setAttribute('aria-pressed', 'false');
-        toast('Could not start voice input. You can use the iPhone keyboard microphone instead.');
-      }
+      const qa = QUICK_ACTIONS[Number(btn.dataset.qaIdx)];
+      if (qa) handleQuickAction(qa);
     });
-  }
-
-  async function loadAgents() {
-    const tabsEl = $('#dept-tabs');
-    const listEl = $('#agents-list');
-    if (state.role !== 'owner' && !(state.role === 'preview' && state.previewEnabled)) {
-      if (tabsEl) tabsEl.innerHTML = '';
-      if (listEl) listEl.innerHTML = `<div class="card"><p class="meta">${esc(t('signInConvHint'))}</p></div>`;
-      return;
-    }
-    let data;
-    try {
-      data = await api('/api/agents');
-    } catch (e) {
-      if (tabsEl) tabsEl.innerHTML = '';
-      if (listEl) listEl.innerHTML = `<div class="card"><p class="meta">${esc(friendlyError(e))}</p></div>`;
-      return;
-    }
-    const depts = ['All', ...data.departments];
-    tabsEl.innerHTML = depts.map((d) => `<button type="button" role="tab" aria-selected="${state.dept === d}" data-dept="${esc(d)}">${esc(d)}</button>`).join('');
-    $$('[role="tab"]', tabsEl).forEach((btn) => btn.addEventListener('click', () => {
-      state.dept = btn.dataset.dept;
-      btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      loadAgents().catch((e) => toast(friendlyError(e)));
-    }));
-    const list = data.agents.filter((a) => state.dept === 'All' || a.department === state.dept);
-    listEl.innerHTML = list.map((a) => `
-      <div class="item">
-        <div class="item-head">
-          <span class="item-title">${esc(a.name)}</span>
-          ${statusBadge(a.runtime.enabled ? a.runtime.last_status : 'disabled')}
-        </div>
-        <p class="body-text" style="color:var(--text-muted);">${esc(a.role)}</p>
-        <div class="btn-row">
-          <button type="button" class="btn sm inspect-agent" data-id="${esc(a.id)}">Details</button>
-          ${state.role === 'owner' ? `<button type="button" class="btn sm toggle-agent" data-id="${esc(a.id)}" data-enabled="${!a.runtime.enabled}">${a.runtime.enabled ? 'Pause' : 'Enable'}</button>` : ''}
-        </div>
-      </div>
-    `).join('');
-    $$('.inspect-agent').forEach((b) => b.addEventListener('click', () => {
-      const a = data.agents.find((x) => x.id === b.dataset.id);
-      if (!a) return;
-      $('#detail-title').textContent = a.name;
-      $('#detail-body').innerHTML = `
-        <p class="meta">${esc(a.department)} · Runs completed: ${a.runtime.runs_completed}</p>
-        <p class="body-text">${esc(a.role)}</p>
-        ${a.allowed_tools ? `<p class="meta" style="margin-top:0.6rem;"><strong>Tools:</strong> ${esc(a.allowed_tools.join(', '))}</p>` : ''}
-        ${a.verification_requirements ? `<p class="meta" style="margin-top:0.35rem;"><strong>Checks:</strong> ${esc(a.verification_requirements.join(', '))}</p>` : ''}
-      `;
-      $('#detail-dialog').showModal();
-    }));
-    $$('.toggle-agent').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        await api(`/api/agents/${b.dataset.id}/toggle`, { method: 'POST', body: JSON.stringify({ enabled: b.dataset.enabled === 'true' }) });
-        toast('Agent updated.');
-        loadAgents();
-      } catch (e) { toast(friendlyError(e)); }
-    }));
-  }
-
-  async function loadTasks() {
-    const el = $('#tasks-missions-list');
-    if (!el) return;
-    if (state.role !== 'owner') {
-      el.innerHTML = '<div class="card"><p class="meta">Sign in once in Settings to view and manage tasks.</p></div>';
-      return;
-    }
-    try {
-      const [cloud, td, ov] = await Promise.all([
-        api('/api/cloud/runs?limit=15'),
-        api('/api/tasks'),
-        api('/api/overview'),
-      ]);
-      if (ov.summary && ov.summary.control_mode && ov.summary.control_mode.mode) {
-        state.controlMode = ov.summary.control_mode.mode;
-      }
-      const runs = cloud.runs || [];
-      const tasks = td.tasks || [];
-      const cloudHtml = runs.map((r) => {
-        const rep = r.report || {};
-        const outs = rep.agent_outputs || [];
-        const active = r.status === 'queued_cloud' || r.status === 'running_cloud';
-        const resumable = ['paused', 'cancelled', 'failed', 'completed_with_issues', 'blocked_quota'].includes(r.status);
-        return `
-          <div class="item">
-            <div class="item-head">
-              <span class="item-title">${esc(r.goal)}</span>
-              ${statusBadge(r.status)}
-            </div>
-            <p class="meta">${esc(r.summary || 'Waiting for worker')} · ${(rep.completed_keys || outs).length}/${(r.selected_agents || []).length || '?'} specialists</p>
-            <div class="btn-row">
-              <button class="btn sm view-cloud-run" data-id="${esc(r.id)}" type="button">View Report</button>
-              ${active ? `<button class="btn sm danger cloud-cancel" data-id="${esc(r.id)}" type="button">Stop</button>` : ''}
-              ${resumable ? `<button class="btn sm navy cloud-resume" data-id="${esc(r.id)}" type="button">${esc(t('resumeMission'))}</button>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-      const taskHtml = tasks.slice(0, 15).map((tk) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(tk.title)}</span>${statusBadge(tk.status)}</div>
-          <p class="meta">${esc(tk.assigned_agent)}${tk.error_message ? ' · ' + esc(tk.error_message) : ''}</p>
-        </div>`).join('');
-      el.innerHTML = (cloudHtml + taskHtml) || '<div class="card"><p class="meta">No tasks yet. Start a conversation on Home.</p></div>';
-
-      $$('.view-cloud-run', el).forEach((b) => b.addEventListener('click', () => {
-        const r = runs.find((x) => x.id === b.dataset.id);
-        if (r) showRunDetails({ ...r, kind: 'cloud' });
-      }));
-      $$('.cloud-cancel', el).forEach((b) => b.addEventListener('click', async () => {
-        try { await api(`/api/cloud/runs/${b.dataset.id}/cancel`, { method: 'POST' }); toast('Stop requested.'); loadTasks(); } catch (e) { toast(friendlyError(e)); }
-      }));
-      $$('.cloud-resume', el).forEach((b) => b.addEventListener('click', async () => {
-        try {
-          const res = await api(`/api/cloud/runs/${b.dataset.id}/resume`, { method: 'POST' });
-          const disp = await triggerGithubDispatch(res.dispatch_target);
-          toast(disp.dispatched ? 'Task resumed and sent to cloud worker.' : 'Task re-queued from checkpoint.');
-          loadTasks();
-        } catch (e) { toast(friendlyError(e)); }
-      }));
-      updateStatusUi();
-    } catch (e) {
-      el.innerHTML = `<div class="card"><p class="meta">${esc(friendlyError(e))}</p></div>`;
-    }
-  }
-
-  async function loadApprovals() {
-    const el = $('#approvals-list');
-    const jEl = $('#pending-judgments-list');
-    if (state.role !== 'owner') {
-      if (el) el.innerHTML = '<div class="card"><p class="meta">Sign in once in Settings to review approvals.</p></div>';
-      if (jEl) jEl.innerHTML = '<p class="meta">Sign in required.</p>';
-      return;
-    }
-    try {
-      const [data, jdg] = await Promise.all([api('/api/approvals'), api('/api/judgments?q=')]);
-      const items = data.approvals || [];
-      el.innerHTML = items.length
-        ? items.map((a) => `
-          <div class="item">
-            <div class="item-head"><span class="item-title">${esc(a.title)}</span>${statusBadge(a.status)}</div>
-            <p class="body-text">${esc(a.rationale)}</p>
-            <p class="meta">Requested by ${esc(a.requested_by)}</p>
-            ${a.status === 'pending'
-              ? `<div class="btn-row"><button class="btn primary decide-apr" data-id="${esc(a.id)}" data-d="approved" type="button">Approve</button><button class="btn danger decide-apr" data-id="${esc(a.id)}" data-d="rejected" type="button">Decline</button></div>`
-              : `<p class="meta">Decided by ${esc(a.decided_by)}</p>`}
-          </div>`).join('')
-        : '<div class="card"><p class="meta">Nothing waiting for your approval right now.</p></div>';
-      $$('.decide-apr', el).forEach((b) => b.addEventListener('click', async () => {
-        try {
-          await api(`/api/approvals/${b.dataset.id}/decide`, { method: 'POST', body: JSON.stringify({ decision: b.dataset.d }) });
-          toast(b.dataset.d === 'approved' ? 'Approved.' : 'Declined.');
-          loadApprovals();
-          refreshApprovalBadge();
-        } catch (e) { toast(friendlyError(e)); }
-      }));
-
-      const ready = (jdg.judgments || []).filter((j) => !j.is_sample && j.lifecycle_status === 'verified');
-      jEl.innerHTML = ready.length
-        ? ready.map((j) => `
-          <div class="item">
-            <div class="item-head"><span class="item-title">${esc(j.case_title)}</span>${statusBadge(j.lifecycle_status)}</div>
-            <p class="meta">${esc(j.court_name)} · ${esc(j.citation || 'No citation')} · ${esc(j.decision_date || '')}</p>
-            <p class="body-text">${esc((j.summary || '').slice(0, 220))}</p>
-            <div class="btn-row"><button class="btn primary sm jdg-approve" data-id="${esc(j.id)}" type="button">Approve for Publication</button></div>
-          </div>`).join('')
-        : '<p class="meta">No verified court judgments waiting for publication.</p>';
-      $$('.jdg-approve', jEl).forEach((b) => b.addEventListener('click', async () => {
-        try {
-          await api(`/api/judgments/${b.dataset.id}/transition`, { method: 'POST', body: JSON.stringify({ new_status: 'approved_for_publication' }) });
-          toast('Judgment approved for publication.');
-          loadApprovals();
-          refreshApprovalBadge();
-        } catch (e) { toast(friendlyError(e)); }
-      }));
-      refreshApprovalBadge();
-    } catch (e) {
-      el.innerHTML = `<div class="card"><p class="meta">${esc(friendlyError(e))}</p></div>`;
-    }
-  }
-
-  async function loadDevices() {
-    const listEl = $('#devices-list');
-    if (!listEl || state.role !== 'owner') return;
-    try {
-      const data = await api('/api/auth/sessions');
-      const items = data.sessions || [];
-      const activeCount = items.filter((s) => s.status === 'active').length;
-      listEl.innerHTML = items.length ? `<div class="meta" style="margin-bottom:0.2rem;">${activeCount} active trusted/session device(s)</div>` + items.map((s) => `
-        <div class="item">
-          <div class="item-head">
-            <span class="item-title">${esc(s.device_label)}${s.is_current ? ' (This Device)' : ''}</span>
-            ${statusBadge(s.status === 'active' ? 'active' : 'revoked')}
-          </div>
-          <div class="meta">${s.remember_device ? 'Trusted device (180-day max)' : 'Session only (24h)'} · Seen: ${esc(String(s.last_seen_at || '').slice(0, 16))}Z · Exp: ${esc(String(s.expires_at || '').slice(0, 10))}</div>
-          ${s.status === 'active' ? `<div class="btn-row" style="margin-top:0.35rem;"><button class="btn sm danger revoke-dev" data-id="${esc(s.id)}" type="button">Revoke Access</button></div>` : `<div class="meta">Revoked: ${esc(s.revoked_reason || 'manual')}</div>`}
-        </div>
-      `).join('') : '<p class="meta">No device sessions recorded.</p>';
-      $$('.revoke-dev', listEl).forEach((b) => b.addEventListener('click', async () => {
-        try {
-          const res = await api(`/api/auth/sessions/${b.dataset.id}/revoke`, { method: 'POST' });
-          toast(res.revoked_current ? 'This device was logged out.' : 'Device access revoked.');
-          if (res.revoked_current) {
-            await refreshSession();
-          } else {
-            await loadDevices();
-          }
-        } catch (e) { toast(friendlyError(e)); }
-      }));
-    } catch (e) {
-      listEl.innerHTML = `<p class="meta">${esc(friendlyError(e))}</p>`;
-    }
-  }
-
-  // Advanced Settings loaders (lazy — only hit when owner clicks inside Advanced Settings)
-  async function loadModels() {
-    try {
-      const data = await api('/api/models');
-      const u = data.usage || {};
-      const act = (data.cloud_budget && data.cloud_budget.actions) || {};
-      const disc = data.discovered_models;
-      $('#budget-summary').innerHTML = `
-        <div class="item">
-          <div class="item-head"><span class="item-title">₹0 Free-Tier Guard</span>${statusBadge(u.free_tier_only ? 'ok' : 'warn')}</div>
-          <div class="meta">Gemini today: ${u.calls ?? 0}/${u.daily_request_cap ?? '—'} requests · ${u.total_tokens ?? 0}/${u.daily_token_cap ?? '—'} tokens · Spend: ₹${u.estimated_cost_inr ?? 0}</div>
-          <div class="meta">GitHub Actions month: ${act.estimated_billed_minutes ?? 0}/${act.safe_monthly_minute_cap ?? '—'} safe mins</div>
-          ${disc ? `<div class="meta">Discovered free models: <code>${esc((disc.free_eligible || []).join(', '))}</code></div>` : ''}
-        </div>`;
-      $('#models-list').innerHTML = (data.providers || []).map((p) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(p.name)}</span>${statusBadge(p.status)}</div>
-          <div class="meta">model: <code>${esc(p.model)}</code> · tier: ${esc(p.tier)}</div>
-        </div>`).join('');
-    } catch (e) { toast(friendlyError(e)); }
-  }
-
-  async function loadLogs() {
-    try {
-      const ed = await api('/api/events');
-      $('#chain-badge').textContent = ed.chain.ok ? `Chain OK (${ed.chain.checked})` : 'Chain Alert';
-      $('#chain-badge').className = `badge ${ed.chain.ok ? 'ok' : 'err'}`;
-      $('#events-list').innerHTML = (ed.events || []).slice(0, 30).map((ev) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(ev.event_type)}</span><span class="meta">${esc(ev.created_at.slice(11, 19))}Z</span></div>
-          <div class="meta">${esc(ev.agent_id)} · ${esc(ev.summary)}</div>
-        </div>`).join('');
-    } catch (e) { toast(friendlyError(e)); }
-  }
-
-  async function loadIntegrations() {
-    try {
-      const [intData, per] = await Promise.all([
-        api('/api/integrations'),
-        api('/api/system/persistence-status').catch(() => null),
-      ]);
-      $('#persistence-status').textContent = per
-        ? `Database persistence: ${per.firestore_enabled ? 'Firestore connected' : 'Local SQLite only'}${per.database_id ? ' (' + per.database_id + ')' : ''}`
-        : 'Database persistence status unavailable.';
-      $('#integrations-list').innerHTML = (intData.integrations || []).map((i) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(i.name)}</span>${statusBadge(i.status)}</div>
-          <div class="meta">${esc(i.permissions || '')} · checked ${esc(String(i.checked_at || '').slice(0, 19))}Z</div>
-        </div>`).join('');
-    } catch (e) { toast(friendlyError(e)); }
-  }
-
-  async function loadCourts(q = '') {
-    try {
-      const [srcData, jdgData] = await Promise.all([
-        api('/api/judgments/sources'),
-        api(`/api/judgments?q=${encodeURIComponent(q)}`),
-      ]);
-      $('#sources-list').innerHTML = (srcData.sources || []).map((s) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(s.name)}</span><button type="button" class="btn sm probe-src" data-code="${esc(s.code)}">Test</button></div>
-          <div class="meta">${esc(s.portal_url)}</div>
-        </div>`).join('');
-      $$('.probe-src').forEach((b) => b.addEventListener('click', async () => {
-        try {
-          const res = await api(`/api/judgments/sources/${b.dataset.code}/probe`, { method: 'POST' });
-          toast(`${res.code}: reachable=${res.reachable} TLS=${res.tls_verified}`);
-        } catch (e) { toast(friendlyError(e)); }
-      }));
-      $('#judgments-list').innerHTML = (jdgData.judgments || []).length
-        ? jdgData.judgments.map((j) => `
-          <div class="item">
-            <div class="item-head"><span class="item-title">${esc(j.case_title)}</span><span>${j.is_sample ? '<span class="badge sample">SAMPLE</span> ' : ''}${statusBadge(j.lifecycle_status)}</span></div>
-            <div class="meta">${esc(j.court_name)} · ${esc(j.citation || 'No citation')} · ${esc(j.decision_date || '')}</div>
-          </div>`).join('')
-        : '<p class="meta">No judgments matched.</p>';
-    } catch (e) { toast(friendlyError(e)); }
-  }
-
-  async function loadRepo(path = state.repoPath) {
-    state.repoPath = path;
-    $('#repo-path-display').value = path || '/';
-    try {
-      const [tree, diffData] = await Promise.all([
-        api(`/api/repo/tree?path=${encodeURIComponent(path)}`),
-        api('/api/repo/diff'),
-      ]);
-      if (tree.ok) {
-        $('#repo-tree').innerHTML = (tree.entries || []).slice(0, 50).map((e) => `
-          <button type="button" class="item item-btn repo-entry" data-type="${e.type}" data-path="${esc(e.path)}">
-            <span class="item-title">${e.type === 'dir' ? '📁' : '📄'} ${esc(e.name)}</span>
-          </button>`).join('');
-        $$('.repo-entry').forEach((b) => b.addEventListener('click', async () => {
-          if (b.dataset.type === 'dir') { $('#repo-file-view').hidden = true; loadRepo(b.dataset.path); }
-          else {
-            try {
-              const f = await api(`/api/repo/file?path=${encodeURIComponent(b.dataset.path)}`);
-              const view = $('#repo-file-view');
-              view.textContent = f.content || f.error || '';
-              view.hidden = false;
-            } catch (e) { toast(friendlyError(e)); }
-          }
-        }));
-      }
-      const prs = (diffData.github && diffData.github.prs) || [];
-      $('#repo-prs').innerHTML = prs.length
-        ? prs.map((p) => `<div class="item"><div class="item-head"><span class="item-title">PR #${p.number} ${esc(p.title)}</span>${statusBadge(p.state)}</div></div>`).join('')
-        : '<p class="meta">No pull requests available.</p>';
-      const diffText = diffData.diff && diffData.diff.diff;
-      const dv = $('#repo-diff-view');
-      dv.textContent = diffText || '(Working tree clean)';
-      dv.hidden = false;
-    } catch (e) { toast(friendlyError(e)); }
-  }
-
-  async function loadSchedules() {
-    try {
-      const data = await api('/api/schedules');
-      $('#schedules-list').innerHTML = (data.schedules || []).map((s) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(s.name)}</span>${statusBadge(s.last_status)}</div>
-          <p class="meta">${esc(s.description)}</p>
-          <div class="btn-row"><button type="button" class="btn sm primary run-sched" data-id="${esc(s.id)}">Run Now</button></div>
-        </div>`).join('');
-      $$('.run-sched').forEach((b) => b.addEventListener('click', async () => {
-        try {
-          const out = await api(`/api/schedules/${b.dataset.id}/run`, { method: 'POST' });
-          toast(out.summary);
-          loadSchedules();
-        } catch (e) { toast(friendlyError(e)); }
-      }));
-    } catch (e) { toast(friendlyError(e)); }
-  }
-
-  async function loadMemory(q = '') {
-    try {
-      const [mem, reg] = await Promise.all([api(`/api/memory?q=${encodeURIComponent(q)}`), api('/api/register')]);
-      $('#memory-list').innerHTML = (mem.entries || []).length
-        ? mem.entries.map((m) => `<div class="item"><div class="item-head"><span class="item-title">${esc(m.namespace)} / ${esc(m.mem_key)}</span><span class="badge">v${m.version}</span></div><p class="meta">${esc(m.content)}</p></div>`).join('')
-        : '<p class="meta">No memory entries matched.</p>';
-      $('#register-list').innerHTML = (reg.items || []).map((r) => `<div class="item"><div class="item-head"><span class="item-title">${esc(r.title)}</span>${statusBadge(r.status)}</div><p class="meta">${esc(r.evidence || '')}</p></div>`).join('');
-    } catch (e) { toast(friendlyError(e)); }
-  }
-
-  async function switchView(viewName) {
-    state.view = viewName;
-    if (viewName !== 'home' && pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
-    $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${viewName}`));
-    $$('.nav-btn').forEach((b) => {
-      if (b.dataset.view === viewName) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
-    });
-    const titles = { home: 'LexAgent AI', agents: 'Agents | LexAgent AI', tasks: 'Tasks | LexAgent AI', approvals: 'Approvals | LexAgent AI', settings: 'Settings | LexAgent AI' };
-    document.title = titles[viewName] || 'LexAgent AI';
-    try {
-      if (viewName === 'home') await loadHome();
-      else if (viewName === 'agents') await loadAgents();
-      else if (viewName === 'tasks') await loadTasks();
-      else if (viewName === 'approvals') await loadApprovals();
-      else if (viewName === 'settings') await loadDevices();
-    } catch (e) {
-      toast(friendlyError(e));
-    }
-  }
-
-  // Light-dismiss fallback for <dialog closedby="any"> on older Safari
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const outside = (e, dlg) => {
-      const r = dlg.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    for (const dlg of $$('dialog[closedby="any"]')) {
-      let downOut = false;
-      dlg.addEventListener('pointerdown', (e) => { downOut = outside(e, dlg); });
-      dlg.addEventListener('pointerup', (e) => { if (downOut && outside(e, dlg)) dlg.close(); });
-    }
-  }
-
-  // Primary 5-tab nav
-  $$('.nav-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
-  $('#auth-pill').addEventListener('click', () => switchView('settings'));
-
-  // Home composer + Quick actions + Emergency stop
-  $('#chat-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    submitInstruction($('#chat-input').value);
   });
-  $$('.quick-btn').forEach((b) => b.addEventListener('click', () => submitInstruction(b.dataset.prompt)));
-  $('#btn-refresh-home').addEventListener('click', () => loadHome());
+}
 
-  $('#btn-attach').addEventListener('click', () => $('#doc-file-input').click());
-  $('#doc-file-input').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast('Please choose a file smaller than 10 MB.');
-      e.target.value = '';
-      return;
-    }
-    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-    if (isPdf) {
-      state.attachment = { name: file.name, size: file.size, kind: 'pdf', excerpt: '' };
-      renderAttachmentChip();
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = String(reader.result || '').slice(0, 1400);
-      state.attachment = { name: file.name, size: file.size, kind: 'text', excerpt: content };
-      renderAttachmentChip();
-    };
-    reader.onerror = () => toast('Could not read that file.');
-    reader.readAsText(file);
-  });
-
-  setupVoiceInput();
-
-  const stopDlg = $('#confirm-stop-dialog');
-  $('#btn-stop').addEventListener('click', () => stopDlg.showModal());
-  $('#btn-stop-tasks').addEventListener('click', () => stopDlg.showModal());
-  stopDlg.addEventListener('close', async () => {
-    const val = stopDlg.returnValue;
-    stopDlg.returnValue = '';
-    if (val === 'stop') {
-      try {
-        await api('/api/control', { method: 'POST', body: JSON.stringify({ mode: 'emergency_stop', reason: 'Emergency stop via iPhone' }) });
-        state.controlMode = 'emergency_stop';
-        state.hasActiveRun = false;
-        toast('Emergency Stop is now active. All agents halted.');
-        updateStatusUi();
-        if (state.view === 'home') loadHome();
-        else if (state.view === 'tasks') loadTasks();
-      } catch (e) { toast(friendlyError(e)); }
-    }
-  });
-
-  $('#btn-pause').addEventListener('click', async () => {
-    try {
-      await api('/api/control', { method: 'POST', body: JSON.stringify({ mode: 'paused', reason: 'Paused via iPhone' }) });
-      state.controlMode = 'paused';
-      toast('All agents paused.');
-      updateStatusUi();
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-resume').addEventListener('click', async () => {
-    try {
-      await api('/api/control', { method: 'POST', body: JSON.stringify({ mode: 'running', reason: 'Resumed via iPhone' }) });
-      state.controlMode = 'running';
-      toast('Agents resumed.');
-      updateStatusUi();
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-refresh-tasks').addEventListener('click', () => loadTasks());
-  $('#btn-refresh-approvals').addEventListener('click', () => loadApprovals());
-
-  // Settings: Language, Theme, 180-day Auth
-  $$('.lang-btn').forEach((b) => b.addEventListener('click', () => {
-    state.lang = b.dataset.lang;
-    localStorage.setItem('lex_lang', state.lang);
-    applyI18n();
-  }));
-  $$('.theme-btn').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.theme)));
-
-  $('#btn-save-token').addEventListener('click', async () => {
-    const val = $('#token-input').value.trim();
-    const remember = Boolean($('#remember-device-check') && $('#remember-device-check').checked);
-    if (!val) return toast('Enter your owner token once to sign in.');
-    try {
-      const res = await api('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ token: val, remember_device: remember }),
+function bindAgentCardTriggers(container) {
+  if (!container) return;
+  container.querySelectorAll('[data-agent-id]').forEach((el) => {
+    const id = el.getAttribute('data-agent-id');
+    el.addEventListener('click', () => openAgentDialog(id));
+    if (el.tagName.toLowerCase() === 'g') {
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          openAgentDialog(id);
+        }
       });
-      $('#token-input').value = '';
-      state.role = 'owner';
-      state.authMethod = 'cookie';
-      state.csrfToken = res.csrf_token || readCookie('lex_csrf') || '';
-      state.session = res.session || null;
-      updateStatusUi();
-      toast(remember ? 'Signed in — this device is remembered for up to 180 days.' : 'Signed in for this browser session.');
-      await switchView('home');
-    } catch (e) {
-      $('#token-input').value = '';
-      toast(friendlyError(e));
     }
   });
-  $('#btn-clear-token').addEventListener('click', async () => {
-    try {
-      await api('/api/auth/logout', { method: 'POST' });
-      state.role = state.previewEnabled ? 'preview' : 'anonymous';
-      state.csrfToken = '';
-      state.session = null;
-      $('#token-input').value = '';
-      updateStatusUi();
-      toast('Logged out of this device.');
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-rotate-session').addEventListener('click', async () => {
-    try {
-      const res = await api('/api/auth/rotate', { method: 'POST' });
-      state.csrfToken = res.csrf_token || readCookie('lex_csrf') || '';
-      state.session = res.session || null;
-      updateStatusUi();
-      await loadDevices();
-      toast('Session cookie rotated.');
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-logout-all').addEventListener('click', async () => {
-    try {
-      const res = await api('/api/auth/logout-all', { method: 'POST' });
-      state.role = state.previewEnabled ? 'preview' : 'anonymous';
-      state.csrfToken = '';
-      state.session = null;
-      updateStatusUi();
-      toast(`Logged out ${res.revoked_count || 0} device(s).`);
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-refresh-devices').addEventListener('click', () => loadDevices());
+}
 
-  // Advanced Settings handlers
-  $('#btn-load-models').addEventListener('click', () => loadModels());
-  $('#btn-cloud-discover').addEventListener('click', async () => {
-    try {
-      const out = await api('/api/chief/cloud/dispatch', { method: 'POST', body: JSON.stringify({ mode: 'discover_models', instruction: 'Discover available free-tier Gemini models.' }) });
-      const disp = await triggerGithubDispatch(out.dispatch_target);
-      toast(disp.dispatched ? 'Model discovery dispatched.' : 'Model discovery queued.');
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-cloud-test-21').addEventListener('click', async () => {
-    try {
-      const out = await api('/api/chief/cloud/dispatch', { method: 'POST', body: JSON.stringify({ mode: 'test_all_21', instruction: 'Verify all 21 agents using free-tier Gemini.' }) });
-      const disp = await triggerGithubDispatch(out.dispatch_target);
-      toast(disp.dispatched ? '21-agent test dispatched.' : '21-agent test queued.');
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-load-logs').addEventListener('click', () => loadLogs());
-  $('#btn-load-int').addEventListener('click', () => loadIntegrations());
-  $('#btn-check-int').addEventListener('click', async () => {
-    try { await api('/api/integrations/check', { method: 'POST' }); loadIntegrations(); toast('Probes completed.'); } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-save-gh-pat').addEventListener('click', () => {
-    const val = $('#gh-dispatch-input').value.trim();
-    if (!val) return toast('Enter a fine-grained GitHub token first.');
-    state.ghDispatchToken = val;
-    sessionStorage.setItem('lex_gh_dispatch_token', val);
-    $('#gh-dispatch-input').value = '';
-    updateStatusUi();
-    toast('Saved for this browser tab session only.');
-  });
-  $('#btn-clear-gh-pat').addEventListener('click', () => {
-    state.ghDispatchToken = '';
-    sessionStorage.removeItem('lex_gh_dispatch_token');
-    $('#gh-dispatch-input').value = '';
-    updateStatusUi();
-    toast('Dispatch token cleared.');
-  });
-  $('#btn-load-courts').addEventListener('click', () => loadCourts());
-  $('#fetch-pdf-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const url = $('#pdf-url-input').value.trim();
-    if (!url) return;
-    try {
-      const res = await api('/api/judgments/fetch', { method: 'POST', body: JSON.stringify({ pdf_url: url, court_code: 'SCI' }) });
-      $('#fetch-pdf-result').innerHTML = `<div class="banner">${res.duplicate ? 'Duplicate prevented.' : (res.ok ? 'Downloaded and verified.' : 'Failed')} ${esc(res.error || res.content_hash || '')}</div>`;
-      loadCourts();
-    } catch (err) { toast(friendlyError(err)); }
-  });
-  $('#jdg-search-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    loadCourts($('#jdg-search-input').value.trim());
-  });
-  $('#btn-load-repo').addEventListener('click', () => loadRepo());
-  $('#btn-repo-up').addEventListener('click', () => {
-    const parts = state.repoPath.split('/').filter(Boolean);
-    parts.pop();
-    loadRepo(parts.join('/'));
-  });
-  $('#btn-sec-scan').addEventListener('click', async () => {
-    try {
-      const res = await api('/api/repo/security-scan', { method: 'POST' });
-      $('#sec-scan-result').innerHTML = `<div class="banner">Scanned ${res.files_scanned} files — ${res.findings_count} findings.</div>`;
-    } catch (e) { toast(friendlyError(e)); }
-  });
-  $('#btn-load-schedules').addEventListener('click', () => loadSchedules());
-  $('#mem-search-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    loadMemory($('#mem-search-input').value.trim());
+function renderLiveStage() {
+  const stage = $('viz-stage');
+  const prov = $('viz-provenance');
+  if (!stage) return;
+
+  document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
+    const sel = btn.dataset.mode === state.vizMode;
+    btn.setAttribute('aria-selected', String(sel));
   });
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if (prov) {
+    if (!state.online) {
+      prov.textContent = 'Offline — displaying last cached state without live polling.';
+    } else if (state.role !== 'owner') {
+      prov.textContent =
+        'Read-only preview — showing structural 21-agent network and court pipelines. Sign in as Owner to inspect private task messages.';
+    } else {
+      prov.textContent =
+        'Animations correspond strictly to genuine backend task and communication records. Tap any agent to inspect details.';
+    }
   }
 
-  applyI18n();
-  refreshSession().then(() => loadHome()).catch(() => {});
-})();
+  if (state.vizMode === 'network') {
+    stage.innerHTML = renderAgentNetwork(state.agents, state.messages, state.selectedAgentId, t);
+  } else if (state.vizMode === 'office') {
+    stage.innerHTML = renderVirtualOffice(state.agents, state.messages, state.selectedAgentId, t);
+  } else {
+    stage.innerHTML = renderMissionWorkflow(
+      state.runs[0] || null,
+      state.tasks,
+      state.approvals,
+      state.judgments,
+      state.sources,
+      state.repoDiff
+    );
+  }
+  bindAgentCardTriggers(stage);
+}
+
+function populateFilterSelects() {
+  const deptSel = $('tl-filter-dept');
+  if (deptSel) {
+    const cur = deptSel.value;
+    deptSel.innerHTML =
+      `<option value="">All departments</option>` +
+      state.departments.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+    deptSel.value = cur;
+  }
+  const agentSel = $('tl-filter-agent');
+  if (agentSel) {
+    const cur = agentSel.value;
+    agentSel.innerHTML =
+      `<option value="">All agents</option>` +
+      state.agents.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+    agentSel.value = cur;
+  }
+  const deptBar = $('dept-filter-bar');
+  if (deptBar) {
+    const opts = [''].concat(state.departments);
+    deptBar.innerHTML = opts
+      .map((d) => {
+        const label = d ? d.replace('Infrastructure and Security', 'Infra & Security') : t('allDepartments');
+        const active = state.deptFilter === d;
+        return `<button type="button" class="seg-btn" role="tab" aria-selected="${active}" data-dept="${esc(d)}">${esc(label)}</button>`;
+      })
+      .join('');
+    deptBar.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.deptFilter = btn.dataset.dept || '';
+        populateFilterSelects();
+        renderAgentsDirectory();
+      });
+    });
+  }
+}
+
+function renderTimeline() {
+  const list = $('timeline-list');
+  const chainEl = $('chain-status');
+  if (!list) return;
+
+  if (chainEl) {
+    if (state.role !== 'owner') chainEl.textContent = 'Audit chain: Owner sign-in required';
+    else if (state.chain) {
+      chainEl.textContent = `Audit chain: ${state.chain.ok ? 'VERIFIED' : 'CHECK REQUIRED'} (${state.chain.checked ?? state.chain.count ?? 0} entries)`;
+    } else chainEl.textContent = 'Audit chain: unavailable';
+  }
+
+  if (state.role !== 'owner') {
+    list.innerHTML = `<div class="empty-state">Private activity timeline and SHA-256 audit log require Owner sign-in in Settings.</div>`;
+    return;
+  }
+
+  const deptF = $('tl-filter-dept')?.value || '';
+  const agentF = $('tl-filter-agent')?.value || '';
+  const missionF = ($('tl-filter-mission')?.value || '').trim().toLowerCase();
+  const dateF = $('tl-filter-date')?.value || '';
+
+  const deptMap = new Map(state.agents.map((a) => [a.id, a.department]));
+  const filtered = state.events.filter((ev) => {
+    const aid = ev.actor || ev.agent_id || '';
+    if (deptF && deptMap.get(aid) !== deptF) return false;
+    if (agentF && aid !== agentF) return false;
+    if (missionF && !JSON.stringify(ev).toLowerCase().includes(missionF)) return false;
+    if (dateF && !String(ev.created_at || '').startsWith(dateF)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">No audit events match the active filters.</div>`;
+    return;
+  }
+
+  const inferEventStatus = (ev) => {
+    const raw = String(ev.event_type || ev.action || ev.status || '').toLowerCase();
+    if (/fail|error|block|denied|reject/.test(raw)) return 'failed';
+    if (/complete|ok|verified|approved|created|pass/.test(raw)) return 'completed';
+    if (/pause|pending|wait|queue|retry/.test(raw)) return 'waiting';
+    if (/msg|message|handoff|delegat|comm/.test(raw)) return 'communicating';
+    if (/start|run|scan|probe|check/.test(raw)) return 'working';
+    return 'idle';
+  };
+
+  list.innerHTML = filtered
+    .slice(0, 60)
+    .map((ev) => {
+      const actor = ev.actor || ev.agent_id || 'system';
+      const action = ev.event_type || ev.action || 'event';
+      const msg = ev.summary || ev.message || '';
+      const relatedTask = state.tasks.find(t => t.id === ev.task_id);
+      const missionId = ev.run_id || ev.mission_id || ev.meta?.run_id || relatedTask?.parent_id || '';
+      const st = inferEventStatus(ev);
+      const meta = STATUS_META[st] || STATUS_META.idle;
+      return `
+        <div class="row-item">
+          <span class="tl-dot" style="background:${meta.color};" aria-hidden="true"></span>
+          <div class="row-top">
+            <span class="row-title">${esc(actor)} · ${esc(action)}</span>
+            <span class="meta-inline tabular">${esc(fmtTime(ev.created_at))}</span>
+          </div>
+          <p class="row-body">${esc(msg)}</p>
+          <span class="meta-inline">${statusChipHtml(st)}${missionId ? ` · Mission: <span class="tabular">${esc(missionId)}</span>` : ''}</span>
+        </div>`;
+    })
+    .join('');
+}
+
+function renderAgentsDirectory() {
+  const grid = $('agents-grid');
+  const countLbl = $('agents-count-label');
+  if (!grid) return;
+
+  const q = state.agentSearch.trim().toLowerCase();
+  const filtered = state.agents.filter((a) => {
+    if (state.deptFilter && a.department !== state.deptFilter) return false;
+    if (!q) return true;
+    return (
+      a.name.toLowerCase().includes(q) ||
+      a.id.toLowerCase().includes(q) ||
+      String(a.role || '').toLowerCase().includes(q) ||
+      String(a.department || '').toLowerCase().includes(q)
+    );
+  });
+
+  if (countLbl) {
+    countLbl.textContent = `${filtered.length} of ${state.agents.length || "Unavailable"} agents · ${state.departments.length || 5} departments`;
+  }
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">No agents match your search or department filter.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map(
+      (a) => `
+      <button type="button" class="agent-card" data-agent-id="${esc(a.id)}">
+        <div class="row-top" style="width:100%;">
+          <span class="row-title">${esc(a.name)}</span>
+          ${statusChipHtml(a._status)}
+        </div>
+        <span class="meta-inline">${esc(a.department)} · ${esc(a.runtime?.enabled === false ? 'Disabled' : 'Enabled')}</span>
+        <span class="row-body">${esc(a.role || a.description || '')}</span>
+      </button>`
+    )
+    .join('');
+
+  bindAgentCardTriggers(grid);
+}
+
+function openAgentDialog(agentId) {
+  const agent = state.agents.find((a) => a.id === agentId);
+  if (!agent) return;
+  state.selectedAgentId = agentId;
+  const dlg = $('agent-dialog');
+  if (!dlg) return;
+
+  $('agent-dlg-kicker').textContent = agent.department || 'Agent Details';
+  $('agent-dlg-title').textContent = agent.name;
+
+  const myTasks = state.tasks.filter((tk) => tk.assigned_agent === agentId);
+  const myMsgs = state.messages
+    .filter((m) => m.from_agent === agentId || m.to_agent === agentId)
+    .slice(0, 5);
+  const collaborators = [
+    ...new Set(myMsgs.map((m) => (m.from_agent === agentId ? m.to_agent : m.from_agent))),
+  ];
+  const failed = myTasks.find((tk) => tk.status === 'failed' || tk.status === 'blocked');
+  const activeTask = myTasks.find((tk) => tk.status === 'running') || myTasks[0] || null;
+  const completedCount = Number(agent.runtime?.runs_completed || 0);
+  const failedCount = Number(agent.runtime?.runs_failed || 0);
+  const tools = Array.isArray(agent.allowed_tools) ? agent.allowed_tools.join(', ') : 'Owner sign-in to view';
+
+  const startIso = activeTask?.started_at || activeTask?.created_at || agent.runtime?.last_run_at || '';
+  let durationText = 'Not recorded';
+  if (activeTask?.started_at) {
+    const endMs = activeTask.completed_at ? Date.parse(activeTask.completed_at) : Date.now();
+    const diffSec = Math.max(0, Math.round((endMs - Date.parse(activeTask.started_at)) / 1000));
+    if (Number.isFinite(diffSec)) durationText = `${diffSec}s (${activeTask.completed_at ? 'completed' : 'elapsed'})`;
+  } else if (Number(agent.runtime?.avg_latency_ms || 0) > 0) {
+    durationText = `${Math.round(Number(agent.runtime.avg_latency_ms))} ms avg`;
+  }
+  const attemptsVal = activeTask?.attempts ?? activeTask?.retry_count;
+  const completedTasks = myTasks.filter((tk) => tk.status === 'completed');
+  const verifiedResults = completedTasks.length
+    ? completedTasks
+        .slice(0, 3)
+        .map((tk) => esc(tk.output_summary || tk.result_summary || tk.title))
+        .join('<br>')
+    : 'No completed tasks recorded in current session';
+  const artifactsVal =
+    activeTask?.artifacts?.length
+      ? activeTask.artifacts.map((x) => esc(x)).join(', ')
+      : activeTask?.output_ref || 'Not recorded';
+  const nextPlanned = failed
+    ? 'Await diagnosis, fix, or Owner decision.'
+    : activeTask?.status === 'running'
+      ? 'Finish active task and hand off to Independent Auditor.'
+      : activeTask?.status === 'pending' || activeTask?.status === 'queued'
+        ? 'Wait for scheduler/worker claim or Chief dependency.'
+        : 'Stand by for next Chief instruction.';
+
+  $('agent-dlg-body').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.65rem;">
+      ${statusChipHtml(agent._status)}
+      <span class="meta-inline tabular">${completedCount} completed · ${failedCount} failed</span>
+    </div>
+    <p class="row-body" style="margin-bottom:0.75rem;">${esc(agent.role || agent.description || '')}</p>
+    <div class="kv-list">
+      <div class="kv-row">
+        <div class="kv-key">Assigned Mission / Current Task</div>
+        <div class="kv-val">${esc(activeTask ? `${activeTask.title} (${activeTask.status})${activeTask.parent_id ? ` · ${activeTask.parent_id}` : ''}` : 'No active task recorded')}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Start Time · Execution Duration</div>
+        <div class="kv-val tabular">${esc(startIso ? fmtTime(startIso) : 'Not recorded')} · ${esc(durationText)}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Collaborating Agents</div>
+        <div class="kv-val">${esc(collaborators.length ? collaborators.join(', ') : 'None recorded in current session')}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Tools Being Used / Allowed</div>
+        <div class="kv-val">${esc(tools)}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Produced Documents / Code</div>
+        <div class="kv-val">${artifactsVal}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Errors &amp; Recovery Attempts</div>
+        <div class="kv-val">${esc(failed ? `${failed.error_message || 'Task blocked/failed'}` : 'No active errors')}${attemptsVal !== undefined ? ` · Attempts: ${esc(attemptsVal)}` : ''}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Next Planned Action</div>
+        <div class="kv-val">${esc(nextPlanned)}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Verified Completed Results</div>
+        <div class="kv-val">${verifiedResults}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Recent Messages</div>
+        <div class="kv-val">${
+          myMsgs.length
+            ? myMsgs
+                .map((m) => `${esc(m.from_agent)} → ${esc(m.to_agent)}: ${esc(String(m.msg_type || m.message_type || 'recorded message').slice(0, 100))}`)
+                .join('<br>')
+            : state.role === 'owner'
+              ? 'No recent messages.'
+              : 'Sign in as Owner to view messages.'
+        }</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:0.85rem;">
+      <button type="button" class="btn sm secondary" id="dlg-ask-specialist">Ask this specialist</button>
+      ${
+        state.role === 'owner' && agent.id !== 'chief-supervisor'
+          ? `<button type="button" class="btn sm" id="dlg-toggle-agent">${agent.runtime?.enabled === false ? 'Enable Agent' : 'Disable Agent'}</button>`
+          : ''
+      }
+    </div>
+  `;
+
+  $('dlg-ask-specialist')?.addEventListener('click', () => {
+    dlg.close();
+    switchView('home');
+    const input = $('chief-input');
+    if (input) {
+      input.value = `[@${agent.id}] `;
+      input.focus();
+    }
+  });
+
+  $('dlg-toggle-agent')?.addEventListener('click', async () => {
+    const nextEnabled = agent.runtime?.enabled === false;
+    try {
+      await LexAPI.toggleAgent(agent.id, nextEnabled);
+      showToast(`${agent.name} ${nextEnabled ? 'enabled' : 'disabled'}.`);
+      dlg.close();
+      await refreshLiveState();
+      renderAgentsDirectory();
+    } catch (err) {
+      showToast(err.message || 'Could not update agent state.');
+    }
+  });
+
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  if (state.view === 'live') renderLiveStage();
+}
+
+function renderApprovalsPanel() {
+  const list = $('approvals-list');
+  const count = $('approvals-count');
+  if (!list) return;
+
+  const pending = state.approvals.filter((a) => a.status === 'pending');
+  if (count) {
+    count.textContent =
+      state.role === 'owner'
+        ? `${pending.length} pending`
+        : `${state.overview?.summary?.pending_approvals ?? 0} pending (Owner view)`;
+  }
+
+  if (state.role !== 'owner') {
+    list.innerHTML = `<div class="empty-state">Sign in as Owner in Settings to inspect and approve proposed code changes, judgments, or policy decisions.</div>`;
+    return;
+  }
+
+  if (!state.approvals.length) {
+    list.innerHTML = `<div class="empty-state">No approval requests in queue.</div>`;
+    return;
+  }
+
+  list.innerHTML = state.approvals
+    .map(
+      (a) => `
+      <div class="row-item">
+        <div class="row-top">
+          <span class="row-title">${esc(a.title || a.id)}</span>
+          <span class="meta-inline">${esc(a.status)}</span>
+        </div>
+        <p class="row-body">${esc(a.summary || a.description || '')}</p>
+        <span class="meta-inline">Requested by ${esc(a.requested_by || 'agent')} · Risk: ${esc(a.risk_level || 'standard')} · ${esc(fmtTime(a.created_at))}</span>
+        ${
+          a.status === 'pending'
+            ? `<div class="btn-row" style="margin-top:0.35rem;">
+                 <button type="button" class="btn sm primary" data-approve="${esc(a.id)}" data-decision="approved">Approve</button>
+                 <button type="button" class="btn sm danger" data-approve="${esc(a.id)}" data-decision="rejected">Reject</button>
+               </div>`
+            : `<span class="meta-inline">Decided: ${esc(a.status)} by ${esc(a.decided_by || 'owner')}</span>`
+        }
+      </div>`
+    )
+    .join('');
+
+  list.querySelectorAll('[data-approve]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.approve;
+      const decision = btn.dataset.decision;
+      try {
+        await LexAPI.decideApproval(id, decision);
+        showToast(`Approval ${decision}.`);
+        await refreshOwnerData();
+        renderAll();
+      } catch (err) {
+        showToast(err.message || 'Approval update failed.');
+      }
+    });
+  });
+}
+
+function renderRepoPanel() {
+  const prsEl = $('repo-prs-list');
+  if (prsEl) {
+    if (state.role !== 'owner') {
+      prsEl.innerHTML = `<div class="empty-state">Repository PR inspection and security scan require Owner sign-in.</div>`;
+    } else {
+      const prs = state.repoDiff?.github?.prs || [];
+      if (prs.length) {
+        prsEl.innerHTML = prs
+          .map(
+            (pr) => `
+            <div class="row-item">
+              <div class="row-top">
+                <span class="row-title">#${esc(pr.number)} ${esc(pr.title)}</span>
+                <span class="meta-inline">${esc(pr.state || 'open')}</span>
+              </div>
+            </div>`
+          )
+          .join('');
+      } else {
+        prsEl.innerHTML = `<div class="empty-state">${esc(state.repoDiff?.diff?.diff || 'No open pull requests fetched in this runtime.')}</div>`;
+      }
+    }
+  }
+}
+
+async function loadRepoTree(relPath = '') {
+  const treeEl = $('repo-tree-list');
+  const pathInput = $('repo-path-input');
+  const preview = $('repo-file-preview');
+  if (!treeEl) return;
+  if (state.role !== 'owner') {
+    treeEl.innerHTML = `<div class="empty-state">Owner sign-in required to browse repository files.</div>`;
+    return;
+  }
+  state.currentRepoPath = relPath;
+  if (pathInput) pathInput.value = `/${relPath}`;
+  if (preview) preview.hidden = true;
+  try {
+    const res = await LexAPI.repoTree(relPath);
+    if (!res.ok) {
+      treeEl.innerHTML = `<div class="empty-state">${esc(res.error || 'Directory unavailable.')}</div>`;
+      return;
+    }
+    const entries = res.entries || [];
+    if (!entries.length) {
+      treeEl.innerHTML = `<div class="empty-state">Directory is empty.</div>`;
+      return;
+    }
+    treeEl.innerHTML = entries
+      .map(
+        (e) => `
+        <button type="button" class="row-item" style="background:transparent;border-left:none;border-right:none;border-top:none;text-align:left;cursor:pointer;" data-repo-type="${esc(e.type)}" data-repo-path="${esc(e.path)}">
+          <div class="row-top" style="width:100%;">
+            <span class="row-title">${e.type === 'dir' ? '▸ ' : ''}${esc(e.name)}</span>
+            <span class="meta-inline tabular">${e.type === 'dir' ? 'folder' : `${e.size} B`}</span>
+          </div>
+        </button>`
+      )
+      .join('');
+    treeEl.querySelectorAll('[data-repo-path]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tp = btn.dataset.repoType;
+        const p = btn.dataset.repoPath;
+        if (tp === 'dir') {
+          await loadRepoTree(p);
+        } else {
+          try {
+            const f = await LexAPI.repoFile(p);
+            if (preview) {
+              preview.hidden = false;
+              preview.textContent = f.ok ? f.content : f.error || 'Cannot read file.';
+            }
+          } catch (err) {
+            showToast(err.message || 'Unable to load file.');
+          }
+        }
+      });
+    });
+  } catch (err) {
+    treeEl.innerHTML = `<div class="empty-state">${esc(err.message || 'Repository explorer unavailable.')}</div>`;
+  }
+}
+
+function renderSourcesAndJudgments() {
+  const srcEl = $('sources-grid');
+  if (srcEl) {
+    if (!state.sources.length) {
+      srcEl.innerHTML = `<div class="empty-state">No official court sources loaded.</div>`;
+    } else {
+      srcEl.innerHTML = state.sources
+        .map(
+          (s) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(s.name)} (${esc(s.code)})</span>
+              <button type="button" class="btn sm" data-probe-code="${esc(s.code)}">Probe</button>
+            </div>
+            <span class="meta-inline">${esc(s.portal_url || s.url || '')} · Official tier: ${esc(s.authority || 'Primary')}</span>
+          </div>`
+        )
+        .join('');
+      srcEl.querySelectorAll('[data-probe-code]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.probeCode;
+          btn.disabled = true;
+          try {
+            const res = await LexAPI.probeSource(code);
+            showToast(
+              res.reachable
+                ? `${code} reachable (HTTP ${res.status_code}, TLS verified).`
+                : `${code} unreachable (${res.error || 'check network'}).`
+            );
+          } catch (err) {
+            showToast(err.message || 'Probe requires Owner sign-in.');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+  }
+
+  const jEl = $('judgments-list');
+  if (!jEl) return;
+  if (!state.judgments.length) {
+    jEl.innerHTML = `<div class="empty-state">No judgment records match your filter.</div>`;
+    return;
+  }
+
+  const realRecords = state.judgments.filter((j) => !j.is_sample);
+  const sampleRecords = state.judgments.filter((j) => j.is_sample);
+
+  const renderRow = (j) => {
+    const label = j.is_sample
+      ? '<strong style="color:var(--st-waiting);">SAMPLE · FICTIONAL STUDY RECORD</strong>'
+      : `<strong style="color:var(--st-completed);">${esc(j.lifecycle_status || 'recorded')}</strong>`;
+    const approveBtn =
+      state.role === 'owner' && !j.is_sample && j.lifecycle_status === 'verified'
+        ? `<button type="button" class="btn sm primary" data-j-approve="${esc(j.id)}">Approve Publication</button>`
+        : '';
+    return `
+      <div class="row-item">
+        <div class="row-top">
+          <span class="row-title">${esc(j.case_title)}</span>
+          <span class="meta-inline">${label}</span>
+        </div>
+        <span class="meta-inline">${esc(j.citation || 'No citation recorded')} · ${esc(j.court_name || '')} · ${esc(j.decision_date || '')}</span>
+        <p class="row-body">${esc(j.summary || '')}</p>
+        ${j.statutes?.length ? `<span class="meta-inline">Statutes: ${esc(j.statutes.join(', '))}</span>` : ''}
+        ${approveBtn ? `<div class="btn-row" style="margin-top:0.35rem;">${approveBtn}</div>` : ''}
+      </div>`;
+  };
+
+  jEl.innerHTML =
+    `<h3 style="margin-bottom:0.35rem;">Authenticated / Official Records (${realRecords.length})</h3>` +
+    (realRecords.length
+      ? realRecords.map(renderRow).join('')
+      : `<div class="empty-state" style="margin-bottom:0.9rem;">No non-sample verified judgments are published yet.</div>`) +
+    `<h3 style="margin:1rem 0 0.35rem;">Preserved Educational SAMPLE Records (${sampleRecords.length})</h3>` +
+    (sampleRecords.length
+      ? sampleRecords.map(renderRow).join('')
+      : `<div class="empty-state">No SAMPLE educational records present.</div>`);
+
+  jEl.querySelectorAll('[data-j-approve]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await LexAPI.transitionJudgment(btn.dataset.jApprove, 'approved_for_publication');
+        showToast('Judgment transitioned to approved_for_publication.');
+        const res = await safeLoad(() => LexAPI.judgments($('jdg-search-input')?.value || ''), null);
+        if (res?.judgments) state.judgments = res.judgments;
+        renderSourcesAndJudgments();
+        renderKpis();
+      } catch (err) {
+        showToast(err.message || 'Transition failed.');
+      }
+    });
+  });
+}
+
+function renderOpsAccordion() {
+  const sEl = $('schedules-list');
+  if (sEl) {
+    if (state.role !== 'owner') {
+      sEl.innerHTML = `<div class="empty-state">Owner sign-in required to view schedules.</div>`;
+    } else if (!state.schedules.length) {
+      sEl.innerHTML = `<div class="empty-state">No scheduled workflows configured.</div>`;
+    } else {
+      sEl.innerHTML = state.schedules
+        .map(
+          (sc) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(sc.name)}</span>
+              <button type="button" class="btn sm" data-run-sched="${esc(sc.id)}">Run Now</button>
+            </div>
+            <span class="meta-inline">${esc(sc.cron || sc.cadence || '')} · Last: ${esc(sc.last_status || 'never')}</span>
+          </div>`
+        )
+        .join('');
+      sEl.querySelectorAll('[data-run-sched]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            const res = await LexAPI.runSchedule(btn.dataset.runSched);
+            showToast(res.summary || `Schedule ${res.status}.`);
+            await refreshOwnerData();
+            renderOpsAccordion();
+          } catch (err) {
+            showToast(err.message || 'Could not run schedule.');
+          }
+        });
+      });
+    }
+  }
+
+  const rEl = $('register-list');
+  if (rEl) {
+    if (state.role !== 'owner') {
+      rEl.innerHTML = `<div class="empty-state">Owner sign-in required to inspect development register.</div>`;
+    } else if (!state.registerItems.length) {
+      rEl.innerHTML = `<div class="empty-state">No register items recorded.</div>`;
+    } else {
+      rEl.innerHTML = state.registerItems
+        .slice(0, 12)
+        .map(
+          (item) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(item.title || item.id)}</span>
+              <span class="meta-inline">${esc(item.status || '')}</span>
+            </div>
+            <span class="meta-inline">${esc(item.owner || '')} · ${esc(item.category || '')}</span>
+          </div>`
+        )
+        .join('');
+    }
+  }
+
+  const mEl = $('memory-list');
+  if (mEl) {
+    if (state.role !== 'owner') {
+      mEl.innerHTML = `<div class="empty-state">Owner sign-in required to search persistent memory.</div>`;
+    } else if (!state.memoryEntries.length) {
+      mEl.innerHTML = `<div class="empty-state">No memory entries match your query.</div>`;
+    } else {
+      mEl.innerHTML = state.memoryEntries
+        .slice(0, 20)
+        .map(
+          (m) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(m.namespace)} · ${esc(m.mem_key)}</span>
+              <span class="meta-inline tabular">v${esc(m.version || 1)}</span>
+            </div>
+            <p class="row-body">${esc(String(m.content || '').slice(0, 220))}</p>
+          </div>`
+        )
+        .join('');
+    }
+  }
+}
+
+function renderSettingsAuth() {
+  const statusEl = $('auth-status-text');
+  const isOwner = state.role === 'owner';
+  if (statusEl) {
+    if (isOwner) {
+      statusEl.textContent = `Signed in as Owner (method: ${state.authMethod}). Trusted device (180-day max). Raw owner tokens are never saved in browser storage.`;
+    } else if (!state.ownerTokenConfigured) {
+      statusEl.textContent =
+        'Read-only preview mode. LEXAGENT_OWNER_TOKEN is not configured on this preview server.';
+    } else {
+      statusEl.textContent = 'Currently in read-only preview mode. Sign in with your Owner token below.';
+    }
+  }
+  $('btn-login').hidden = isOwner;
+  $('btn-logout').hidden = !isOwner;
+  $('btn-rotate').hidden = !isOwner || state.authMethod !== 'cookie';
+  $('btn-logout-all').hidden = !isOwner;
+  $('devices-wrap').hidden = !isOwner;
+  if (isOwner) loadTrustedDevices();
+}
+
+async function loadTrustedDevices() {
+  const list = $('devices-list');
+  if (!list) return;
+  try {
+    const res = await LexAPI.listSessions();
+    const sessions = res.sessions || [];
+    if (!sessions.length) {
+      list.innerHTML = `<div class="empty-state">No active device sessions recorded.</div>`;
+      return;
+    }
+    list.innerHTML = sessions
+      .map(
+        (s) => `
+        <div class="row-item">
+          <div class="row-top">
+            <span class="row-title">${esc(s.device_label || s.id)}${s.current ? ' (This device)' : ''}</span>
+            <span class="meta-inline">${esc(s.status)}</span>
+          </div>
+          <span class="meta-inline">${esc(fmtTime(s.created_at))} · Expires ${esc(fmtTime(s.expires_at))}</span>
+          ${
+            s.status === 'active'
+              ? `<div><button type="button" class="btn sm danger" data-revoke-sid="${esc(s.id)}">Revoke</button></div>`
+              : ''
+          }
+        </div>`
+      )
+      .join('');
+    list.querySelectorAll('[data-revoke-sid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const out = await LexAPI.revokeSession(btn.dataset.revokeSid);
+          showToast('Device session revoked.');
+          if (out.revoked_current) {
+            setCsrfToken('');
+            await bootstrapData();
+          } else {
+            await loadTrustedDevices();
+          }
+        } catch (err) {
+          showToast(err.message || 'Revoke failed.');
+        }
+      });
+    });
+  } catch (err) {
+    list.innerHTML = `<div class="empty-state">${esc(err.message || 'Unable to load devices.')}</div>`;
+  }
+}
+
+function renderResources() {
+  const el = $('resources-body');
+  if (!el) return;
+  const usage = state.modelsPayload?.usage || state.overview?.summary?.usage || {};
+  const providers = state.modelsPayload?.providers || state.overview?.models?.providers || [];
+  const authoritative = state.modelsPayload?.cloud_budget?.gemini;
+  const accounting = authoritative || usage;
+  const tokUsed = accounting.total_tokens;
+  const tokCap = accounting.daily_token_cap;
+  const reqUsed = accounting.calls;
+  const reqCap = accounting.daily_request_cap;
+  const amount = (used, cap) => Number.isFinite(used) && Number.isFinite(cap) ? `${used.toLocaleString()} / ${cap.toLocaleString()}` : 'Not recorded';
+  const actBudget = state.modelsPayload?.cloud_budget?.actions || null;
+  const meterBar = (used, cap) => {
+    if (!Number.isFinite(used) || !Number.isFinite(cap) || cap <= 0) return '';
+    const pct = Math.min(100, Math.max(0, Math.round((used / cap) * 100)));
+    const cls = pct >= 90 ? 'usage-fill-danger' : pct >= 70 ? 'usage-fill-warn' : '';
+    return `<div class="usage-meter"><div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill ${cls}" style="transform:scaleX(${pct / 100});"></div></div></div>`;
+  };
+  const rateLimitErrors = state.events.filter((ev) =>
+    /429|rate.?limit|quota/i.test(String(ev.event_type || '') + ' ' + String(ev.summary || ''))
+  ).length;
+  const storageSummary = state.persistence
+    ? `${state.persistence.mode || 'unknown'} · Firestore: ${state.persistence.firestore_enabled ? 'enabled' : 'off'}`
+    : 'Owner sign-in to inspect';
+
+  el.innerHTML = `
+    <div class="kv-list">
+      <div class="kv-row">
+        <div class="kv-key">Daily Token Limit (configured; not a billing guarantee)</div>
+        <div class="kv-val tabular">${amount(tokUsed, tokCap)} tokens</div>
+        ${meterBar(tokUsed, tokCap)}
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Daily Request Cap</div>
+        <div class="kv-val tabular">${amount(reqUsed, reqCap)} requests</div>
+        ${meterBar(reqUsed, reqCap)}
+      </div>
+      ${
+        actBudget
+          ? `<div class="kv-row">
+               <div class="kv-key">GitHub Actions Monthly Cap</div>
+               <div class="kv-val tabular">${amount(actBudget.estimated_billed_minutes, actBudget.safe_monthly_minute_cap)} min</div>
+               ${meterBar(actBudget.estimated_billed_minutes, actBudget.safe_monthly_minute_cap)}
+             </div>`
+          : ''
+      }
+      <div class="kv-row">
+        <div class="kv-key">Storage · Rate-Limit Events · Billing Risk</div>
+        <div class="kv-val">${esc(storageSummary)} · <span class="tabular">${rateLimitErrors}</span> rate-limit event(s) · <strong style="color:var(--st-completed);">${accounting.free_tier_only === true ? 'Free-only policy active' : 'Free-only policy unverified'}</strong></div>
+      </div>
+    </div>
+    ${
+      providers.length
+        ? `<div class="list-rows" style="margin-top:0.5rem;">
+             ${providers
+               .map((p) => {
+                 const isFree = p.free_tier || p.tier === 'free' || p.tier === 'local_free';
+                 const badge = isFree
+                   ? '<strong style="color:var(--st-completed);">Free-tier candidate (billing not verified)</strong>'
+                   : p.tier === 'paid_blocked'
+                     ? '<strong style="color:var(--st-failed);">Blocked (paid)</strong>'
+                     : '<strong style="color:var(--st-waiting);">Unverified (off)</strong>';
+                 return `
+                 <div class="row-item">
+                   <div class="row-top">
+                     <span class="row-title">${esc(p.name || p.id)}</span>
+                     <span class="meta-inline">${badge}</span>
+                   </div>
+                   <span class="meta-inline">${esc(p.status || '')}${p.notes ? ` · ${esc(p.notes)}` : ''}</span>
+                 </div>`;
+               })
+               .join('')}
+           </div>`
+        : ''
+    }
+  `;
+}
+
+function renderIntegrations() {
+  const el = $('integrations-list');
+  if (!el) return;
+  if (state.role !== 'owner') {
+    el.innerHTML = `<div class="empty-state">Owner sign-in required to inspect live integration probes.</div>`;
+    return;
+  }
+  if (!state.integrations.length) {
+    el.innerHTML = `<div class="empty-state">No integrations reported yet. Tap Run Probes.</div>`;
+    return;
+  }
+  el.innerHTML = state.integrations
+    .map(
+      (i) => `
+      <div class="row-item">
+        <div class="row-top">
+          <span class="row-title">${esc(i.name || i.id)}</span>
+          <span class="meta-inline">${esc(i.status || 'unknown')}</span>
+        </div>
+        <span class="meta-inline">${esc(i.detail || i.message || '')}</span>
+      </div>`
+    )
+    .join('');
+}
+
+function renderPersistence() {
+  const el = $('persistence-meta');
+  if (!el) return;
+  if (state.role !== 'owner' || !state.persistence) {
+    el.textContent = 'Persistence telemetry visible after Owner sign-in.';
+    return;
+  }
+  const p = state.persistence;
+  el.textContent = `Mode: ${p.mode || 'unknown'} · Firestore enabled: ${Boolean(p.firestore_enabled)} · Survives restart: ${Boolean(p.survives_cloud_run_restart)}`;
+}
+
+// --- Actions ---
+async function handleChiefSubmit(instruction) {
+  const text = String(instruction || '').trim();
+  if (text.length < 3) return;
+
+  const pii = clientSidePiiCheck(text);
+  if (pii.blocked) {
+    showToast(`Blocked client-side before sending: detected ${pii.reasons.join(', ')}.`);
+    state.chat.push({
+      sender: 'chief',
+      text: `Security guard stopped this message before leaving your device: detected ${pii.reasons.join(', ')}. Remove confidential client PII before instructing agents.`,
+    });
+    renderChat();
+    return;
+  }
+
+  state.chat.push({ sender: 'user', text });
+  renderChat();
+
+  if (state.role !== 'owner') {
+    state.chat.push({
+      sender: 'chief',
+      text: 'Preview mode is read-only. Sign in with your Owner token in Settings to dispatch tasks to the 21 agents.',
+    });
+    renderChat();
+    return;
+  }
+
+  try {
+    const local = $('execution-mode')?.value === 'local';
+    const out = local ? await LexAPI.askChief(text) : await LexAPI.dispatchCloud(text);
+    if (!local && out.ok === false) throw new Error(out.error || out.status || 'Mission rejected');
+    const reply =
+      (!local ? `Mission queued (${out.run_id || out.id || 'recorded'}). Waiting for an authorized cloud worker; no live AI execution is claimed.` : '') ||
+      out.summary ||
+      out.reply ||
+      `Mission recorded (${out.run_id || out.status || 'ok'}). Check the Live tab to follow progress.`;
+    state.chat.push({ sender: 'chief', text: reply });
+    renderChat();
+    await refreshOwnerData();
+    await refreshLiveState();
+    renderAll();
+  } catch (err) {
+    state.chat.push({ sender: 'chief', text: `Error: ${err.message || 'Request failed.'}` });
+    renderChat();
+    showToast(err.message || 'Could not dispatch instruction.');
+  }
+}
+
+async function handleResumeMission(runId, source) {
+  if (state.role !== 'owner') {
+    showToast('Owner sign-in required.');
+    return;
+  }
+  try {
+    if (source === 'github_actions_cloud') {
+      await LexAPI.resumeCloudRun(runId);
+    } else {
+      await LexAPI.resumeRun(runId);
+    }
+    showToast('Mission resume requested.');
+    await refreshLiveState();
+  } catch (err) {
+    showToast(err.message || 'Unable to resume mission.');
+  }
+}
+
+async function handleQuickAction(qa) {
+  if (qa.action === 'security-scan') {
+    switchView('approvals');
+    if (state.role !== 'owner') {
+      showToast('Sign in as Owner in Settings to run a security scan.');
+      return;
+    }
+    await runSecurityScan();
+    return;
+  }
+  if (qa.action === 'completion-report') {
+    const msg = answerActivityQuestion('What work was completed today?', {
+      lang: state.lang,
+      role: state.role,
+      agents: state.agents,
+      runs: state.runs,
+      tasks: state.tasks,
+      approvals: state.approvals,
+      judgments: state.judgments,
+      events: state.events,
+      controlMode: state.controlMode,
+    });
+    const ans = $('activity-answer');
+    if (ans) ans.textContent = msg;
+    showToast('Report updated in Ask About Activity.');
+    return;
+  }
+  if (qa.goTab && state.role !== 'owner') {
+    switchView(qa.goTab);
+    return;
+  }
+  const input = $('chief-input');
+  if (input) input.value = qa.instruction;
+  await handleChiefSubmit(qa.instruction);
+}
+
+async function runSecurityScan() {
+  const out = $('sec-scan-out');
+  if (out) out.textContent = 'Scanning workspace files...';
+  try {
+    const res = await LexAPI.securityScan();
+    const c = res.counts_by_severity || {};
+    const txt = `Scanned ${res.files_scanned} files · Findings: ${res.findings_count} (critical ${c.critical || 0}, high ${c.high || 0}, medium ${c.medium || 0}, low ${c.low || 0}).`;
+    if (out) out.textContent = txt;
+    showToast('Security scan complete.');
+  } catch (err) {
+    if (out) out.textContent = err.message || 'Security scan failed.';
+    showToast(err.message || 'Security scan failed.');
+  }
+}
+
+// --- PWA Registration, Update Detection & Install ---
+function isIosSafari() {
+  const ua = window.navigator.userAgent || '';
+  return /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios/i.test(ua);
+}
+
+function isStandalone() {
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+async function initPwa() {
+  const verEl = $('installed-version-label');
+  if (verEl) verEl.textContent = `v${APP_VERSION}`;
+  const statusEl = $('pwa-status-text');
+  const installBtn = $('btn-install-app');
+
+  if (installBtn && !isStandalone()) {
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      state.deferredInstallPrompt = ev;
+      installBtn.hidden = false;
+    });
+    if (isIosSafari()) {
+      installBtn.hidden = false;
+    }
+  }
+
+  if (!('serviceWorker' in navigator)) {
+    if (statusEl) statusEl.textContent = 'Service worker unsupported in this browser.';
+    return;
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'});
+    state.swRegistration = reg;
+    if (statusEl) statusEl.textContent = `Service worker active · installed v${APP_VERSION}`;
+
+    const revealUpdate = (worker) => {
+      state.swWaiting = worker;
+      const banner = $('update-banner');
+      if (banner) banner.hidden = false;
+      if (statusEl) statusEl.textContent = 'Update downloaded and waiting to apply.';
+    };
+
+    if (reg.waiting) revealUpdate(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const installing = reg.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+          revealUpdate(installing);
+        }
+      });
+    });
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  } catch {
+    if (statusEl) statusEl.textContent = 'Service worker registration skipped in this context.';
+  }
+
+  const remote = await detectRuntimeVersion();
+  if (remote?.version && remote.version !== APP_VERSION) {
+    const banner = $('update-banner');
+    if (banner) banner.hidden = false;
+    if (statusEl) {
+      statusEl.textContent = `Installed v${APP_VERSION} · Server version v${remote.version} available.`;
+    }
+  }
+}
+
+// --- Voice Input ---
+function initVoice() {
+  const btn = $('btn-voice');
+  if (!btn) return;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  btn.addEventListener('click', () => {
+    if (!SpeechRecognition) {
+      showToast('Voice dictation is not supported in this browser. Use keyboard microphone on iPhone.');
+      return;
+    }
+    if (state.listening && state.recognition) {
+      state.recognition.stop();
+      return;
+    }
+    const rec = new SpeechRecognition();
+    state.recognition = rec;
+    rec.lang = state.lang === 'pa' ? 'pa-IN' : state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onstart = () => {
+      state.listening = true;
+      btn.textContent = 'Listening...';
+      btn.classList.add('primary');
+    };
+    rec.onresult = (ev) => {
+      const transcript = ev.results?.[0]?.[0]?.transcript || '';
+      const input = $('chief-input');
+      if (input && transcript) {
+        input.value = (input.value ? `${input.value} ` : '') + transcript;
+        input.focus();
+      }
+    };
+    rec.onerror = () => {
+      showToast('Microphone unavailable or permission denied.');
+    };
+    rec.onend = () => {
+      state.listening = false;
+      btn.textContent = t('voiceBtn');
+      btn.classList.remove('primary');
+    };
+    rec.start();
+  });
+}
+
+// --- Wire Events ---
+function wireEvents() {
+  // Primary nav
+  document.querySelectorAll('[data-view], .brand-link').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      const v = el.dataset.view || el.dataset.nav;
+      if (!v) return;
+      ev.preventDefault();
+      switchView(v);
+    });
+  });
+
+  // Chief chat form
+  $('chief-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const input = $('chief-input');
+    const text = input?.value || '';
+    if (input) input.value = '';
+    await handleChiefSubmit(text);
+  });
+
+  // Safe attachment metadata reader (never uploads raw client files)
+  $('btn-attach')?.addEventListener('click', () => $('attach-file')?.click());
+  $('attach-file')?.addEventListener('change', (ev) => {
+    const file = ev.target.files?.[0];
+    const note = $('attach-note');
+    if (!file || !note) return;
+    note.hidden = false;
+    note.textContent = `Selected metadata only: ${file.name} (${Math.round(file.size / 1024)} KB). Raw confidential client files are never uploaded automatically.`;
+    const input = $('chief-input');
+    if (input && !input.value.includes(file.name)) {
+      input.value = `${input.value ? `${input.value}\n` : ''}[Attachment metadata: ${file.name}, ${file.size} bytes]`;
+    }
+    ev.target.value = '';
+  });
+
+  // Mission controls
+  $('btn-pause')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    try {
+      await LexAPI.setControl('paused', 'Paused from Command Centre');
+      state.controlMode = 'paused';
+      renderBanners();
+      renderKpis();
+      showToast('System paused.');
+    } catch (err) {
+      showToast(err.message || 'Pause failed.');
+    }
+  });
+  $('btn-resume')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    try {
+      await LexAPI.setControl('running', 'Resumed from Command Centre');
+      state.controlMode = 'running';
+      renderBanners();
+      renderKpis();
+      showToast('System resumed.');
+    } catch (err) {
+      showToast(err.message || 'Resume failed.');
+    }
+  });
+  $('btn-cancel-mission')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const latest = state.runs[0];
+    if (!latest) return showToast('No mission available to cancel.');
+    if (latest.source === 'github_actions_cloud') {
+      try {
+        await LexAPI.cancelCloudRun(latest.id);
+        showToast(`Cancellation requested for ${latest.id}.`);
+        await refreshLiveState();
+      } catch (err) {
+        showToast(err.message || 'Unable to cancel cloud mission.');
+      }
+    } else {
+      showToast('Local run already executed or finished. Use Pause/Emergency Stop to halt future work.');
+    }
+  });
+  const stopDlg = $('stop-dialog');
+  $('btn-stop')?.addEventListener('click', () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    stopDlg?.showModal();
+  });
+  stopDlg?.addEventListener('close', async () => {
+    if (stopDlg.returnValue !== 'stop') return;
+    try {
+      await LexAPI.setControl('emergency_stop', 'Owner emergency stop');
+      state.controlMode = 'emergency_stop';
+      renderBanners();
+      renderKpis();
+      showToast('Emergency Stop activated.');
+    } catch (err) {
+      showToast(err.message || 'Emergency stop failed.');
+    }
+  });
+
+  // Ask About Activity
+  const runAsk = (q) => {
+    const out = $('activity-answer');
+    if (!out) return;
+    out.textContent = answerActivityQuestion(q, {
+      lang: state.lang,
+      role: state.role,
+      agents: state.agents,
+      runs: state.runs,
+      tasks: state.tasks,
+      approvals: state.approvals,
+      judgments: state.judgments,
+      events: state.events,
+      controlMode: state.controlMode,
+    });
+  };
+  $('activity-form')?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    runAsk($('activity-input')?.value || '');
+  });
+  document.querySelectorAll('.q-chip').forEach((btn) => {
+    btn.addEventListener('click', () => runAsk(btn.textContent || ''));
+  });
+
+  // Visual mode tabs
+  document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.vizMode = btn.dataset.mode || 'network';
+      renderLiveStage();
+    });
+  });
+
+  // Timeline filters
+  ['tl-filter-dept', 'tl-filter-agent', 'tl-filter-mission', 'tl-filter-date'].forEach((id) => {
+    $(id)?.addEventListener('input', renderTimeline);
+    $(id)?.addEventListener('change', renderTimeline);
+  });
+
+  // Agent directory search
+  $('agent-search')?.addEventListener('input', (ev) => {
+    state.agentSearch = ev.target.value || '';
+    renderAgentsDirectory();
+  });
+
+  // Security scan & Repo explorer
+  $('btn-sec-scan')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    await runSecurityScan();
+  });
+  $('btn-repo-up')?.addEventListener('click', async () => {
+    const parts = state.currentRepoPath.split('/').filter(Boolean);
+    parts.pop();
+    await loadRepoTree(parts.join('/'));
+  });
+  $('repo-details')?.addEventListener('toggle', (ev) => {
+    if (ev.target.open && state.role === 'owner') loadRepoTree(state.currentRepoPath);
+  });
+
+  // Judgments search & fetch PDF
+  $('jdg-search-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const q = $('jdg-search-input')?.value || '';
+    const res = await safeLoad(() => LexAPI.judgments(q), null);
+    if (res?.judgments) {
+      state.judgments = res.judgments;
+      renderSourcesAndJudgments();
+    }
+  });
+  $('fetch-pdf-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const url = ($('pdf-url-input')?.value || '').trim();
+    const out = $('fetch-pdf-out');
+    if (!url) return;
+    if (out) out.textContent = 'Validating URL and fetching...';
+    try {
+      const res = await LexAPI.fetchPdf(url);
+      if (out) out.textContent = `Fetched & hashed: ${res.sha256 || 'ok'}`;
+      showToast('Official PDF verified.');
+    } catch (err) {
+      if (out) out.textContent = err.message || 'PDF extraction requires Python pypdf worker.';
+    }
+  });
+
+  // Memory search
+  $('mem-search-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const q = $('mem-search-input')?.value || '';
+    const res = await safeLoad(() => LexAPI.memory(q), { entries: [] });
+    state.memoryEntries = res.entries || [];
+    renderOpsAccordion();
+  });
+
+  // Settings: language & theme
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+  });
+  document.querySelectorAll('.theme-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+  });
+
+  // Auth controls
+  $('btn-login')?.addEventListener('click', async () => {
+    const token = ($('owner-token-input')?.value || '').trim();
+    if (!token) return showToast('Enter your Owner Bearer Token.');
+    const remember = Boolean($('remember-device-check')?.checked);
+    const label = isIosSafari() ? 'iPhone Safari' : 'Web Browser';
+    try {
+      const res = await LexAPI.login(token, remember, label);
+      $('owner-token-input').value = '';
+      if (res.csrf_token) setCsrfToken(res.csrf_token);
+      showToast('Signed in securely via HttpOnly cookie.');
+      await bootstrapData();
+    } catch (err) {
+      showToast(err.message || 'Sign-in failed.');
+    }
+  });
+  $('btn-logout')?.addEventListener('click', async () => {
+    try {
+      await LexAPI.logout();
+      state.chat = [];
+      setCsrfToken('');
+      showToast('Signed out.');
+      await bootstrapData();
+    } catch (err) {
+      showToast(err.message || 'Sign-out failed.');
+    }
+  });
+  $('btn-rotate')?.addEventListener('click', async () => {
+    try {
+      const res = await LexAPI.rotateSession();
+      if (res.csrf_token) setCsrfToken(res.csrf_token);
+      showToast('Session token rotated.');
+      await loadTrustedDevices();
+    } catch (err) {
+      showToast(err.message || 'Rotate failed.');
+    }
+  });
+  $('btn-logout-all')?.addEventListener('click', async () => {
+    try {
+      await LexAPI.logoutAll();
+      state.chat = [];
+      setCsrfToken('');
+      showToast('All trusted devices signed out.');
+      await bootstrapData();
+    } catch (err) {
+      showToast(err.message || 'Could not revoke all devices.');
+    }
+  });
+  $('btn-refresh-devices')?.addEventListener('click', loadTrustedDevices);
+
+  // Integrations check
+  $('btn-check-int')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    try {
+      const res = await LexAPI.checkIntegrations();
+      state.integrations = res.integrations || [];
+      renderIntegrations();
+      showToast('Integration probes completed.');
+    } catch (err) {
+      showToast(err.message || 'Probe failed.');
+    }
+  });
+
+  // PWA update & install
+  $('btn-apply-update')?.addEventListener('click', () => {
+    if (state.swWaiting) {
+      state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      window.location.reload();
+    }
+  });
+  $('btn-check-updates')?.addEventListener('click', async () => {
+    const statusEl = $('pwa-status-text');
+    if (statusEl) statusEl.textContent = 'Checking for updates...';
+    if (state.swRegistration) {
+      try {
+        await state.swRegistration.update();
+      } catch {}
+    }
+    const remote = await detectRuntimeVersion();
+    if (remote?.version && remote.version !== APP_VERSION) {
+      $('update-banner').hidden = false;
+      if (statusEl) statusEl.textContent = `New version v${remote.version} available (installed v${APP_VERSION}).`;
+      showToast(`Version v${remote.version} is ready.`);
+    } else {
+      if (statusEl) statusEl.textContent = `Up to date · v${APP_VERSION}`;
+      showToast(`You are on the latest version (v${APP_VERSION}).`);
+    }
+  });
+  $('btn-install-app')?.addEventListener('click', async () => {
+    if (state.deferredInstallPrompt) {
+      state.deferredInstallPrompt.prompt();
+      await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      $('btn-install-app').hidden = true;
+    } else if (isIosSafari()) {
+      $('ios-guide-dialog')?.showModal();
+    }
+  });
+
+  for (const [id,mode,instruction] of [['btn-cloud-discover','discover_models','Discover free-tier models.'],['btn-cloud-test-21','test_all_21','Verify all 21 agents.']]) {
+    $(id)?.addEventListener('click', async () => {
+      if (state.role !== 'owner') return showToast('Owner sign-in required.');
+      if (!window.confirm('Queue this cloud test? A worker and verified budget are required.')) return;
+      try { const result = await LexAPI.dispatchCloud(instruction, mode); if(result.ok === false) throw new Error(result.error || result.status); showToast('Queued; waiting for an authorized worker.'); await refreshLiveState(); }
+      catch (err) { showToast(err.message || 'Queue failed.'); }
+    });
+  }
+
+  // Connectivity & tab visibility
+  window.addEventListener('online', () => {
+    state.online = true;
+    bootstrapData();
+  });
+  window.addEventListener('offline', () => {
+    state.online = false;
+    annotateAgentStatuses();
+    renderBanners();
+    syncPolling();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      state.swRegistration?.update().catch(() => {});
+      refreshLiveState();
+    } else syncPolling();
+  });
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (['home', 'live', 'agents', 'approvals', 'settings'].includes(hash)) {
+      switchView(hash);
+    }
+  });
+}
+
+// --- Boot ---
+async function init() {
+  const savedLang = safePrefGet('lex_lang', 'en');
+  const savedReading = safePrefGet('lex_reading', '0');
+  const savedScheme = safePrefGet('lex_color_scheme', 'system');
+  applyTheme(savedReading === '1' ? 'reading' : savedScheme);
+  applyLanguage(savedLang);
+
+  // Sync CSRF cookie immediately if already present
+  const existingCsrf = readCookie('lex_csrf');
+  if (existingCsrf) setCsrfToken(existingCsrf);
+
+  wireEvents();
+  initVoice();
+  initPwa();
+
+  const initialHash = window.location.hash.replace('#', '');
+  if (['home', 'live', 'agents', 'approvals', 'settings'].includes(initialHash)) {
+    switchView(initialHash);
+  }
+
+  await bootstrapData();
+  syncPolling();
+}
+
+init();
