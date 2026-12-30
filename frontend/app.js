@@ -5,7 +5,7 @@
  * Security & Honesty invariants:
  * - Zero raw Owner or scoped tokens in localStorage (HttpOnly cookie + CSRF only).
  * - Zero fabricated metrics, fake animations, or random progress percentages.
- * - Optional GitHub Actions dispatch PAT kept strictly in sessionStorage.
+ * - Cloud work is queued server-side; no privileged GitHub credential is accepted by the browser.
  * - Preserves clear separation between SAMPLE records and real verified judgments.
  */
 
@@ -19,6 +19,7 @@ import {
 } from './api.js';
 import {
   normalizeAgentStatus,
+  withCloudResults,
   computeMissionProgress,
   answerActivityQuestion,
 } from './activity.js';
@@ -29,8 +30,31 @@ import {
   renderMissionWorkflow,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.0';
-const GH_PAT_KEY = 'lex_gh_dispatch_pat_session';
+const APP_VERSION = '2.0.4';
+const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
+
+function saveUnsentDraft() {
+  try {
+    const val = String($('chief-input')?.value || '').trim();
+    if (!val || clientSidePiiCheck(val).blocked) {
+      localStorage.removeItem(UNSENT_DRAFT_KEY);
+      return;
+    }
+    localStorage.setItem(UNSENT_DRAFT_KEY, val.slice(0, 2000));
+  } catch (_) {}
+}
+
+function restoreUnsentDraft() {
+  try {
+    const saved = localStorage.getItem(UNSENT_DRAFT_KEY);
+    if (!saved) return;
+    localStorage.removeItem(UNSENT_DRAFT_KEY);
+    const input = $('chief-input');
+    if (input && !input.value.trim()) input.value = saved;
+  } catch (_) {}
+}
+// Remove obsolete browser-stored dispatch credentials from earlier versions.
+try { sessionStorage.removeItem('lex_gh_dispatch_pat_session'); } catch {}
 
 const state = {
   view: 'home',
@@ -42,7 +66,7 @@ const state = {
   authMethod: 'none',
   previewAdapter: false,
   ownerTokenConfigured: false,
-  controlMode: 'running',
+  controlMode: 'unknown',
   selectedAgentId: '',
   deptFilter: '',
   agentSearch: '',
@@ -70,6 +94,7 @@ const state = {
   swWaiting: null,
   deferredInstallPrompt: null,
   pollTimer: null,
+  polling: false,
   toastTimer: null,
   recognition: null,
   listening: false,
@@ -295,8 +320,11 @@ async function safeLoad(fn, fallback = null) {
 }
 
 function annotateAgentStatuses() {
+  state.tasks = withCloudResults(state.runs, state.tasks);
+  const latest = state.runs[0];
+  const missionTasks = latest ? state.tasks.filter(t => t.parent_id === latest.id) : [];
   for (const a of state.agents) {
-    a._status = normalizeAgentStatus(a, state.tasks, state.messages, state.online);
+    a._status = normalizeAgentStatus(a, missionTasks, state.messages, state.online);
   }
 }
 
@@ -311,6 +339,7 @@ async function bootstrapData() {
     state.previewAdapter = Boolean(health.preview_adapter || health.runtime === 'nodejs-express');
     if (health.mode) state.controlMode = health.mode;
   }
+  if (!sess) { state.role = 'anonymous'; setCsrfToken(''); }
   if (sess) {
     state.role = sess.role || (sess.authenticated ? 'owner' : 'preview');
     state.authMethod = sess.auth_method || 'none';
@@ -375,6 +404,7 @@ async function refreshOwnerData() {
       safeLoad(() => LexAPI.persistenceStatus(), null),
     ]);
 
+  await refreshCloudRuns();
   state.tasks = tasksRes?.tasks || [];
   state.messages = tasksRes?.messages || [];
   state.events = eventsRes?.events || [];
@@ -389,7 +419,27 @@ async function refreshOwnerData() {
   state.persistence = persRes;
 }
 
+async function refreshCloudRuns() {
+  const cloud = await safeLoad(() => LexAPI.cloudRuns(), null);
+  if (!cloud?.runs) return;
+  const merged = new Map(state.runs.map(r => [r.id, r]));
+  for (const r of cloud.runs) merged.set(r.id, r);
+  state.runs = [...merged.values()].sort((a,b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+}
+
 async function refreshLiveState() {
+  if (state.polling) return;
+  state.polling = true;
+  try {
+  const sess = await safeLoad(() => LexAPI.session(), null);
+  if (!sess || sess.role !== state.role) {
+    state.role = sess?.role || 'anonymous';
+    state.chat = [];
+    setCsrfToken(sess?.csrf_token || '');
+    await bootstrapData();
+    return;
+  }
+  setCsrfToken(sess.csrf_token || '');
   const [overview, agentsRes] = await Promise.all([
     safeLoad(() => LexAPI.overview(), state.overview),
     safeLoad(() => LexAPI.agents(), null),
@@ -405,6 +455,7 @@ async function refreshLiveState() {
     state.agents = agentsRes.agents;
   }
   if (state.role === 'owner') {
+    await refreshCloudRuns();
     const [tasksRes, eventsRes, appRes] = await Promise.all([
       safeLoad(() => LexAPI.tasks(100), null),
       safeLoad(() => LexAPI.events(120), null),
@@ -431,6 +482,7 @@ async function refreshLiveState() {
     renderTimeline();
   }
   syncPolling();
+  } finally { state.polling = false; }
 }
 
 function syncPolling() {
@@ -438,10 +490,7 @@ function syncPolling() {
     clearInterval(state.pollTimer);
     state.pollTimer = null;
   }
-  const hasActiveRun = state.runs.some((r) =>
-    ['running', 'running_cloud', 'queued', 'queued_cloud'].includes(r.status)
-  );
-  if (state.view === 'live' && hasActiveRun && !document.hidden && state.online) {
+  if (['home', 'live'].includes(state.view) && state.role === 'owner' && !document.hidden && state.online) {
     state.pollTimer = setInterval(refreshLiveState, 12000);
   }
 }
@@ -493,7 +542,7 @@ function renderBanners() {
     if (state.role !== 'owner') msgs.push(t('previewNotice'));
     if (state.previewAdapter) msgs.push(t('previewAdapterNotice'));
     if (state.controlMode !== 'running') {
-      msgs.push(`System control mode: ${state.controlMode.toUpperCase()}. Execution halted until Owner resumes.`);
+      msgs.push(state.controlMode === 'unknown' ? 'Execution status unavailable; check connection.' : `System control mode: ${state.controlMode.toUpperCase()}. Execution halted until Owner resumes.`);
     }
     mode.hidden = msgs.length === 0;
     mode.className = `notice-strip ${state.controlMode !== 'running' ? 'error' : ''}`;
@@ -612,14 +661,14 @@ function renderKpis() {
       ['verified', 'approved_for_publication', 'published'].includes(j.lifecycle_status)
   ).length;
   const sampleCount = state.judgments.filter((j) => j.is_sample).length;
-  const usage = state.overview?.summary?.usage || state.modelsPayload?.usage || {};
-  const tokensUsed = Number(usage.tokens_used ?? usage.tokens_in ?? 0);
-  const tokenCap = Number(usage.token_cap ?? usage.daily_token_cap ?? 200000);
+  const usage = state.modelsPayload?.cloud_budget?.gemini || state.overview?.summary?.usage || state.modelsPayload?.usage || {};
+  const tokensUsed = usage.total_tokens;
+  const tokenCap = usage.daily_token_cap;
 
   el.innerHTML = `
     <div class="kpi-cell">
       <div class="kpi-label">Active Team</div>
-      <div class="kpi-value tabular">${state.agents.length || 21}</div>
+      <div class="kpi-value tabular">${state.agents.length || "Unavailable"}</div>
       <div class="kpi-note">${working} working now · ${esc(state.controlMode)}</div>
     </div>
     <div class="kpi-cell">
@@ -634,8 +683,8 @@ function renderKpis() {
     </div>
     <div class="kpi-cell">
       <div class="kpi-label">₹0 Free-Tier Guard</div>
-      <div class="kpi-value tabular">₹0</div>
-      <div class="kpi-note tabular">${tokensUsed.toLocaleString()} / ${tokenCap.toLocaleString()} tokens</div>
+      <div class="kpi-value tabular">${usage.free_tier_only === true ? "On" : "Unverified"}</div>
+      <div class="kpi-note tabular">${Number.isFinite(tokensUsed) && Number.isFinite(tokenCap) ? `${tokensUsed.toLocaleString()} / ${tokenCap.toLocaleString()} tokens` : "Usage unavailable"}</div>
     </div>
   `;
 }
@@ -803,7 +852,8 @@ function renderTimeline() {
       const actor = ev.actor || ev.agent_id || 'system';
       const action = ev.event_type || ev.action || 'event';
       const msg = ev.summary || ev.message || '';
-      const missionId = ev.run_id || ev.mission_id || ev.meta?.run_id || '';
+      const relatedTask = state.tasks.find(t => t.id === ev.task_id);
+      const missionId = ev.run_id || ev.mission_id || ev.meta?.run_id || relatedTask?.parent_id || '';
       const st = inferEventStatus(ev);
       const meta = STATUS_META[st] || STATUS_META.idle;
       return `
@@ -838,7 +888,7 @@ function renderAgentsDirectory() {
   });
 
   if (countLbl) {
-    countLbl.textContent = `${filtered.length} of ${state.agents.length || 21} agents · ${state.departments.length || 5} departments`;
+    countLbl.textContent = `${filtered.length} of ${state.agents.length || "Unavailable"} agents · ${state.departments.length || 5} departments`;
   }
 
   if (!filtered.length) {
@@ -959,7 +1009,7 @@ function openAgentDialog(agentId) {
         <div class="kv-val">${
           myMsgs.length
             ? myMsgs
-                .map((m) => `${esc(m.from_agent)} → ${esc(m.to_agent)}: ${esc(String(m.content || '').slice(0, 100))}`)
+                .map((m) => `${esc(m.from_agent)} → ${esc(m.to_agent)}: ${esc(String(m.msg_type || m.message_type || 'recorded message').slice(0, 100))}`)
                 .join('<br>')
             : state.role === 'owner'
               ? 'No recent messages.'
@@ -1332,7 +1382,7 @@ function renderSettingsAuth() {
   const isOwner = state.role === 'owner';
   if (statusEl) {
     if (isOwner) {
-      statusEl.textContent = `Signed in as Owner (method: ${state.authMethod}). Raw tokens are never saved in localStorage.`;
+      statusEl.textContent = `Signed in as Owner (method: ${state.authMethod}). Trusted device (180-day max). Raw owner tokens are never saved in browser storage.`;
     } else if (!state.ownerTokenConfigured) {
       statusEl.textContent =
         'Read-only preview mode. LEXAGENT_OWNER_TOKEN is not configured on this preview server.';
@@ -1363,7 +1413,7 @@ async function loadTrustedDevices() {
         (s) => `
         <div class="row-item">
           <div class="row-top">
-            <span class="row-title">${esc(s.device_label || s.id)}${s.current ? ' (This device)' : ''}</span>
+            <span class="row-title">${esc(s.device_label || s.id)}${s.is_current ? ' (This device)' : ''}</span>
             <span class="meta-inline">${esc(s.status)}</span>
           </div>
           <span class="meta-inline">${esc(fmtTime(s.created_at))} · Expires ${esc(fmtTime(s.expires_at))}</span>
@@ -1401,13 +1451,17 @@ function renderResources() {
   if (!el) return;
   const usage = state.modelsPayload?.usage || state.overview?.summary?.usage || {};
   const providers = state.modelsPayload?.providers || state.overview?.models?.providers || [];
-  const tokUsed = Number(usage.tokens_used ?? usage.tokens_in ?? 0);
-  const tokCap = Number(usage.token_cap ?? usage.daily_token_cap ?? 200000);
-  const reqUsed = Number(usage.requests_used ?? 0);
-  const reqCap = Number(usage.request_cap ?? usage.daily_request_cap ?? 250);
+  const authoritative = state.modelsPayload?.cloud_budget?.gemini;
+  const accounting = authoritative || usage;
+  const tokUsed = accounting.total_tokens;
+  const tokCap = accounting.daily_token_cap;
+  const reqUsed = accounting.calls;
+  const reqCap = accounting.daily_request_cap;
+  const amount = (used, cap) => Number.isFinite(used) && Number.isFinite(cap) ? `${used.toLocaleString()} / ${cap.toLocaleString()}` : 'Not recorded';
   const actBudget = state.modelsPayload?.cloud_budget?.actions || null;
   const meterBar = (used, cap) => {
-    const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
+    if (!Number.isFinite(used) || !Number.isFinite(cap) || cap <= 0) return '';
+    const pct = Math.min(100, Math.max(0, Math.round((used / cap) * 100)));
     const cls = pct >= 90 ? 'usage-fill-danger' : pct >= 70 ? 'usage-fill-warn' : '';
     return `<div class="usage-meter"><div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill ${cls}" style="transform:scaleX(${pct / 100});"></div></div></div>`;
   };
@@ -1421,27 +1475,27 @@ function renderResources() {
   el.innerHTML = `
     <div class="kv-list">
       <div class="kv-row">
-        <div class="kv-key">Daily Token Budget (Verified Free Tier)</div>
-        <div class="kv-val tabular">${tokUsed.toLocaleString()} / ${tokCap.toLocaleString()} tokens (${Math.max(0, tokCap - tokUsed).toLocaleString()} remaining)</div>
+        <div class="kv-key">Daily Token Limit (configured; not a billing guarantee)</div>
+        <div class="kv-val tabular">${amount(tokUsed, tokCap)} tokens</div>
         ${meterBar(tokUsed, tokCap)}
       </div>
       <div class="kv-row">
         <div class="kv-key">Daily Request Cap</div>
-        <div class="kv-val tabular">${reqUsed} / ${reqCap} requests</div>
+        <div class="kv-val tabular">${amount(reqUsed, reqCap)} requests</div>
         ${meterBar(reqUsed, reqCap)}
       </div>
       ${
         actBudget
           ? `<div class="kv-row">
                <div class="kv-key">GitHub Actions Monthly Cap</div>
-               <div class="kv-val tabular">${Number(actBudget.minutes_used || 0)} / ${Number(actBudget.minutes_cap || 1500)} min</div>
-               ${meterBar(Number(actBudget.minutes_used || 0), Number(actBudget.minutes_cap || 1500))}
+               <div class="kv-val tabular">${amount(actBudget.estimated_billed_minutes, actBudget.safe_monthly_minute_cap)} min</div>
+               ${meterBar(actBudget.estimated_billed_minutes, actBudget.safe_monthly_minute_cap)}
              </div>`
           : ''
       }
       <div class="kv-row">
         <div class="kv-key">Storage · Rate-Limit Events · Billing Risk</div>
-        <div class="kv-val">${esc(storageSummary)} · <span class="tabular">${rateLimitErrors}</span> rate-limit event(s) · <strong style="color:var(--st-completed);">₹0 Guard Active</strong></div>
+        <div class="kv-val">${esc(storageSummary)} · <span class="tabular">${rateLimitErrors}</span> rate-limit event(s) · <strong style="color:var(--st-completed);">${accounting.free_tier_only === true ? 'Free-only policy active' : 'Free-only policy unverified'}</strong></div>
       </div>
     </div>
     ${
@@ -1451,7 +1505,7 @@ function renderResources() {
                .map((p) => {
                  const isFree = p.free_tier || p.tier === 'free' || p.tier === 'local_free';
                  const badge = isFree
-                   ? '<strong style="color:var(--st-completed);">Free tier ✓</strong>'
+                   ? '<strong style="color:var(--st-completed);">Free-tier candidate (billing not verified)</strong>'
                    : p.tier === 'paid_blocked'
                      ? '<strong style="color:var(--st-failed);">Blocked (paid)</strong>'
                      : '<strong style="color:var(--st-waiting);">Unverified (off)</strong>';
@@ -1536,17 +1590,30 @@ async function handleChiefSubmit(instruction) {
   }
 
   try {
-    const out = await LexAPI.askChief(text);
-    const reply =
-      out.summary ||
-      out.reply ||
-      `Mission recorded (${out.run_id || out.status || 'ok'}). Check the Live tab to follow progress.`;
+    const local = $('execution-mode')?.value === 'local';
+    const out = local ? await LexAPI.askChief(text) : await LexAPI.dispatchCloud(text);
+    if (!local && out.ok === false) throw new Error(out.error || out.status || 'Mission rejected');
+    let reply;
+    if (!local) {
+      if (out.dispatched) {
+        reply = `Mission queued and dispatched to GitHub Actions server-side (${out.run_id || 'recorded'}). Follow progress in the Live tab.`;
+      } else {
+        reply = `Mission queued (${out.run_id || out.id || 'recorded'}). ${out.server_dispatch_configured ? 'Instant launch was not confirmed; waiting for an authorized worker and verified budget.' : 'Server-side GitHub dispatch is not configured yet; queued waiting for an authorized worker (no live AI execution is claimed).'}`;
+      }
+    } else {
+      reply =
+        out.summary ||
+        out.reply ||
+        `Mission completed (${out.run_id || out.status || 'ok'}). Check the Live tab for specialist outputs and auditor verdict.`;
+    }
     state.chat.push({ sender: 'chief', text: reply });
     renderChat();
     await refreshOwnerData();
     await refreshLiveState();
     renderAll();
   } catch (err) {
+    const input = $('chief-input');
+    if (input && !input.value.trim()) input.value = text;
     state.chat.push({ sender: 'chief', text: `Error: ${err.message || 'Request failed.'}` });
     renderChat();
     showToast(err.message || 'Could not dispatch instruction.');
@@ -1658,7 +1725,7 @@ async function initPwa() {
   }
 
   try {
-    const reg = await navigator.serviceWorker.register('/sw.js');
+    const reg = await navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'});
     state.swRegistration = reg;
     if (statusEl) statusEl.textContent = `Service worker active · installed v${APP_VERSION}`;
 
@@ -1684,6 +1751,7 @@ async function initPwa() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (refreshing) return;
       refreshing = true;
+      saveUnsentDraft();
       window.location.reload();
     });
   } catch {
@@ -1765,17 +1833,56 @@ function wireEvents() {
     await handleChiefSubmit(text);
   });
 
-  // Safe attachment metadata reader (never uploads raw client files)
+  // Safe attachment handler: never auto-uploads; PDFs offer explicit owner-confirmed Upload & Verify.
   $('btn-attach')?.addEventListener('click', () => $('attach-file')?.click());
   $('attach-file')?.addEventListener('change', (ev) => {
     const file = ev.target.files?.[0];
     const note = $('attach-note');
     if (!file || !note) return;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     note.hidden = false;
-    note.textContent = `Selected metadata only: ${file.name} (${Math.round(file.size / 1024)} KB). Raw confidential client files are never uploaded automatically.`;
-    const input = $('chief-input');
-    if (input && !input.value.includes(file.name)) {
-      input.value = `${input.value ? `${input.value}\n` : ''}[Attachment metadata: ${file.name}, ${file.size} bytes]`;
+    if (!isPdf) {
+      note.textContent = `Selected metadata only: ${file.name} (${Math.round(file.size / 1024)} KB). Raw confidential client files are never uploaded automatically.`;
+      const input = $('chief-input');
+      if (input && !input.value.includes(file.name)) {
+        input.value = `${input.value ? `${input.value}\n` : ''}[Attachment metadata: ${file.name}, ${file.size} bytes]`;
+      }
+      ev.target.value = '';
+      return;
+    }
+    note.innerHTML = '';
+    const info = document.createElement('span');
+    info.textContent = `PDF selected: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB). Never uploaded without your tap. `;
+    note.appendChild(info);
+    if (state.role === 'owner') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn sm primary';
+      btn.textContent = 'Upload & Verify PDF';
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = 'Verifying…';
+        try {
+          const res = await LexAPI.uploadPdf(file, 'UPLOADED');
+          const msg = res.plain_summary || (res.duplicate ? 'Duplicate PDF skipped.' : 'PDF staged as Pending Verification.');
+          note.textContent = msg;
+          state.chat.push({ sender: 'chief', text: msg });
+          renderChat();
+          showToast(res.duplicate ? 'Duplicate prevented.' : 'PDF extracted & hashed (unpublished).');
+          await refreshOwnerData();
+          renderAll();
+        } catch (err) {
+          note.textContent = `Upload failed: ${err.message || 'Check file and try again.'}`;
+          btn.disabled = false;
+          btn.textContent = 'Upload & Verify PDF';
+          showToast(err.message || 'PDF upload failed.');
+        }
+      });
+      note.appendChild(btn);
+    } else {
+      const hint = document.createElement('span');
+      hint.textContent = 'Sign in as Owner in Settings to upload & verify court PDFs.';
+      note.appendChild(hint);
     }
     ev.target.value = '';
   });
@@ -1852,6 +1959,8 @@ function wireEvents() {
       approvals: state.approvals,
       judgments: state.judgments,
       events: state.events,
+      models: state.modelsPayload,
+      repoDiff: state.repoDiff,
       controlMode: state.controlMode,
     });
   };
@@ -1915,7 +2024,7 @@ function wireEvents() {
     if (out) out.textContent = 'Validating URL and fetching...';
     try {
       const res = await LexAPI.fetchPdf(url);
-      if (out) out.textContent = `Fetched & hashed: ${res.sha256 || 'ok'}`;
+      if (out) out.textContent = `Fetched & hashed: ${res.content_hash || res.sha256 || 'ok'}`;
       showToast('Official PDF verified.');
     } catch (err) {
       if (out) out.textContent = err.message || 'PDF extraction requires Python pypdf worker.';
@@ -1949,6 +2058,9 @@ function wireEvents() {
       const res = await LexAPI.login(token, remember, label);
       $('owner-token-input').value = '';
       if (res.csrf_token) setCsrfToken(res.csrf_token);
+      state.role = 'owner';
+      state.authMethod = res.auth_method || 'cookie';
+      renderSettingsAuth();
       showToast('Signed in securely via HttpOnly cookie.');
       await bootstrapData();
     } catch (err) {
@@ -1958,6 +2070,7 @@ function wireEvents() {
   $('btn-logout')?.addEventListener('click', async () => {
     try {
       await LexAPI.logout();
+      state.chat = [];
       setCsrfToken('');
       showToast('Signed out.');
       await bootstrapData();
@@ -1978,6 +2091,7 @@ function wireEvents() {
   $('btn-logout-all')?.addEventListener('click', async () => {
     try {
       await LexAPI.logoutAll();
+      state.chat = [];
       setCsrfToken('');
       showToast('All trusted devices signed out.');
       await bootstrapData();
@@ -2002,6 +2116,7 @@ function wireEvents() {
 
   // PWA update & install
   $('btn-apply-update')?.addEventListener('click', () => {
+    saveUnsentDraft();
     if (state.swWaiting) {
       state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
     } else {
@@ -2037,38 +2152,14 @@ function wireEvents() {
     }
   });
 
-  // Optional sessionStorage-only GitHub PAT
-  const patStatus = $('gh-pat-status');
-  const syncPatStatus = () => {
-    if (!patStatus) return;
-    try {
-      patStatus.textContent = sessionStorage.getItem(GH_PAT_KEY)
-        ? 'PAT stored in sessionStorage for this tab only.'
-        : 'No PAT stored in this session.';
-    } catch {
-      patStatus.textContent = 'sessionStorage unavailable.';
-    }
-  };
-  syncPatStatus();
-  $('btn-save-gh-pat')?.addEventListener('click', () => {
-    const val = ($('gh-pat-input')?.value || '').trim();
-    if (!val) return showToast('Enter a fine-grained PAT first.');
-    try {
-      sessionStorage.setItem(GH_PAT_KEY, val);
-      $('gh-pat-input').value = '';
-      syncPatStatus();
-      showToast('PAT saved in sessionStorage only.');
-    } catch {
-      showToast('Could not access sessionStorage.');
-    }
-  });
-  $('btn-clear-gh-pat')?.addEventListener('click', () => {
-    try {
-      sessionStorage.removeItem(GH_PAT_KEY);
-      syncPatStatus();
-      showToast('Session PAT cleared.');
-    } catch {}
-  });
+  for (const [id,mode,instruction] of [['btn-cloud-discover','discover_models','Discover free-tier models.'],['btn-cloud-test-21','test_all_21','Verify all 21 agents.']]) {
+    $(id)?.addEventListener('click', async () => {
+      if (state.role !== 'owner') return showToast('Owner sign-in required.');
+      if (!window.confirm('Queue this cloud test? A worker and verified budget are required.')) return;
+      try { const result = await LexAPI.dispatchCloud(instruction, mode); if(result.ok === false) throw new Error(result.error || result.status); showToast('Queued; waiting for an authorized worker.'); await refreshLiveState(); }
+      catch (err) { showToast(err.message || 'Queue failed.'); }
+    });
+  }
 
   // Connectivity & tab visibility
   window.addEventListener('online', () => {
@@ -2081,7 +2172,12 @@ function wireEvents() {
     renderBanners();
     syncPolling();
   });
-  document.addEventListener('visibilitychange', syncPolling);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      state.swRegistration?.update().catch(() => {});
+      refreshLiveState();
+    } else syncPolling();
+  });
   window.addEventListener('hashchange', () => {
     const hash = window.location.hash.replace('#', '');
     if (['home', 'live', 'agents', 'approvals', 'settings'].includes(hash)) {
@@ -2103,6 +2199,7 @@ async function init() {
   if (existingCsrf) setCsrfToken(existingCsrf);
 
   wireEvents();
+  restoreUnsentDraft();
   initVoice();
   initPwa();
 

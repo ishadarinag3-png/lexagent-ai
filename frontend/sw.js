@@ -1,10 +1,9 @@
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.0.4';
 const CACHE_NAME = `lexagent-pwa-v${APP_VERSION}`;
 const SHELL_ASSETS = [
   '/',
   '/manifest.webmanifest',
   '/icon.svg',
-  '/static/version.json',
   '/static/theme-init.js',
   '/static/styles.css',
   '/static/i18n.js',
@@ -38,7 +37,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          keys.filter((k) => k.startsWith('lexagent-pwa-v') && k !== CACHE_NAME).map((k) => caches.delete(k))
         )
       )
       .then(() => self.clients.claim())
@@ -56,17 +55,18 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return; // Never cache authenticated or mutating API responses.
   }
   if (url.pathname.endsWith('/version.json')) {
     event.respondWith(
-      fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request))
+      fetch(event.request, { cache: 'no-store' })
     );
     return;
   }
+  if (!SHELL_ASSETS.includes(url.pathname)) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, {cache: 'no-cache'})
       .then((res) => {
         if (res.ok && url.origin === self.location.origin) {
           const copy = res.clone();
@@ -77,7 +77,7 @@ self.addEventListener('fetch', (event) => {
       .catch(() =>
         caches
           .match(event.request, { ignoreSearch: true })
-          .then((cached) => cached || caches.match('/', { ignoreSearch: true }))
+          .then((cached) => cached || Response.error())
       )
   );
 });

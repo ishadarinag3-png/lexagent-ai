@@ -18,7 +18,7 @@ export function normalizeAgentStatus(agent, tasks = [], messages = [], online = 
     (m) =>
       (m.from_agent === agent.id || m.to_agent === agent.id) &&
       m.created_at &&
-      Date.now() - Date.parse(m.created_at) < 120_000
+      Date.now() - Date.parse(m.created_at) >= 0 && Date.now() - Date.parse(m.created_at) < 120_000
   );
   if (recentMsg) return 'communicating';
 
@@ -27,6 +27,7 @@ export function normalizeAgentStatus(agent, tasks = [], messages = [], online = 
   );
   if (waiting) return 'waiting';
 
+  if (myTasks.some(t => t._cloudResult && t.status === 'completed')) return 'completed';
   const lastStatus = String(agent.runtime?.last_status || '').toLowerCase();
   if (['running', 'running_cloud'].includes(lastStatus)) return 'working';
   if (['failed', 'error', 'blocked'].includes(lastStatus)) return 'failed';
@@ -82,13 +83,24 @@ export function computeMissionProgress(run, allTasks = [], approvals = []) {
   }
   const approvalsPending = approvals.filter((a) => a.status === 'pending').length;
   // Never invent a percentage when no recorded tasks exist for the run.
-  const percent = counts.total > 0 ? Math.round((counts.completed / counts.total) * 100) : null;
+  let selected = run.selected_agents;
+  if (!Array.isArray(selected)) { try { selected = JSON.parse(run.selected_agents_json || '[]'); } catch { selected = []; } }
+  if (run.source === 'github_actions_cloud' && Array.isArray(selected) &&
+      Array.isArray(run.report?.agent_outputs) && ['running_cloud', 'queued_cloud', 'running', 'paused'].includes(run.status)) {
+    const missing = [...new Set(selected)].filter(id => !tasks.some(t => t.assigned_agent === id));
+    counts.total += missing.length;
+    counts.pending += missing.length;
+  }
+  const coverage = counts.total > tasks.length || !Array.isArray(selected) || selected.length === 0 || selected.every(id => tasks.some(t => t.assigned_agent === id));
+  const percent = counts.total > 0 && coverage ? Math.round((counts.completed / counts.total) * 100) : null;
 
   let nextAction = 'Monitor recorded tasks until completion.';
   if (approvalsPending > 0) {
     nextAction = `Review ${approvalsPending} pending approval item(s) in Approvals.`;
   } else if (counts.failed > 0 || counts.blocked > 0) {
     nextAction = 'Inspect the failed or blocked task in Live → Mission Workflow.';
+  } else if (['failed', 'cancelled', 'needs_review'].includes(run.status)) {
+    nextAction = 'Mission stopped. Review the recorded results and status before retrying.';
   } else if (run.status === 'queued_cloud') {
     nextAction = 'Run is queued waiting for a cloud worker claim.';
   } else if (run.status === 'paused') {
@@ -151,6 +163,44 @@ export function answerActivityQuestion(question, ctx) {
       return 'आप रीड-ओनली प्रीव्यू मोड में हैं। निजी कार्य, लॉग और स्वीकृतियों की वास्तविक स्थिति देखने के लिए सेटिंग्स में स्वामी के रूप में साइन-इन करें।';
     }
     return 'You are in read-only preview mode. Sign in as Owner in Settings to inspect private tasks, delays, and pending approvals.';
+  }
+
+  if (q.includes('quota') || q.includes('budget') || q.includes('cost') || q.includes('free') || q.includes('token') || q.includes('ਕੋਟਾ') || q.includes('ਬਜਟ') || q.includes('कोटा') || q.includes('बजट')) {
+    const u = ctx.models?.usage || {};
+    const act = ctx.models?.cloud_budget?.actions || {};
+    const reqRem = typeof u.requests_remaining === 'number' ? u.requests_remaining : (typeof u.daily_request_cap === 'number' ? Math.max(0, u.daily_request_cap - (u.calls || 0)) : null);
+    const tokRem = typeof u.daily_token_cap === 'number' ? Math.max(0, u.daily_token_cap - (u.total_tokens || 0)) : null;
+    const spend = typeof u.estimated_cost_inr === 'number' ? u.estimated_cost_inr : 0;
+    const actMins = typeof act.estimated_billed_minutes === 'number' ? `${act.estimated_billed_minutes}/${act.safe_monthly_minute_cap ?? '—'} mins` : 'unavailable';
+    if (reqRem === null && tokRem === null) {
+      return isPa
+        ? 'ਕੋਟਾ ਜਾਣਕਾਰੀ ਅਜੇ ਲੋਡ ਨਹੀਂ ਹੋਈ (ਮਾਲਕ ਵਜੋਂ ਸਾਈਨ-ਇਨ ਕਰੋ ਜਾਂ ਮਾਡਲ ਸਥਿਤੀ ਵੇਖੋ)।'
+        : isHi
+          ? 'कोटा जानकारी अभी लोड नहीं हुई है (स्वामी के रूप में साइन-इन करें या मॉडल स्थिति देखें)।'
+          : 'Free-quota details are not loaded yet. Sign in as Owner and check Settings/Models.';
+    }
+    return isPa
+      ? `ਬਾਕੀ ਮੁਫ਼ਤ ਕੋਟਾ: ${reqRem ?? '—'} ਬੇਨਤੀਆਂ · ${tokRem ?? '—'} ਟੋਕਨ · ਖਰਚ: ₹${spend} · Actions ਮਹੀਨਾ: ${actMins}।`
+      : isHi
+        ? `शेष मुफ़्त कोटा: ${reqRem ?? '—'} अनुरोध · ${tokRem ?? '—'} टोकन · खर्च: ₹${spend} · Actions माह: ${actMins}।`
+        : `Free quota remaining today: ${reqRem ?? '—'} requests · ${tokRem ?? '—'} tokens · estimated spend ₹${spend} · GitHub Actions month: ${actMins}.`;
+  }
+
+  if (q.includes('file') || q.includes('diff') || q.includes('changed') || q.includes('ਫਾਈਲ') || q.includes('फ़ाइल')) {
+    const diffText = String(ctx.repoDiff?.diff?.diff || '');
+    const changed = diffText
+      ? diffText.split('\n').filter((l) => l.startsWith('diff --git ') || l.startsWith('+++ b/')).slice(0, 8).map((l) => l.replace('+++ b/', '')).join(', ')
+      : '';
+    if (ctx.repoDiff?.ok === false || !ctx.repoDiff) {
+      return isPa
+        ? 'ਰਿਪੋਜ਼ਿਟਰੀ ਬਦਲਾਅ ਉਪਲਬਧ ਨਹੀਂ ਹਨ (Criminal Law V5 ਚੈੱਕਆਊਟ/ਪਹੁੰਚ ਦੀ ਜਾਂਚ ਕਰੋ)।'
+        : isHi
+          ? 'रिपॉज़िटरी बदलाव उपलब्ध नहीं हैं (Criminal Law V5 चेकआउट/पहुंच की जांच करें)।'
+          : 'No target repository diff is loaded right now (Criminal Law V5 checkout/GitHub access may be unavailable).';
+    }
+    return changed
+      ? (isPa ? `ਬਦਲੀਆਂ ਫਾਈਲਾਂ: ${changed}` : isHi ? `बदली गई फ़ाइलें: ${changed}` : `Files changed in target repository: ${changed}`)
+      : (isPa ? 'ਟਾਰਗੇਟ ਰਿਪੋਜ਼ਿਟਰੀ ਵਿੱਚ ਕੋਈ ਅਣ-ਕਮਿਟ ਬਦਲਾਅ ਨਹੀਂ ਹੈ।' : isHi ? 'टारगेट रिपॉज़िटरी में कोई अनकमिट बदलाव नहीं है।' : 'Target repository working tree is clean (no uncommitted file changes).');
   }
 
   if (q.includes('judgment') || q.includes('verif') || q.includes('ਫੈਸਲੇ') || q.includes('निर्णय')) {
@@ -239,4 +289,28 @@ export function answerActivityQuestion(question, ctx) {
     : isHi
       ? `सिस्टम मोड '${controlMode}' है। सभी 21 एजेंट अभी निष्क्रिय या तैयार हैं। दर्ज मिशन: ${runs.length}, लंबित स्वीकृतियाँ: ${pendingApprovals.length}।`
       : `System mode is "${controlMode}". All ${agents.length || 21} agents are currently idle or standing by. Recorded missions: ${runs.length} · pending approvals: ${pendingApprovals.length}.`;
+}
+
+// Durable cloud jobs record agent results outside the local task table.
+// Rebuild the view on every poll. Never infer messages or active execution.
+export function withCloudResults(runs, tasks) {
+  const local = tasks.filter(t => !t._cloudResult);
+  const results = [];
+  for (const run of runs) {
+    if (run.source !== 'github_actions_cloud' || !Array.isArray(run.selected_agents)) continue;
+    const outputs = run.report?.agent_outputs;
+    if (!Array.isArray(outputs)) continue;
+    const seen = new Set(local.filter(t => t.parent_id === run.id).map(t => t.assigned_agent));
+    for (const o of outputs) {
+      if (typeof o?.ok !== 'boolean' || typeof o.agent_id !== 'string' ||
+          !run.selected_agents.includes(o.agent_id) || seen.has(o.agent_id)) continue;
+      seen.add(o.agent_id);
+      const blocked = String(o.inference_type || '').startsWith('blocked_');
+      results.push({ _cloudResult: true, parent_id: run.id, assigned_agent: o.agent_id,
+        id: run.id + '/' + o.agent_id, title: run.goal,
+        status: blocked ? 'blocked' : o.ok ? 'completed' : 'failed',
+        error_message: blocked ? o.inference_type : '', duration_ms: o.latency_ms });
+    }
+  }
+  return [...results, ...local];
 }

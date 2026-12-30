@@ -140,8 +140,9 @@ export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (
   const coords = networkCoords(agents);
   const chiefPos = coords.get('chief-supervisor') || { x: 560, y: 88 };
 
+  const recentMessages = messages.filter(m => { const age = Date.now() - Date.parse(m.created_at); return Number.isFinite(age) && age >= 0 && age < 120000; });
   const activePairs = new Set();
-  for (const m of messages.slice(0, 20)) {
+  for (const m of recentMessages.slice(0, 20)) {
     if (m.from_agent && m.to_agent) activePairs.add(`${m.from_agent}->${m.to_agent}`);
   }
 
@@ -160,7 +161,7 @@ export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (
       activePairs.has(`${a.id}->chief-supervisor`);
     const stroke = isActive ? (STATUS_META[st]?.color || '#1D5B9B') : 'var(--border)';
     const cls = isActive ? 'net-edge active' : 'net-edge';
-    const marker = isActive ? ' marker-end="url(#lex-arrow)"' : '';
+    const marker = ''; // Structural links are not evidence of message direction.
     lines.push(
       `<line x1="${chiefPos.x}" y1="${chiefPos.y + 34}" x2="${p.x}" y2="${p.y - 25}" stroke="${stroke}" class="${cls}"${marker} />`
     );
@@ -168,19 +169,20 @@ export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (
 
   // Real recorded message edges + genuine animated transfer packets (zero fake traffic when idle)
   let realPacketCount = 0;
-  for (const m of messages.slice(0, 12)) {
+  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const m of recentMessages.slice(0, 12)) {
     const p1 = coords.get(m.from_agent);
     const p2 = coords.get(m.to_agent);
     if (!p1 || !p2) continue;
     const pathD = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
-    if (m.from_agent !== 'chief-supervisor' && m.to_agent !== 'chief-supervisor') {
+    {
       lines.push(
         `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#6B3FA0" class="net-edge active msg" marker-end="url(#lex-arrow-comm)" />`
       );
     }
     const dur = (2.2 + (realPacketCount % 3) * 0.45).toFixed(2);
-    packets.push(
-      `<circle r="4.5" fill="#6B3FA0" class="transfer-packet"><animateMotion dur="${dur}s" repeatCount="indefinite" path="${pathD}" /></circle>`
+    if (!reducedMotion) packets.push(
+      `<circle r="4.5" fill="#6B3FA0" class="transfer-packet"><animateMotion dur="${dur}s" repeatCount="1" path="${pathD}" /></circle>`
     );
     realPacketCount += 1;
   }
