@@ -165,6 +165,44 @@ export function answerActivityQuestion(question, ctx) {
     return 'You are in read-only preview mode. Sign in as Owner in Settings to inspect private tasks, delays, and pending approvals.';
   }
 
+  if (q.includes('quota') || q.includes('budget') || q.includes('cost') || q.includes('free') || q.includes('token') || q.includes('ਕੋਟਾ') || q.includes('ਬਜਟ') || q.includes('कोटा') || q.includes('बजट')) {
+    const u = ctx.models?.usage || {};
+    const act = ctx.models?.cloud_budget?.actions || {};
+    const reqRem = typeof u.requests_remaining === 'number' ? u.requests_remaining : (typeof u.daily_request_cap === 'number' ? Math.max(0, u.daily_request_cap - (u.calls || 0)) : null);
+    const tokRem = typeof u.daily_token_cap === 'number' ? Math.max(0, u.daily_token_cap - (u.total_tokens || 0)) : null;
+    const spend = typeof u.estimated_cost_inr === 'number' ? u.estimated_cost_inr : 0;
+    const actMins = typeof act.estimated_billed_minutes === 'number' ? `${act.estimated_billed_minutes}/${act.safe_monthly_minute_cap ?? '—'} mins` : 'unavailable';
+    if (reqRem === null && tokRem === null) {
+      return isPa
+        ? 'ਕੋਟਾ ਜਾਣਕਾਰੀ ਅਜੇ ਲੋਡ ਨਹੀਂ ਹੋਈ (ਮਾਲਕ ਵਜੋਂ ਸਾਈਨ-ਇਨ ਕਰੋ ਜਾਂ ਮਾਡਲ ਸਥਿਤੀ ਵੇਖੋ)।'
+        : isHi
+          ? 'कोटा जानकारी अभी लोड नहीं हुई है (स्वामी के रूप में साइन-इन करें या मॉडल स्थिति देखें)।'
+          : 'Free-quota details are not loaded yet. Sign in as Owner and check Settings/Models.';
+    }
+    return isPa
+      ? `ਬਾਕੀ ਮੁਫ਼ਤ ਕੋਟਾ: ${reqRem ?? '—'} ਬੇਨਤੀਆਂ · ${tokRem ?? '—'} ਟੋਕਨ · ਖਰਚ: ₹${spend} · Actions ਮਹੀਨਾ: ${actMins}।`
+      : isHi
+        ? `शेष मुफ़्त कोटा: ${reqRem ?? '—'} अनुरोध · ${tokRem ?? '—'} टोकन · खर्च: ₹${spend} · Actions माह: ${actMins}।`
+        : `Free quota remaining today: ${reqRem ?? '—'} requests · ${tokRem ?? '—'} tokens · estimated spend ₹${spend} · GitHub Actions month: ${actMins}.`;
+  }
+
+  if (q.includes('file') || q.includes('diff') || q.includes('changed') || q.includes('ਫਾਈਲ') || q.includes('फ़ाइल')) {
+    const diffText = String(ctx.repoDiff?.diff?.diff || '');
+    const changed = diffText
+      ? diffText.split('\n').filter((l) => l.startsWith('diff --git ') || l.startsWith('+++ b/')).slice(0, 8).map((l) => l.replace('+++ b/', '')).join(', ')
+      : '';
+    if (ctx.repoDiff?.ok === false || !ctx.repoDiff) {
+      return isPa
+        ? 'ਰਿਪੋਜ਼ਿਟਰੀ ਬਦਲਾਅ ਉਪਲਬਧ ਨਹੀਂ ਹਨ (Criminal Law V5 ਚੈੱਕਆਊਟ/ਪਹੁੰਚ ਦੀ ਜਾਂਚ ਕਰੋ)।'
+        : isHi
+          ? 'रिपॉज़िटरी बदलाव उपलब्ध नहीं हैं (Criminal Law V5 चेकआउट/पहुंच की जांच करें)।'
+          : 'No target repository diff is loaded right now (Criminal Law V5 checkout/GitHub access may be unavailable).';
+    }
+    return changed
+      ? (isPa ? `ਬਦਲੀਆਂ ਫਾਈਲਾਂ: ${changed}` : isHi ? `बदली गई फ़ाइलें: ${changed}` : `Files changed in target repository: ${changed}`)
+      : (isPa ? 'ਟਾਰਗੇਟ ਰਿਪੋਜ਼ਿਟਰੀ ਵਿੱਚ ਕੋਈ ਅਣ-ਕਮਿਟ ਬਦਲਾਅ ਨਹੀਂ ਹੈ।' : isHi ? 'टारगेट रिपॉज़िटरी में कोई अनकमिट बदलाव नहीं है।' : 'Target repository working tree is clean (no uncommitted file changes).');
+  }
+
   if (q.includes('judgment') || q.includes('verif') || q.includes('ਫੈਸਲੇ') || q.includes('निर्णय')) {
     if (isPa) {
       return `ਅਸਲ ਤਸਦੀਕ ਹੋਏ ਫੈਸਲੇ (non-sample): ${verifiedRealJudgments.length}। ਵੱਖਰੇ ਤੌਰ 'ਤੇ ਸੁਰੱਖਿਅਤ ਰੱਖੇ ਗਏ SAMPLE ਅਧਿਐਨ ਰਿਕਾਰਡ: ${sampleCount}।`;

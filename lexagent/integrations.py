@@ -83,7 +83,23 @@ class IntegrationManager:
                 str(data.get("viewerPermission", "READ")),
                 {"repo": data.get("nameWithOwner"), "default_branch": (data.get("defaultBranchRef") or {}).get("name"), "local_checkout": self.dev.is_available()},
             )
-        return self._save("github", "GitHub Repository & PRs", "error", "unknown", {"stderr": r.stderr[:240]})
+        stderr = (r.stderr or "")[:240]
+        status = "access_denied" if ("403" in stderr or "not accessible" in stderr.lower()) else "error"
+        return self._save(
+            "github",
+            "GitHub Repository & PRs",
+            status,
+            "blocked" if status == "access_denied" else "unknown",
+            {
+                "repo": self.settings.target_repo,
+                "stderr": stderr,
+                "owner_action": (
+                    "Grant GitHub App or CLPA_REPO_READ_TOKEN read/PR access to ishadarinag3-png/crimimal-law-updation-v5-antigravity (never substitute V4)."
+                    if status == "access_denied"
+                    else ""
+                ),
+            },
+        )
 
     def check_firebase_config(self) -> Dict[str, Any]:
         cfg_file = self.dev.repo_path / "firebase-applet-config.json"
@@ -158,6 +174,9 @@ class IntegrationManager:
         )
 
     def check_github_actions(self) -> Dict[str, Any]:
+        from lexagent.github_dispatch import is_server_dispatch_configured
+
+        server_dispatch = is_server_dispatch_configured()
         wf_dir = Path(__file__).resolve().parent.parent / ".github" / "workflows"
         local_wfs = sorted(p.name for p in wf_dir.glob("*.yml")) if wf_dir.is_dir() else []
         remote_runs = []
@@ -172,8 +191,12 @@ class IntegrationManager:
             "github_actions",
             "GitHub Actions (₹0 Cloud Cron)",
             "connected" if local_wfs or remote_runs else "pending_push",
-            "ci_and_scheduled_workflows",
-            {"lexagent_workflows": local_wfs, "target_repo_recent_runs": remote_runs},
+            "server_dispatch_enabled" if server_dispatch else "ci_and_scheduled_workflows",
+            {
+                "lexagent_workflows": local_wfs,
+                "target_repo_recent_runs": remote_runs,
+                "server_dispatch_configured": server_dispatch,
+            },
         )
 
     def check_health_monitor(self) -> Dict[str, Any]:

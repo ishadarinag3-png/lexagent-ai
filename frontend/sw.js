@@ -1,4 +1,4 @@
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.0.3';
 const CACHE_NAME = `lexagent-pwa-v${APP_VERSION}`;
 const SHELL_ASSETS = [
   '/',

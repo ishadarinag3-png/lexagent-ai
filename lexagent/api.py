@@ -6,13 +6,14 @@ import asyncio
 import json
 import math
 import os
+import re
 import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -41,16 +42,20 @@ from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
 from lexagent.durable_execution import DurableExecution, ExecutionDenied, require_durable_production
 from lexagent.durable_owner_sessions import DurableOwnerSessions
+from lexagent.github_dispatch import dispatch_workflow, is_server_dispatch_configured
+from lexagent.legal_research import _pdf_offset
 from lexagent.openhands import install_routes as install_openhands_routes
-from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, verify_owner_token, verify_scoped_token, verify_telegram_secret
+from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, validate_outbound_url, verify_owner_token, verify_scoped_token, verify_telegram_secret
 from lexagent import service_tasks as _svc_tasks
 
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
-# Hard ceiling on request bodies. No endpoint accepts uploads and the largest
-# legitimate field is 8,000 characters, so 128 KiB is generous headroom while
-# bounding memory a single unauthenticated request can force the app to hold.
+# Hard ceiling on ordinary JSON request bodies (128 KiB).
 MAX_REQUEST_BODY_BYTES = 128 * 1024
+# Bounded ceiling solely for authenticated multipart PDF uploads to /api/judgments/upload.
+MAX_PDF_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_PDF_UPLOAD_REQUEST_BYTES = MAX_PDF_UPLOAD_BYTES + 64 * 1024
+_SAFE_COURT_CODE_RE = re.compile(r"^[A-Z0-9_-]{2,16}$")
 
 
 class BodySizeLimitMiddleware:
@@ -68,13 +73,18 @@ class BodySizeLimitMiddleware:
         if scope.get("type") != "http" or scope.get("method") in ("GET", "HEAD", "OPTIONS"):
             await self.app(scope, receive, send)
             return
+        limit = (
+            MAX_PDF_UPLOAD_REQUEST_BYTES
+            if scope.get("method") == "POST" and scope.get("path") == "/api/judgments/upload"
+            else MAX_REQUEST_BODY_BYTES
+        )
         for name, value in scope.get("headers", []):
             if name.lower() == b"content-length":
                 try:
                     declared = int(value)
                 except (TypeError, ValueError):
                     declared = -1
-                if declared > MAX_REQUEST_BODY_BYTES:
+                if declared > limit:
                     await self._reject(send)
                     return
                 break
@@ -86,7 +96,7 @@ class BodySizeLimitMiddleware:
             if message["type"] != "http.request":
                 continue
             chunk = message.get("body", b"")
-            if len(body) + len(chunk) > MAX_REQUEST_BODY_BYTES:
+            if len(body) + len(chunk) > limit:
                 await self._reject(send)
                 return
             body.extend(chunk)
@@ -519,6 +529,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "mode": rt["db"].get_control_mode()["mode"],
             "preview_enabled": s.allow_preview,
             "free_tier_only": s.free_tier_only,
+            "trust_proxy_configured": bool(getattr(s, "trust_proxy", False)),
+            "server_dispatch_configured": is_server_dispatch_configured(),
         }
 
     @app.get("/api/auth/session")
@@ -556,6 +568,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "owner_token_configured": bool(s.resolve_owner_token()),
             "preview_enabled": s.allow_preview,
             "preview_mode": not is_owner and s.allow_preview,
+            "server_dispatch_configured": is_server_dispatch_configured(),
+            "https_detected": _is_https(request),
+            "trust_proxy_configured": bool(getattr(s, "trust_proxy", False)),
             "csrf_token": csrf_tok,
             "session": pub_sess,
         }
@@ -868,6 +883,91 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         await asyncio.to_thread(_flush_firestore)
         return staged
 
+    @app.post("/api/judgments/upload")
+    async def api_upload_pdf(
+        file: UploadFile = File(...),
+        court_code: str = Form("UPLOADED"),
+        official_source_url: str = Form(""),
+        _owner: str = Depends(require_owner),
+    ) -> Dict[str, Any]:
+        raw_name = Path(file.filename or "judgment.pdf").name
+        safe_name = re.sub(r"[^A-Za-z0-9._ -]", "_", raw_name).strip(" ._")[:120] or "judgment.pdf"
+        if not safe_name.lower().endswith(".pdf"):
+            raise HTTPException(status_code=400, detail="Only PDF files (.pdf) are accepted.")
+
+        norm_court = (court_code or "UPLOADED").strip().upper()
+        if not _SAFE_COURT_CODE_RE.match(norm_court):
+            norm_court = "UPLOADED"
+
+        clean_source_url = (official_source_url or "").strip()
+        if clean_source_url:
+            try:
+                validate_outbound_url(clean_source_url, s.allowed_hosts, resolve_dns=False)
+            except SecurityError as exc:
+                raise HTTPException(status_code=400, detail=f"Invalid official source URL: {exc}")
+
+        chunks: List[bytes] = []
+        total = 0
+        while True:
+            chunk = await file.read(64 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > MAX_PDF_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="PDF exceeds the 10 MB upload limit.")
+            chunks.append(chunk)
+        pdf_bytes = b"".join(chunks)
+        if not pdf_bytes or _pdf_offset(pdf_bytes) is None:
+            raise HTTPException(status_code=400, detail="Uploaded file is not a valid PDF (missing %PDF- header).")
+
+        staged = await asyncio.to_thread(
+            rt["legal"].ingest_pdf_bytes,
+            pdf_bytes,
+            pdf_url=f"owner-upload://{safe_name}",
+            official_source_url=clean_source_url,
+            court_code=norm_court,
+            created_by_agent="judgment-verifier",
+            _fetched_via_tls=False,
+            is_owner_upload=True,
+        )
+        if not staged.get("ok"):
+            code = 413 if staged.get("error_code") == "too_large" else 400
+            raise HTTPException(status_code=code, detail=str(staged.get("error") or "PDF processing failed."))
+
+        if not staged.get("duplicate") and staged.get("judgment"):
+            ver = await asyncio.to_thread(rt["legal"].verify_judgment, staged["judgment"]["id"])
+            staged["verification"] = {k: v for k, v in ver.items() if k != "judgment"}
+            staged["judgment"] = ver.get("judgment") or staged["judgment"]
+
+        await asyncio.to_thread(_flush_firestore)
+        jdg = staged.get("judgment") or {}
+        if staged.get("duplicate"):
+            staged["plain_summary"] = (
+                f"Duplicate prevented — this exact PDF is already stored as "
+                f"\"{jdg.get('case_title', 'Existing record')}\" (SHA-256: {str(staged.get('content_hash', ''))[:12]}…)."
+            )
+        else:
+            ver_info = staged.get("verification") or {}
+            checks = ver_info.get("checks") or {}
+            if not checks.get("injection_safe", True):
+                staged["plain_summary"] = (
+                    f"Quarantined for safety: suspicious text pattern found in \"{safe_name}\". "
+                    f"SHA-256: {str(staged.get('content_hash', ''))[:12]}…"
+                )
+            elif ver_info.get("status") == "rejected":
+                staged["plain_summary"] = (
+                    f"Saved \"{safe_name}\" for manual review, but automatic checks flagged issues "
+                    f"(SHA-256: {str(staged.get('content_hash', ''))[:12]}…). Not approved for publication."
+                )
+            else:
+                staged["plain_summary"] = (
+                    f"Uploaded and extracted \"{jdg.get('case_title', safe_name)}\" "
+                    f"(SHA-256: {str(staged.get('content_hash', ''))[:12]}…). "
+                    f"Status: Pending Verification — never published without your approval."
+                )
+        staged["filename"] = safe_name
+        return staged
+
     @app.post("/api/judgments/{judgment_id}/verify")
     async def api_verify_judgment(judgment_id: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
         res = rt["legal"].verify_judgment(judgment_id)
@@ -1107,10 +1207,19 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             elif mode != "discover_models":
                 selected = list(dict.fromkeys(["chief-supervisor", *selected, "independent-auditor"]))
             durable.create(run_id, goal, selected, mode)
-            return {"ok": True, "run_id": run_id, "status": "queued_cloud", "mode": mode,
-                    "selected_agents": selected, "budget": budget,
-                    "dispatch_target": {"repo": s.lexagent_github_repo, "workflow": s.cloud_workflow_file,
-                                        "ref": "main", "inputs": {"run_id": run_id, "mode": mode}}}
+            target = {"repo": s.lexagent_github_repo, "workflow": s.cloud_workflow_file,
+                      "ref": "main", "inputs": {"run_id": run_id, "mode": mode}}
+            srv_disp = await asyncio.to_thread(dispatch_workflow, **target)
+            return {
+                "ok": True,
+                "run_id": run_id,
+                "status": "queued_cloud",
+                "mode": mode,
+                "selected_agents": selected,
+                "budget": budget,
+                "dispatch_target": target,
+                **srv_disp,
+            }
         rep = {
             "run_mode": mode,
             "execution_type": "github_actions_cloud_llm",
@@ -1153,7 +1262,16 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 max_retries=2,
                 timeout_seconds=180,
             )
-        rt["db"].append_event("chief-supervisor", "cloud_run_queued", f"Queued cloud run {run_id} ({mode}, {len(selected)} agents)", {"run_id": run_id})
+        target = {
+            "repo": s.lexagent_github_repo,
+            "workflow": s.cloud_workflow_file,
+            "ref": "main",
+            "inputs": {"run_id": run_id, "mode": mode},
+        }
+        srv_disp = await asyncio.to_thread(dispatch_workflow, **target)
+        rep["logs"].append(f"[{utc_now_iso()}] Dispatch source={srv_disp.get('dispatch_source')} dispatched={srv_disp.get('dispatched')}.")
+        rt["db"].execute("UPDATE runs SET report_json = ?, updated_at = ? WHERE id = ?", (json.dumps(rep, ensure_ascii=False), utc_now_iso(), run_id))
+        rt["db"].append_event("chief-supervisor", "cloud_run_queued", f"Queued cloud run {run_id} ({mode}, {len(selected)} agents, dispatch={srv_disp.get('dispatch_source')})", {"run_id": run_id})
         await asyncio.to_thread(_flush_firestore)
         return {
             "ok": True,
@@ -1161,13 +1279,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "status": "queued_cloud",
             "mode": mode,
             "selected_agents": selected,
-            "dispatch_target": {
-                "repo": s.lexagent_github_repo,
-                "workflow": s.cloud_workflow_file,
-                "ref": "main",
-                "inputs": {"run_id": run_id, "mode": mode},
-            },
+            "dispatch_target": target,
             "budget": budget,
+            **srv_disp,
         }
 
     @app.get("/api/cloud/runs")
@@ -1429,19 +1543,22 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "UPDATE runs SET status = 'queued_cloud', report_json = ?, updated_at = ?, completed_at = NULL WHERE id = ?",
             (json.dumps(rep, ensure_ascii=False), now, run_id),
         )
-        rt["db"].append_event("chief-supervisor", "cloud_run_resumed", f"Resumed {run_id} from checkpoint by {owner}")
+        target = {
+            "repo": s.lexagent_github_repo,
+            "workflow": s.cloud_workflow_file,
+            "ref": "main",
+            "inputs": {"run_id": run_id, "mode": rep.get("run_mode", "queued")},
+        }
+        srv_disp = await asyncio.to_thread(dispatch_workflow, **target)
+        rt["db"].append_event("chief-supervisor", "cloud_run_resumed", f"Resumed {run_id} from checkpoint by {owner} (dispatch={srv_disp.get('dispatch_source')})")
         await asyncio.to_thread(_flush_firestore)
         return {
             "ok": True,
             "run_id": run_id,
             "status": "queued_cloud",
             "completed_keys": rep.get("completed_keys", []),
-            "dispatch_target": {
-                "repo": s.lexagent_github_repo,
-                "workflow": s.cloud_workflow_file,
-                "ref": "main",
-                "inputs": {"run_id": run_id, "mode": rep.get("run_mode", "queued")},
-            },
+            "dispatch_target": target,
+            **srv_disp,
         }
 
     @app.get("/api/models")
