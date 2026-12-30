@@ -20,6 +20,8 @@ from lexagent.security import redact_secrets
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _WORKFLOW_RE = re.compile(r"^[A-Za-z0-9_.-]+\.ya?ml$")
 _REF_RE = re.compile(r"^[A-Za-z0-9_./-]{1,80}$")
+_PINNED_REPO = "ishadarinag3-png/lexagent-ai"
+_PINNED_WORKFLOW = "chief-cloud-agent.yml"
 _ALLOWED_INPUT_KEYS = frozenset({"run_id", "mode"})
 
 
@@ -78,6 +80,10 @@ def dispatch_workflow(
             "error": "Invalid Git ref for workflow dispatch.",
         }
 
+    if (repo != _PINNED_REPO or workflow != _PINNED_WORKFLOW or ref != "main"):
+        return {"dispatched": False, "dispatch_source": "blocked",
+                "server_dispatch_configured": True, "error": "Unapproved workflow destination."}
+
     safe_inputs: Dict[str, str] = {}
     for k, v in (inputs or {}).items():
         if k not in _ALLOWED_INPUT_KEYS:
@@ -87,7 +93,13 @@ def dispatch_workflow(
                 "server_dispatch_configured": True,
                 "error": f"Disallowed workflow input key '{k}'.",
             }
-        safe_inputs[k] = str(v)[:120]
+        safe_inputs[k] = str(v)
+
+    if (set(safe_inputs) != _ALLOWED_INPUT_KEYS
+            or not re.fullmatch(r"cloud_[A-Za-z0-9_-]{1,110}", safe_inputs["run_id"])
+            or safe_inputs["mode"] not in {"queued", "discover_models", "test_all_21"}):
+        return {"dispatched": False, "dispatch_source": "blocked",
+                "server_dispatch_configured": True, "error": "Invalid run or mode."}
 
     url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/dispatches"
     try:
@@ -118,10 +130,10 @@ def dispatch_workflow(
             "status_code": resp.status_code,
             "error": redact_secrets(f"GitHub Actions dispatch returned HTTP {resp.status_code}."),
         }
-    except Exception as exc:
+    except Exception:
         return {
             "dispatched": False,
             "dispatch_source": "server_failed",
             "server_dispatch_configured": True,
-            "error": redact_secrets(f"Server dispatch request failed: {exc}")[:240],
+            "error": "GitHub dispatch response unavailable; launch may have been accepted. Do not retry automatically.",
         }

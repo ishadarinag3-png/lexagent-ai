@@ -197,6 +197,33 @@ class DurableExecution:
                 "allowed_to_dispatch": active or month["reserved_minutes"] + ATTEMPT_MINUTES <= month["cap"],
                 "accounting": "conservative_reserved_minutes_not_provider_billing"}
 
+    def reserve_dispatch(self, run_id):
+        """Charge an outbound workflow launch before sending it, once per queue fence.
+
+        Claim accounting remains separate: a launch can consume Actions minutes even
+        if a different worker claims the job, or if GitHub accepts a request whose
+        response is lost. No refund or automatic retry is safe in those cases.
+        """
+        control, guard = self._running()
+        job, stamp = self._read("execution_jobs", run_id)
+        if job["status"] != "queued_cloud" or job.get("dispatch_fence") == job["fence"]:
+            raise ExecutionDenied("Job is not eligible for another dispatch.")
+        monthly, month_stamp = self._monthly()
+        # Leave capacity for a separately charged worker attempt.
+        if monthly["reserved_minutes"] + 2 * ATTEMPT_MINUTES > monthly["cap"]:
+            raise ExecutionDenied("Insufficient verified Actions capacity for dispatch and claim.")
+        monthly["reserved_minutes"] += ATTEMPT_MINUTES
+        job["dispatch_fence"] = job["fence"]
+        receipt = {"run_id": run_id, "fence": job["fence"], "month": monthly["month"],
+                   "minutes": ATTEMPT_MINUTES, "reserved_minutes": ATTEMPT_MINUTES,
+                   "actual_minutes": None, "status": "dispatch_reserved"}
+        self._commit([guard, self._write("execution_jobs", run_id, job, stamp),
+                      self._write("execution_monthly", monthly["month"], monthly, month_stamp),
+                      self._write("execution_attempts", uuid4().hex, receipt, None),
+                      self._audit("dispatch_reserved", run_id, epoch=control["epoch"],
+                                  fence=job["fence"], reserved_minutes=ATTEMPT_MINUTES)])
+        return True
+
     def create(self, run_id, goal, agents, mode, assigned_worker=""):
         _, guard = self._running()
         if not self.budget()["allowed_to_dispatch"]:

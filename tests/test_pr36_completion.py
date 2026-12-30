@@ -133,7 +133,7 @@ def test_server_side_github_dispatch_and_ssrf_guards(tmp_settings, monkeypatch):
     assert r_q.json()["dispatch_source"] == "queued_only"
     assert r_q.json()["server_dispatch_configured"] is False
 
-    # Configured -> server dispatches strictly to pinned GitHub API without leaking token
+    # A credential by itself is not authorization for instant dispatch.
     fake_tok = "ghp_synthetic_dispatch_token_never_leak_999"
     monkeypatch.setenv("LEXAGENT_GITHUB_DISPATCH_TOKEN", fake_tok)
     assert is_server_dispatch_configured() is True
@@ -149,8 +149,18 @@ def test_server_side_github_dispatch_and_ssrf_guards(tmp_settings, monkeypatch):
         r_d = client.post("/api/chief/cloud/dispatch", headers=hdr, json={"instruction": "Audit security and check SCI"})
     assert r_d.status_code == 200
     body = r_d.json()
+    assert body["dispatched"] is False
+    assert body["dispatch_source"] == "queued_only"
+    assert fake_tok not in str(body)
+    assert m_post.call_count == 0
+
+    # Transport can be exercised directly with synthetic inputs; the API
+    # requires shared authorization before invoking it.
+    with patch("lexagent.github_dispatch.httpx.post", return_value=mock_resp) as m_post:
+        body = dispatch_workflow(repo="ishadarinag3-png/lexagent-ai",
+                                 workflow="chief-cloud-agent.yml",
+                                 inputs={"run_id": "cloud_test", "mode": "queued"})
     assert body["dispatched"] is True
-    assert body["dispatch_source"] == "server"
     assert fake_tok not in str(body)
     assert m_post.call_count == 1
     called_url = m_post.call_args.args[0]

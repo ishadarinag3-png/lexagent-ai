@@ -30,7 +30,7 @@ import {
   renderMissionWorkflow,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.3';
+const APP_VERSION = '2.0.4';
 const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
 
 function saveUnsentDraft() {
@@ -1598,7 +1598,7 @@ async function handleChiefSubmit(instruction) {
       if (out.dispatched) {
         reply = `Mission queued and dispatched to GitHub Actions server-side (${out.run_id || 'recorded'}). Follow progress in the Live tab.`;
       } else {
-        reply = `Mission queued (${out.run_id || out.id || 'recorded'}). ${out.server_dispatch_configured ? 'Server dispatch did not trigger immediately; waiting for an authorized cloud worker.' : 'Server-side GitHub dispatch is not configured yet; queued waiting for an authorized worker (no live AI execution is claimed).'}`;
+        reply = `Mission queued (${out.run_id || out.id || 'recorded'}). ${out.server_dispatch_configured ? 'Instant launch was not confirmed; waiting for an authorized worker and verified budget.' : 'Server-side GitHub dispatch is not configured yet; queued waiting for an authorized worker (no live AI execution is claimed).'}`;
       }
     } else {
       reply =
