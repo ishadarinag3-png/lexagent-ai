@@ -99,8 +99,8 @@ async def _gather_specialist_context(rt: Dict[str, Any], agent_id: str, goal: st
                 evidence["audit_chain"] = res
         elif agent_id == "database-engineer":
             ic = rt["db"].integrity_check()
-            ch = rt["db"].verify_event_chain()
-            tool_calls.append({"tool": "sqlite_integrity_and_chain", "ok": bool(ic.get("ok") and ch.get("ok")), "ms": round((time.monotonic() - t0) * 1000, 1)})
+            ch = ic.get("audit_chain", {})
+            tool_calls.append({"tool": "sqlite_integrity_and_chain", "ok": bool(ic.get("sqlite_ok") is True and ch.get("ok") is True), "ms": round((time.monotonic() - t0) * 1000, 1)})
             evidence["db"] = {"integrity": ic, "chain": ch}
         elif agent_id == "sci-research":
             res = await asyncio.to_thread(rt["legal"].probe_source, "SCI")
