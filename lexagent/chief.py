@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence
 
@@ -28,6 +29,15 @@ from lexagent.website_mission import (
 
 
 SpecialistHandler = Callable[[Dict[str, Any]], Awaitable[Dict[str, Any]]]
+
+
+# Short or ambiguous keywords must be whole words: "pr" is not "prepare", "repo" is not "report".
+_WHOLE_WORDS = frozenset({"ai", "api", "bns", "bsa", "bug", "ci", "fix", "pr", "repo", "sci", "ui", "ux"})
+
+
+def _mentions(text: str, keywords: Sequence[str]) -> bool:
+    return any(re.search(rf"(?<![a-z]){re.escape(k)}s?(?![a-z])" if k in _WHOLE_WORDS
+                         else rf"(?<![a-z]){re.escape(k)}", text) for k in keywords)
 
 
 class PersistenceCheckpointError(RuntimeError):
@@ -72,12 +82,12 @@ class ChiefSupervisor:
         tasks: List[Dict[str, Any]] = []
         selected: List[str] = ["chief-supervisor"]
 
-        wants_legal = any(k in text for k in ("judgment", "court", "sci", "supreme court", "phhc", "high court", "case law", "statute", "bns", "bnss", "bsa", "ndps", "legal research", "verif", "citation", "upload"))
-        wants_security = any(k in text for k in ("security", "audit", "secret", "vulnerability", "ssrf", "owasp", "injection", "rules"))
-        wants_health = any(k in text for k in ("health", "monitor", "uptime", "integration", "status", "check", "backup", "integrity", "link", "progress report", "summary report"))
-        wants_dev = any(k in text for k in ("repo", "architecture", "code", "bug", "fix", "repair", "frontend", "backend", "ui", "ux", "design", "mobile", "iphone", "deploy", "workflow", "ci", "pr", "pull request", "test", "website", "performance", "bundle", "study material", "content"))
-        wants_cost = any(k in text for k in ("cost", "budget", "quota", "token", "free", "resource", "progress report", "summary report"))
-        wants_all = any(k in text for k in ("all 21", "full team", "every agent", "complete checkup"))
+        wants_legal = _mentions(text, ("judgment", "judgement", "bail", "फैसल", "निर्णय", "जमानत", "ਫੈਸਲ", "ਜ਼ਮਾਨਤ", "court", "sci", "supreme court", "phhc", "high court", "case law", "statute", "bns", "bnss", "bsa", "ndps", "legal research", "verif", "citation", "upload"))
+        wants_security = _mentions(text, ("security", "audit", "secret", "vulnerability", "ssrf", "owasp", "injection", "rules"))
+        wants_health = _mentions(text, ("health", "monitor", "uptime", "integration", "status", "check", "backup", "integrity", "link", "progress report", "summary report"))
+        wants_dev = _mentions(text, ("वेबसाइट", "ਵੈੱਬਸਾਈਟ", "repo", "repository", "architecture", "code", "bug", "fix", "repair", "frontend", "backend", "ui", "ux", "design", "mobile", "iphone", "deploy", "workflow", "ci", "pr", "pull request", "test", "website", "performance", "bundle", "study material", "content"))
+        wants_cost = _mentions(text, ("cost", "budget", "quota", "token", "free", "resource", "progress report", "summary report"))
+        wants_all = _mentions(text, ("all 21", "full team", "every agent", "complete checkup"))
 
         if wants_all:
             wants_legal = wants_security = wants_health = wants_dev = wants_cost = True
@@ -99,17 +109,17 @@ class ChiefSupervisor:
             tasks.append({"key": "perf", "agent": "performance-optimizer", "title": "Inspect repository size and hotspots", "kind": "perf_check", "depends_on": ["arch"]})
             tasks.append({"key": "qa", "agent": "qa-testing", "title": "Verify repository test/lint baseline", "kind": "qa_check", "depends_on": ["arch"]})
             selected.extend(["software-architect", "performance-optimizer", "qa-testing"])
-            if wants_all or any(k in text for k in ("frontend", "ui", "ux", "design", "mobile", "iphone", "website", "responsive", "accessibility")):
+            if wants_all or _mentions(text, ("frontend", "ui", "ux", "design", "mobile", "iphone", "website", "responsive", "accessibility")):
                 tasks.append({"key": "fe", "agent": "frontend-dev", "title": "Inspect frontend screens and routes", "kind": "frontend_audit", "depends_on": ["arch"]})
                 tasks.append({"key": "ux", "agent": "ui-ux-designer", "title": "Review mobile UX, palette, and accessibility", "kind": "ui_ux_audit", "depends_on": ["fe"]})
                 selected.extend(["frontend-dev", "ui-ux-designer"])
-            if wants_all or any(k in text for k in ("backend", "api", "server", "route", "website")):
+            if wants_all or _mentions(text, ("backend", "api", "server", "route", "website")):
                 tasks.append({"key": "be", "agent": "backend-dev", "title": "Inspect backend API and handlers", "kind": "backend_audit", "depends_on": ["arch"]})
                 selected.append("backend-dev")
-            if wants_all or any(k in text for k in ("bug", "fix", "repair", "error", "fail", "crash", "diagnos", "triage")):
+            if wants_all or _mentions(text, ("bug", "fix", "repair", "error", "fail", "crash", "diagnos", "triage")):
                 tasks.append({"key": "dbg", "agent": "debugging-repair", "title": "Triage recent errors and failed tasks", "kind": "bug_triage", "depends_on": []})
                 selected.append("debugging-repair")
-            if wants_all or any(k in text for k in ("deploy", "devops", "workflow", "ci", "release", "pr", "pull request", "github actions")):
+            if wants_all or _mentions(text, ("deploy", "devops", "workflow", "ci", "release", "pr", "pull request", "github actions")):
                 tasks.append({"key": "devops", "agent": "devops-deployment", "title": "Check CI workflows and release readiness", "kind": "devops_readiness", "depends_on": ["arch"]})
                 selected.append("devops-deployment")
 
@@ -119,9 +129,10 @@ class ChiefSupervisor:
             selected.extend(["cybersecurity", "database-engineer"])
 
         if wants_legal:
-            tasks.append({"key": "sci", "agent": "sci-research", "title": "Discover public Supreme Court judgment candidates", "kind": "discover_sci", "depends_on": []})
+            tasks.append({"key": "sci", "agent": "sci-research", "title": "Discover public Supreme Court judgment candidates", "kind": "discover_sci", "depends_on": [],
+                          "input": {"stage": 4, "criminal_only": _mentions(text, ("criminal", "bail", "crl", "जमानत", "ਜ਼ਮਾਨਤ"))}})
             tasks.append({"key": "phhc", "agent": "phhc-research", "title": "Probe P&H High Court reachability", "kind": "probe_source", "input": {"source_code": "PHHC"}, "depends_on": []})
-            tasks.append({"key": "jver", "agent": "judgment-verifier", "title": "Verify staged judgment PDFs and hashes", "kind": "verify_staged_judgments", "depends_on": []})
+            tasks.append({"key": "jver", "agent": "judgment-verifier", "title": "Verify staged judgment PDFs and hashes", "kind": "verify_staged_judgments", "depends_on": ["sci"]})
             tasks.append({"key": "stat", "agent": "statutory-research", "title": "Review referenced statutes and provisions", "kind": "statutory_inventory", "depends_on": []})
             tasks.append({"key": "rag", "agent": "rag-engineer", "title": "Verify hybrid legal search index", "kind": "rag_status", "depends_on": ["sci", "phhc", "jver"]})
             selected.extend(["sci-research", "phhc-research", "judgment-verifier", "statutory-research", "rag-engineer"])
@@ -130,10 +141,10 @@ class ChiefSupervisor:
             tasks.append({"key": "int", "agent": "website-monitor", "title": "Check live integration statuses", "kind": "check_integrations", "depends_on": []})
             tasks.append({"key": "fsint", "agent": "fullstack-integrator", "title": "Check end-to-end integration wiring", "kind": "fullstack_check", "depends_on": ["int"]})
             selected.extend(["website-monitor", "fullstack-integrator"])
-            if "database-engineer" not in selected and any(k in text for k in ("progress report", "summary report", "backup", "integrity")):
+            if "database-engineer" not in selected and _mentions(text, ("progress report", "summary report", "backup", "integrity")):
                 tasks.append({"key": "db", "agent": "database-engineer", "title": "SQLite & audit-chain integrity check", "kind": "db_integrity", "depends_on": []})
                 selected.append("database-engineer")
-            if "debugging-repair" not in selected and any(k in text for k in ("progress report", "summary report")):
+            if "debugging-repair" not in selected and _mentions(text, ("progress report", "summary report")):
                 tasks.append({"key": "dbg", "agent": "debugging-repair", "title": "Triage recent errors and failed tasks", "kind": "bug_triage", "depends_on": []})
                 selected.append("debugging-repair")
 
@@ -141,7 +152,7 @@ class ChiefSupervisor:
             tasks.append({"key": "routes", "agent": "website-monitor", "title": "Inventory V5 routes and broken references", "kind": "route_inventory", "depends_on": []})
             if "website-monitor" not in selected:
                 selected.append("website-monitor")
-        if wants_all or any(k in text for k in ("study material", "content inventory", "duplicate content", "lesson", "notes")):
+        if wants_all or _mentions(text, ("study material", "content inventory", "duplicate content", "lesson", "notes")):
             tasks.append({"key": "content", "agent": "legal-content", "title": "Inventory study material and exact duplicates", "kind": "content_inventory", "depends_on": []})
             selected.append("legal-content")
 
@@ -454,7 +465,13 @@ class ChiefSupervisor:
             return {**result, "ok": result["sqlite_ok"] and result["audit_chain"]["ok"]}
 
         if kind == "discover_sci":
-            return await asyncio.to_thread(self.legal.discover_sci_recent)
+            found = await asyncio.to_thread(self.legal.discover_sci_recent, 20 if inp.get("stage") else 10)
+            if inp.get("stage") and found.get("ok"):
+                found["staged"] = await asyncio.to_thread(
+                    self.legal.stage_listed, found["candidates"], int(inp["stage"]), bool(inp.get("criminal_only")))
+                if not any(s["ok"] for s in found["staged"]):
+                    return {**found, "ok": False, "error": "No official judgment PDF could be downloaded."}
+            return found
 
         if kind == "probe_source":
             result = await asyncio.to_thread(self.legal.probe_source, str(inp.get("source_code", "SCI")))
@@ -544,6 +561,7 @@ class ChiefSupervisor:
                     "title": row["case_title"],
                     "status": vr.get("status", "unknown"),
                     "local_integrity_ok": bool(vr.get("local_integrity_ok", vr.get("integrity_ok", False))),
+                    **self.legal.provenance(row["id"]),
                 })
             return {"ok": True, "checked_count": len(results), "results": results}
 

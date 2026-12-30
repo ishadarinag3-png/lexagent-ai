@@ -94,6 +94,7 @@ async def _gather_specialist_context(rt: Dict[str, Any], agent_id: str, goal: st
                     "counts_by_severity": res.get("counts_by_severity", {}),
                 }
             else:
+                tool_calls.append({"tool": "static_security_scan", "ok": False, "error": "CLPA target repo not checked out."})
                 res = await asyncio.to_thread(rt["db"].verify_event_chain)
                 tool_calls.append({"tool": "verify_event_chain", "ok": bool(res.get("ok")), "ms": round((time.monotonic() - t0) * 1000, 1)})
                 evidence["audit_chain"] = res
@@ -191,9 +192,17 @@ async def run_agent_step(
         "completed_at": utc_now_iso(),
     }
 
+    failed = [c["tool"] for c in ctx["tool_calls"] if c.get("ok") is not True]
     if not use_llm:
-        entry["ok"] = bool(ctx["tool_calls"]) and all(c.get("ok") is True for c in ctx["tool_calls"])
+        entry["ok"] = bool(ctx["tool_calls"]) and not failed
         entry["response"] = f"[Deterministic Tool Run — No LLM invoked] Tool evidence captured for {spec.name}."
+        entry["latency_ms"] = round((time.monotonic() - t0) * 1000.0, 1)
+        return entry
+
+    # A model cannot turn a failed tool into a result, and asking it would spend quota.
+    if failed:
+        entry["ok"] = False
+        entry["error"] = entry["response"] = f"Tool did not succeed: {', '.join(failed)}. No model call was made."
         entry["latency_ms"] = round((time.monotonic() - t0) * 1000.0, 1)
         return entry
 

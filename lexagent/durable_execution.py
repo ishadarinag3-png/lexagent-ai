@@ -56,6 +56,14 @@ def _fields(state):
     return {"state": {"stringValue": raw}}
 
 
+def _failed_tools(entry):
+    """Names only, so the owner can see what failed without storing tool output."""
+    calls = entry.get("tool_calls")
+    return [{"tool": c["tool"], "ok": False} for c in (calls if isinstance(calls, list) else [])
+            if isinstance(c, dict) and c.get("ok") is False
+            and isinstance(c.get("tool"), str) and re.fullmatch(r"[A-Za-z0-9_-]{1,60}", c["tool"])][:5]
+
+
 class DurableExecution:
     def __init__(self, sync, settings, clock=_now):
         self.fs, self.settings, self.clock = sync, settings, clock
@@ -408,11 +416,12 @@ class DurableExecution:
                 # receipt delivery. No raw prompts, output, evidence or logs stored.
                 try:
                     safe = {**project_handoff_output(key, entry), "response": "", "error": "",
-                            "tool_calls": [], "model": "none", "provider": "none"}
+                            "tool_calls": _failed_tools(entry), "model": "none", "provider": "none"}
                 except (TypeError, ValueError, KeyError) as exc:
                     raise ExecutionDenied("Invalid step evidence.") from exc
                 kind = entry.get("inference_type")
-                if entry.get("model") in VERIFIED_FREE_GEMINI_MODELS and entry.get("provider") == "gemini":
+                if (entry.get("model") in VERIFIED_FREE_GEMINI_MODELS
+                        and str(entry.get("provider")).startswith("gemini")):
                     safe.update(model=entry["model"], provider="gemini")
                 latency = entry.get("latency_ms", 0)
                 safe["latency_ms"] = latency if type(latency) in (int, float) and 0 <= latency <= 3_600_000 else 0

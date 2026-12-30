@@ -145,6 +145,9 @@ DATE_RE = re.compile(
     r"\b(\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December),?\s+20\d{2}|\d{2}[./-]\d{2}[./-]20\d{2})\b",
     re.I,
 )
+SIGNATURE_DATE_RE = re.compile(
+    r"NEW\s+DELHI\s*[;,:]?\s*((?:January|February|March|April|May|June|July|August|September|October|November|December)"
+    r"\s+\d{1,2}(?:st|nd|rd|th)?\s*,?\s*20\d{2}|\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s*,?\s*20\d{2})", re.I)
 VS_TITLE_RE = re.compile(r"([A-Z][A-Za-z0-9 .,'&()-]{2,80}\s+(?:v\.|vs\.?|versus)\s+[A-Z][A-Za-z0-9 .,'&()-]{2,80})", re.I)
 OVERRULE_RE = re.compile(r"\b(overrul(?:ed|es|ing)|distinguish(?:ed|es|ing)|per\s+incuriam|set\s+aside)\b", re.I)
 
@@ -253,8 +256,10 @@ def extract_metadata_from_text(text: str, *, fallback_url: str = "") -> Dict[str
 
     case_numbers = list(dict.fromkeys(m.group(1).strip() for m in CASE_NO_RE.finditer(head)))[:6]
 
+    # The first date in a judgment is usually the order under appeal; the signature block is at the end.
+    signed = SIGNATURE_DATE_RE.findall(text[-1500:])
     dates = [m.group(1).strip() for m in DATE_RE.finditer(head)]
-    decision_date = dates[0] if dates else ""
+    decision_date = " ".join(signed[-1].split()) if signed else (dates[0] if dates else "")
 
     vs_match = VS_TITLE_RE.search(head.replace("\n", " "))
     case_title = re.sub(r"\s+", " ", vs_match.group(1)).strip() if vs_match else ""
@@ -419,6 +424,37 @@ class LegalResearchEngine:
         except Exception as exc:
             return {"ok": False, "error": redact_secrets(str(exc))[:300], "retryable": False}
 
+    def stage_listed(self, candidates: List[Dict[str, str]], limit: int, criminal_only: bool) -> List[Dict[str, Any]]:
+        """Download the newest listed judgments through the URL the official viewer page itself embeds."""
+        out: List[Dict[str, Any]] = []
+        for c in [c for c in candidates if not criminal_only or "Crl" in c["listing"]][:max(1, min(limit, 5))]:
+            item: Dict[str, Any] = {"listing": c["listing"][:200], "decision_date": c["decision_date"],
+                                    "official_url": c["official_viewer_url"]}
+            try:
+                got = self.fetch_pdf_and_stage(
+                    c["official_viewer_url"].replace("/view-pdf/?", "/sci-get-pdf/?"),
+                    official_source_url=c["official_viewer_url"], listing=c)
+                judgment = got.get("judgment") or {}
+                item.update(ok=bool(got.get("ok")), duplicate=bool(got.get("duplicate")),
+                            id=judgment.get("id", ""), sha256=got.get("content_hash", ""), error=got.get("error", ""))
+                if judgment.get("id"):
+                    text = (self.get_judgment(judgment["id"]) or {}).get("extracted_text", "")
+                    item["mentions_bail"] = bool(re.search(r"\bbail\b", text, re.I))
+            except (SecurityError, httpx.HTTPError, OSError, ValueError) as exc:
+                item.update(ok=False, error=redact_secrets(str(exc))[:200])
+            out.append(item)
+        return out
+
+    def provenance(self, judgment_id: str) -> Dict[str, Any]:
+        row = self.get_judgment(judgment_id) or {}
+        signature = (row.get("verification") or {}).get("signature") or {}
+        stripped = signature.get("diagnostic_without_leading_whitespace") or {}
+        return {"citation": row.get("citation", ""), "decision_date": row.get("decision_date", ""),
+                "official_url": row.get("official_source_url", ""), "sha256": row.get("content_hash", ""),
+                "signature_as_served": (signature.get("as_served") or {}).get("detail", "not checked"),
+                "signature_without_leading_blank_lines": stripped.get("detail", ""),
+                "authenticity_confirmed": False}
+
     def fetch_pdf_and_stage(
         self,
         pdf_url: str,
@@ -426,6 +462,7 @@ class LegalResearchEngine:
         court_code: str = "SCI",
         official_source_url: str = "",
         created_by_agent: str = "sci-research",
+        listing: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Download a permitted official judgment PDF (TLS verified, SSRF checked), extract text, hash, and deduplicate."""
         safe_pdf_url = validate_outbound_url(pdf_url, self.settings.allowed_hosts, resolve_dns=True)
@@ -472,6 +509,7 @@ class LegalResearchEngine:
             court_code=court_code,
             created_by_agent=created_by_agent,
             _fetched_via_tls=True,
+            listing=listing,
         )
 
     def ingest_pdf_bytes(
@@ -484,6 +522,7 @@ class LegalResearchEngine:
         created_by_agent: str = "sci-research",
         _fetched_via_tls: bool = False,
         is_owner_upload: bool = False,
+        listing: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         if len(pdf_bytes) > self.settings.max_pdf_bytes:
             max_mb = self.settings.max_pdf_bytes // (1024 * 1024)
@@ -527,6 +566,9 @@ class LegalResearchEngine:
 
         scan = scan_untrusted_text(extracted_text, source=pdf_url)
         meta = extract_metadata_from_text(extracted_text, fallback_url=pdf_url)
+        if listing:  # the court's own listing outranks anything guessed from the PDF text
+            meta["decision_date"] = listing["decision_date"]
+            meta["case_title"] = listing["listing"].split(" - ")[0].strip()[:240]
         canonical_key = make_canonical_key(court_code, meta["citation"], meta["case_title"], meta["decision_date"])
 
         # Duplicate check by canonical key.
