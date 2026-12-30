@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Queued LexAgent run ID (leave blank to claim next queued run)"
-        required: false
-        default: ""
+        description: "Exact queued LexAgent run ID (required; no automatic polling)"
+        required: true
+        type: string
       mode:
         description: "Execution mode: queued | discover_models | test_all_21"
         required: false
@@ -16,11 +16,6 @@ on:
           - queued
           - discover_models
           - test_all_21
-  schedule:
-    # Fallback poller every 2 hours (360 billed mins/month max = 18% of 2,000 free private-repo minutes).
-    # Instant runs use server-side LEXAGENT_GITHUB_DISPATCH_TOKEN with LEXAGENT_REAL_DISPATCH_ENABLED=true
-    # and atomic shared budget reservation (no GitHub PAT is stored in browser storage).
-    - cron: "0 */2 * * *"
 
 permissions:
   contents: read
@@ -31,6 +26,7 @@ concurrency:
 
 jobs:
   cloud-agent:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -41,6 +37,17 @@ jobs:
       LEXAGENT_MONTHLY_ACTIONS_MIN_CAP: "1500"
       LEXAGENT_APP_URL: ${{ vars.LEXAGENT_APP_URL }}
     steps:
+      - name: Validate explicit mission inputs before checkout
+        env:
+          INPUT_RUN_ID: ${{ github.event.inputs.run_id }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+        run: |
+          [[ "$INPUT_RUN_ID" =~ ^cloud_[A-Za-z0-9_-]{1,110}$ ]] || { echo "Invalid or missing mission ID"; exit 1; }
+          case "$INPUT_MODE" in
+            queued|discover_models|test_all_21) ;;
+            *) echo "Invalid execution mode"; exit 1 ;;
+          esac
+
       - name: Checkout LexAgent AI
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -83,14 +90,10 @@ jobs:
           if [ -d "_clpa_target" ]; then
             export LEXAGENT_TARGET_REPO_PATH="${GITHUB_WORKSPACE}/_clpa_target"
           fi
-          MODE="${INPUT_MODE:-queued}"
-          RUN_ID="${INPUT_RUN_ID:-}"
-          echo "Starting cloud worker (mode=${MODE}, run_id=${RUN_ID:-auto-poll}, gemini_set=$([ -n "${GEMINI_API_KEY:-}" ] && echo yes || echo no))"
-          if [ -n "${RUN_ID}" ]; then
-            python -m lexagent.cli run-cloud --run-id "${RUN_ID}" --mode "${MODE}" --pace 2.5 > cloud_agent_report.json
-          else
-            python -m lexagent.cli run-cloud --mode "${MODE}" --pace 2.5 > cloud_agent_report.json
-          fi
+          MODE="$INPUT_MODE"
+          RUN_ID="$INPUT_RUN_ID"
+          echo "Starting explicit cloud worker"
+          python -m lexagent.cli run-cloud --run-id "$RUN_ID" --mode "$MODE" --pace 2.5 > cloud_agent_report.json
           python -c "import json; d=json.load(open('cloud_agent_report.json')); print('STATUS:', d.get('status'), '| SUMMARY:', d.get('summary',''))"
 
       - name: Upload redacted execution artifact
