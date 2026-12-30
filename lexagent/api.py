@@ -155,6 +155,11 @@ class BudgetReservationRequest(BaseModel):
     fence: int = Field(default=0, strict=True, ge=0)
 
 
+class BudgetAttestationRequest(BaseModel):
+    gemini_billing_disabled: bool = Field(strict=True)
+    actions_minutes_used_this_month: int = Field(ge=0, le=2000, strict=True)
+
+
 class CloudClaimRequest(BaseModel):
     worker_id: str = Field(..., min_length=2, max_length=120)
 
@@ -244,7 +249,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     def _client_ip(request: Request) -> str:
         if getattr(s, "trust_proxy", False):
-            xff = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            # Only the last entry is appended by the trusted proxy; earlier ones are client-supplied.
+            xff = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
             if xff:
                 return xff
         return request.client.host if request.client else "unknown"
@@ -855,7 +861,10 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/judgments/sources/{code}/probe")
     async def api_probe_source(code: str, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return await asyncio.to_thread(rt["legal"].probe_source, code)
+        try:
+            return await asyncio.to_thread(rt["legal"].probe_source, code)
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
 
     @app.get("/api/judgments")
     def api_list_judgments(status: Optional[str] = None, q: str = "", include_unverified: bool = False, _role: str = Depends(require_read_access)) -> Dict[str, Any]:
@@ -1018,7 +1027,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.post("/api/schedules/ingest")
     async def api_ingest_schedule(request: Request, owner: str = Depends(require_worker)) -> Dict[str, Any]:
         """Receives unattended GitHub Actions cron reports and persists them to durable Firestore."""
-        payload = await request.json()
+        try:
+            payload = await request.json()
+        except ValueError:
+            payload = None
+        if not isinstance(payload, dict):
+            raise HTTPException(status_code=400, detail="Report must be a JSON object.")
         sched_id = str(payload.get("schedule_id", "github-actions")).strip()[:80]
         status = str(payload.get("status", "ok")).strip()[:32]
         summary = redact_secrets(str(payload.get("summary", "")))[:400]
@@ -1117,6 +1131,15 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/cloud/budget")
     def api_cloud_budget(run_id: str = "", worker_id: str = "", fence: int = 0, _role: str = Depends(require_worker)) -> Dict[str, Any]:
         return _cloud_budget_snapshot((run_id, worker_id, fence) if run_id else None)
+
+    @app.post("/api/cloud/budget/attest")
+    def attest_cloud_budget(body: BudgetAttestationRequest, _owner: str = Depends(require_fresh_owner)):
+        if body.gemini_billing_disabled is not True:
+            raise HTTPException(status_code=400, detail="Confirm that the Gemini key's project has no billing account.")
+        durable = _execution()
+        if durable is None:
+            raise HTTPException(status_code=503, detail="Durable Firestore state is not connected.")
+        return {"ok": True, **durable.provision_authority(body.actions_minutes_used_this_month)}
 
     @app.post("/api/cloud/budget/reserve")
     def reserve_cloud_budget(body: BudgetReservationRequest, _role: str = Depends(require_worker)):

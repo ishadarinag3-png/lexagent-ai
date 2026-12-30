@@ -325,6 +325,10 @@
         <details class="acc" style="border-top:none;padding-top:0;">
           <summary><span data-i18n="advancedTitle">Advanced Technical Settings</span></summary>
           <p class="muted-line">Cloud missions are queued on the server. An authorized worker and verified free-tier budget are required. Do not enter a GitHub token in this browser.</p>
+          <div class="field"><label for="attest-minutes">GitHub Actions minutes already used this month</label><input id="attest-minutes" class="input" type="number" inputmode="numeric" min="0" max="2000"></div>
+          <label class="meta-inline"><input id="attest-billing" type="checkbox"> I checked that the Gemini key's project has no billing account</label>
+          <div class="btn-row"><button id="btn-attest" type="button" class="btn sm">Authorise today's free budget</button></div>
+          <hr class="divider">
           <div class="btn-row"><button id="btn-cloud-discover" type="button" class="btn sm">Discover free models</button><button id="btn-cloud-test-21" type="button" class="btn sm">Queue 21-agent test</button></div>
           <hr class="divider">
           <div id="persistence-meta" class="meta-inline"></div>

@@ -112,6 +112,12 @@ export const LexAPI = {
   resumeCloudRun: (runId) =>
     apiRequest(`/api/cloud/runs/${encodeURIComponent(runId)}/resume`, { method: 'POST' }),
 
+  attestBudget: (minutesUsed, billingDisabled) =>
+    apiRequest('/api/cloud/budget/attest', {
+      method: 'POST',
+      body: JSON.stringify({ gemini_billing_disabled: billingDisabled, actions_minutes_used_this_month: minutesUsed }),
+    }),
+
   setControl: (mode, reason = '') =>
     apiRequest('/api/control', {
       method: 'POST',

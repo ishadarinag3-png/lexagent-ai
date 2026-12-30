@@ -107,3 +107,28 @@ def test_offline_delegation_is_not_recoverable_from_firestore_alone(tmp_path, mo
     assert cold.query_one("SELECT id FROM approvals WHERE id=?", (aid,))
     # Readiness boundary: never infer an executable job from the approval alone.
     assert cold.query_one("SELECT id FROM openhands_jobs WHERE id=?", (aid,)) is None
+
+
+class CommitClient(FakeFirestoreClient):
+    """Adds the batched commit endpoint that the real HTTP client uses."""
+
+    def post(self, url, headers=None, json=None):
+        for write in json["writes"]:
+            self.store[write["update"]["name"]] = write["update"]
+        return self._Resp(200, {})
+
+
+def test_one_oversized_record_is_reported_without_blocking_the_rest(tmp_path):
+    fake = CommitClient()
+    fs = FirestoreSync("synthetic", "isolated", token_provider=lambda: "fake", http_client=fake)  # type: ignore[arg-type]
+    db = Database(tmp_path / "oversized.db")
+    for key, content in (("big", "x" * 900_000), ("small", "kept")):
+        db.execute(
+            "INSERT INTO memory_entries (id, namespace, mem_key, version, content, provenance, source_ref, confidence, verified_by, stale, created_at) "
+            "VALUES (?, 'shared/exec', ?, 1, ?, 'test', 'test', 0.9, 'auditor', 0, '2026-12-28T00:00:00Z')",
+            (f"mem_{key}", key, content),
+        )
+    with pytest.raises(ValueError, match="memory_entries/mem_big"):
+        fs.push_all(db)
+    stored = str(fake.store)
+    assert "mem_small" in stored and "mem_big" not in stored

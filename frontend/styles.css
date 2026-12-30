@@ -351,7 +351,7 @@ button, input, select, textarea {
 /* --- Hero Home Grid --- */
 .hero-home {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   margin-bottom: 1.25rem;
 }
@@ -800,7 +800,8 @@ textarea {
   align-items: baseline;
   gap: 0.5rem;
 }
-.row-title { font-weight: 700; font-size: 0.96rem; }
+.row-title { font-weight: 700; font-size: 0.96rem; min-width: 0; overflow-wrap: anywhere; }
+#activity-chips .q-chip { max-width: 100%; white-space: normal; text-align: left; }
 .row-body { font-size: 0.88rem; color: var(--text-muted); margin: 0; }
 
 /* --- 21-Agent Directory Grid --- */

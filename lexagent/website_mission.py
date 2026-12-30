@@ -19,8 +19,9 @@ import hashlib
 import os
 import re
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from lexagent.security import redact_secrets, validate_command
 
@@ -145,7 +146,6 @@ describe('getCanonicalSiteUrl fails closed', () => {
 
 # Fixed check catalog: (name, argv, timeout_seconds, required)
 MISSION_CHECKS = [
-    ("targeted_test", ["bun", "test", "tests/unit/seo-canonical.test.ts"], 180, True),
     ("unit_tests", ["bun", "test", "tests/unit"], 600, True),
     ("typecheck", ["bun", "run", "typecheck"], 300, True),
     ("lint", ["bun", "run", "lint"], 600, True),
@@ -154,23 +154,118 @@ MISSION_CHECKS = [
 MISSION_INSTALL = ["bun", "install", "--frozen-lockfile", "--ignore-scripts"]
 
 
-def is_mission_instruction(instruction: str) -> bool:
+@dataclass(frozen=True)
+class Mission:
+    id: str
+    words: Tuple[str, ...]  # all must appear when the id is not named
+    branch: str
+    base_branch: str
+    inspect_path: str
+    defects: Dict[str, Callable[[str], bool]]
+    symbol: str
+    repair: Tuple[str, str, str]  # path, old, new
+    test_path: str
+    test_body: str
+    integrate: Tuple[Tuple[str, str, str], ...]
+    commit: str
+    title: str
+    body: str  # one line: the command gate rejects newlines and shell metacharacters
+
+    @property
+    def files(self) -> List[str]:
+        return list(dict.fromkeys([self.repair[0], *(e[0] for e in self.integrate), self.test_path]))
+
+    @property
+    def checks(self):
+        return [("targeted_test", ["bun", "test", self.test_path], 180, True), *MISSION_CHECKS]
+
+
+_SEO_BODY = (
+    "This draft was created by an AI agent (OpenHands LexAgent) on behalf of the owner. "
+    "Fail closed on a missing or invalid APP_URL canonical origin in robots and sitemap. Draft only, no merge."
+)
+
+_DEMO_TEST = """import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { NextRequest } from 'next/server';
+import { middleware } from '../../middleware';
+
+const source = readFileSync(new URL('../../public/demo/app.mjs', import.meta.url), 'utf8');
+const imports = [...source.matchAll(/from '\\.\\/([\\w-]+\\.mjs)'/g)].map((match) => match[1]);
+const get = async (name: string) => (await middleware(new NextRequest(`http://localhost/demo/${name}`))).status;
+
+describe('static demonstration assets', () => {
+  it('serves every module the demo page imports', async () => {
+    assert.ok(imports.includes('data.mjs'));
+    for (const name of imports) assert.equal(await get(name), 200, name);
+  });
+
+  it('keeps the deployment config private', async () => {
+    assert.equal(await get('vercel.json'), 404);
+  });
+});
+"""
+
+MISSIONS: Tuple[Mission, ...] = (
+    Mission(
+        id=MISSION_ID, words=("seo", "canonical", "repair"), branch=MISSION_BRANCH,
+        base_branch=MISSION_BASE_BRANCH, inspect_path="lib/seo.ts",
+        defects={"loopback_fallback": lambda c: "http://127.0.0.1:8080" in c,
+                 "http_accepted": lambda c: "parsed.protocol === 'http:'" in c,
+                 "userinfo_not_rejected": lambda c: "parsed.username" not in c},
+        symbol=r"getCanonicalSiteUrl", repair=("lib/seo.ts", _SEO_OLD, _SEO_NEW),
+        test_path="tests/unit/seo-canonical.test.ts", test_body=_TEST_FILE,
+        integrate=(("app/robots.ts", _ROBOTS_OLD, _ROBOTS_NEW), ("app/sitemap.ts", _SITEMAP_OLD, _SITEMAP_NEW)),
+        commit="fix(seo): fail closed on invalid APP_URL canonical origin",
+        title="V5 SEO: fail closed on invalid APP_URL (LexAgent autonomous mission)", body=_SEO_BODY,
+    ),
+    Mission(
+        id="v5-demo-data-module-v1", words=("demo", "data module", "repair"),
+        branch="lexagent/demo-data-module-20261230",
+        base_branch="release-lexagent-v204-verification-20261230", inspect_path="middleware.ts",
+        defects={"demo_data_module_blocked": lambda c: "/^\\/demo\\/data\\.mjs$/i" in c},
+        symbol=r"data\.mjs", repair=("middleware.ts", "  /^\\/demo\\/data\\.mjs$/i,\n", ""),
+        test_path="tests/unit/demo-assets.test.ts", test_body=_DEMO_TEST, integrate=(),
+        commit="fix(demo): serve the data module the public demonstration imports",
+        title="V5: make the public safe demonstration load again (LexAgent mission)",
+        body=(
+            "This draft was created by an AI agent (OpenHands LexAgent running a reviewed fixed recipe) on behalf of the owner. "
+            "Problem: the demonstration page linked from Advanced Practice imports data.mjs, but middleware answered 404 for it, "
+            "so the page could not start. Fix: remove that one blocked path. vercel.json stays blocked. "
+            "Please confirm before merging: this makes the generated demonstration data, including draft curriculum workspaces, "
+            "publicly readable, which docs/phases/PHASES-30-40-DEMONSTRATION.md describes as intended. No merge, no deployment."
+        ),
+    ),
+)
+_BY_ID = {m.id: m for m in MISSIONS}
+
+
+def _find_mission(instruction: str) -> Optional[Mission]:
     text = instruction.lower()
-    return MISSION_ID in text or ("seo" in text and "canonical" in text and "repair" in text)
+    return next((m for m in MISSIONS if m.id in text), None) or next(
+        (m for m in MISSIONS if all(w in text for w in m.words)), None)
+
+
+def is_mission_instruction(instruction: str) -> bool:
+    return _find_mission(instruction) is not None
 
 
 def mission_plan(instruction: str) -> Dict[str, Any]:
+    mission = _find_mission(instruction)
     tasks = [
         {"key": "arch", "agent": "software-architect", "title": "Map V5 repository architecture", "kind": "map_repo", "depends_on": []},
-        {"key": "inspect", "agent": "backend-dev", "title": "Inspect and reproduce SEO canonical defect", "kind": "mission_inspect", "depends_on": ["arch"]},
-        {"key": "repair", "agent": "debugging-repair", "title": "Create isolated worktree, repair lib/seo.ts, add regression test", "kind": "mission_repair", "depends_on": ["inspect"]},
-        {"key": "integrate", "agent": "frontend-dev", "title": "Fail closed in robots.ts and sitemap.ts", "kind": "mission_integrate", "depends_on": ["repair"]},
+        {"key": "inspect", "agent": "backend-dev", "title": "Inspect and reproduce the catalog defect", "kind": "mission_inspect", "depends_on": ["arch"]},
+        {"key": "repair", "agent": "debugging-repair", "title": f"Create isolated worktree, repair {mission.repair[0]}, add regression test", "kind": "mission_repair", "depends_on": ["inspect"]},
+        {"key": "integrate", "agent": "frontend-dev", "title": "Apply the dependent edits and record the diff", "kind": "mission_integrate", "depends_on": ["repair"]},
         {"key": "qa", "agent": "qa-testing", "title": "Run real targeted/unit/typecheck/lint/build checks", "kind": "mission_qa", "depends_on": ["integrate"]},
         {"key": "sec", "agent": "cybersecurity", "title": "Security scan of mission worktree and diff", "kind": "mission_security", "depends_on": ["integrate"]},
         {"key": "pr", "agent": "devops-deployment", "title": "Commit, push isolated branch, open draft PR", "kind": "mission_pr", "depends_on": ["qa", "sec"]},
         {"key": "audit", "agent": "independent-auditor", "title": "Independent audit and verification", "kind": "independent_audit",
          "depends_on": ["arch", "inspect", "repair", "integrate", "qa", "sec", "pr"]},
     ]
+    for task in tasks:
+        task["input"] = {"mission": mission.id}
     return {
         "instruction": redact_secrets(instruction),
         "selected_agents": ["chief-supervisor"] + [t["agent"] for t in tasks],
@@ -199,65 +294,65 @@ def register_mission_handlers(chief: Any) -> None:
     state: Dict[str, Any] = {}
 
     async def inspect(task: Dict[str, Any]) -> Dict[str, Any]:
+        mission = _BY_ID[(task.get("input") or {}).get("mission", MISSION_ID)]
         import asyncio
         dev = chief.dev
         if not dev.is_available():
             return {"ok": False, "retryable": False, "error": "Target V5 repository not cloned locally."}
-        read = await asyncio.to_thread(dev.read_file, "lib/seo.ts")
-        search = await asyncio.to_thread(dev.search_code, r"getCanonicalSiteUrl", 20)
+        read = await asyncio.to_thread(dev.read_file, mission.inspect_path)
+        search = await asyncio.to_thread(dev.search_code, mission.symbol, 20)
         content = read.get("content", "")
-        defect = {
-            "loopback_fallback": "http://127.0.0.1:8080" in content,
-            "http_accepted": "parsed.protocol === 'http:'" in content,
-            "userinfo_not_rejected": "parsed.username" not in content,
-        }
+        defect = {name: check(content) for name, check in mission.defects.items()}
         state["base_head"] = dev.map_repository(1).get("head", "")
         ok = read.get("ok") and all(defect.values())
-        return {"ok": bool(ok), "retryable": False, "mission": MISSION_ID,
+        return {"ok": bool(ok), "retryable": False, "mission": mission.id,
                 "mode": "deterministic", "defect_reproduced_statically": defect,
                 "callers": [h["path"] for h in search.get("hits", [])],
                 "base_head": state["base_head"],
                 "error": "" if ok else "Catalog defect not present at target head; refusing to edit."}
 
     async def repair(task: Dict[str, Any]) -> Dict[str, Any]:
+        mission = _BY_ID[(task.get("input") or {}).get("mission", MISSION_ID)]
         import asyncio
         dev = chief.dev
-        wt = await asyncio.to_thread(dev.create_worktree, MISSION_BRANCH, "HEAD")
+        wt = await asyncio.to_thread(dev.create_worktree, mission.branch, "HEAD")
         state["worktree"] = wt
-        edit = await asyncio.to_thread(dev.edit_file_in_worktree, wt, "lib/seo.ts", _SEO_OLD, _SEO_NEW)
+        path, old, new = mission.repair
+        edit = await asyncio.to_thread(dev.edit_file_in_worktree, wt, path, old, new)
         if not edit.get("ok"):
-            current = (wt / "lib" / "seo.ts").read_text(encoding="utf-8")
-            if _SEO_NEW not in current:
-                return {"ok": False, "retryable": False, "step": "edit_seo", **edit}
+            current = (wt / path).read_text(encoding="utf-8")
+            if old in current:
+                return {"ok": False, "retryable": False, "step": f"edit_{path}", **edit}
             edit = {"ok": True, "already_applied": True}
         write = await asyncio.to_thread(dev.write_new_file_in_worktree, wt,
-                                        "tests/unit/seo-canonical.test.ts", _TEST_FILE)
+                                        mission.test_path, mission.test_body)
         if not write.get("ok"):
-            existing = wt / "tests" / "unit" / "seo-canonical.test.ts"
-            if not existing.is_file() or existing.read_text(encoding="utf-8") != _TEST_FILE:
+            existing = wt / mission.test_path
+            if not existing.is_file() or existing.read_text(encoding="utf-8") != mission.test_body:
                 return {"ok": False, "retryable": False, "step": "write_test", **write}
             write = {"ok": True, "already_applied": True}
-        return {"ok": True, "mission": MISSION_ID, "mode": "deterministic",
-                "branch": MISSION_BRANCH, "worktree": str(wt),
-                "files": ["lib/seo.ts", "tests/unit/seo-canonical.test.ts"]}
+        return {"ok": True, "mission": mission.id, "mode": "deterministic",
+                "branch": mission.branch, "worktree": str(wt),
+                "files": [path, mission.test_path]}
 
     async def integrate(task: Dict[str, Any]) -> Dict[str, Any]:
+        mission = _BY_ID[(task.get("input") or {}).get("mission", MISSION_ID)]
         import asyncio
         dev, wt = chief.dev, state.get("worktree")
         if wt is None:
             return {"ok": False, "retryable": False, "error": "Mission worktree missing (repair step did not run)."}
-        for path, old, new in [("app/robots.ts", _ROBOTS_OLD, _ROBOTS_NEW),
-                               ("app/sitemap.ts", _SITEMAP_OLD, _SITEMAP_NEW)]:
+        for path, old, new in mission.integrate:
             edit = await asyncio.to_thread(dev.edit_file_in_worktree, wt, path, old, new)
             if not edit.get("ok") and new not in (wt / path).read_text(encoding="utf-8"):
                 return {"ok": False, "retryable": False, "step": f"edit_{path}", **edit}
         diff = await asyncio.to_thread(dev.git_diff, wt)
         state["diff_sha256"] = hashlib.sha256(diff.get("diff", "").encode()).hexdigest()
-        return {"ok": True, "mission": MISSION_ID, "mode": "deterministic",
-                "files": MISSION_FILES, "git_status": diff.get("status", ""),
+        return {"ok": True, "mission": mission.id, "mode": "deterministic",
+                "files": mission.files, "git_status": diff.get("status", ""),
                 "diff_sha256": state["diff_sha256"]}
 
     async def qa(task: Dict[str, Any]) -> Dict[str, Any]:
+        mission = _BY_ID[(task.get("input") or {}).get("mission", MISSION_ID)]
         import asyncio
         wt = state.get("worktree")
         if wt is None:
@@ -269,15 +364,16 @@ def register_mission_handlers(chief: Any) -> None:
             if install["returncode"] != 0:
                 return {"ok": False, "retryable": False, "checks": results,
                         "error": "Dependency install failed."}
-        for name, argv, timeout, required in MISSION_CHECKS:
+        for name, argv, timeout, required in mission.checks:
             res = await asyncio.to_thread(_run_owner_approved, argv, wt, timeout)
             results.append({"name": name, "required": required, **res})
         failed = [r["name"] for r in results if r["required"] and r["returncode"] != 0]
-        return {"ok": not failed, "retryable": False, "mission": MISSION_ID,
+        return {"ok": not failed, "retryable": False, "mission": mission.id,
                 "mode": "deterministic", "checks": results, "failed_checks": failed,
                 "error": "" if not failed else f"Required checks failed: {', '.join(failed)}"}
 
     async def security(task: Dict[str, Any]) -> Dict[str, Any]:
+        mission = _BY_ID[(task.get("input") or {}).get("mission", MISSION_ID)]
         import asyncio
         dev, wt = chief.dev, state.get("worktree")
         if wt is None:
@@ -292,41 +388,28 @@ def register_mission_handlers(chief: Any) -> None:
                 dev.run_check, ["git", "diff", "--name-only", f"{base}...HEAD"], wt, 20)
             changed |= {line.strip() for line in committed.stdout.splitlines() if line.strip()}
         changed = sorted(changed)
-        scope_ok = set(changed) <= set(MISSION_FILES)
+        scope_ok = set(changed) <= set(mission.files)
         crit = scan.get("counts_by_severity", {}).get("critical", 0)
         ok = scope_ok and crit == 0
-        return {"ok": ok, "retryable": False, "mission": MISSION_ID, "mode": "deterministic",
+        return {"ok": ok, "retryable": False, "mission": mission.id, "mode": "deterministic",
                 "changed_files": changed, "scope_within_catalog": scope_ok,
                 "scan_counts": scan.get("counts_by_severity", {}),
                 "files_scanned": scan.get("files_scanned", 0),
                 "error": "" if ok else "Scope or critical-secret check failed."}
 
     async def pr(task: Dict[str, Any]) -> Dict[str, Any]:
+        mission = _BY_ID[(task.get("input") or {}).get("mission", MISSION_ID)]
         import asyncio
         dev, wt = chief.dev, state.get("worktree")
         if wt is None:
             return {"ok": False, "retryable": False, "error": "Mission worktree missing."}
-        # PR body is a single argv element: no shell metacharacters or newlines
-        # (validate_command forbids them even without a shell).
-        body = (
-            "Autonomous LexAgent deterministic mission " + MISSION_ID + ". "
-            "Defect: getCanonicalSiteUrl fell back to http://127.0.0.1:8080, accepted plain http, "
-            "and silently stripped userinfo, so robots and sitemap could advertise loopback or insecure origins. "
-            "Fix: fail closed with null unless APP_URL is https (http only for loopback dev) without userinfo. "
-            "Robots disallows all and sitemap is empty when no valid canonical origin exists. "
-            "Indexing-off behaviour unchanged. Evidence: Chief DAG run with architect, inspect, repair, "
-            "integrate, QA, security and auditor receipts. Targeted and unit tests, typecheck, lint and "
-            "build executed by the QA agent. Draft only, no merge and no deploy."
-        )
         try:
             res = await asyncio.to_thread(
-                dev.commit_and_open_pr, wt, MISSION_BRANCH,
-                "fix(seo): fail closed on invalid APP_URL canonical origin",
-                "V5 SEO: fail closed on invalid APP_URL (LexAgent autonomous mission)",
-                body, MISSION_BASE_BRANCH, MISSION_FILES, True)
+                dev.commit_and_open_pr, wt, mission.branch, mission.commit, mission.title,
+                mission.body, mission.base_branch, mission.files, True)
         except Exception as exc:  # surface exact blocker, never retry-mask it
             res = {"ok": False, "step": "exception", "error": redact_secrets(str(exc))}
-        return {"mission": MISSION_ID, "mode": "deterministic", "retryable": False, **res,
+        return {"mission": mission.id, "mode": "deterministic", "retryable": False, **res,
                 "error": "" if res.get("ok") else str(res.get("error", "PR step failed."))}
 
     for kind, handler in [("mission_inspect", inspect), ("mission_repair", repair),
@@ -354,6 +437,9 @@ def route_inventory(repo: Path) -> Dict[str, Any]:
             rel = p.parent.relative_to(app).as_posix()
             apis.append(f"/{rel}")
     def known(path: str) -> bool:
+        public = repo / "public" / path.lstrip("/")
+        if public.is_file() and public.resolve().is_relative_to((repo / "public").resolve()):
+            return True
         for route in pages + apis:
             pattern = re.sub(r"\[\.\.\.[^\]]+\]", r".+", route)
             pattern = re.sub(r"\[[^\]]+\]", r"[^/]+", pattern)

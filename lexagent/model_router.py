@@ -422,7 +422,10 @@ class ModelRouter:
             payload = {
                 "system_instruction": {"parts": [{"text": system_prompt}]},
                 "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-                "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2},
+                # maxOutputTokens includes thinking tokens; default thinking can
+                # consume these small caps and return no answer.
+                "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.2,
+                                     "thinkingConfig": {"thinkingLevel": "LOW"}},
             }
             async with httpx.AsyncClient(timeout=30.0, verify=True) as client:
                 resp = await client.post(url, headers={"x-goog-api-key": self.settings.gemini_api_key}, json=payload)
