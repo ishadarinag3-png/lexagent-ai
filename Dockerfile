@@ -3,8 +3,8 @@ FROM python:3.12-slim
 RUN useradd --create-home --shell /bin/bash lexagent
 WORKDIR /app
 
-COPY pyproject.toml ./
-RUN pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf python-multipart asn1crypto==1.5.1 cryptography==51.0.1 asn1crypto==1.5.1 cryptography==51.0.1 google-antigravity
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -c requirements.txt fastapi uvicorn pydantic httpx pypdf python-multipart asn1crypto cryptography google-antigravity mcp
 
 COPY lexagent ./lexagent
 COPY frontend ./frontend
