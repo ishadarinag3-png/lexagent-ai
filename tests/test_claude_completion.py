@@ -86,6 +86,7 @@ def test_bail_requests_reach_legal_agents_in_three_languages(tmp_settings, text)
     tasks = {t["agent"]: t for t in plan["tasks"]}
     assert tasks["sci-research"]["input"] == {"stage": 4, "criminal_only": True}
     assert tasks["judgment-verifier"]["depends_on"] == ["sci"]
+    assert "phhc" not in tasks["rag-engineer"]["depends_on"]  # an unreachable court must not block the index
 
 
 def _pdf(body):

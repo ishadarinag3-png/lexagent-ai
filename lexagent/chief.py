@@ -135,7 +135,7 @@ class ChiefSupervisor:
             tasks.append({"key": "phhc", "agent": "phhc-research", "title": "Probe P&H High Court reachability", "kind": "probe_source", "input": {"source_code": "PHHC"}, "depends_on": []})
             tasks.append({"key": "jver", "agent": "judgment-verifier", "title": "Verify staged judgment PDFs and hashes", "kind": "verify_staged_judgments", "depends_on": ["sci"]})
             tasks.append({"key": "stat", "agent": "statutory-research", "title": "Review referenced statutes and provisions", "kind": "statutory_inventory", "depends_on": []})
-            tasks.append({"key": "rag", "agent": "rag-engineer", "title": "Verify hybrid legal search index", "kind": "rag_status", "depends_on": ["sci", "phhc", "jver"]})
+            tasks.append({"key": "rag", "agent": "rag-engineer", "title": "Verify hybrid legal search index", "kind": "rag_status", "depends_on": ["sci", "jver"]})
             selected.extend(["sci-research", "phhc-research", "judgment-verifier", "statutory-research", "rag-engineer"])
 
         if wants_health:
