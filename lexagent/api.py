@@ -284,15 +284,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        # NOTE: 'unsafe-inline' retained only because frontend/index.html still has an
-        # inline <script> and inline style attributes; removing it breaks the PWA.
-        # Tracked as residual risk until inline script/styles are externalised.
+        # V2 externalizes scripts; inline styles remain for UI presentation.
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; "
             "base-uri 'self'; object-src 'none'; form-action 'self'"
         )
-        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=(), payment=()"
         response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         if _is_https(request):
@@ -1676,11 +1674,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
         @app.get("/manifest.webmanifest")
         def serve_manifest():
-            return FileResponse(FRONTEND_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+            return FileResponse(FRONTEND_DIR / "manifest.webmanifest", media_type="application/manifest+json", headers={"Cache-Control": "no-cache, must-revalidate"})
 
         @app.get("/sw.js")
         def serve_sw():
-            return FileResponse(FRONTEND_DIR / "sw.js", media_type="application/javascript")
+            return FileResponse(FRONTEND_DIR / "sw.js", media_type="application/javascript", headers={"Cache-Control": "no-cache, must-revalidate"})
 
         @app.get("/icon.svg")
         def serve_icon():
@@ -1688,7 +1686,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
         @app.get("/")
         def serve_index():
-            return FileResponse(FRONTEND_DIR / "index.html", media_type="text/html; charset=utf-8")
+            return FileResponse(FRONTEND_DIR / "index.html", media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
     install_openhands_routes(app, rt["chief"], require_owner)
     return app
