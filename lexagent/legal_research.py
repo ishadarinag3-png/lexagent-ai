@@ -466,10 +466,14 @@ class LegalResearchEngine:
         court_code: str = "SCI",
         created_by_agent: str = "sci-research",
         _fetched_via_tls: bool = False,
+        is_owner_upload: bool = False,
     ) -> Dict[str, Any]:
+        if len(pdf_bytes) > self.settings.max_pdf_bytes:
+            max_mb = self.settings.max_pdf_bytes // (1024 * 1024)
+            return {"ok": False, "error": f"PDF exceeds maximum allowed size ({max_mb} MB).", "error_code": "too_large"}
         offset = _pdf_offset(pdf_bytes)
-        if offset is None or len(pdf_bytes) > self.settings.max_pdf_bytes:
-            return {"ok": False, "error": "Invalid PDF bytes (missing %PDF- header)."}
+        if offset is None:
+            return {"ok": False, "error": "Invalid PDF bytes (missing %PDF- header).", "error_code": "invalid_pdf"}
         content_hash = sha256_bytes(pdf_bytes)
 
         # Duplicate check by SHA-256 content hash first!
@@ -513,14 +517,18 @@ class LegalResearchEngine:
         if dup_key:
             return {"ok": True, "duplicate": True, "judgment": dup_key, "content_hash": content_hash}
 
-        court_name = next((s.name for s in OFFICIAL_SOURCES if s.code == court_code), court_code)
+        court_name = next((s.name for s in OFFICIAL_SOURCES if s.code == court_code), "Owner Uploaded PDF" if is_owner_upload and court_code == "UPLOADED" else court_code)
         jid = new_id("jdg")
         now = utc_now_iso()
+        retrieval = (
+            "tls_download" if _fetched_via_tls
+            else ("owner_upload_with_source_url" if (is_owner_upload and official_source_url) else ("owner_upload" if is_owner_upload else "provided_bytes_unconfirmed"))
+        )
         verification = {
             "pages": pages,
             "pdf_bytes": len(pdf_bytes),
             "pdf_header_offset": offset,
-            "retrieval": "tls_download" if _fetched_via_tls else "provided_bytes_unconfirmed",
+            "retrieval": retrieval,
             "signature_status": "not_checked",
             "publication_status": "manual_review_required",
             "extraction_truncated": pages > 40 or len(extracted_text) > 60_000,
@@ -629,12 +637,17 @@ class LegalResearchEngine:
         issues: List[str] = []
 
         # 1. Official HTTPS origin check
+        ver = row.get("verification", {})
+        is_upload_no_url = ver.get("retrieval") == "owner_upload"
         try:
-            validate_outbound_url(row["pdf_url"] or row["official_source_url"], self.settings.allowed_hosts, resolve_dns=False)
+            validate_outbound_url(row["official_source_url"] if is_upload_no_url else (row["pdf_url"] or row["official_source_url"]), self.settings.allowed_hosts, resolve_dns=False)
             checks["official_https_origin"] = True
         except SecurityError as exc:
             checks["official_https_origin"] = False
-            issues.append(str(exc))
+            if is_upload_no_url:
+                issues.append("Uploaded PDF has no confirmed official court URL yet — manual source verification required before approval or publication.")
+            else:
+                issues.append(str(exc))
 
         # 2. Local PDF integrity & SHA-256 recomputation
         lp = Path(row["local_pdf_path"]) if row["local_pdf_path"] else None
@@ -657,15 +670,22 @@ class LegalResearchEngine:
             issues.append("Insufficient extracted text from PDF (may require OCR review).")
 
         # 4. Prompt-injection safety flag
-        ver = row.get("verification", {})
         checks["injection_safe"] = bool(ver.get("injection_safe", True))
         if not checks["injection_safe"]:
             issues.append("Prompt-injection pattern detected in extracted PDF text — quarantined for manual inspection.")
 
+        local_integrity_ok = (
+            checks["pdf_magic_bytes"]
+            and checks["sha256_match"]
+            and checks["text_extracted"]
+            and checks["case_title_present"]
+            and checks["injection_safe"]
+        )
         all_ok = all(checks.values())
-        new_status = "pending_verification" if all_ok else "rejected"
+        new_status = "pending_verification" if (all_ok or (is_upload_no_url and local_integrity_ok)) else "rejected"
         issues.append("Integrity checks are not proof of authenticity; source, signature and publication restrictions require independent review.")
         ver["integrity_passed"] = all_ok
+        ver["local_integrity_passed"] = local_integrity_ok
         ver["authenticity_confirmed"] = False
         ver["publication_status"] = "manual_review_required"
         ver["independent_checks"] = checks
@@ -682,7 +702,7 @@ class LegalResearchEngine:
             f"Verification {new_status} for {judgment_id}",
             {"checks": checks, "issues": issues},
         )
-        return {"ok": False, "integrity_ok": all_ok, "status": new_status, "checks": checks, "issues": issues, "judgment": self.get_judgment(judgment_id)}
+        return {"ok": False, "integrity_ok": all_ok, "local_integrity_ok": local_integrity_ok, "status": new_status, "checks": checks, "issues": issues, "judgment": self.get_judgment(judgment_id)}
 
     def transition_status(self, judgment_id: str, new_status: str, actor: str, *, owner_approved: bool = False) -> Dict[str, Any]:
         row = self.get_judgment(judgment_id)

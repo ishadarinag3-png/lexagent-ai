@@ -33,7 +33,7 @@ export function esc(str) {
 export async function apiRequest(path, opts = {}) {
   const method = String(opts.method || 'GET').toUpperCase();
   const headers = Object.assign({ Accept: 'application/json' }, opts.headers || {});
-  if (opts.body !== undefined && !headers['Content-Type']) {
+  if (opts.body !== undefined && !(opts.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
@@ -147,6 +147,13 @@ export const LexAPI = {
       method: 'POST',
       body: JSON.stringify({ pdf_url: pdfUrl, court_code: courtCode }),
     }),
+  uploadPdf: (file, courtCode = 'UPLOADED', officialSourceUrl = '') => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('court_code', courtCode);
+    if (officialSourceUrl) fd.append('official_source_url', officialSourceUrl);
+    return apiRequest('/api/judgments/upload', { method: 'POST', body: fd });
+  },
   transitionJudgment: (id, newStatus) =>
     apiRequest(`/api/judgments/${encodeURIComponent(id)}/transition`, {
       method: 'POST',

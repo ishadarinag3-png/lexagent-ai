@@ -30,7 +30,29 @@ import {
   renderMissionWorkflow,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.0.3';
+const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
+
+function saveUnsentDraft() {
+  try {
+    const val = String($('chief-input')?.value || '').trim();
+    if (!val || clientSidePiiCheck(val).blocked) {
+      localStorage.removeItem(UNSENT_DRAFT_KEY);
+      return;
+    }
+    localStorage.setItem(UNSENT_DRAFT_KEY, val.slice(0, 2000));
+  } catch (_) {}
+}
+
+function restoreUnsentDraft() {
+  try {
+    const saved = localStorage.getItem(UNSENT_DRAFT_KEY);
+    if (!saved) return;
+    localStorage.removeItem(UNSENT_DRAFT_KEY);
+    const input = $('chief-input');
+    if (input && !input.value.trim()) input.value = saved;
+  } catch (_) {}
+}
 // Remove obsolete browser-stored dispatch credentials from earlier versions.
 try { sessionStorage.removeItem('lex_gh_dispatch_pat_session'); } catch {}
 
@@ -1391,7 +1413,7 @@ async function loadTrustedDevices() {
         (s) => `
         <div class="row-item">
           <div class="row-top">
-            <span class="row-title">${esc(s.device_label || s.id)}${s.current ? ' (This device)' : ''}</span>
+            <span class="row-title">${esc(s.device_label || s.id)}${s.is_current ? ' (This device)' : ''}</span>
             <span class="meta-inline">${esc(s.status)}</span>
           </div>
           <span class="meta-inline">${esc(fmtTime(s.created_at))} · Expires ${esc(fmtTime(s.expires_at))}</span>
@@ -1571,17 +1593,27 @@ async function handleChiefSubmit(instruction) {
     const local = $('execution-mode')?.value === 'local';
     const out = local ? await LexAPI.askChief(text) : await LexAPI.dispatchCloud(text);
     if (!local && out.ok === false) throw new Error(out.error || out.status || 'Mission rejected');
-    const reply =
-      (!local ? `Mission queued (${out.run_id || out.id || 'recorded'}). Waiting for an authorized cloud worker; no live AI execution is claimed.` : '') ||
-      out.summary ||
-      out.reply ||
-      `Mission recorded (${out.run_id || out.status || 'ok'}). Check the Live tab to follow progress.`;
+    let reply;
+    if (!local) {
+      if (out.dispatched) {
+        reply = `Mission queued and dispatched to GitHub Actions server-side (${out.run_id || 'recorded'}). Follow progress in the Live tab.`;
+      } else {
+        reply = `Mission queued (${out.run_id || out.id || 'recorded'}). ${out.server_dispatch_configured ? 'Server dispatch did not trigger immediately; waiting for an authorized cloud worker.' : 'Server-side GitHub dispatch is not configured yet; queued waiting for an authorized worker (no live AI execution is claimed).'}`;
+      }
+    } else {
+      reply =
+        out.summary ||
+        out.reply ||
+        `Mission completed (${out.run_id || out.status || 'ok'}). Check the Live tab for specialist outputs and auditor verdict.`;
+    }
     state.chat.push({ sender: 'chief', text: reply });
     renderChat();
     await refreshOwnerData();
     await refreshLiveState();
     renderAll();
   } catch (err) {
+    const input = $('chief-input');
+    if (input && !input.value.trim()) input.value = text;
     state.chat.push({ sender: 'chief', text: `Error: ${err.message || 'Request failed.'}` });
     renderChat();
     showToast(err.message || 'Could not dispatch instruction.');
@@ -1719,6 +1751,7 @@ async function initPwa() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (refreshing) return;
       refreshing = true;
+      saveUnsentDraft();
       window.location.reload();
     });
   } catch {
@@ -1800,17 +1833,56 @@ function wireEvents() {
     await handleChiefSubmit(text);
   });
 
-  // Safe attachment metadata reader (never uploads raw client files)
+  // Safe attachment handler: never auto-uploads; PDFs offer explicit owner-confirmed Upload & Verify.
   $('btn-attach')?.addEventListener('click', () => $('attach-file')?.click());
   $('attach-file')?.addEventListener('change', (ev) => {
     const file = ev.target.files?.[0];
     const note = $('attach-note');
     if (!file || !note) return;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     note.hidden = false;
-    note.textContent = `Selected metadata only: ${file.name} (${Math.round(file.size / 1024)} KB). Raw confidential client files are never uploaded automatically.`;
-    const input = $('chief-input');
-    if (input && !input.value.includes(file.name)) {
-      input.value = `${input.value ? `${input.value}\n` : ''}[Attachment metadata: ${file.name}, ${file.size} bytes]`;
+    if (!isPdf) {
+      note.textContent = `Selected metadata only: ${file.name} (${Math.round(file.size / 1024)} KB). Raw confidential client files are never uploaded automatically.`;
+      const input = $('chief-input');
+      if (input && !input.value.includes(file.name)) {
+        input.value = `${input.value ? `${input.value}\n` : ''}[Attachment metadata: ${file.name}, ${file.size} bytes]`;
+      }
+      ev.target.value = '';
+      return;
+    }
+    note.innerHTML = '';
+    const info = document.createElement('span');
+    info.textContent = `PDF selected: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB). Never uploaded without your tap. `;
+    note.appendChild(info);
+    if (state.role === 'owner') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn sm primary';
+      btn.textContent = 'Upload & Verify PDF';
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = 'Verifying…';
+        try {
+          const res = await LexAPI.uploadPdf(file, 'UPLOADED');
+          const msg = res.plain_summary || (res.duplicate ? 'Duplicate PDF skipped.' : 'PDF staged as Pending Verification.');
+          note.textContent = msg;
+          state.chat.push({ sender: 'chief', text: msg });
+          renderChat();
+          showToast(res.duplicate ? 'Duplicate prevented.' : 'PDF extracted & hashed (unpublished).');
+          await refreshOwnerData();
+          renderAll();
+        } catch (err) {
+          note.textContent = `Upload failed: ${err.message || 'Check file and try again.'}`;
+          btn.disabled = false;
+          btn.textContent = 'Upload & Verify PDF';
+          showToast(err.message || 'PDF upload failed.');
+        }
+      });
+      note.appendChild(btn);
+    } else {
+      const hint = document.createElement('span');
+      hint.textContent = 'Sign in as Owner in Settings to upload & verify court PDFs.';
+      note.appendChild(hint);
     }
     ev.target.value = '';
   });
@@ -1887,6 +1959,8 @@ function wireEvents() {
       approvals: state.approvals,
       judgments: state.judgments,
       events: state.events,
+      models: state.modelsPayload,
+      repoDiff: state.repoDiff,
       controlMode: state.controlMode,
     });
   };
@@ -1950,7 +2024,7 @@ function wireEvents() {
     if (out) out.textContent = 'Validating URL and fetching...';
     try {
       const res = await LexAPI.fetchPdf(url);
-      if (out) out.textContent = `Fetched & hashed: ${res.sha256 || 'ok'}`;
+      if (out) out.textContent = `Fetched & hashed: ${res.content_hash || res.sha256 || 'ok'}`;
       showToast('Official PDF verified.');
     } catch (err) {
       if (out) out.textContent = err.message || 'PDF extraction requires Python pypdf worker.';
@@ -1984,6 +2058,9 @@ function wireEvents() {
       const res = await LexAPI.login(token, remember, label);
       $('owner-token-input').value = '';
       if (res.csrf_token) setCsrfToken(res.csrf_token);
+      state.role = 'owner';
+      state.authMethod = res.auth_method || 'cookie';
+      renderSettingsAuth();
       showToast('Signed in securely via HttpOnly cookie.');
       await bootstrapData();
     } catch (err) {
@@ -2039,6 +2116,7 @@ function wireEvents() {
 
   // PWA update & install
   $('btn-apply-update')?.addEventListener('click', () => {
+    saveUnsentDraft();
     if (state.swWaiting) {
       state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
     } else {
@@ -2121,6 +2199,7 @@ async function init() {
   if (existingCsrf) setCsrfToken(existingCsrf);
 
   wireEvents();
+  restoreUnsentDraft();
   initVoice();
   initPwa();
 

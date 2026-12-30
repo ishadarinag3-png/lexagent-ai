@@ -72,11 +72,15 @@ class ChiefSupervisor:
         tasks: List[Dict[str, Any]] = []
         selected: List[str] = ["chief-supervisor"]
 
-        wants_legal = any(k in text for k in ("judgment", "court", "sci", "supreme court", "phhc", "high court", "case law", "statute", "bns", "bnss", "bsa", "ndps", "legal research"))
+        wants_legal = any(k in text for k in ("judgment", "court", "sci", "supreme court", "phhc", "high court", "case law", "statute", "bns", "bnss", "bsa", "ndps", "legal research", "verif", "citation", "upload"))
         wants_security = any(k in text for k in ("security", "audit", "secret", "vulnerability", "ssrf", "owasp", "injection", "rules"))
-        wants_health = any(k in text for k in ("health", "monitor", "uptime", "integration", "status", "check", "backup", "integrity", "link"))
-        wants_dev = any(k in text for k in ("repo", "architecture", "code", "bug", "fix", "repair", "frontend", "backend", "pr", "pull request", "test", "website", "performance", "bundle"))
-        wants_cost = any(k in text for k in ("cost", "budget", "quota", "token", "free", "resource"))
+        wants_health = any(k in text for k in ("health", "monitor", "uptime", "integration", "status", "check", "backup", "integrity", "link", "progress report", "summary report"))
+        wants_dev = any(k in text for k in ("repo", "architecture", "code", "bug", "fix", "repair", "frontend", "backend", "ui", "ux", "design", "mobile", "iphone", "deploy", "workflow", "ci", "pr", "pull request", "test", "website", "performance", "bundle", "study material", "content"))
+        wants_cost = any(k in text for k in ("cost", "budget", "quota", "token", "free", "resource", "progress report", "summary report"))
+        wants_all = any(k in text for k in ("all 21", "full team", "every agent", "complete checkup"))
+
+        if wants_all:
+            wants_legal = wants_security = wants_health = wants_dev = wants_cost = True
 
         if categories is not None:
             wants_legal = wants_legal or "legal" in categories
@@ -95,6 +99,19 @@ class ChiefSupervisor:
             tasks.append({"key": "perf", "agent": "performance-optimizer", "title": "Inspect repository size and hotspots", "kind": "perf_check", "depends_on": ["arch"]})
             tasks.append({"key": "qa", "agent": "qa-testing", "title": "Verify repository test/lint baseline", "kind": "qa_check", "depends_on": ["arch"]})
             selected.extend(["software-architect", "performance-optimizer", "qa-testing"])
+            if wants_all or any(k in text for k in ("frontend", "ui", "ux", "design", "mobile", "iphone", "website", "responsive", "accessibility")):
+                tasks.append({"key": "fe", "agent": "frontend-dev", "title": "Inspect frontend screens and routes", "kind": "frontend_audit", "depends_on": ["arch"]})
+                tasks.append({"key": "ux", "agent": "ui-ux-designer", "title": "Review mobile UX, palette, and accessibility", "kind": "ui_ux_audit", "depends_on": ["fe"]})
+                selected.extend(["frontend-dev", "ui-ux-designer"])
+            if wants_all or any(k in text for k in ("backend", "api", "server", "route", "website")):
+                tasks.append({"key": "be", "agent": "backend-dev", "title": "Inspect backend API and handlers", "kind": "backend_audit", "depends_on": ["arch"]})
+                selected.append("backend-dev")
+            if wants_all or any(k in text for k in ("bug", "fix", "repair", "error", "fail", "crash", "diagnos", "triage")):
+                tasks.append({"key": "dbg", "agent": "debugging-repair", "title": "Triage recent errors and failed tasks", "kind": "bug_triage", "depends_on": []})
+                selected.append("debugging-repair")
+            if wants_all or any(k in text for k in ("deploy", "devops", "workflow", "ci", "release", "pr", "pull request", "github actions")):
+                tasks.append({"key": "devops", "agent": "devops-deployment", "title": "Check CI workflows and release readiness", "kind": "devops_readiness", "depends_on": ["arch"]})
+                selected.append("devops-deployment")
 
         if wants_security:
             tasks.append({"key": "sec", "agent": "cybersecurity", "title": "Static security & secret-leak scan", "kind": "security_scan", "depends_on": []})
@@ -104,17 +121,27 @@ class ChiefSupervisor:
         if wants_legal:
             tasks.append({"key": "sci", "agent": "sci-research", "title": "Discover public Supreme Court judgment candidates", "kind": "discover_sci", "depends_on": []})
             tasks.append({"key": "phhc", "agent": "phhc-research", "title": "Probe P&H High Court reachability", "kind": "probe_source", "input": {"source_code": "PHHC"}, "depends_on": []})
-            tasks.append({"key": "rag", "agent": "rag-engineer", "title": "Verify hybrid legal search index", "kind": "rag_status", "depends_on": ["sci", "phhc"]})
-            selected.extend(["sci-research", "phhc-research", "rag-engineer"])
+            tasks.append({"key": "jver", "agent": "judgment-verifier", "title": "Verify staged judgment PDFs and hashes", "kind": "verify_staged_judgments", "depends_on": []})
+            tasks.append({"key": "stat", "agent": "statutory-research", "title": "Review referenced statutes and provisions", "kind": "statutory_inventory", "depends_on": []})
+            tasks.append({"key": "rag", "agent": "rag-engineer", "title": "Verify hybrid legal search index", "kind": "rag_status", "depends_on": ["sci", "phhc", "jver"]})
+            selected.extend(["sci-research", "phhc-research", "judgment-verifier", "statutory-research", "rag-engineer"])
 
         if wants_health:
             tasks.append({"key": "int", "agent": "website-monitor", "title": "Check live integration statuses", "kind": "check_integrations", "depends_on": []})
-            selected.append("website-monitor")
+            tasks.append({"key": "fsint", "agent": "fullstack-integrator", "title": "Check end-to-end integration wiring", "kind": "fullstack_check", "depends_on": ["int"]})
+            selected.extend(["website-monitor", "fullstack-integrator"])
+            if "database-engineer" not in selected and any(k in text for k in ("progress report", "summary report", "backup", "integrity")):
+                tasks.append({"key": "db", "agent": "database-engineer", "title": "SQLite & audit-chain integrity check", "kind": "db_integrity", "depends_on": []})
+                selected.append("database-engineer")
+            if "debugging-repair" not in selected and any(k in text for k in ("progress report", "summary report")):
+                tasks.append({"key": "dbg", "agent": "debugging-repair", "title": "Triage recent errors and failed tasks", "kind": "bug_triage", "depends_on": []})
+                selected.append("debugging-repair")
 
-        if ("route" in text or "broken link" in text) and "website-monitor" not in selected:
+        if ("route" in text or "broken link" in text) and "route_inventory" not in [t["kind"] for t in tasks]:
             tasks.append({"key": "routes", "agent": "website-monitor", "title": "Inventory V5 routes and broken references", "kind": "route_inventory", "depends_on": []})
-            selected.append("website-monitor")
-        if "study material" in text or "content inventory" in text or "duplicate content" in text:
+            if "website-monitor" not in selected:
+                selected.append("website-monitor")
+        if wants_all or any(k in text for k in ("study material", "content inventory", "duplicate content", "lesson", "notes")):
             tasks.append({"key": "content", "agent": "legal-content", "title": "Inventory study material and exact duplicates", "kind": "content_inventory", "depends_on": []})
             selected.append("legal-content")
 
@@ -446,6 +473,113 @@ class ChiefSupervisor:
         if kind == "cost_audit":
             usage = self.router.daily_usage()
             return {"ok": usage["estimated_cost_inr"] <= self.settings.monthly_budget_inr, **usage}
+
+        if kind == "frontend_audit":
+            if not self.dev.is_available():
+                return {"ok": False, "retryable": False, "target_repo_available": False, "error": f"Target repository {self.settings.target_repo} is not connected locally yet (grant GitHub access to audit frontend files)."}
+            fe_files = [
+                str(p.relative_to(self.dev.repo_path))
+                for p in self.dev.repo_path.rglob("*")
+                if p.is_file() and p.suffix.lower() in {".tsx", ".jsx", ".css", ".html"} and "node_modules" not in p.parts
+            ][:60]
+            return {"ok": True, "frontend_files_found": len(fe_files), "sample_files": fe_files[:12]}
+
+        if kind == "backend_audit":
+            if not self.dev.is_available():
+                return {"ok": False, "retryable": False, "target_repo_available": False, "error": f"Target repository {self.settings.target_repo} is not connected locally yet (grant GitHub access to audit backend files)."}
+            be_files = [
+                str(p.relative_to(self.dev.repo_path))
+                for p in self.dev.repo_path.rglob("*")
+                if p.is_file() and ("api" in p.parts or p.name.startswith("route.") or p.suffix.lower() in {".py", ".ts"}) and "node_modules" not in p.parts
+            ][:60]
+            return {"ok": True, "backend_files_found": len(be_files), "sample_files": be_files[:12]}
+
+        if kind == "ui_ux_audit":
+            if not self.dev.is_available():
+                return {"ok": False, "retryable": False, "target_repo_available": False, "error": f"Target repository {self.settings.target_repo} is not connected locally yet (grant GitHub access to audit UI/UX)."}
+            css_files = [p for p in self.dev.repo_path.rglob("*.css") if "node_modules" not in p.parts][:20]
+            has_viewport = any(
+                "viewport" in p.read_text(encoding="utf-8", errors="ignore").lower()
+                for p in list(self.dev.repo_path.rglob("*.html"))[:10] + list(self.dev.repo_path.rglob("layout.tsx"))[:5]
+                if "node_modules" not in p.parts
+            )
+            return {"ok": True, "stylesheets_found": len(css_files), "viewport_meta_detected": has_viewport}
+
+        if kind == "fullstack_check":
+            checks = self.integrations.list_saved()
+            if not checks:
+                checks = await asyncio.to_thread(self.integrations.check_all)
+            connected = [c["integration_id"] for c in checks if c.get("status") in {"connected", "ready", "verified_read_only", "configured"}]
+            attention = [c["integration_id"] for c in checks if c["integration_id"] not in connected]
+            return {
+                "ok": len(connected) > 0,
+                "connected_count": len(connected),
+                "attention_needed": attention,
+                "total_checked": len(checks),
+            }
+
+        if kind == "bug_triage":
+            failed_tasks = self.db.query_all(
+                "SELECT id, title, assigned_agent, status, error_message FROM tasks WHERE status IN ('failed', 'blocked') ORDER BY updated_at DESC LIMIT 10"
+            )
+            recent_errs = self.db.query_all(
+                "SELECT event_type, agent_id, summary, created_at FROM execution_events WHERE event_type LIKE '%fail%' OR event_type LIKE '%error%' OR event_type LIKE '%blocked%' ORDER BY seq DESC LIMIT 10"
+            )
+            return {
+                "ok": True,
+                "open_failed_or_blocked_tasks": len(failed_tasks),
+                "recent_error_events": len(recent_errs),
+                "items": [{"title": t["title"], "agent": t["assigned_agent"], "status": t["status"]} for t in failed_tasks[:5]],
+            }
+
+        if kind == "verify_staged_judgments":
+            pending = self.db.query_all(
+                "SELECT id, case_title FROM judgments WHERE is_sample = 0 AND lifecycle_status IN ('downloaded', 'pending_verification') ORDER BY updated_at DESC LIMIT 5"
+            )
+            results = []
+            for row in pending:
+                vr = await asyncio.to_thread(self.legal.verify_judgment, row["id"])
+                results.append({
+                    "id": row["id"],
+                    "title": row["case_title"],
+                    "status": vr.get("status", "unknown"),
+                    "local_integrity_ok": bool(vr.get("local_integrity_ok", vr.get("integrity_ok", False))),
+                })
+            return {"ok": True, "checked_count": len(results), "results": results}
+
+        if kind == "statutory_inventory":
+            rows = self.db.query_all("SELECT statutes_json, is_sample FROM judgments LIMIT 200")
+            counts: Dict[str, int] = {}
+            sample_count = 0
+            for r in rows:
+                if r.get("is_sample"):
+                    sample_count += 1
+                try:
+                    sts = json.loads(r.get("statutes_json") or "[]")
+                except Exception:
+                    sts = []
+                for st in sts:
+                    name = str(st).strip()
+                    if name:
+                        counts[name] = counts.get(name, 0) + 1
+            top = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:15]
+            return {"ok": True, "unique_statutes": len(counts), "sample_records_preserved": sample_count, "top_statutes": [{"name": k, "count": v} for k, v in top]}
+
+        if kind == "devops_readiness":
+            lex_wf_dir = self.settings.data_dir.parent / ".github" / "workflows"
+            if not lex_wf_dir.is_dir():
+                lex_wf_dir = self.dev.repo_path.parent / "lexagent-ai" / ".github" / "workflows"
+            lex_wfs = sorted(p.name for p in lex_wf_dir.glob("*.y*ml")) if lex_wf_dir.is_dir() else []
+            target_wf_dir = self.dev.repo_path / ".github" / "workflows"
+            target_wfs = sorted(p.name for p in target_wf_dir.glob("*.y*ml")) if self.dev.is_available() and target_wf_dir.is_dir() else []
+            return {
+                "ok": bool(self.dev.is_available()),
+                "retryable": False,
+                "target_repo_available": self.dev.is_available(),
+                "target_workflows": target_wfs,
+                "lexagent_workflows": lex_wfs,
+                "error": "" if self.dev.is_available() else f"Target repository {self.settings.target_repo} is not connected locally yet.",
+            }
 
         if kind == "independent_audit":
             siblings = self.queue.list_tasks(parent_id=task.get("parent_id"), limit=100)

@@ -1,7 +1,7 @@
 {
-  "version": "2.0.2",
+  "version": "2.0.3",
   "channel": "development",
-  "built_at": "2026-12-30T11:25:00Z",
-  "sw_cache": "lexagent-pwa-v2.0.2",
-  "notes": "LexAgent AI V2 Visual Autonomous AI Command Centre (5-tab navigation, Agent Network, Virtual AI Office, Mission Workflow, Ask About Activity, PWA PNG icons)."
+  "built_at": "2026-12-30T13:05:00Z",
+  "sw_cache": "lexagent-pwa-v2.0.3",
+  "notes": "PR #36 + server-side GitHub dispatch, secure PDF upload & verification, all 21 agents routable via Chief, V5 403 clarity, grounded quota/files Q&A, and unsent-draft preservation across updates."
 }
