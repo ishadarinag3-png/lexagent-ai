@@ -490,7 +490,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                     raise HTTPException(status_code=403, detail="Worker credential is not bound to an identity.")
                 return f"service:worker:{worker}"
             return "service:worker"
-        return require_owner(request, authorization)
+        raise HTTPException(status_code=401, detail="Scoped worker credential required.")
 
     def _check_bound_worker(role: str, claimed: str) -> None:
         if role.startswith("service:worker:") and role.split(":", 2)[2] != claimed:

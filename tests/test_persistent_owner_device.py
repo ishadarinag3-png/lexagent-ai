@@ -54,14 +54,14 @@ class FakeAuthority:
     def rows(self):
         return json.loads(self.doc["fields"]["state"]["stringValue"])["devices"]
 
-    def age(self, *, created_days, seen_hours=1, rotated_days=1):
+    def age(self, *, created_days, seen_hours=1, rotated_days=1, ttl_days=180, idx=0):
         state = json.loads(self.doc["fields"]["state"]["stringValue"])
         now = _utcnow()
-        row = state["devices"][0]
+        row = state["devices"][idx]
         row["created_at"] = (now - timedelta(days=created_days)).isoformat()
         row["last_seen_at"] = (now - timedelta(hours=seen_hours)).isoformat()
         row["last_rotated_at"] = (now - timedelta(days=rotated_days)).isoformat()
-        row["expires_at"] = (now - timedelta(days=created_days) + timedelta(days=30)).isoformat()
+        row["expires_at"] = (now - timedelta(days=created_days) + timedelta(days=ttl_days)).isoformat()
         self.doc["fields"]["state"]["stringValue"] = json.dumps(state)
 
 
@@ -86,9 +86,10 @@ class PersistentOwnerTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         return response
 
-    def reopen(self, c, owner=OWNER):
+    def reopen(self, c, owner=OWNER, cookie_value=None):
         new = self.app(owner=owner)
-        new.cookies.set(SESSION_COOKIE_NAME, c.cookies[SESSION_COOKIE_NAME])
+        val = cookie_value or c.cookies.get(SESSION_COOKIE_NAME, domain="testserver.local") or c.cookies.get(SESSION_COOKIE_NAME, domain="")
+        new.cookies.set(SESSION_COOKIE_NAME, val, domain="testserver.local")
         return new
 
     def test_remembered_login_survives_fresh_instance_and_hash_only_storage(self):
@@ -146,18 +147,88 @@ class PersistentOwnerTests(unittest.TestCase):
 
     def test_idle_absolute_expiry_and_key_rotation(self):
         c = self.app()
-        self.login(c)
-        self.fs.age(created_days=10, seen_hours=73)
-        self.assertFalse(c.get("/api/auth/session").json()["authenticated"])
-        self.login(c)
-        # Reset document to one active row for deterministic expiry fixture.
-        state=json.loads(self.fs.doc["fields"]["state"]["stringValue"])
-        state["devices"]=[state["devices"][-1]]
-        self.fs.doc["fields"]["state"]["stringValue"]=json.dumps(state)
-        self.fs.age(created_days=31, seen_hours=1)
-        self.assertFalse(c.get("/api/auth/session").json()["authenticated"])
-        self.login(c)
-        self.assertFalse(self.reopen(c,owner="new-fixture-owner-token-123456789012345678").get("/api/auth/session").json()["authenticated"])
+        login = self.login(c)
+        sess_cookie = next(x for x in login.headers.get_list("set-cookie") if x.startswith("lex_session="))
+        self.assertIn("Max-Age=15552000", sess_cookie)
+
+        # Trusted device survives >72h inactivity (e.g. 10 days idle)
+        self.fs.age(created_days=10, seen_hours=240, rotated_days=10)
+        reopened_10d = self.reopen(c)
+        r10 = reopened_10d.get("/api/auth/session")
+        self.assertEqual(r10.status_code, 200)
+        self.assertTrue(r10.json()["authenticated"])
+
+        # Trusted device survives 179 days without activity (no idle timeout),
+        # rotates token in place, keeps expires_at locked to 180d (Max-Age <= 1d),
+        # and still requires fresh auth for sensitive operations.
+        orig_exp = r10.json()["session"]["expires_at"]
+        c_179 = self.reopen(reopened_10d)
+        self.fs.age(created_days=179, seen_hours=179 * 24, rotated_days=179)
+        aged_exp = self.fs.rows()[0]["expires_at"]
+        r179 = c_179.get("/api/auth/session")
+        self.assertEqual(r179.status_code, 200)
+        self.assertTrue(r179.json()["authenticated"])
+        self.assertEqual(r179.json()["session"]["expires_at"], aged_exp)
+        self.assertNotEqual(r179.json()["session"]["expires_at"], orig_exp)
+        rot_hdr = next(x for x in r179.headers.get_list("set-cookie") if x.startswith("lex_session="))
+        max_age_val = int(rot_hdr.split("Max-Age=", 1)[1].split(";", 1)[0])
+        self.assertLessEqual(max_age_val, 86400 + 60)
+        self.assertGreater(max_age_val, 0)
+        denied = c_179.post("/api/approvals/fixture/decide",
+                            headers={"X-CSRF-Token": r179.json()["csrf_token"]},
+                            json={"decision": "approved"})
+        self.assertEqual(denied.status_code, 403)
+        self.assertIn("Fresh owner", denied.text)
+
+        # Expires strictly after 180 days even after Day-179 rotation
+        self.fs.age(created_days=180, seen_hours=1, rotated_days=1)
+        self.assertFalse(self.reopen(c_179).get("/api/auth/session").json()["authenticated"])
+        self.assertEqual(self.reopen(c_179).get("/api/overview").status_code, 401)
+
+        # Non-trusted ephemeral login (remember_device=False) still enforces 24h TTL / 72h idle
+        ephem = self.app()
+        self.login(ephem, remember=False)
+        self.fs.age(created_days=2, seen_hours=48, rotated_days=1, ttl_days=1, idx=-1)
+        self.assertFalse(ephem.get("/api/auth/session").json()["authenticated"])
+
+        # Owner-token rotation immediately invalidates trusted devices across instances
+        fresh = self.app()
+        self.login(fresh)
+        rotated_owner_app = self.reopen(fresh, owner="new-fixture-owner-token-123456789012345678")
+        self.assertFalse(rotated_owner_app.get("/api/auth/session").json()["authenticated"])
+        self.assertEqual(rotated_owner_app.get("/api/overview").status_code, 401)
+
+    def test_safari_chrome_pwa_persistence_and_revoked_cannot_restore(self):
+        clients = []
+        for ua, expected in (
+            ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Version/18.2 Mobile/15E148 Safari/604.1", "iPhone Safari"),
+            ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 CriOS/131.0 Mobile/15E148 Safari/604.1", "iPhone Chrome"),
+            ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148", "iPhone App"),
+        ):
+            c = self.app()
+            r = c.post("/api/auth/login", json={"token": OWNER, "remember_device": True}, headers={"User-Agent": ua})
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.json()["session"]["device_label"], expected)
+            reopened = self.reopen(c)
+            self.assertTrue(reopened.get("/api/auth/session").json()["authenticated"])
+            self.assertEqual(reopened.get("/api/overview").status_code, 200)
+            clients.append((c, r.json()))
+
+        # Revoke the iPhone Chrome session from iPhone Safari; revoked cookie cannot be restored
+        safari_c, safari_login = clients[0]
+        chrome_c, chrome_login = clients[1]
+        chrome_sid = chrome_login["session"]["id"]
+        self.assertEqual(
+            safari_c.post(f"/api/auth/sessions/{chrome_sid}/revoke",
+                          headers={"X-CSRF-Token": safari_login["csrf_token"]}).status_code,
+            200,
+        )
+        chrome_reopen = self.reopen(chrome_c)
+        self.assertFalse(chrome_reopen.get("/api/auth/session").json()["authenticated"])
+        self.assertEqual(chrome_reopen.get("/api/overview").status_code, 401)
+        # Other trusted devices (Safari & installed PWA) remain authenticated
+        self.assertTrue(self.reopen(safari_c).get("/api/auth/session").json()["authenticated"])
+        self.assertTrue(self.reopen(clients[2][0]).get("/api/auth/session").json()["authenticated"])
 
     def test_store_failure_is_unavailable_not_local_fallback_and_csrf(self):
         c = self.app()

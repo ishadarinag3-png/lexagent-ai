@@ -2,12 +2,13 @@
 
 Security invariants:
 - Never stores the raw Owner Bearer Token OR the raw session cookie value (only SHA-256 `token_hash`).
-- Session cookies use HttpOnly, Secure (on HTTPS), SameSite=Lax, Path=/, with 30-day absolute lifetime, 72-hour idle timeout when
-  `remember_device=True` (browser-session cookie / 24h server expiry when False).
+- Session cookies use HttpOnly, Secure (on HTTPS), SameSite=Lax, Path=/, with 180-day absolute lifetime (15,552,000s)
+  and no short inactivity timeout when `remember_device=True` (browser-session cookie / 24h server expiry when False).
 - Every cookie-authenticated mutating request requires constant-time `X-CSRF-Token` verification + same-origin check.
 - Automatic token rotation (>7 days since last rotation) with optional 60s race-window grace on passive GETs;
   explicit manual rotation/revocation invalidates the old token immediately.
-- Sessions are deliberately NOT synced to Firestore (csrf/hash material must not leave the server DB); logins do not survive a fresh-DB restart.
+- Cloud Run deployments store revocable keyed-digest device records in isolated LexAgent Firestore (`durable_owner_sessions.py`);
+  local SQLite `owner_sessions` are deliberately NOT mirrored by `firestore_sync.py`.
 """
 
 from __future__ import annotations
@@ -23,8 +24,8 @@ from lexagent.security import hash_token
 
 SESSION_COOKIE_NAME = "lex_session"
 CSRF_COOKIE_NAME = "lex_csrf"
-PERSISTENT_TTL_DAYS = 30
-IDLE_TIMEOUT_HOURS = 72
+PERSISTENT_TTL_DAYS = 180
+IDLE_TIMEOUT_HOURS = 72  # applies only to non-trusted (remember_device=False) sessions
 EPHEMERAL_TTL_HOURS = 24
 RENEW_AFTER_HOURS = 24
 ROTATE_AFTER_DAYS = 7
@@ -157,12 +158,14 @@ def resolve_session(db: Database, raw_token: Optional[str]) -> Optional[Dict[str
     exp = _parse_iso(str(row.get("expires_at") or ""))
     if not exp or exp <= now:
         return None
+    remember = bool(row.get("remember_device", 1))
+    ttl = timedelta(days=PERSISTENT_TTL_DAYS) if remember else timedelta(hours=EPHEMERAL_TTL_HOURS)
     created = _parse_iso(str(row.get("created_at") or ""))
-    if created and now - created > timedelta(days=PERSISTENT_TTL_DAYS if row.get("remember_device", 1) else 1):
-        return None  # absolute lifetime cap; sliding renewal cannot extend forever
+    if created and now - created >= ttl:
+        return None  # absolute lifetime cap; sliding renewal cannot extend past 180 days
     last_seen0 = _parse_iso(str(row.get("last_seen_at") or ""))
-    if last_seen0 and now - last_seen0 > timedelta(hours=IDLE_TIMEOUT_HOURS):
-        return None  # idle timeout
+    if not remember and last_seen0 and now - last_seen0 > timedelta(hours=IDLE_TIMEOUT_HOURS):
+        return None  # idle timeout applies only to non-trusted sessions
 
     last_seen = _parse_iso(str(row.get("last_seen_at") or "")) or now
     last_rot = _parse_iso(str(row.get("last_rotated_at") or "")) or now

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import hashlib
 import os
+import re
 import threading
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -20,6 +21,19 @@ import httpx
 
 from lexagent.config import Settings
 from lexagent.security import redact_secrets
+
+_COLLECTION_PREFIX_RE = re.compile(r"^lex_(?:[a-z0-9_]{1,20}_)?$")
+
+
+def validate_collection_prefix(prefix: str) -> str:
+    """Validate Firestore collection prefix so staging cannot touch production `lex_` or foreign collections."""
+    clean = (prefix or "lex_").strip()
+    if not _COLLECTION_PREFIX_RE.fullmatch(clean):
+        raise ValueError(
+            f"Invalid LEXAGENT_STATE_COLLECTION_PREFIX '{clean}': must be 'lex_' or 'lex_<tag>_' (lowercase alphanumeric/underscore)."
+        )
+    return clean
+
 
 SYNC_TABLES: Tuple[Tuple[str, str], ...] = (
     ("system_control", "id"),
@@ -84,6 +98,7 @@ class FirestoreSync:
         *,
         token_provider: Optional[Callable[[], str]] = None,
         http_client: Optional[httpx.Client] = None,
+        collection_prefix: str = "lex_",
     ):
         self.project_id = project_id.strip()
         self.database_id = database_id.strip()
@@ -95,7 +110,7 @@ class FirestoreSync:
             f"https://firestore.googleapis.com/v1/projects/{self.project_id}"
             f"/databases/{self.database_id}/documents"
         )
-        self.prefix = "lex_"
+        self.prefix = validate_collection_prefix(collection_prefix)
         self._sync_lock = threading.RLock()
         self._last_pushed: Dict[str, str] = {}
 
@@ -110,7 +125,14 @@ class FirestoreSync:
             raise RuntimeError(
                 "[Isolation Guard] Refusing to store LexAgent runtime state inside CLPA's academy Firestore database."
             )
-        return cls(project_id=proj, database_id=db_id)
+        prefix = validate_collection_prefix(os.getenv("LEXAGENT_STATE_COLLECTION_PREFIX", "lex_"))
+        env_name = os.getenv("LEXAGENT_ENVIRONMENT", "").strip().lower()
+        if env_name == "staging" and prefix == "lex_":
+            raise RuntimeError(
+                "[Isolation Guard] Refusing to run staging against production 'lex_' Firestore collections. "
+                "Set LEXAGENT_STATE_COLLECTION_PREFIX (e.g. lex_stg_)."
+            )
+        return cls(project_id=proj, database_id=db_id, collection_prefix=prefix)
 
     def _fetch_adc_token(self) -> str:
         now = time.monotonic()

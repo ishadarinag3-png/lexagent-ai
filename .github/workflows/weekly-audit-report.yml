@@ -41,7 +41,7 @@ jobs:
       - name: Sync weekly report to persistent LexAgent database (when configured)
         env:
           LEXAGENT_APP_URL: ${{ vars.LEXAGENT_APP_URL }}
-          LEXAGENT_WORKER_TOKEN: ${{ secrets.LEXAGENT_WORKER_TOKEN || secrets.LEXAGENT_OWNER_TOKEN }}
+          LEXAGENT_WORKER_TOKEN: ${{ secrets.LEXAGENT_WORKER_TOKEN }}
         run: |
           if [ -n "${LEXAGENT_APP_URL:-}" ] && [ -n "${LEXAGENT_WORKER_TOKEN:-}" ]; then
             curl -fsS -X POST "${LEXAGENT_APP_URL%/}/api/schedules/ingest" \

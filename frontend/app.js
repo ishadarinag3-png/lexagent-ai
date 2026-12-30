@@ -60,6 +60,9 @@
     if (!res.ok) {
       const error = new Error(data.detail || data.error || `HTTP ${res.status}`);
       error.status = res.status;
+      if (res.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/session' && state.role === 'owner') {
+        refreshSession().catch(() => {});
+      }
       throw error;
     }
     return data;
@@ -118,7 +121,7 @@
       if (curStatus) {
         const s = state.session;
         curStatus.textContent = s
-          ? `Signed in on ${s.device_label} (${s.remember_device ? 'remembered device' : 'session only'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
+          ? `Signed in on ${s.device_label} (${s.remember_device ? 'trusted device · 180-day max' : 'session only · 24h'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
           : 'Signed in as Owner.';
       }
     } else if (state.role === 'preview' && state.previewEnabled) {
@@ -754,13 +757,14 @@
     try {
       const data = await api('/api/auth/sessions');
       const items = data.sessions || [];
-      listEl.innerHTML = items.length ? items.map((s) => `
+      const activeCount = items.filter((s) => s.status === 'active').length;
+      listEl.innerHTML = items.length ? `<div class="meta" style="margin-bottom:0.2rem;">${activeCount} active trusted/session device(s)</div>` + items.map((s) => `
         <div class="item">
           <div class="item-head">
             <span class="item-title">${esc(s.device_label)}${s.is_current ? ' (This Device)' : ''}</span>
-            ${statusBadge(s.status === 'active' ? 'ok' : 'rejected')}
+            ${statusBadge(s.status === 'active' ? 'active' : 'revoked')}
           </div>
-          <div class="meta">${s.remember_device ? 'Persistent (180d sliding)' : 'Session only'} · Seen: ${esc(String(s.last_seen_at || '').slice(0, 16))}Z · Exp: ${esc(String(s.expires_at || '').slice(0, 10))}</div>
+          <div class="meta">${s.remember_device ? 'Trusted device (180-day max)' : 'Session only (24h)'} · Seen: ${esc(String(s.last_seen_at || '').slice(0, 16))}Z · Exp: ${esc(String(s.expires_at || '').slice(0, 10))}</div>
           ${s.status === 'active' ? `<div class="btn-row" style="margin-top:0.35rem;"><button class="btn sm danger revoke-dev" data-id="${esc(s.id)}" type="button">Revoke Access</button></div>` : `<div class="meta">Revoked: ${esc(s.revoked_reason || 'manual')}</div>`}
         </div>
       `).join('') : '<p class="meta">No device sessions recorded.</p>';

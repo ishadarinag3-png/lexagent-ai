@@ -74,8 +74,9 @@ class DurableOwnerSessions:
         if not all((created, seen, rotated, expires)):
             return False
         ttl = timedelta(days=PERSISTENT_TTL_DAYS) if row["remember_device"] else timedelta(hours=EPHEMERAL_TTL_HOURS)
+        idle_ok = True if row["remember_device"] else (now - seen <= timedelta(hours=IDLE_TIMEOUT_HOURS))
         return (created <= seen <= now and created <= rotated <= now and
-                now < min(expires, created + ttl) and now - seen <= timedelta(hours=IDLE_TIMEOUT_HOURS))
+                now < min(expires, created + ttl) and idle_ok)
 
     def _find(self, state, raw, now):
         if not isinstance(raw, str) or not re.fullmatch(r"lxs_[A-Za-z0-9_-]{48}", raw):
