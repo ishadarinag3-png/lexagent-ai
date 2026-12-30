@@ -59,7 +59,7 @@ window.LEX_I18N = {
     settingsAuth: 'Trusted-Device Authentication',
     settingsAuthHint:
       'Sign in once on your iPhone. The server exchanges your token for an HttpOnly, Secure, SameSite cookie. Raw privileged tokens are never stored in browser localStorage.',
-    rememberDevice: 'Remember this trusted device',
+    rememberDevice: 'Remember this device for 180 days',
     unlockBtn: 'Sign In as Owner',
     logoutBtn: 'Sign Out',
     rotateBtn: 'Rotate Session',
@@ -148,7 +148,7 @@ window.LEX_I18N = {
     settingsAuth: 'ਭਰੋਸੇਮੰਦ ਡਿਵਾਈਸ ਪ੍ਰਮਾਣੀਕਰਨ',
     settingsAuthHint:
       'ਆਪਣੇ iPhone ਤੇ ਇੱਕ ਵਾਰ ਸਾਈਨ-ਇਨ ਕਰੋ। ਸਰਵਰ ਸੁਰੱਖਿਅਤ HttpOnly ਕੂਕੀ ਬਣਾਉਂਦਾ ਹੈ। ਕੱਚਾ ਟੋਕਨ ਬ੍ਰਾਊਜ਼ਰ localStorage ਵਿੱਚ ਸਟੋਰ ਨਹੀਂ ਹੁੰਦਾ।',
-    rememberDevice: 'ਇਸ ਭਰੋਸੇਮੰਦ ਡਿਵਾਈਸ ਨੂੰ ਯਾਦ ਰੱਖੋ',
+    rememberDevice: 'ਇਸ ਡਿਵਾਈਸ ਨੂੰ 180 ਦਿਨ ਯਾਦ ਰੱਖੋ',
     unlockBtn: 'ਮਾਲਕ ਵਜੋਂ ਸਾਈਨ-ਇਨ ਕਰੋ',
     logoutBtn: 'ਲੌਗ ਆਊਟ',
     rotateBtn: 'ਸੈਸ਼ਨ ਰੋਟੇਟ ਕਰੋ',
@@ -237,7 +237,7 @@ window.LEX_I18N = {
     settingsAuth: 'विश्वसनीय डिवाइस प्रमाणीकरण',
     settingsAuthHint:
       'अपने iPhone पर एक बार साइन-इन करें। सर्वर सुरक्षित HttpOnly कुकी बनाता है। कच्चा टोकन ब्राउज़र localStorage में कभी नहीं रखा जाता।',
-    rememberDevice: 'इस विश्वसनीय डिवाइस को याद रखें',
+    rememberDevice: 'इस डिवाइस को 180 दिन याद रखें',
     unlockBtn: 'स्वामी रूप में साइन-इन',
     logoutBtn: 'साइन आउट',
     rotateBtn: 'सत्र रोटेट करें',

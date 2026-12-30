@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {withCloudResults, computeMissionProgress, normalizeAgentStatus} from '../frontend/activity.js';
+const ids = Array.from({length:21}, (_,i) => 'agent-'+i);
+const outputs = ids.map(agent_id => ({agent_id,ok:true}));
+const job = {id:'cloud', source:'github_actions_cloud', selected_agents:ids, status:'running_cloud',
+  report:{agent_outputs:[outputs[0],outputs[0],{agent_id:'unknown',ok:true},{agent_id:ids[1]}]}};
+let rows = withCloudResults([job], []);
+assert.equal(rows.length,1);
+assert.equal(computeMissionProgress(job,rows).percent,5);
+assert.equal(normalizeAgentStatus({id:ids[0]},rows),'completed');
+assert.equal(normalizeAgentStatus({id:ids[1]},rows),'idle');
+job.report.agent_outputs = outputs;
+rows = withCloudResults([job],rows);
+assert.equal(rows.length,21);
+assert.equal(computeMissionProgress(job,rows).percent,100);
+outputs[1] = {agent_id:ids[1],ok:false,inference_type:'blocked_quota'};
+rows = withCloudResults([job],rows);
+assert.equal(computeMissionProgress(job,rows).blocked,1);
+assert.equal(computeMissionProgress(job,rows).percent,95);
+assert.deepEqual(withCloudResults([], rows),[]);
+assert.equal(withCloudResults([job],[{parent_id:job.id,assigned_agent:ids[1]}]).length,21);

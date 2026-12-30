@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lexagent-ai"
+version = "0.1.0"
+description = "Autonomous Multi-Agent LegalTech Development, Research and Maintenance System for Criminal Law Practice Academy"
+requires-python = ">=3.11"
+# Pinned to versions verified in the local test environment (27 Dec 2026).
+# Update deliberately via Dependabot PRs; requirements.txt locks transitive deps.
+dependencies = [
+    "fastapi==0.169.0",
+    "uvicorn==0.58.0",
+    "pydantic==2.14.4",
+    "httpx==0.29.0",
+    "pypdf==7.4.2",
+    "google-antigravity==0.1.24",
+    "mcp==2.4.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+]
+
+[project.scripts]
+lexagent = "lexagent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["lexagent*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+testpaths = ["tests"]

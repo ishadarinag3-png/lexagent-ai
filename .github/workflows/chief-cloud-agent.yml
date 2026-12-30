@@ -73,7 +73,8 @@ jobs:
       - name: Check monthly free-tier Actions budget & execute cloud worker
         id: worker
         env:
-          LEXAGENT_WORKER_TOKEN: ${{ secrets.LEXAGENT_WORKER_TOKEN || secrets.LEXAGENT_OWNER_TOKEN }}
+          LEXAGENT_WORKER_TOKEN: ${{ secrets.LEXAGENT_WORKER_TOKEN }}
+          LEXAGENT_WORKER_ID: ${{ vars.LEXAGENT_WORKER_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_RUN_ID: ${{ github.event.inputs.run_id }}
           INPUT_MODE: ${{ github.event.inputs.mode }}

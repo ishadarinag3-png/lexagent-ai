@@ -18,7 +18,7 @@ export function normalizeAgentStatus(agent, tasks = [], messages = [], online = 
     (m) =>
       (m.from_agent === agent.id || m.to_agent === agent.id) &&
       m.created_at &&
-      Date.now() - Date.parse(m.created_at) < 120_000
+      Date.now() - Date.parse(m.created_at) >= 0 && Date.now() - Date.parse(m.created_at) < 120_000
   );
   if (recentMsg) return 'communicating';
 
@@ -27,6 +27,7 @@ export function normalizeAgentStatus(agent, tasks = [], messages = [], online = 
   );
   if (waiting) return 'waiting';
 
+  if (myTasks.some(t => t._cloudResult && t.status === 'completed')) return 'completed';
   const lastStatus = String(agent.runtime?.last_status || '').toLowerCase();
   if (['running', 'running_cloud'].includes(lastStatus)) return 'working';
   if (['failed', 'error', 'blocked'].includes(lastStatus)) return 'failed';
@@ -82,13 +83,24 @@ export function computeMissionProgress(run, allTasks = [], approvals = []) {
   }
   const approvalsPending = approvals.filter((a) => a.status === 'pending').length;
   // Never invent a percentage when no recorded tasks exist for the run.
-  const percent = counts.total > 0 ? Math.round((counts.completed / counts.total) * 100) : null;
+  let selected = run.selected_agents;
+  if (!Array.isArray(selected)) { try { selected = JSON.parse(run.selected_agents_json || '[]'); } catch { selected = []; } }
+  if (run.source === 'github_actions_cloud' && Array.isArray(selected) &&
+      Array.isArray(run.report?.agent_outputs) && ['running_cloud', 'queued_cloud', 'running', 'paused'].includes(run.status)) {
+    const missing = [...new Set(selected)].filter(id => !tasks.some(t => t.assigned_agent === id));
+    counts.total += missing.length;
+    counts.pending += missing.length;
+  }
+  const coverage = counts.total > tasks.length || !Array.isArray(selected) || selected.length === 0 || selected.every(id => tasks.some(t => t.assigned_agent === id));
+  const percent = counts.total > 0 && coverage ? Math.round((counts.completed / counts.total) * 100) : null;
 
   let nextAction = 'Monitor recorded tasks until completion.';
   if (approvalsPending > 0) {
     nextAction = `Review ${approvalsPending} pending approval item(s) in Approvals.`;
   } else if (counts.failed > 0 || counts.blocked > 0) {
     nextAction = 'Inspect the failed or blocked task in Live → Mission Workflow.';
+  } else if (['failed', 'cancelled', 'needs_review'].includes(run.status)) {
+    nextAction = 'Mission stopped. Review the recorded results and status before retrying.';
   } else if (run.status === 'queued_cloud') {
     nextAction = 'Run is queued waiting for a cloud worker claim.';
   } else if (run.status === 'paused') {
@@ -239,4 +251,28 @@ export function answerActivityQuestion(question, ctx) {
     : isHi
       ? `सिस्टम मोड '${controlMode}' है। सभी 21 एजेंट अभी निष्क्रिय या तैयार हैं। दर्ज मिशन: ${runs.length}, लंबित स्वीकृतियाँ: ${pendingApprovals.length}।`
       : `System mode is "${controlMode}". All ${agents.length || 21} agents are currently idle or standing by. Recorded missions: ${runs.length} · pending approvals: ${pendingApprovals.length}.`;
+}
+
+// Durable cloud jobs record agent results outside the local task table.
+// Rebuild the view on every poll. Never infer messages or active execution.
+export function withCloudResults(runs, tasks) {
+  const local = tasks.filter(t => !t._cloudResult);
+  const results = [];
+  for (const run of runs) {
+    if (run.source !== 'github_actions_cloud' || !Array.isArray(run.selected_agents)) continue;
+    const outputs = run.report?.agent_outputs;
+    if (!Array.isArray(outputs)) continue;
+    const seen = new Set(local.filter(t => t.parent_id === run.id).map(t => t.assigned_agent));
+    for (const o of outputs) {
+      if (typeof o?.ok !== 'boolean' || typeof o.agent_id !== 'string' ||
+          !run.selected_agents.includes(o.agent_id) || seen.has(o.agent_id)) continue;
+      seen.add(o.agent_id);
+      const blocked = String(o.inference_type || '').startsWith('blocked_');
+      results.push({ _cloudResult: true, parent_id: run.id, assigned_agent: o.agent_id,
+        id: run.id + '/' + o.agent_id, title: run.goal,
+        status: blocked ? 'blocked' : o.ok ? 'completed' : 'failed',
+        error_message: blocked ? o.inference_type : '', duration_ms: o.latency_ms });
+    }
+  }
+  return [...results, ...local];
 }

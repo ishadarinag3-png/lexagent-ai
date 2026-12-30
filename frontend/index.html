@@ -12,8 +12,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=2.0.0">
-  <script src="/static/theme-init.js?v=2.0.0"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=2.0.2">
+  <script src="/static/theme-init.js?v=2.0.2"></script>
   <title>LexAgent AI — Command Centre</title>
 </head>
 <body>
@@ -59,6 +59,7 @@
               <label for="chief-input" class="sr-only">Instruction for Chief Agent</label>
               <textarea id="chief-input" maxlength="2000" required minlength="3" data-i18n-placeholder="chiefPlaceholder" placeholder="Tell the Chief Agent what you need..."></textarea>
             </div>
+            <div class="field"><label for="execution-mode">How to run</label><select id="execution-mode" class="input"><option value="cloud">Cloud AI mission (queued)</option><option value="local">Local deterministic tool check (no live LLM)</option></select></div>
             <div id="attach-note" class="meta-inline" style="margin-bottom:0.6rem;" hidden></div>
             <div class="btn-row">
               <button type="submit" class="btn primary" data-i18n="sendBtn">Send Instruction</button>
@@ -276,7 +277,7 @@
           </div>
           <label style="display:flex;align-items:center;gap:0.5rem;margin:0.4rem 0 0.85rem;font-size:0.9rem;cursor:pointer;">
             <input id="remember-device-check" type="checkbox" checked style="width:18px;height:18px;accent-color:#782C3C;">
-            <span data-i18n="rememberDevice">Remember this trusted device</span>
+            <span data-i18n="rememberDevice">Remember this device for 180 days</span>
           </label>
           <div class="btn-row">
             <button type="button" id="btn-login" class="btn primary" data-i18n="unlockBtn">Sign In as Owner</button>
@@ -304,7 +305,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2 data-i18n="updatesTitle">App Version &amp; Home Screen Updates</h2>
-            <span id="installed-version-label" class="meta-inline tabular">v2.0.0</span>
+            <span id="installed-version-label" class="meta-inline tabular">v2.0.2</span>
           </div>
           <div id="pwa-status-text" class="meta-inline" style="margin-bottom:0.75rem;">Checking service worker...</div>
           <div class="btn-row">
@@ -323,16 +324,8 @@
       <div class="panel">
         <details class="acc" style="border-top:none;padding-top:0;">
           <summary><span data-i18n="advancedTitle">Advanced Technical Settings</span></summary>
-          <p class="muted-line" style="margin-top:0.65rem;">Optional instant GitHub Actions dispatch PAT (stored solely in this browser session — never sent to server or Firestore).</p>
-          <div class="field" style="max-width:460px;">
-            <label for="gh-pat-input">Fine-Grained GitHub PAT (Actions:write)</label>
-            <input id="gh-pat-input" class="input" type="password" placeholder="github_pat_...">
-          </div>
-          <div class="btn-row">
-            <button type="button" id="btn-save-gh-pat" class="btn sm secondary">Save for Session</button>
-            <button type="button" id="btn-clear-gh-pat" class="btn sm">Clear PAT</button>
-          </div>
-          <p id="gh-pat-status" class="meta-inline" style="margin-top:0.5rem;"></p>
+          <p class="muted-line">Cloud missions are queued on the server. An authorized worker and verified free-tier budget are required. Do not enter a GitHub token in this browser.</p>
+          <div class="btn-row"><button id="btn-cloud-discover" type="button" class="btn sm">Discover free models</button><button id="btn-cloud-test-21" type="button" class="btn sm">Queue 21-agent test</button></div>
           <hr class="divider">
           <div id="persistence-meta" class="meta-inline"></div>
         </details>
@@ -401,7 +394,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/static/i18n.js?v=2.0.0"></script>
-  <script type="module" src="/static/app.js?v=2.0.0"></script>
+  <script src="/static/i18n.js?v=2.0.2"></script>
+  <script type="module" src="/static/app.js?v=2.0.2"></script>
 </body>
 </html>
