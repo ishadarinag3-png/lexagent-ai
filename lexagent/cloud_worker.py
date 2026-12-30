@@ -287,8 +287,8 @@ def validate_app_url(app_url: str, allowlist: str = "") -> str:
 class CloudBridgeClient:
     """HTTPS client synchronizing worker claims, heartbeats, progress, and cancellations with Cloud Run.
 
-    Credential should be the scoped worker token (LEXAGENT_WORKER_TOKEN); the owner
-    token is accepted by the server only as a migration fallback.
+    Credential must be the scoped worker token (LEXAGENT_WORKER_TOKEN); owner-token
+    substitution is rejected both here and at the server API boundary.
     """
 
     def __init__(self, app_url: str, owner_token: str, http_client: Optional[httpx.Client] = None, *, allowlist: str = ""):
@@ -397,18 +397,31 @@ async def execute_cloud_run(
     """Execute a queued cloud run, model discovery, or full 21-agent live verification sweep."""
     t_start = time.monotonic()
     s = settings or load_settings()
-    worker_id = f"gha-{os.getenv('GITHUB_RUN_ID', 'local')}-{new_id('wrk')[-6:]}"
+    run_attempt_id = f"gha-{os.getenv('GITHUB_RUN_ID', 'local')}-{new_id('wrk')[-6:]}"
+    configured_worker_id = os.getenv("LEXAGENT_WORKER_ID", "").strip()
+    if configured_worker_id:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{3,80}", configured_worker_id):
+            return {
+                "ok": False,
+                "status": "blocked_invalid_worker_id",
+                "error": "LEXAGENT_WORKER_ID must match [A-Za-z0-9_-]{3,80}.",
+            }
+        worker_id = configured_worker_id
+    else:
+        worker_id = run_attempt_id
 
     app_url = os.getenv("LEXAGENT_APP_URL", "").strip()
-    # Prefer scoped worker credential; owner token only as migration fallback.
-    owner_tok = (
-        os.getenv("LEXAGENT_WORKER_TOKEN", "").strip()
-        or os.getenv("LEXAGENT_OWNER_TOKEN", "").strip()
-        or s.resolve_owner_token()
-    )
-    if bridge is None and app_url and owner_tok:
+    # Strictly require the scoped worker credential — never substitute the owner token.
+    worker_tok = os.getenv("LEXAGENT_WORKER_TOKEN", "").strip()
+    if bridge is None and app_url:
+        if not worker_tok:
+            return {
+                "ok": False,
+                "status": "blocked_worker_token_missing",
+                "error": "Scoped LEXAGENT_WORKER_TOKEN is required; owner token fallback is disabled.",
+            }
         try:
-            bridge = CloudBridgeClient(app_url, owner_tok, allowlist=getattr(s, "app_host_allowlist", ""))
+            bridge = CloudBridgeClient(app_url, worker_tok, allowlist=getattr(s, "app_host_allowlist", ""))
         except ValueError as exc:
             return {"ok": False, "status": "blocked_invalid_app_url", "error": _safe_str(exc, 300)}
 

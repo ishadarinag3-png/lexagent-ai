@@ -1,0 +1,130 @@
+name: Controlled Staging Verification (Manual Only — No Prod Target)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Pre-queued staging run ID (cloud_*)"
+        required: true
+        type: string
+      mode:
+        description: "Verification mode: test_all_21 | discover_models | queued"
+        required: true
+        default: "test_all_21"
+        type: choice
+        options:
+          - test_all_21
+          - discover_models
+          - queued
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lexagent-staging-verify
+  cancel-in-progress: false
+
+jobs:
+  staging-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    env:
+      LEXAGENT_FREE_TIER_ONLY: "true"
+      LEXAGENT_ALLOW_PREVIEW: "false"
+      LEXAGENT_DAILY_TOKEN_CAP: "180000"
+      LEXAGENT_DAILY_REQUEST_CAP: "60"
+      LEXAGENT_MONTHLY_ACTIONS_MIN_CAP: "1500"
+      LEXAGENT_ENVIRONMENT: "staging"
+    steps:
+      - name: Validate isolated staging target and scoped worker identity
+        id: guard
+        env:
+          STAGING_APP_URL: ${{ vars.STAGING_APP_URL }}
+          PROD_APP_URL: ${{ vars.LEXAGENT_APP_URL }}
+          STAGING_WORKER_TOKEN: ${{ secrets.STAGING_WORKER_TOKEN }}
+          STAGING_WORKER_ID: ${{ vars.STAGING_WORKER_ID }}
+          GEMINI_API_KEY_SET: ${{ secrets.GEMINI_API_KEY != '' }}
+          INPUT_RUN_ID: ${{ github.event.inputs.run_id }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STAGING_APP_URL:-}" ]; then
+            echo "::error::vars.STAGING_APP_URL is required inside GitHub Environment 'staging'."
+            exit 1
+          fi
+          if [ -z "${STAGING_WORKER_TOKEN:-}" ]; then
+            echo "::error::STAGING_WORKER_TOKEN is required inside the staging environment; owner-token fallback is disabled."
+            exit 1
+          fi
+          WORKER_ID="${STAGING_WORKER_ID:-gha-staging-worker}"
+          if ! printf '%s' "$WORKER_ID" | grep -Eq '^[A-Za-z0-9_-]{3,80}$'; then
+            echo "::error::STAGING_WORKER_ID must match ^[A-Za-z0-9_-]{3,80}$."
+            exit 1
+          fi
+          if ! printf '%s' "$INPUT_RUN_ID" | grep -Eq '^cloud_[A-Za-z0-9_-]{4,80}$'; then
+            echo "::error::run_id must match ^cloud_[A-Za-z0-9_-]{4,80}$."
+            exit 1
+          fi
+          python3 - "$STAGING_APP_URL" "${PROD_APP_URL:-}" <<'PY'
+          import sys
+          from urllib.parse import urlparse
+
+          staging = sys.argv[1].strip().rstrip("/")
+          prod = sys.argv[2].strip().rstrip("/")
+          p = urlparse(staging)
+          if p.scheme != "https" or not p.hostname or p.username or p.password or p.query or p.fragment:
+              raise SystemExit("::error::STAGING_APP_URL must be a clean https:// origin.")
+          host = p.hostname.lower().rstrip(".")
+          if not host.endswith(".run.app"):
+              raise SystemExit(f"::error::STAGING_APP_URL host '{host}' must be a *.run.app Cloud Run URL.")
+          blocked = {
+              "lexagent-ai-626961294297.asia-southeast1.run.app",
+              "lexagent-ai-yx4bttgxnq-as.a.run.app",
+          }
+          if prod:
+              ph = urlparse(prod).hostname
+              if ph:
+                  blocked.add(ph.lower().rstrip("."))
+          if host in blocked:
+              raise SystemExit(f"::error::Refusing to run staging verification against production host '{host}'.")
+          if "staging" not in host:
+              raise SystemExit(f"::error::STAGING_APP_URL host '{host}' must identify a staging service (include 'staging').")
+          print(f"Verified isolated staging host: {host}")
+          PY
+          echo "worker_id=${WORKER_ID}" >> "$GITHUB_OUTPUT"
+          echo "gemini_set=${GEMINI_API_KEY_SET}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout LexAgent AI
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install LexAgent runtime (pinned, no paid packages)
+        run: pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --no-deps -e .
+
+      - name: Execute controlled staging verification run
+        env:
+          LEXAGENT_APP_URL: ${{ vars.STAGING_APP_URL }}
+          LEXAGENT_WORKER_TOKEN: ${{ secrets.STAGING_WORKER_TOKEN }}
+          LEXAGENT_WORKER_ID: ${{ steps.guard.outputs.worker_id }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INPUT_RUN_ID: ${{ github.event.inputs.run_id }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+        run: |
+          echo "Starting staging verification (mode=${INPUT_MODE}, worker_id=${LEXAGENT_WORKER_ID}, gemini_set=${{ steps.guard.outputs.gemini_set }})"
+          python -m lexagent.cli run-cloud --run-id "${INPUT_RUN_ID}" --mode "${INPUT_MODE}" --pace 2.5 > staging_verify_report.json
+          python -c "import json; d=json.load(open('staging_verify_report.json')); print('STATUS:', d.get('status'), '| SUMMARY:', d.get('summary',''))"
+
+      - name: Upload redacted staging verification artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: staging-verify-${{ github.run_id }}
+          path: staging_verify_report.json
+          if-no-files-found: ignore
+          retention-days: 14

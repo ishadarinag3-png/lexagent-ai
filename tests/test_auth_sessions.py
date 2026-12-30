@@ -20,7 +20,7 @@ def test_persistent_cookie_login_csrf_rotation_revocation_and_logout_all(tmp_set
     bad = client1.post("/api/auth/login", json={"token": "wrong_owner_token_value_123456"})
     assert bad.status_code == 401
 
-    # 2. Remember-device login sets HttpOnly, Secure (under HTTPS proto), SameSite=Lax, Max-Age=30d
+    # 2. Remember-device login sets HttpOnly, Secure (under HTTPS proto), SameSite=Lax, Max-Age=180d
     login1 = client1.post(
         "/api/auth/login",
         headers={"X-Forwarded-Proto": "https", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"},
@@ -39,7 +39,7 @@ def test_persistent_cookie_login_csrf_rotation_revocation_and_logout_all(tmp_set
     assert "HttpOnly" in sess_cookie_hdr
     assert "Secure" in sess_cookie_hdr
     assert "SameSite=lax" in sess_cookie_hdr
-    assert "Max-Age=2592000" in sess_cookie_hdr
+    assert "Max-Age=15552000" in sess_cookie_hdr
 
     raw_cookie1 = client1.cookies.get(SESSION_COOKIE_NAME)
     csrf1 = body1["csrf_token"]
@@ -165,8 +165,19 @@ def test_frontend_never_persists_raw_owner_token():
     app_js = (root / "app.js").read_text(encoding="utf-8")
     idx_html = (root / "index.html").read_text(encoding="utf-8")
     sw_js = (root / "sw.js").read_text(encoding="utf-8")
+    i18n_js = (root / "i18n.js").read_text(encoding="utf-8")
     assert "localStorage.setItem('lex_owner_token'" not in app_js
     assert "sessionStorage.setItem('lex_owner_token'" not in app_js
+    assert "indexedDB" not in app_js
+    assert "indexedDB" not in idx_html
     assert "lex_owner_token" not in idx_html
     assert "lex_owner_token" not in sw_js
     assert "url.pathname.startsWith('/api/')" in sw_js
+    assert "Remember this device for 180 days" in idx_html
+    assert "180 days" in i18n_js
+    assert "180 ਦਿਨ" in i18n_js
+    assert "180 दिन" in i18n_js
+    assert "72-hour idle" not in idx_html
+    assert "72-hour idle" not in i18n_js
+    assert "Trusted device (180-day max)" in app_js
+    assert "180d sliding" not in app_js

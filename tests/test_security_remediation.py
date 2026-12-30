@@ -56,13 +56,23 @@ def test_preview_explicit_on_is_sanitized_and_sensitive_blocked(tmp_settings):
 def test_session_idle_and_absolute_expiry(tmp_settings, tmp_db):
     raw, row = create_session(tmp_db, owner_email="o@example.com", remember_device=True)
     assert resolve_session(tmp_db, raw) is not None
-    old = (datetime.now(timezone.utc) - timedelta(hours=100)).isoformat()
-    tmp_db.execute("UPDATE owner_sessions SET last_seen_at=? WHERE id=?", (old, row["id"]))
-    assert resolve_session(tmp_db, raw) is None  # idle timeout
+    # Trusted device survives >72h inactivity and up to 179 days
+    old_100h = (datetime.now(timezone.utc) - timedelta(hours=100)).isoformat()
+    tmp_db.execute("UPDATE owner_sessions SET last_seen_at=? WHERE id=?", (old_100h, row["id"]))
+    assert resolve_session(tmp_db, raw) is not None
+    old_179d = (datetime.now(timezone.utc) - timedelta(days=179)).isoformat()
+    tmp_db.execute("UPDATE owner_sessions SET created_at=?, last_seen_at=?, last_rotated_at=? WHERE id=?",
+                   (old_179d, old_179d, old_179d, row["id"]))
+    assert resolve_session(tmp_db, raw) is not None
+    # Trusted device hard-expires at 180 days
     raw2, row2 = create_session(tmp_db, owner_email="o@example.com", remember_device=True)
-    created = (datetime.now(timezone.utc) - timedelta(days=31)).isoformat()
+    created = (datetime.now(timezone.utc) - timedelta(days=181)).isoformat()
     tmp_db.execute("UPDATE owner_sessions SET created_at=? WHERE id=?", (created, row2["id"]))
-    assert resolve_session(tmp_db, raw2) is None  # absolute cap
+    assert resolve_session(tmp_db, raw2) is None  # absolute 180d cap
+    # Non-trusted (remember_device=False) session still enforces idle timeout
+    raw3, row3 = create_session(tmp_db, owner_email="o@example.com", remember_device=False)
+    tmp_db.execute("UPDATE owner_sessions SET last_seen_at=? WHERE id=?", (old_100h, row3["id"]))
+    assert resolve_session(tmp_db, raw3) is None
 
 
 def test_owner_sessions_never_synced_or_resurrected(tmp_path):
