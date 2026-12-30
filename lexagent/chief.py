@@ -15,6 +15,7 @@ from lexagent.dev_tools import DevWorkspace
 from lexagent.integrations import IntegrationManager
 from lexagent.legal_research import LegalResearchEngine
 from lexagent.memory import MemoryStore
+from lexagent.mission_reply import mission_reply
 from lexagent.model_router import ModelRouter
 from lexagent.openhands import Proposal, propose
 from lexagent.queue import TaskQueue
@@ -276,6 +277,7 @@ class ChiefSupervisor:
             **({"persistence_error": persistence_error} if persistence_error else {}),
             **summary,
         }
+        report["reply"] = mission_reply(report)
         self.db.execute(
             "UPDATE runs SET status = ?, summary = ?, report_json = ?, updated_at = ?, completed_at = ? WHERE id = ?",
             (

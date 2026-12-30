@@ -120,3 +120,14 @@ def test_listed_judgments_are_staged_with_the_courts_date_and_deduplicated(tmp_s
     uploaded = legal_research.extract_metadata_from_text(
         "Appeal against order dated 12th July, 2024. NEW DELHI; DECEMBER 18, 2026.")
     assert uploaded["decision_date"] == "DECEMBER 18, 2026"
+
+
+@pytest.mark.asyncio
+async def test_phone_reply_says_what_failed_instead_of_completed(tmp_settings, monkeypatch):
+    chief = build_runtime(tmp_settings)["chief"]
+    monkeypatch.setattr(chief.legal, "probe_source",
+                        lambda code: {"reachable": False, "manual_required": True, "error": "Connection refused"})
+    monkeypatch.setattr(chief.legal, "discover_sci_recent", lambda limit=10: {"ok": False, "error": "offline"})
+    out = await chief.execute_instruction("Find recent bail rulings")
+    assert out["reply"].startswith("Mission completed with issues:")
+    assert "Connection refused" in out["reply"]
