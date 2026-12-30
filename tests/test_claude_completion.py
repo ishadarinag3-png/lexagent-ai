@@ -1,5 +1,7 @@
 """Regressions found by driving the real Chief, worker, API and router end to end."""
 from dataclasses import replace
+import subprocess
+from pathlib import Path
 
 import httpx
 import pytest
@@ -10,8 +12,10 @@ from lexagent.api import create_app
 from lexagent.durable_budget import DurableBudget
 from lexagent.cli import build_runtime
 from lexagent.durable_execution import DurableExecution
+from lexagent.website_mission import mission_plan, route_inventory
 
 from test_durable_execution import FirestoreFixture, durable, queue  # noqa: F401  (fixture)
+from test_website_mission import mission_chief  # noqa: F401  (fixture)
 
 
 def _tools(ok):
@@ -177,3 +181,26 @@ def test_public_actions_report_carries_no_website_or_model_content(monkeypatch, 
     assert cli.main(["run-cloud"]) == 0
     printed = capsys.readouterr().out
     assert "PRIVATE" not in printed and "map_repository" in printed
+
+
+@pytest.mark.asyncio
+async def test_demo_module_recipe_edits_only_the_blocked_line(mission_chief):  # noqa: F811
+    chief, repo = mission_chief
+    (repo / "middleware.ts").write_text(
+        "const BLOCKED_PATHS = [\n  /^\\/demo\\/vercel\\.json$/i,\n  /^\\/demo\\/data\\.mjs$/i,\n];\n")
+    (repo / "public" / "demo").mkdir(parents=True)
+    (repo / "public" / "demo" / "index.html").write_text("<p>demo</p>")
+    (repo / "app" / "page.tsx").write_text('<a href="/demo/index.html">d</a><a href="/missing-page">m</a>')
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-qm", "demo"], cwd=repo, check=True)
+    assert [b["target"] for b in route_inventory(repo)["broken_refs"]] == ["/missing-page"]
+
+    plan = mission_plan("Repair the demo data module on my website")
+    task = {"assigned_agent": "backend-dev", "input": plan["tasks"][1]["input"]}
+    assert task["input"] == {"mission": "v5-demo-data-module-v1"}
+    inspect = await chief._custom_handlers["mission_inspect"](task)
+    assert inspect["ok"], inspect
+    repair = await chief._custom_handlers["mission_repair"](task)
+    assert repair["ok"], repair
+    edited = (Path(repair["worktree"]) / "middleware.ts").read_text()
+    assert "data\\.mjs" not in edited and "vercel\\.json" in edited
