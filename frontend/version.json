@@ -1,7 +1,7 @@
 {
-  "version": "2.0.3",
+  "version": "2.0.4",
   "channel": "development",
-  "built_at": "2026-12-30T13:05:00Z",
-  "sw_cache": "lexagent-pwa-v2.0.3",
-  "notes": "PR #36 + server-side GitHub dispatch, secure PDF upload & verification, all 21 agents routable via Chief, V5 403 clarity, grounded quota/files Q&A, and unsent-draft preservation across updates."
+  "built_at": "2026-12-30T13:59:51Z",
+  "sw_cache": "lexagent-pwa-v2.0.4",
+  "notes": "V2.0.4: PR #37 plus budget-reserved, destination-pinned server dispatch, safe resume, and consistent PWA version labels."
 }

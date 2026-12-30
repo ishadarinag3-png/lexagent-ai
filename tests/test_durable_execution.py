@@ -347,3 +347,58 @@ def test_guard_prevents_concurrent_stop_during_claim(durable):
     assert make().get("run-1")["status"] == "queued_cloud"
     make().set_control("running")
     assert make().budget()["estimated_billed_minutes"] == 0
+
+
+def test_dispatch_reservation_precedes_http_and_is_fenced(durable, tmp_settings, monkeypatch):
+    from unittest.mock import patch, MagicMock
+    fs, make = durable
+    settings = tmp_settings.__class__(**{**tmp_settings.__dict__, "real_dispatch_enabled": True})
+    monkeypatch.setenv("LEXAGENT_GITHUB_DISPATCH_TOKEN", "synthetic-token-only")
+    app = create_app(settings)
+    app.state.rt["firestore_sync"] = fs.make()
+    client = TestClient(app)
+    owner = {"Authorization": "Bearer " + settings.owner_token}
+
+    def outbound(*args, **kwargs):
+        job = make().get(kwargs["json"]["inputs"]["run_id"])
+        assert job["dispatch_fence"] == job["fence"]
+        assert make().budget()["estimated_billed_minutes"] == ATTEMPT_MINUTES
+        return MagicMock(status_code=204)
+
+    with patch("lexagent.github_dispatch.httpx.post", side_effect=outbound) as post:
+        r = client.post("/api/chief/cloud/dispatch", headers=owner,
+                        json={"instruction": "Audit application"})
+        assert r.status_code == 200 and r.json()["dispatched"], r.text
+        assert post.call_count == 1
+    run = r.json()["run_id"]
+    with pytest.raises(ExecutionDenied):
+        make().reserve_dispatch(run)
+    make().claim(run, "worker-a")
+    assert make().budget()["estimated_billed_minutes"] == 2 * ATTEMPT_MINUTES
+
+
+def test_dispatch_reservation_denies_ambiguous_commit_and_stopped_control(durable):
+    fs, make = durable
+    queue(make())
+    fs.ambiguous = True
+    with pytest.raises(ExecutionDenied):
+        make().reserve_dispatch("run-1")
+    with pytest.raises(ExecutionDenied):
+        make().reserve_dispatch("run-1")
+    assert make().budget()["estimated_billed_minutes"] == ATTEMPT_MINUTES
+    queue(make(), "run-2")
+    make().set_control("paused")
+    with pytest.raises(ExecutionDenied):
+        make().reserve_dispatch("run-2")
+
+
+def test_dispatch_reservation_leaves_room_for_claim(durable, tmp_settings):
+    fs, make = durable
+    queue(make())
+    month = fs.now.strftime("%Y-%m")
+    fs.put("execution_monthly", month, _fields({"month": month, "enabled": True,
+           "free_tier_verified": True, "cap": tmp_settings.monthly_actions_minute_cap,
+           "reserved_minutes": tmp_settings.monthly_actions_minute_cap - ATTEMPT_MINUTES}))
+    with pytest.raises(ExecutionDenied):
+        make().reserve_dispatch("run-1")
+    assert make().budget()["estimated_billed_minutes"] == tmp_settings.monthly_actions_minute_cap - ATTEMPT_MINUTES

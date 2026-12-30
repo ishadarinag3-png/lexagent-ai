@@ -1140,6 +1140,27 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         elif rt["db"].get_control_mode()["mode"] != "running":
             raise HTTPException(status_code=409, detail="Cloud execution is stopped.")
 
+    async def _dispatch_reserved_run(durable, target):
+        configured = is_server_dispatch_configured()
+        if not configured or durable is None or s.real_dispatch_enabled is not True or s.free_tier_only is not True:
+            return {"dispatched": False, "dispatch_source": "queued_only",
+                    "server_dispatch_configured": configured,
+                    "error": "Instant dispatch requires explicit enablement, durable shared authority and a server credential."}
+        # Require a fresh shared daily budget, including on resume. A local
+        # counter or a configured token alone is never authority to launch.
+        try:
+            budget = _cloud_budget_snapshot()
+            if (budget["gemini"]["total_tokens"] >= s.daily_token_cap
+                    or budget["gemini"]["calls"] >= s.daily_request_cap
+                    or not budget["actions"]["allowed_to_dispatch"]):
+                raise ExecutionDenied("Free-tier quota exhausted.")
+            await asyncio.to_thread(durable.reserve_dispatch, target["inputs"]["run_id"])
+        except ExecutionDenied:
+            return {"dispatched": False, "dispatch_source": "queued_only",
+                    "server_dispatch_configured": configured,
+                    "error": "No confirmed shared dispatch reservation; work remains queued."}
+        return await asyncio.to_thread(dispatch_workflow, **target)
+
     @app.post("/api/chief/cloud/dispatch")
     async def api_chief_cloud_dispatch(body: CloudDispatchRequest, owner: str = Depends(require_owner)) -> Dict[str, Any]:
         require_running()
@@ -1209,7 +1230,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             durable.create(run_id, goal, selected, mode)
             target = {"repo": s.lexagent_github_repo, "workflow": s.cloud_workflow_file,
                       "ref": "main", "inputs": {"run_id": run_id, "mode": mode}}
-            srv_disp = await asyncio.to_thread(dispatch_workflow, **target)
+            srv_disp = await _dispatch_reserved_run(durable, target)
             return {
                 "ok": True,
                 "run_id": run_id,
@@ -1268,7 +1289,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "ref": "main",
             "inputs": {"run_id": run_id, "mode": mode},
         }
-        srv_disp = await asyncio.to_thread(dispatch_workflow, **target)
+        srv_disp = await _dispatch_reserved_run(durable, target)
         rep["logs"].append(f"[{utc_now_iso()}] Dispatch source={srv_disp.get('dispatch_source')} dispatched={srv_disp.get('dispatched')}.")
         rt["db"].execute("UPDATE runs SET report_json = ?, updated_at = ? WHERE id = ?", (json.dumps(rep, ensure_ascii=False), utc_now_iso(), run_id))
         rt["db"].append_event("chief-supervisor", "cloud_run_queued", f"Queued cloud run {run_id} ({mode}, {len(selected)} agents, dispatch={srv_disp.get('dispatch_source')})", {"run_id": run_id})
@@ -1530,7 +1551,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         durable = _execution()
         if durable is not None:
             job = durable.resume(run_id)
-            return {"ok": True, "run_id": run_id, "status": job["status"], "completed_keys": job["completed_keys"]}
+            target = {"repo": s.lexagent_github_repo, "workflow": s.cloud_workflow_file,
+                      "ref": "main", "inputs": {"run_id": run_id, "mode": job["run_mode"]}}
+            srv_disp = await _dispatch_reserved_run(durable, target)
+            return {"ok": True, "run_id": run_id, "status": job["status"],
+                    "completed_keys": job["completed_keys"], **srv_disp}
         run = _load_cloud_run(run_id)
         if not run:
             raise HTTPException(status_code=404, detail="Cloud run not found.")
@@ -1549,7 +1574,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "ref": "main",
             "inputs": {"run_id": run_id, "mode": rep.get("run_mode", "queued")},
         }
-        srv_disp = await asyncio.to_thread(dispatch_workflow, **target)
+        srv_disp = await _dispatch_reserved_run(durable, target)
         rt["db"].append_event("chief-supervisor", "cloud_run_resumed", f"Resumed {run_id} from checkpoint by {owner} (dispatch={srv_disp.get('dispatch_source')})")
         await asyncio.to_thread(_flush_firestore)
         return {

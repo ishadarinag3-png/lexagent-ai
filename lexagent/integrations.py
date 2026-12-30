@@ -191,7 +191,7 @@ class IntegrationManager:
             "github_actions",
             "GitHub Actions (₹0 Cloud Cron)",
             "connected" if local_wfs or remote_runs else "pending_push",
-            "server_dispatch_enabled" if server_dispatch else "ci_and_scheduled_workflows",
+            "server_dispatch_credential_configured" if server_dispatch else "ci_and_scheduled_workflows",
             {
                 "lexagent_workflows": local_wfs,
                 "target_repo_recent_runs": remote_runs,
