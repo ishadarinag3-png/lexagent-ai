@@ -437,17 +437,20 @@ class ModelRouter:
                     )
                 resp.raise_for_status()
                 data = resp.json()
-                text = (
-                    data.get("candidates", [{}])[0]
-                    .get("content", {})
-                    .get("parts", [{}])[0]
-                    .get("text", "")
-                )
-                usage = data.get("usageMetadata", {})
+                candidates = data.get("candidates") or []
+                candidate = candidates[0] if candidates else {}
+                parts = (candidate.get("content") or {}).get("parts") or []
+                # Thought parts are not final answers. Account for thinking
+                # tokens as generated usage but do not forward thought text.
+                text = "".join(part["text"] for part in parts
+                               if isinstance(part, dict) and part.get("thought") is not True
+                               and isinstance(part.get("text"), str))
+                usage = data.get("usageMetadata") or {}
                 return {
                     "text": text,
+                    "finish_reason": candidate.get("finishReason"),
                     "tokens_in": int(usage.get("promptTokenCount", 0)),
-                    "tokens_out": int(usage.get("candidatesTokenCount", 0)),
+                    "tokens_out": int(usage.get("candidatesTokenCount", 0)) + int(usage.get("thoughtsTokenCount", 0)),
                 }
 
         if spec.id in {"openai-compat", "local-openai", "muse-ai", "deepseek"}:
@@ -503,6 +506,7 @@ class ModelRouter:
         max_tokens: int = 1024,
         retries_per_provider: int = 1,
         enforce_pii_guard: bool = True,
+        reasoning_max_tokens: Optional[int] = None,
     ) -> ModelResult:
         # Defense-in-depth: never transmit confidential client info / PII to free-tier cloud LLMs.
         if self.settings.free_tier_only and enforce_pii_guard:
@@ -528,32 +532,42 @@ class ModelRouter:
                 error="No free/configured AI model provider available. Supply GEMINI_API_KEY, verified-free OPENAI_COMPAT_*, or LOCAL_LLM_* to enable LLM reasoning.",
             )
         est_in = max(1, (len(system_prompt) + len(user_prompt) + 3) // 4)
-        reservation_id = self._reserve_usage(agent_id, task_id, est_in + max(0, max_tokens))
-        if reservation_id is None:
-            usage = self.daily_usage()
-            return ModelResult(
-                ok=False, provider="none", model="none", inference_type="blocked_quota",
-                blocked_reason="daily_request_cap" if usage["calls"] >= self.settings.daily_request_cap else "daily_token_cap",
-                error=(f"Daily free-tier cap reached; reservation would exceed it ({usage['total_tokens']}/{self.settings.daily_token_cap} tokens, "
-                       f"{usage['calls']}/{self.settings.daily_request_cap} requests). Task paused to stay within ₹0 budget."),
-            )
-
         attempts: List[Dict[str, Any]] = []
-        last_status = "error"
         transport = self.custom_transport or self._default_http_call
         last_err = ""
-        usage_before = self.daily_usage()
         for spec_idx, spec in enumerate(candidates):
+            attempt_max = max_tokens
+            if spec.id == "gemini-hydrogen" and reasoning_max_tokens is not None:
+                attempt_max = max(max_tokens, min(reasoning_max_tokens, 768))
             for attempt_idx in range(retries_per_provider + 1):
+                # A fallback/retry is a distinct request, even if the previous
+                # one returned no visible text. Reserve the actual output cap.
+                reservation_id = self._reserve_usage(agent_id, task_id, est_in + max(0, attempt_max))
+                if reservation_id is None:
+                    usage = self.daily_usage()
+                    return ModelResult(ok=False, provider="none", model="none", inference_type="blocked_quota",
+                        blocked_reason="daily_request_cap" if usage["calls"] >= self.settings.daily_request_cap else "daily_token_cap",
+                        error=(f"Daily free-tier cap reached; reservation would exceed it ({usage['total_tokens']}/"
+                               f"{self.settings.daily_token_cap} tokens, {usage['calls']}/{self.settings.daily_request_cap} requests)."
+                               " Task paused to stay within ₹0 budget."), attempts=attempts)
+                usage_before = self.daily_usage()
                 t0 = time.monotonic()
                 try:
-                    raw = await transport(spec, system_prompt, user_prompt, max_tokens)
+                    raw = await transport(spec, system_prompt, user_prompt, attempt_max)
                     lat_ms = round((time.monotonic() - t0) * 1000.0, 2)
                     tin = int(raw.get("tokens_in", 0)) or est_in
-                    tout = int(raw.get("tokens_out", 0)) or max(0, max_tokens)
+                    tout = int(raw.get("tokens_out", 0)) or max(0, attempt_max)
                     cost = round(((tin + tout) / 1000.0) * spec.cost_per_1k_inr, 6)
                     if self.settings.free_tier_only and cost > 0:
                         raise RuntimeError("Blocked non-zero cost call under ₹0 budget lock")
+                    text = raw.get("text")
+                    finish = raw.get("finish_reason")
+                    if not isinstance(text, str) or not text.strip() or finish not in (None, "STOP"):
+                        self._settle_reservation(reservation_id, spec.id, spec.model, tin, tout, cost, spec.tier, "error")
+                        last_err = "Provider returned empty or incomplete final output"
+                        attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1,
+                                         "ok": False, "error": last_err, "latency_ms": lat_ms})
+                        break  # do not burn another request on the same empty-output model
                     self._settle_reservation(reservation_id, spec.id, spec.model, tin, tout, cost, spec.tier, "ok")
                     attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": True, "latency_ms": lat_ms})
                     reason = (
@@ -566,7 +580,7 @@ class ModelRouter:
                         ok=True,
                         provider=spec.id,
                         model=spec.model,
-                        text=redact_secrets(str(raw.get("text", ""))),
+                        text=redact_secrets(text),
                         tokens_in=tin,
                         tokens_out=tout,
                         estimated_cost_inr=cost,
@@ -576,23 +590,22 @@ class ModelRouter:
                         attempts=attempts,
                     )
                 except SharedBudgetDenied:
-                    self._settle_reservation(reservation_id, "router", "blocked", est_in, max_tokens, 0.0, "free", "error")
+                    self._settle_reservation(reservation_id, "router", "blocked", est_in, attempt_max, 0.0, "free", "error")
                     return ModelResult(ok=False, provider="none", model="none", inference_type="blocked_quota",
                                        blocked_reason="shared_budget_unverified", routing_reason="shared_budget_denied",
                                        error="Shared budget reservation denied")
                 except QuotaExhaustedError as exc:
                     last_err = redact_secrets(str(exc))
                     self._cooldown_until[spec.id] = time.monotonic() + exc.retry_after_seconds
-                    last_status = "rate_limited"
+                    self._settle_reservation(reservation_id, spec.id, spec.model, est_in, attempt_max, 0.0, spec.tier, "rate_limited")
                     attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": False, "error": last_err, "retry_after_s": exc.retry_after_seconds})
                     break  # immediately fall back to next provider
                 except Exception as exc:
                     last_err = redact_secrets(str(exc))
-                    last_status = "error"
+                    self._settle_reservation(reservation_id, spec.id, spec.model, est_in, attempt_max, 0.0, spec.tier, "error")
                     attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": False, "error": last_err})
                     if attempt_idx < retries_per_provider:
                         await asyncio.sleep(0.05 * (2**attempt_idx))
-        self._settle_reservation(reservation_id, "router", "failed", 0, 0, 0.0, "free", last_status)
         return ModelResult(
             ok=False,
             provider="fallback_exhausted",

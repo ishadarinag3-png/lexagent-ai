@@ -237,6 +237,7 @@ async def run_agent_step(
         agent_id=agent_id,
         task_id=run_id,
         max_tokens=max_tokens,
+        reasoning_max_tokens=768,
         retries_per_provider=1,
         enforce_pii_guard=True,
     )
