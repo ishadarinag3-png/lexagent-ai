@@ -18,6 +18,13 @@ from lexagent.model_router import ModelRouter
 from lexagent.openhands import Proposal, propose
 from lexagent.queue import TaskQueue
 from lexagent.security import redact_secrets
+from lexagent.website_mission import (
+    content_inventory,
+    is_mission_instruction,
+    mission_plan,
+    register_mission_handlers,
+    route_inventory,
+)
 
 
 SpecialistHandler = Callable[[Dict[str, Any]], Awaitable[Dict[str, Any]]]
@@ -52,12 +59,15 @@ class ChiefSupervisor:
         self.integrations = integrations
         self.checkpoint_sink = checkpoint_sink
         self._custom_handlers: Dict[str, SpecialistHandler] = {}
+        register_mission_handlers(self)
 
     def register_custom_handler(self, task_kind: str, handler: SpecialistHandler) -> None:
         self._custom_handlers[task_kind] = handler
 
     def plan_instruction(self, instruction: str, *, categories: Optional[Sequence[str]] = None) -> Dict[str, Any]:
         """Decompose natural-language owner instruction into a minimal specialist DAG."""
+        if is_mission_instruction(instruction):
+            return mission_plan(instruction)
         text = instruction.lower()
         tasks: List[Dict[str, Any]] = []
         selected: List[str] = ["chief-supervisor"]
@@ -101,6 +111,13 @@ class ChiefSupervisor:
             tasks.append({"key": "int", "agent": "website-monitor", "title": "Check live integration statuses", "kind": "check_integrations", "depends_on": []})
             selected.append("website-monitor")
 
+        if ("route" in text or "broken link" in text) and "website-monitor" not in selected:
+            tasks.append({"key": "routes", "agent": "website-monitor", "title": "Inventory V5 routes and broken references", "kind": "route_inventory", "depends_on": []})
+            selected.append("website-monitor")
+        if "study material" in text or "content inventory" in text or "duplicate content" in text:
+            tasks.append({"key": "content", "agent": "legal-content", "title": "Inventory study material and exact duplicates", "kind": "content_inventory", "depends_on": []})
+            selected.append("legal-content")
+
         if wants_cost:
             tasks.append({"key": "cost", "agent": "resource-cost-manager", "title": "Audit ₹0 budget and quota ledger", "kind": "cost_audit", "depends_on": []})
             selected.append("resource-cost-manager")
@@ -119,6 +136,8 @@ class ChiefSupervisor:
     async def _select_plan(self, instruction: str, run_id: str) -> tuple[Dict[str, Any], str, str]:
         """Allow a configured free model to choose only validated read-only DAG templates."""
         fallback = self.plan_instruction(instruction)
+        if is_mission_instruction(instruction):
+            return fallback, "deterministic_mission_catalog", "Catalog mission: deterministic local tools only, no model call."
         if not any(p["status"] == "ready" for p in self.router.list_status()["providers"]):
             return fallback, "rule_based", "No eligible model configured; local deterministic tools only."
         try:
@@ -368,6 +387,16 @@ class ChiefSupervisor:
                     source_ref=res.get("head", ""),
                 )
             return res
+
+        if kind == "route_inventory":
+            if not self.dev.is_available():
+                return {"ok": False, "error": "Target repo not cloned locally."}
+            return await asyncio.to_thread(route_inventory, self.dev.repo_path)
+
+        if kind == "content_inventory":
+            if not self.dev.is_available():
+                return {"ok": False, "error": "Target repo not cloned locally."}
+            return await asyncio.to_thread(content_inventory, self.dev.repo_path)
 
         if kind == "perf_check":
             res = await asyncio.to_thread(self.dev.map_repository, 500)
