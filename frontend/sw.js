@@ -1,9 +1,9 @@
-const CACHE_NAME = "lexagent-pwa-v10";
+const CACHE_NAME = "lexagent-pwa-v12";
 const SHELL_ASSETS = [
   '/',
-  '/static/styles.css?v=7',
-  '/static/i18n.js?v=10',
-  '/static/app.js?v=10',
+  '/static/styles.css?v=12',
+  '/static/i18n.js?v=12',
+  '/static/app.js?v=12',
   '/manifest.webmanifest',
   '/icon.svg',
 ];
