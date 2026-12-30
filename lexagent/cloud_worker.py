@@ -341,6 +341,22 @@ class CloudBridgeClient:
         return r.json()
 
 
+def _finalize_cloud_run(bridge, run_id, payload):
+    """Never claim completion from an ambiguous terminal write or retry it.
+
+    A real fenced worker needs an explicit server acknowledgement. The server
+    may have committed even if its response was lost; its durable state, not a
+    worker retry, decides whether any further execution is safe.
+    """
+    try:
+        ack = bridge.progress(run_id, payload)
+    except (httpx.HTTPError, ValueError, RuntimeError, TypeError, KeyError):
+        return False
+    if isinstance(bridge, CloudBridgeClient):
+        return isinstance(ack, dict) and ack.get("ok") is True
+    return True  # historical non-HTTP test bridge protocol
+
+
 def budget_denial(bridge: Any, settings: Settings) -> Optional[Dict[str, Any]]:
     """Validate fresh, typed budget evidence before any cloud work. Never echo it."""
     if bridge is None:
@@ -440,8 +456,8 @@ async def execute_cloud_run(
             "completed_at": utc_now_iso(),
         }
         if bridge is not None and run_id:
-            bridge.progress(
-                run_id,
+            acknowledged = _finalize_cloud_run(
+                bridge, run_id,
                 {
                     "status": "completed" if disc.get("ok") else "failed",
                     **({"completed_key": "metadata-discovery"} if fenced_claim else {}),
@@ -460,6 +476,8 @@ async def execute_cloud_run(
                     ] if disc.get("ok") else [],
                 },
             )
+            if not acknowledged:
+                return {"ok": False, "status": "blocked_finalization_unverified", "run_id": run_id}
         return out
 
     # 3. Resolve queued run payload from Cloud Run (or run standalone test_all_21!)
@@ -708,8 +726,8 @@ async def execute_cloud_run(
     }
 
     if bridge is not None:
-        bridge.progress(
-            run_id,
+        acknowledged = _finalize_cloud_run(
+            bridge, run_id,
             {
                 "status": final_status,
                 "summary": summary,
@@ -726,4 +744,6 @@ async def execute_cloud_run(
                 ],
             },
         )
+        if not acknowledged:
+            return {"ok": False, "status": "blocked_finalization_unverified", "run_id": run_id}
     return final_report
