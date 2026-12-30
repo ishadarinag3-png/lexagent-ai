@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -19,6 +20,22 @@ from lexagent.security import (
 )
 
 IGNORE_DIRS = {".git", "node_modules", ".next", ".venv", "__pycache__", "dist", ".pytest_cache"}
+
+_NETWORK_ENV_KEYS = (
+    "HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "NO_PROXY",
+    "https_proxy", "http_proxy", "all_proxy", "no_proxy",
+    "SSL_CERT_FILE", "GIT_SSL_CAINFO", "NODE_EXTRA_CA_CERTS",
+)
+
+
+def _network_env() -> Dict[str, str]:
+    """Proxy/CA settings for git/gh network calls.
+
+    run_safe_command scrubs the environment; without the host proxy and CA
+    bundle, HTTPS to GitHub fails TLS in proxied environments. Only these
+    non-secret routing variables are forwarded.
+    """
+    return {k: os.environ[k] for k in _NETWORK_ENV_KEYS if os.environ.get(k)}
 
 _SECRET_FILE_RE = re.compile(
     r"(^\.env(\..+)?$|\.secret$|\.pem$|\.key$|^id_rsa|^credentials(\.json)?$|\.p12$|\.pfx$)", re.I
@@ -225,6 +242,17 @@ class DevWorkspace:
         target.write_text(updated, encoding="utf-8")
         return {"ok": True, "path": relative_path, "changed_bytes": len(updated) - len(original)}
 
+    def write_new_file_in_worktree(self, wt_dir: Path, relative_path: str, content: str) -> Dict[str, Any]:
+        """Create a new file in a worktree; refuse overwrite, secrets and protected paths."""
+        target = resolve_safe_path(wt_dir, relative_path, allow_protected=False)
+        if _is_secret_filename(target.name):
+            raise SecurityError("Writing secret files is forbidden.", code="secret_access_blocked")
+        if target.exists():
+            return {"ok": False, "error": f"File already exists: {relative_path}"}
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+        return {"ok": True, "path": relative_path, "bytes": len(content.encode("utf-8"))}
+
     def git_diff(self, target_dir: Optional[Path] = None) -> Dict[str, Any]:
         cwd = target_dir or self.repo_path
         st = run_safe_command(["git", "status", "--short"], cwd, timeout_seconds=15)
@@ -355,8 +383,9 @@ class DevWorkspace:
         pr_body: str,
         base_branch: str = "main",
         files: Optional[List[str]] = None,
+        draft: bool = True,
     ) -> Dict[str, Any]:
-        """Commit strictly on feature branch, push (never main), and open PR via gh."""
+        """Commit strictly on feature branch, push (never main), and open a draft PR via gh."""
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._/\-]{2,80}", branch_name or "") or ":" in branch_name:
             raise SecurityError("Invalid branch name.", code="invalid_branch")
         if branch_name in {"main", "master"} or base_branch == branch_name:
@@ -374,15 +403,22 @@ class DevWorkspace:
         if not scan["ok"]:
             run_safe_command(["git", "restore", "--staged", "."], wt_dir, timeout_seconds=20)
             return {"ok": False, "step": "secret_scan", "error": "Secret scanning blocked commit.", "findings": scan["findings"]}
-        r_com = run_safe_command(["git", "commit", "-m", commit_message], wt_dir, timeout_seconds=20)
-        if r_com.returncode != 0:
-            return {"ok": False, "step": "git_commit", "error": r_com.stderr or r_com.stdout}
-        r_push = run_safe_command(["git", "push", "-u", "origin", branch_name], wt_dir, timeout_seconds=45)
+        staged = run_safe_command(["git", "diff", "--cached", "--quiet"], wt_dir, timeout_seconds=20)
+        if staged.returncode == 1:
+            r_com = run_safe_command(["git", "commit", "-m", commit_message], wt_dir, timeout_seconds=20)
+            if r_com.returncode != 0:
+                return {"ok": False, "step": "git_commit", "error": r_com.stderr or r_com.stdout}
+        elif staged.returncode != 0:
+            return {"ok": False, "step": "git_diff_cached", "error": staged.stderr or staged.stdout}
+        # returncode 0: nothing staged (already committed on a retry) — proceed to push/PR.
+        r_push = run_safe_command(["git", "push", "-u", "origin", branch_name], wt_dir,
+                                  timeout_seconds=60, extra_env=_network_env())
         if r_push.returncode != 0:
             return {"ok": False, "step": "git_push", "error": r_push.stderr or r_push.stdout}
         r_pr = run_safe_command(
             [
                 "gh", "pr", "create",
+                *(["--draft"] if draft else []),
                 "-R", self.settings.target_repo,
                 "--base", base_branch,
                 "--head", branch_name,
@@ -390,7 +426,8 @@ class DevWorkspace:
                 "--body", pr_body,
             ],
             wt_dir,
-            timeout_seconds=30,
+            timeout_seconds=60,
+            extra_env=_network_env(),
         )
         if r_pr.returncode != 0:
             return {"ok": False, "step": "gh_pr_create", "error": r_pr.stderr or r_pr.stdout}
