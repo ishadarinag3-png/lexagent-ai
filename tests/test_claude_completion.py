@@ -70,7 +70,7 @@ async def test_small_gemini_requests_limit_thinking(tmp_settings, tmp_db, monkey
     router.shared_reserve = lambda tokens: True
     result = await router.complete(capability="complex", system_prompt="s", user_prompt="u",
                                    agent_id="chief-supervisor", max_tokens=120)
-    assert result.ok and b'"thinkingLevel":"low"' in sent[0].replace(b" ", b"")
+    assert result.ok and b'"thinkingLevel":"LOW"' in sent[0].replace(b" ", b"")
 
 
 def test_ordinary_words_do_not_wake_unrelated_agents(tmp_settings):
