@@ -220,7 +220,10 @@ class DurableExecution:
                           self._audit("owner_attested_month", month, minutes_used=actions_minutes_used)])
             created.append("month")
         url = f"{self.fs.base_url}/{self.fs.collection_name('budget_authority')}/{day}"
-        if self.fs._client.get(url, headers=self.fs._headers()).status_code == 404:
+        status = self.fs._client.get(url, headers=self.fs._headers()).status_code
+        if status not in (200, 404):
+            raise ExecutionDenied("Today's budget record could not be read.")
+        if status == 404:
             text = lambda value: {"stringValue": value}
             number = lambda value: {"integerValue": str(value)}
             fields = {"date": text(day), "enabled": {"booleanValue": True},

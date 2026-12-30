@@ -11,7 +11,7 @@ from lexagent import cli, cloud_worker, legal_research, model_router
 from lexagent.api import create_app
 from lexagent.durable_budget import DurableBudget
 from lexagent.cli import build_runtime
-from lexagent.durable_execution import DurableExecution
+from lexagent.durable_execution import DurableExecution, ExecutionDenied
 from lexagent.website_mission import mission_plan, route_inventory
 
 from test_durable_execution import FirestoreFixture, durable, queue  # noqa: F401  (fixture)
@@ -205,3 +205,17 @@ async def test_demo_module_recipe_edits_only_the_blocked_line(mission_chief):  #
     assert repair["ok"], repair
     edited = (Path(repair["worktree"]) / "middleware.ts").read_text()
     assert "data\\.mjs" not in edited and "vercel\\.json" in edited
+
+
+def test_an_unreadable_budget_record_is_not_reported_as_authorised(tmp_settings, monkeypatch):
+    fs = FirestoreFixture().make()
+    real = fs._client.get
+
+    def get(url, **kwargs):
+        if "budget_authority" in url:
+            return httpx.Response(500, request=httpx.Request("GET", url))
+        return real(url, **kwargs)
+
+    monkeypatch.setattr(fs._client, "get", get)
+    with pytest.raises(ExecutionDenied):
+        DurableExecution(fs, tmp_settings).provision_authority(10)
