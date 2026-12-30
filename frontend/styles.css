@@ -1089,13 +1089,386 @@ dialog.sheet::backdrop {
 .usage-fill-warn { background: var(--st-waiting) !important; }
 .usage-fill-danger { background: var(--st-failed) !important; }
 
-/* --- Reduced Motion Compliance --- */
+/* --- V2.0.5 Roman Chambers Typography, Texture, Container Queries & Visualizations --- */
+:lang(pa),
+:lang(hi) {
+  line-height: 1.7;
+}
+.hero-title {
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+}
+body {
+  background-image: radial-gradient(color-mix(in oklab, var(--burgundy) 5%, transparent) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) body {
+  background-image: radial-gradient(color-mix(in oklab, var(--gold) 7%, transparent) 1px, transparent 0);
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) body {
+    background-image: radial-gradient(color-mix(in oklab, var(--gold) 7%, transparent) 1px, transparent 0);
+  }
+}
+
+/* Minimum 12px legible labels on SVG nodes & desk badges */
+.node-title { font-size: 12px; }
+.node-sub { font-size: 12px; }
+.desk-msg-count {
+  min-width: 20px;
+  height: 20px;
+  font-size: 0.75rem;
+  background: var(--st-comm-bg);
+  color: var(--st-comm);
+  border: 1px solid var(--st-comm);
+}
+
+/* Hairline gold decorative dividers (never gold text on Ivory) */
+.divider-gold {
+  border: 0;
+  border-top: 1px solid color-mix(in oklab, var(--gold) 65%, var(--border));
+  margin: 0.9rem 0;
+}
+
+/* Container queries for modular cards & visualizations */
+.kpi-strip,
+.gauge-grid,
+.office-wing,
+#viz-stage {
+  container-type: inline-size;
+}
+.gauge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+@media (min-width: 720px) {
+  .gauge-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@supports (container-type: inline-size) {
+  @container (min-width: 600px) {
+    .gauge-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+/* Pure CSS conic-gradient ring gauges (zero external chart libs) */
+.gauge-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.85rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.gauge-ring {
+  width: 82px;
+  height: 82px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: conic-gradient(var(--g-color, var(--st-idle)) calc(var(--g-pct, 0) * 1%), var(--border-soft) 0);
+}
+.gauge-ring::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+}
+.gauge-inner {
+  position: relative;
+  z-index: 1;
+  line-height: 1.15;
+}
+.gauge-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.gauge-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.gauge-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.gauge-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* WCAG 2.5.8 / Apple HIG >= 44x44px touch targets */
+.topbar-action,
+.btn.sm,
+.seg-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Mobile-first Radial Constitutional Seal SVG */
+.seal-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 0.45rem;
+}
+.seal-svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+}
+.seal-node {
+  cursor: pointer;
+  outline: none;
+}
+.seal-node:focus-visible .seal-disc {
+  stroke-width: 4.5;
+}
+.seal-node.selected .seal-disc {
+  fill: var(--surface-alt);
+}
+.seal-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--surface-subtle);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.seal-glyph {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.seal-edge-active {
+  stroke-dasharray: 6 5;
+}
+
+/* Top-layer <dialog> reveal with @starting-style */
+dialog.sheet {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease), overlay 180ms allow-discrete, display 180ms allow-discrete;
+}
+dialog.sheet:not([open]) {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+}
+@starting-style {
+  dialog.sheet[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+/* LexBot — Cute Acting Judicial Companion (strictly state-driven) */
+.mission-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.lexbot-btn {
+  appearance: none;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.35rem 0.6rem 0.35rem 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  min-width: 48px;
+  cursor: pointer;
+  color: var(--text);
+  flex-shrink: 0;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.lexbot-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--surface-alt) 55%, var(--surface));
+}
+.lexbot-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lexbot-svg {
+  width: 48px;
+  height: 48px;
+  display: block;
+  flex-shrink: 0;
+}
+.lexbot-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.2;
+}
+.lexbot-name {
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.lexbot-mood {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Motion defaults to STATIC; animates only when owner enables Live Motion AND prefers-reduced-motion: no-preference */
+.net-edge.active,
+.node-pulse,
+.desk-screen.on,
+.seal-ring-pulse,
+.seal-edge-active {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-live .net-edge.active {
+    animation: flowDash 1.4s linear infinite;
+  }
+  .motion-live .node-pulse {
+    animation: nodeRing 2s var(--ease) infinite;
+  }
+  .motion-live .desk-screen.on {
+    animation: softGlow 1.8s ease-in-out infinite;
+  }
+  .motion-live .seal-edge-active {
+    animation: flowDash 1.6s linear infinite;
+  }
+  .motion-live .seal-ring-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lexbotPulse 2.4s ease-in-out infinite;
+  }
+  .motion-live .lexbot-body {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: lexbotBob 3s ease-in-out infinite;
+  }
+  .motion-live .lexbot-mood-working .lexbot-eyes {
+    animation: lexbotScan 1.8s ease-in-out infinite;
+  }
+  .motion-live .lexbot-mood-working .lexbot-arm-r {
+    transform-box: fill-box;
+    transform-origin: 20% 20%;
+    animation: lexbotTap 0.9s ease-in-out infinite;
+  }
+  .motion-live .lexbot-mood-communicating .lexbot-arm-r {
+    transform-box: fill-box;
+    transform-origin: 15% 80%;
+    animation: lexbotWave 1.2s ease-in-out infinite;
+  }
+  .motion-live .lexbot-mood-waiting .lexbot-arm-r {
+    transform-box: fill-box;
+    transform-origin: 20% 80%;
+    animation: lexbotGavel 1.8s ease-in-out infinite;
+  }
+  .motion-live .lexbot-mood-alert .lexbot-body {
+    animation: lexbotAlert 0.65s ease-in-out infinite;
+  }
+  .motion-live .lexbot-mood-completed .lexbot-body {
+    animation: lexbotCheer 1.4s ease-in-out infinite;
+  }
+  .motion-live .lexbot-eyelid {
+    transform-box: fill-box;
+    transform-origin: center top;
+    animation: lexbotBlink 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes lexbotPulse {
+  0%, 100% { opacity: 0.85; transform: scale(0.95); }
+  50% { opacity: 0.18; transform: scale(1.16); }
+}
+@keyframes lexbotBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes lexbotScan {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-2px); }
+  70% { transform: translateX(2px); }
+}
+@keyframes lexbotTap {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes lexbotWave {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(-28deg); }
+  70% { transform: rotate(10deg); }
+}
+@keyframes lexbotGavel {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-22deg); }
+}
+@keyframes lexbotAlert {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1.5px); }
+  75% { transform: translateX(1.5px); }
+}
+@keyframes lexbotCheer {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-4px) scale(1.03); }
+}
+@keyframes lexbotBlink {
+  0%, 92%, 100% { transform: scaleY(0); }
+  95%, 97% { transform: scaleY(1); }
+}
+
+/* Reduced motion safeguards for View Transitions & packets */
 @media (prefers-reduced-motion: reduce) {
   .transfer-packet { display: none !important; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .view.active { animation: none; }
+  dialog.sheet { transition: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Forced Colors / High Contrast Mode */
+@media (forced-colors: active) {
+  .gauge-ring,
+  .gauge-card,
+  .lexbot-btn,
+  .seal-wrap,
+  .net-zone {
+    border: 1px solid CanvasText;
+  }
+  .seal-disc,
+  .node-disc {
+    stroke: CanvasText;
+    fill: Canvas;
+  }
+  .btn.primary {
+    border: 2px solid ButtonText;
+  }
+  .bottom-tab[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

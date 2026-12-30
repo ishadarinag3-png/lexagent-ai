@@ -26,11 +26,14 @@ import {
 import {
   STATUS_META,
   renderAgentNetwork,
+  renderAgentSeal,
   renderVirtualOffice,
   renderMissionWorkflow,
+  renderLedgerGauges,
+  renderLexBot,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.4';
+const APP_VERSION = '2.0.5';
 const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
 
 function saveUnsentDraft() {
@@ -59,6 +62,8 @@ try { sessionStorage.removeItem('lex_gh_dispatch_pat_session'); } catch {}
 const state = {
   view: 'home',
   vizMode: 'network',
+  networkLayout: window.innerWidth < 640 ? 'seal' : 'map',
+  liveMotion: false,
   lang: 'en',
   theme: 'system',
   online: navigator.onLine !== false,
@@ -268,40 +273,70 @@ function applyLanguage(lang) {
   if (state.view === 'agents') renderAgentsDirectory();
 }
 
-function switchView(view) {
+function runViewTransition(fn) {
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (typeof document.startViewTransition === 'function' && !prefersReduced) {
+    return document.startViewTransition(fn);
+  }
+  fn();
+  return null;
+}
+
+function focusViewHeading(view) {
+  const heading = document.querySelector(`#view-${view} h1, #view-${view} h2`);
+  if (heading && typeof heading.focus === 'function') {
+    heading.focus({ preventScroll: true });
+  }
+}
+
+function switchView(view, { skipTransition = false } = {}) {
   const valid = ['home', 'live', 'agents', 'approvals', 'settings'].includes(view) ? view : 'home';
+  const prev = state.view;
   state.view = valid;
   safePrefSet('lex_last_view', valid);
   if (window.location.hash !== `#${valid}`) {
     window.history.replaceState(null, '', `#${valid}`);
   }
 
-  document.querySelectorAll('.view').forEach((sec) => {
-    sec.classList.toggle('active', sec.id === `view-${valid}`);
-  });
-  document.querySelectorAll('.desktop-nav-btn, .bottom-tab').forEach((btn) => {
-    if (btn.dataset.view === valid) {
-      btn.setAttribute('aria-current', 'page');
-    } else {
-      btn.removeAttribute('aria-current');
-    }
-  });
+  const applyDom = () => {
+    document.querySelectorAll('.view').forEach((sec) => {
+      sec.classList.toggle('active', sec.id === `view-${valid}`);
+    });
+    document.querySelectorAll('.desktop-nav-btn, .bottom-tab').forEach((btn) => {
+      if (btn.dataset.view === valid) {
+        btn.setAttribute('aria-current', 'page');
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
 
-  if (valid === 'live') {
-    renderLiveStage();
-    renderTimeline();
-  } else if (valid === 'agents') {
-    renderAgentsDirectory();
-  } else if (valid === 'approvals') {
-    renderApprovalsPanel();
-    renderSourcesAndJudgments();
-    renderRepoPanel();
-    renderOpsAccordion();
-  } else if (valid === 'settings') {
-    renderSettingsAuth();
-    renderResources();
-    renderIntegrations();
-    renderPersistence();
+    if (valid === 'live') {
+      renderLiveStage();
+      renderTimeline();
+    } else if (valid === 'agents') {
+      renderAgentsDirectory();
+    } else if (valid === 'approvals') {
+      renderApprovalsPanel();
+      renderSourcesAndJudgments();
+      renderRepoPanel();
+      renderOpsAccordion();
+    } else if (valid === 'settings') {
+      renderSettingsAuth();
+      renderResources();
+      renderIntegrations();
+      renderPersistence();
+    }
+  };
+
+  if (skipTransition || prev === valid) {
+    applyDom();
+  } else {
+    const vt = runViewTransition(applyDom);
+    if (vt && vt.finished) {
+      vt.finished.finally(() => focusViewHeading(valid));
+    } else {
+      focusViewHeading(valid);
+    }
   }
   syncPolling();
   window.scrollTo({ top: 0, behavior: 'auto' });
@@ -589,9 +624,100 @@ function renderChat() {
   log.scrollTop = log.scrollHeight;
 }
 
+function computeLexBotState() {
+  if (state.controlMode === 'emergency_stop') {
+    return {
+      mood: 'alert',
+      label: 'Stopped',
+      detail: 'Emergency stop is active — all agent execution is halted until you resume as Owner.',
+    };
+  }
+  if (!state.online) {
+    return {
+      mood: 'alert',
+      label: 'Offline',
+      detail: 'Offline — showing the last cached state without live polling.',
+    };
+  }
+  if (state.controlMode === 'paused') {
+    return {
+      mood: 'waiting',
+      label: 'Paused',
+      detail: 'System paused by Owner. Tap Resume when ready to continue.',
+    };
+  }
+  const latest = state.runs[0] || null;
+  const missionTasks = latest ? state.tasks.filter((tk) => tk.parent_id === latest.id) : [];
+  const hasFailed =
+    ['failed', 'blocked'].includes(latest?.status) ||
+    missionTasks.some((tk) => ['failed', 'blocked'].includes(tk.status));
+  if (hasFailed) {
+    return {
+      mood: 'alert',
+      label: 'Needs review',
+      detail: 'The latest mission recorded a failed or blocked step requiring review.',
+    };
+  }
+  const recentMsgs = state.messages.filter((m) => {
+    const age = Date.now() - Date.parse(m.created_at);
+    return Number.isFinite(age) && age >= 0 && age < 120000;
+  });
+  if (recentMsgs.length > 0 && state.role === 'owner') {
+    return {
+      mood: 'communicating',
+      label: 'Handoff',
+      detail: `${recentMsgs.length} recent agent message(s) recorded in the last 2 minutes.`,
+    };
+  }
+  const workingCount = state.agents.filter((a) => a._status === 'working').length;
+  if (
+    workingCount > 0 ||
+    ['running', 'running_cloud'].includes(latest?.status)
+  ) {
+    return {
+      mood: 'working',
+      label: 'Working',
+      detail: `${workingCount || 1} agent(s) executing recorded tasks.`,
+    };
+  }
+  const pendingApp =
+    state.role === 'owner'
+      ? state.approvals.filter((a) => a.status === 'pending').length
+      : state.overview?.summary?.pending_approvals ?? 0;
+  if (pendingApp > 0) {
+    return {
+      mood: 'waiting',
+      label: 'Awaiting OK',
+      detail: `${pendingApp} item(s) waiting for Owner decision in Approvals.`,
+    };
+  }
+  if (latest && ['completed', 'succeeded'].includes(latest.status)) {
+    return {
+      mood: 'completed',
+      label: 'Completed',
+      detail: `Latest mission (${latest.id}) finished cleanly.`,
+    };
+  }
+  return {
+    mood: 'idle',
+    label: state.role === 'owner' ? 'Ready' : 'Preview',
+    detail:
+      state.role === 'owner'
+        ? `${state.agents.length || 21} agents standing by (${state.controlMode}).`
+        : `Read-only preview (${state.agents.length || 21} agents registered). Sign in for live state.`,
+  };
+}
+
 function renderMissionSummary() {
   const body = $('mission-summary-body');
   const srcLabel = $('mission-source-label');
+  const dock = $('lexbot-dock');
+  const bot = computeLexBotState();
+  if (dock) {
+    dock.innerHTML = renderLexBot(bot.mood, bot.label, `LexBot — ${bot.label}: ${bot.detail}`);
+    dock.setAttribute('aria-label', `LexBot: ${bot.label}. ${bot.detail} Tap to explain.`);
+    dock.dataset.mood = bot.mood;
+  }
   if (!body) return;
 
   const latest = state.runs[0] || null;
@@ -649,6 +775,17 @@ function renderMissionSummary() {
 
 function renderKpis() {
   const el = $('kpi-strip');
+  const gaugesEl = $('ledger-gauges');
+  const usage = state.modelsPayload?.cloud_budget?.gemini || state.overview?.summary?.usage || state.modelsPayload?.usage || {};
+  if (gaugesEl) {
+    gaugesEl.innerHTML = renderLedgerGauges({
+      cloudBudget: state.modelsPayload?.cloud_budget || null,
+      usage,
+      judgments: state.judgments,
+      auditChain: state.chain,
+      isOwner: state.role === 'owner',
+    });
+  }
   if (!el) return;
   const working = state.agents.filter((a) => a._status === 'working').length;
   const pendingApp =
@@ -661,7 +798,6 @@ function renderKpis() {
       ['verified', 'approved_for_publication', 'published'].includes(j.lifecycle_status)
   ).length;
   const sampleCount = state.judgments.filter((j) => j.is_sample).length;
-  const usage = state.modelsPayload?.cloud_budget?.gemini || state.overview?.summary?.usage || state.modelsPayload?.usage || {};
   const tokensUsed = usage.total_tokens;
   const tokenCap = usage.daily_token_cap;
 
@@ -723,9 +859,26 @@ function bindAgentCardTriggers(container) {
   });
 }
 
+function syncMotionUi() {
+  const btn = $('btn-toggle-motion');
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const active = state.liveMotion && !reduced;
+  document.documentElement.classList.toggle('motion-live', active);
+  if (btn) {
+    btn.textContent = state.liveMotion ? 'Pause Motion' : 'Live Motion';
+    btn.classList.toggle('primary', active);
+  }
+}
+
 function renderLiveStage() {
   const stage = $('viz-stage');
   const prov = $('viz-provenance');
+  const layoutBtn = $('btn-network-layout');
+  syncMotionUi();
+  if (layoutBtn) {
+    layoutBtn.hidden = state.vizMode !== 'network';
+    layoutBtn.textContent = state.networkLayout === 'seal' ? 'Map' : 'Seal';
+  }
   if (!stage) return;
 
   document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
@@ -739,14 +892,22 @@ function renderLiveStage() {
     } else if (state.role !== 'owner') {
       prov.textContent =
         'Read-only preview — showing structural 21-agent network and court pipelines. Sign in as Owner to inspect private task messages.';
+    } else if (state.liveMotion) {
+      prov.textContent =
+        'Live motion active — animations correspond strictly to genuine backend task and communication records. Tap Pause Motion anytime.';
     } else {
       prov.textContent =
-        'Animations correspond strictly to genuine backend task and communication records. Tap any agent to inspect details.';
+        'Static calm mode — lines reflect genuine backend task and communication records. Tap Live Motion to animate active handoffs.';
     }
   }
 
   if (state.vizMode === 'network') {
-    stage.innerHTML = renderAgentNetwork(state.agents, state.messages, state.selectedAgentId, t);
+    stage.innerHTML =
+      state.networkLayout === 'seal'
+        ? renderAgentSeal(state.agents, state.messages, state.selectedAgentId, t)
+        : renderAgentNetwork(state.agents, state.messages, state.selectedAgentId, t, {
+            liveMotion: state.liveMotion,
+          });
   } else if (state.vizMode === 'office') {
     stage.innerHTML = renderVirtualOffice(state.agents, state.messages, state.selectedAgentId, t);
   } else {
@@ -1894,6 +2055,7 @@ function wireEvents() {
       await LexAPI.setControl('paused', 'Paused from Command Centre');
       state.controlMode = 'paused';
       renderBanners();
+      renderMissionSummary();
       renderKpis();
       showToast('System paused.');
     } catch (err) {
@@ -1919,6 +2081,7 @@ function wireEvents() {
       await LexAPI.setControl('running', 'Resumed from Command Centre');
       state.controlMode = 'running';
       renderBanners();
+      renderMissionSummary();
       renderKpis();
       showToast('System resumed.');
     } catch (err) {
@@ -1952,11 +2115,22 @@ function wireEvents() {
       await LexAPI.setControl('emergency_stop', 'Owner emergency stop');
       state.controlMode = 'emergency_stop';
       renderBanners();
+      renderMissionSummary();
       renderKpis();
       showToast('Emergency Stop activated.');
     } catch (err) {
       showToast(err.message || 'Emergency stop failed.');
     }
+  });
+
+  // LexBot companion tap -> grounded plain-language explanation + jump option
+  $('lexbot-dock')?.addEventListener('click', () => {
+    const bot = computeLexBotState();
+    const out = $('activity-answer');
+    if (out) {
+      out.textContent = `LexBot (${bot.label}): ${bot.detail}`;
+    }
+    showToast(`LexBot: ${bot.label} — ${bot.detail}`);
   });
 
   // Ask About Activity
@@ -1985,12 +2159,26 @@ function wireEvents() {
     btn.addEventListener('click', () => runAsk(btn.textContent || ''));
   });
 
-  // Visual mode tabs
+  // Visual mode tabs, Seal/Map layout switch & WCAG 2.2.2 motion toggle
   document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.vizMode = btn.dataset.mode || 'network';
-      renderLiveStage();
+      const next = btn.dataset.mode || 'network';
+      if (next === state.vizMode) return;
+      state.vizMode = next;
+      runViewTransition(() => renderLiveStage());
     });
+  });
+  $('btn-network-layout')?.addEventListener('click', () => {
+    state.networkLayout = state.networkLayout === 'seal' ? 'map' : 'seal';
+    runViewTransition(() => renderLiveStage());
+  });
+  $('btn-toggle-motion')?.addEventListener('click', () => {
+    state.liveMotion = !state.liveMotion;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (state.liveMotion && reduced) {
+      showToast('Device reduced-motion preference is active; keeping visuals calm.');
+    }
+    renderLiveStage();
   });
 
   // Timeline filters
@@ -2215,10 +2403,15 @@ async function init() {
   restoreUnsentDraft();
   initVoice();
   initPwa();
+  syncMotionUi();
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => {
+    syncMotionUi();
+    if (state.view === 'live') renderLiveStage();
+  });
 
   const initialHash = window.location.hash.replace('#', '');
   if (['home', 'live', 'agents', 'approvals', 'settings'].includes(initialHash)) {
-    switchView(initialHash);
+    switchView(initialHash, { skipTransition: true });
   }
 
   await bootstrapData();
