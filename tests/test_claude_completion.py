@@ -219,3 +219,29 @@ def test_an_unreadable_budget_record_is_not_reported_as_authorised(tmp_settings,
     monkeypatch.setattr(fs._client, "get", get)
     with pytest.raises(ExecutionDenied):
         DurableExecution(fs, tmp_settings).provision_authority(10)
+
+
+def test_failed_budget_lookup_does_not_create_partial_authority(tmp_settings, monkeypatch):
+    fixture = FirestoreFixture()
+    fs = fixture.make()
+    real = fs._client.get
+
+    def get(url, **kwargs):
+        if "budget_authority" in url:
+            return httpx.Response(503, request=httpx.Request("GET", url))
+        return real(url, **kwargs)
+
+    monkeypatch.setattr(fs._client, "get", get)
+    with pytest.raises(ExecutionDenied):
+        DurableExecution(fs, tmp_settings).provision_authority(10)
+    assert not fixture.docs
+
+
+def test_budget_attestation_creates_both_authorities_in_one_commit(tmp_settings):
+    fixture = FirestoreFixture()
+    writes_seen = []
+    fixture.before_commit = lambda writes: writes_seen.append(writes)
+    result = DurableExecution(fixture.make(), tmp_settings).provision_authority(10)
+    assert result["created"] == ["month", "day"]
+    assert len(writes_seen) == 1 and len(writes_seen[0]) == 4
+    assert all(write["currentDocument"] == {"exists": False} for write in writes_seen[0])

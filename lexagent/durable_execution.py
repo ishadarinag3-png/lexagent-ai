@@ -208,19 +208,24 @@ class DurableExecution:
     def provision_authority(self, actions_minutes_used):
         """Create missing budget documents from the owner's attestation. Never edits existing ones."""
         cap = self.settings.monthly_actions_minute_cap
-        if self.settings.free_tier_only is not True or not 0 <= actions_minutes_used <= cap <= 2000:
+        if (self.settings.free_tier_only is not True or type(actions_minutes_used) is not int
+                or not 0 <= actions_minutes_used <= cap <= 2000):
             raise ExecutionDenied("Free-tier authority cannot be granted for these values.")
         now = self.now()
         month, day = now.strftime("%Y-%m"), now.strftime("%Y-%m-%d")
         created = []
+        writes = []
         if self._read("execution_monthly", month, optional=True)[0] is None:
             state = {"month": month, "enabled": True, "free_tier_verified": True, "cap": cap,
                      "reserved_minutes": actions_minutes_used, "actual_minutes": actions_minutes_used}
-            self._commit([self._write("execution_monthly", month, state, None),
-                          self._audit("owner_attested_month", month, minutes_used=actions_minutes_used)])
+            writes.extend([self._write("execution_monthly", month, state, None),
+                           self._audit("owner_attested_month", month, minutes_used=actions_minutes_used)])
             created.append("month")
         url = f"{self.fs.base_url}/{self.fs.collection_name('budget_authority')}/{day}"
-        status = self.fs._client.get(url, headers=self.fs._headers()).status_code
+        try:
+            status = self.fs._client.get(url, headers=self.fs._headers()).status_code
+        except (httpx.HTTPError, RuntimeError) as exc:
+            raise ExecutionDenied("Today's budget record could not be read.") from exc
         if status not in (200, 404):
             raise ExecutionDenied("Today's budget record could not be read.")
         if status == 404:
@@ -232,10 +237,14 @@ class DurableExecution:
                       "verified_at": text(now.isoformat()), "calls": number(0), "tokens": number(0),
                       "request_cap": number(self.settings.daily_request_cap),
                       "token_cap": number(self.settings.daily_token_cap)}
-            self._commit([{"update": {"name": self.fs._doc_path("budget_authority", day), "fields": fields},
-                           "currentDocument": {"exists": False}},
-                          self._audit("owner_attested_day", day)])
+            writes.extend([{"update": {"name": self.fs._doc_path("budget_authority", day), "fields": fields},
+                            "currentDocument": {"exists": False}},
+                           self._audit("owner_attested_day", day)])
             created.append("day")
+        # Provision both missing authorities in one create-only transaction. A
+        # failed lookup or concurrent attestation cannot leave half-provisioned state.
+        if writes:
+            self._commit(writes)
         return {"created": created, "month": month, "day": day}
 
     def reserve_dispatch(self, run_id):
