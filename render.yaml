@@ -11,6 +11,10 @@ services:
         value: "true"
       - key: LEXAGENT_ALLOW_PREVIEW
         value: "false"
+      - key: LEXAGENT_TRUST_PROXY
+        value: "true"
+      - key: LEXAGENT_REAL_DISPATCH_ENABLED
+        value: "false"
       - key: LEXAGENT_OWNER_TOKEN
         sync: false
       - key: GEMINI_API_KEY

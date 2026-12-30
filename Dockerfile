@@ -4,7 +4,7 @@ RUN useradd --create-home --shell /bin/bash lexagent
 WORKDIR /app
 
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf google-antigravity
+RUN pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf python-multipart google-antigravity
 
 COPY lexagent ./lexagent
 COPY frontend ./frontend

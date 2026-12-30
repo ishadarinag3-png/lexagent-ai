@@ -18,7 +18,8 @@ on:
           - test_all_21
   schedule:
     # Fallback poller every 2 hours (360 billed mins/month max = 18% of 2,000 free private-repo minutes).
-    # Instant runs from iPhone use workflow_dispatch directly via fine-grained Actions:write PAT in iPhone session.
+    # Instant runs use server-side LEXAGENT_GITHUB_DISPATCH_TOKEN with LEXAGENT_REAL_DISPATCH_ENABLED=true
+    # and atomic shared budget reservation (no GitHub PAT is stored in browser storage).
     - cron: "0 */2 * * *"
 
 permissions:
