@@ -243,6 +243,7 @@ async def run_agent_step(
     entry["inference_type"] = llm_res.inference_type
     entry["provider"] = llm_res.provider
     entry["model"] = llm_res.model
+    entry["routing_reason"] = llm_res.routing_reason
     entry["tokens_in"] = llm_res.tokens_in
     entry["tokens_out"] = llm_res.tokens_out
     entry["attempts"] = llm_res.attempts
