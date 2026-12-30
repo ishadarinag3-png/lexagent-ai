@@ -155,6 +155,11 @@ class BudgetReservationRequest(BaseModel):
     fence: int = Field(default=0, strict=True, ge=0)
 
 
+class BudgetAttestationRequest(BaseModel):
+    gemini_billing_disabled: bool = Field(strict=True)
+    actions_minutes_used_this_month: int = Field(ge=0, le=2000, strict=True)
+
+
 class CloudClaimRequest(BaseModel):
     worker_id: str = Field(..., min_length=2, max_length=120)
 
@@ -1126,6 +1131,15 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/cloud/budget")
     def api_cloud_budget(run_id: str = "", worker_id: str = "", fence: int = 0, _role: str = Depends(require_worker)) -> Dict[str, Any]:
         return _cloud_budget_snapshot((run_id, worker_id, fence) if run_id else None)
+
+    @app.post("/api/cloud/budget/attest")
+    def attest_cloud_budget(body: BudgetAttestationRequest, _owner: str = Depends(require_fresh_owner)):
+        if body.gemini_billing_disabled is not True:
+            raise HTTPException(status_code=400, detail="Confirm that the Gemini key's project has no billing account.")
+        durable = _execution()
+        if durable is None:
+            raise HTTPException(status_code=503, detail="Durable Firestore state is not connected.")
+        return {"ok": True, **durable.provision_authority(body.actions_minutes_used_this_month)}
 
     @app.post("/api/cloud/budget/reserve")
     def reserve_cloud_budget(body: BudgetReservationRequest, _role: str = Depends(require_worker)):

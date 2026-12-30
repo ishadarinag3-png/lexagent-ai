@@ -1900,6 +1900,19 @@ function wireEvents() {
       showToast(err.message || 'Pause failed.');
     }
   });
+  $('btn-attest')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const minutes = $('attest-minutes').value;
+    if (minutes === '' || !$('attest-billing').checked) return showToast('Enter the minutes used and tick the billing check.');
+    try {
+      const out = await LexAPI.attestBudget(Number(minutes), true);
+      showToast(out.created.length ? `Free budget authorised for ${out.day}.` : `Already authorised for ${out.day}; counters unchanged.`);
+      $('attest-billing').checked = false;
+    } catch (err) {
+      showToast(err.message || 'Could not authorise the budget.');
+    }
+  });
+
   $('btn-resume')?.addEventListener('click', async () => {
     if (state.role !== 'owner') return showToast('Owner sign-in required.');
     try {

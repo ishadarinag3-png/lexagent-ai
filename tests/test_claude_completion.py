@@ -3,12 +3,15 @@ from dataclasses import replace
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
 from lexagent import cloud_worker, legal_research, model_router
+from lexagent.api import create_app
+from lexagent.durable_budget import DurableBudget
 from lexagent.cli import build_runtime
 from lexagent.durable_execution import DurableExecution
 
-from test_durable_execution import durable, queue  # noqa: F401  (fixture)
+from test_durable_execution import FirestoreFixture, durable, queue  # noqa: F401  (fixture)
 
 
 def _tools(ok):
@@ -131,3 +134,31 @@ async def test_phone_reply_says_what_failed_instead_of_completed(tmp_settings, m
     out = await chief.execute_instruction("Find recent bail rulings")
     assert out["reply"].startswith("Mission completed with issues:")
     assert "Connection refused" in out["reply"]
+
+
+def test_owner_attestation_unblocks_an_empty_store_without_resetting_counters(tmp_settings):
+    store = FirestoreFixture()
+    app = create_app(tmp_settings)
+    app.state.rt["firestore_sync"] = store.make()
+    client = TestClient(app)
+    owner = {"Authorization": "Bearer " + tmp_settings.owner_token}
+    client.post("/api/control", headers=owner, json={"mode": "emergency_stop"})
+    client.post("/api/control", headers=owner, json={"mode": "running"})
+    mission = {"mode": "queued", "instruction": "Check website security"}
+    assert client.post("/api/chief/cloud/dispatch", headers=owner, json=mission).status_code == 409
+
+    attest = {"gemini_billing_disabled": True, "actions_minutes_used_this_month": 124}
+    assert client.post("/api/cloud/budget/attest", json=attest).status_code == 401
+    unticked = {**attest, "gemini_billing_disabled": False}
+    assert client.post("/api/cloud/budget/attest", headers=owner, json=unticked).status_code == 400
+    assert client.post("/api/cloud/budget/attest", headers=owner, json=attest).json()["created"] == ["month", "day"]
+    queued = client.post("/api/chief/cloud/dispatch", headers=owner, json=mission).json()
+    assert queued["status"] == "queued_cloud" and queued["budget"]["actions"]["estimated_billed_minutes"] == 124
+
+    budget = DurableBudget(store.make(), tmp_settings)
+    assert budget.reserve(500)
+    again = client.post("/api/cloud/budget/attest", headers=owner,
+                        json={**attest, "actions_minutes_used_this_month": 0}).json()
+    assert again["created"] == [] and budget.snapshot()["total_tokens"] == 500
+    month = DurableExecution(store.make(), tmp_settings).budget()
+    assert month["estimated_billed_minutes"] == 124
