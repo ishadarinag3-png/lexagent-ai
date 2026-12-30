@@ -146,11 +146,19 @@ def main(argv: list[str] | None = None) -> int:
         from lexagent.cloud_worker import execute_cloud_run
         mode = (args.mode if args.cmd == "run-cloud" else
                 "discover_models" if args.cmd == "discover-models" else "test_all_21")
-        out = asyncio.run(execute_cloud_run(
-            run_id=getattr(args, "run_id", ""), mode=mode,
-            settings=load_settings(), pace_seconds=getattr(args, "pace", 2.0),
-        ))
-        shown = public_report(out) if os.getenv("GITHUB_ACTIONS") == "true" else out
+        public = os.getenv("GITHUB_ACTIONS") == "true"
+        try:
+            out = asyncio.run(execute_cloud_run(
+                run_id=getattr(args, "run_id", ""), mode=mode,
+                settings=load_settings(), pace_seconds=getattr(args, "pace", 2.0),
+            ))
+        except Exception:
+            if not public:
+                raise
+            # Exception messages/tracebacks can contain URLs, credentials or
+            # private repository content. Never emit them on a public runner.
+            out = {"ok": False, "status": "failed", "error": "Worker failed."}
+        shown = public_report(out) if public else out
         print(json.dumps(shown, indent=2, ensure_ascii=False))
         return 0 if out.get("ok") or out.get("status") in {"idle_no_queued_runs", "paused", "cancelled"} else 1
 
