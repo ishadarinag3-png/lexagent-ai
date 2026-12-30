@@ -44,6 +44,7 @@ class ModelResult:
     latency_ms: float = 0.0
     inference_type: str = "live_llm"  # "live_llm" | "blocked_pii" | "blocked_quota" | "unconfigured" | "error"
     blocked_reason: str = ""
+    routing_reason: str = ""
     error: str = ""
     attempts: List[Dict[str, Any]] = field(default_factory=list)
 
@@ -271,7 +272,7 @@ class ModelRouter:
                 eligibility = "verified_free_tier"
                 if supports_gen:
                     free_eligible.append(model_id)
-            elif "neon" in model_id:
+            elif model_id in {"gemini-4-neon", "gemini-4-argon", "gemini-4-carbon"} or "neon" in model_id:
                 eligibility = "paid_only_blocked"
             else:
                 eligibility = "unverified_blocked_under_zero_budget"
@@ -541,7 +542,8 @@ class ModelRouter:
         last_status = "error"
         transport = self.custom_transport or self._default_http_call
         last_err = ""
-        for spec in candidates:
+        usage_before = self.daily_usage()
+        for spec_idx, spec in enumerate(candidates):
             for attempt_idx in range(retries_per_provider + 1):
                 t0 = time.monotonic()
                 try:
@@ -554,6 +556,12 @@ class ModelRouter:
                         raise RuntimeError("Blocked non-zero cost call under ₹0 budget lock")
                     self._settle_reservation(reservation_id, spec.id, spec.model, tin, tout, cost, spec.tier, "ok")
                     attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": True, "latency_ms": lat_ms})
+                    reason = (
+                        f"capability={capability}; selected={spec.model}; "
+                        f"fallback={spec_idx > 0}; attempt={attempt_idx + 1}; "
+                        f"remaining_tokens={usage_before['cap_remaining']}; "
+                        f"free_tier_only={self.settings.free_tier_only}"
+                    )
                     return ModelResult(
                         ok=True,
                         provider=spec.id,
@@ -564,12 +572,14 @@ class ModelRouter:
                         estimated_cost_inr=cost,
                         latency_ms=lat_ms,
                         inference_type="live_llm",
+                        routing_reason=reason,
                         attempts=attempts,
                     )
                 except SharedBudgetDenied:
                     self._settle_reservation(reservation_id, "router", "blocked", est_in, max_tokens, 0.0, "free", "error")
                     return ModelResult(ok=False, provider="none", model="none", inference_type="blocked_quota",
-                                       blocked_reason="shared_budget_unverified", error="Shared budget reservation denied")
+                                       blocked_reason="shared_budget_unverified", routing_reason="shared_budget_denied",
+                                       error="Shared budget reservation denied")
                 except QuotaExhaustedError as exc:
                     last_err = redact_secrets(str(exc))
                     self._cooldown_until[spec.id] = time.monotonic() + exc.retry_after_seconds
@@ -588,6 +598,7 @@ class ModelRouter:
             provider="fallback_exhausted",
             model="none",
             inference_type="error",
+            routing_reason=f"capability={capability}; candidates_exhausted={len(candidates)}",
             error=f"All candidate providers failed: {last_err}",
             attempts=attempts,
         )
