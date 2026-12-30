@@ -1,875 +1,2118 @@
-(() => {
-  'use strict';
+/**
+ * LexAgent AI V2 — Visual Autonomous AI Command Centre (Main Controller)
+ * Drop-in ES module frontend for the Python FastAPI backend (ishadarinag3-png/lexagent-ai).
+ *
+ * Security & Honesty invariants:
+ * - Zero raw Owner or scoped tokens in localStorage (HttpOnly cookie + CSRF only).
+ * - Zero fabricated metrics, fake animations, or random progress percentages.
+ * - Optional GitHub Actions dispatch PAT kept strictly in sessionStorage.
+ * - Preserves clear separation between SAMPLE records and real verified judgments.
+ */
 
-  // Proactively scrub any legacy raw Owner token left in browser storage.
+import {
+  LexAPI,
+  setCsrfToken,
+  readCookie,
+  esc,
+  detectRuntimeVersion,
+  clientSidePiiCheck,
+} from './api.js';
+import {
+  normalizeAgentStatus,
+  computeMissionProgress,
+  answerActivityQuestion,
+} from './activity.js';
+import {
+  STATUS_META,
+  renderAgentNetwork,
+  renderVirtualOffice,
+  renderMissionWorkflow,
+} from './visuals.js';
+
+const APP_VERSION = '2.0.0';
+const GH_PAT_KEY = 'lex_gh_dispatch_pat_session';
+
+const state = {
+  view: 'home',
+  vizMode: 'network',
+  lang: 'en',
+  theme: 'system',
+  online: navigator.onLine !== false,
+  role: 'preview',
+  authMethod: 'none',
+  previewAdapter: false,
+  ownerTokenConfigured: false,
+  controlMode: 'running',
+  selectedAgentId: '',
+  deptFilter: '',
+  agentSearch: '',
+  currentRepoPath: '',
+  agents: [],
+  departments: [],
+  overview: null,
+  runs: [],
+  tasks: [],
+  messages: [],
+  events: [],
+  chain: null,
+  approvals: [],
+  sources: [],
+  judgments: [],
+  schedules: [],
+  registerItems: [],
+  memoryEntries: [],
+  integrations: [],
+  modelsPayload: null,
+  repoDiff: null,
+  persistence: null,
+  chat: [],
+  swRegistration: null,
+  swWaiting: null,
+  deferredInstallPrompt: null,
+  pollTimer: null,
+  toastTimer: null,
+  recognition: null,
+  listening: false,
+};
+
+const QUICK_ACTIONS = [
+  {
+    key: 'qaFindJudgments',
+    sub: 'Official court portals',
+    instruction:
+      'Discover latest criminal law judgments from Supreme Court of India, Punjab & Haryana High Court, and eCourts.',
+    goTab: 'approvals',
+  },
+  {
+    key: 'qaVerifyJudgments',
+    sub: 'Hash & authenticity',
+    instruction:
+      'Verify pending judgments against official court PDFs, %PDF magic bytes, SHA-256 hashes, and citation format.',
+    goTab: 'approvals',
+  },
+  {
+    key: 'qaUpdateStudy',
+    sub: 'BNSS · BNS · BSA',
+    instruction:
+      'Prepare draft study updates cross-referencing verified criminal law judgments with BNS, BNSS, and BSA sections.',
+  },
+  {
+    key: 'qaImproveSite',
+    sub: 'CLPA v5 repo',
+    instruction:
+      'Inspect the target Criminal Law Practice Academy repository for mobile UX, accessibility, and SEO improvements on an isolated branch.',
+  },
+  {
+    key: 'qaRepairBugs',
+    sub: 'Diagnostics & tests',
+    instruction:
+      'Run codebase diagnostics, identify reproducible bugs, and propose safe fixes on an isolated branch without touching main.',
+  },
+  {
+    key: 'qaSecurity',
+    sub: 'Secrets & OWASP',
+    action: 'security-scan',
+  },
+  {
+    key: 'qaPerformance',
+    sub: 'Speed & bundle',
+    instruction:
+      'Audit performance, page load weight, caching headers, and mobile rendering bottlenecks across the portal.',
+  },
+  {
+    key: 'qaDuplicates',
+    sub: 'Hashes & records',
+    instruction:
+      'Check judgment records, statutory notes, and study modules for duplicates by SHA-256 hash and normalized title.',
+  },
+  {
+    key: 'qaDatabase',
+    sub: 'SQLite & Firestore',
+    instruction:
+      'Verify database health, backup readiness, audit hash-chain integrity, and Firestore sync status.',
+  },
+  {
+    key: 'qaReport',
+    sub: 'Verified summary',
+    action: 'completion-report',
+  },
+];
+
+// --- Helpers ---
+const $ = (id) => document.getElementById(id);
+
+function t(key) {
+  const dict = window.LEX_I18N?.[state.lang] || window.LEX_I18N?.en || {};
+  return dict[key] || window.LEX_I18N?.en?.[key] || key;
+}
+
+function safePrefGet(key, fallback = '') {
   try {
-    sessionStorage.removeItem('lex_owner_token');
-    localStorage.removeItem('lex_owner_token');
-  } catch (_) {}
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-  const state = {
-    view: 'overview',
-    lang: localStorage.getItem('lex_lang') || 'en',
-    ghDispatchToken: sessionStorage.getItem('lex_gh_dispatch_token') || '',
-    role: 'checking',
-    authMethod: 'none',
-    previewEnabled: false,
-    csrfToken: '',
-    session: null,
-    dept: 'All',
-    repoPath: '',
-  };
-  let cloudPollTimer = null;
+function safePrefSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch {}
+}
 
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+function fmtTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 19);
+  return d.toLocaleString(state.lang === 'pa' ? 'pa-IN' : state.lang === 'hi' ? 'hi-IN' : 'en-IN', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
-  function readCookie(name) {
-    const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
-    return m ? decodeURIComponent(m[1]) : '';
+function showToast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = String(msg || '');
+  el.hidden = false;
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 3800);
+}
+
+function statusChipHtml(st) {
+  const meta = STATUS_META[st] || STATUS_META.idle;
+  return `<strong style="color:${meta.color};white-space:nowrap;">${esc(meta.glyph)} ${esc(t(meta.labelKey) || meta.fallback)}</strong>`;
+}
+
+function applyTheme(mode) {
+  const valid = ['light', 'dark', 'reading', 'system'].includes(mode) ? mode : 'system';
+  state.theme = valid;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (valid === 'reading') {
+    if (meta) meta.content = 'light';
+    document.documentElement.dataset.reading = 'true';
+    safePrefSet('lex_color_scheme', 'light');
+    safePrefSet('lex_reading', '1');
+  } else {
+    delete document.documentElement.dataset.reading;
+    safePrefSet('lex_reading', '0');
+    const scheme = valid === 'system' ? 'light dark' : valid;
+    if (meta) meta.content = scheme;
+    safePrefSet('lex_color_scheme', valid);
+  }
+  document.querySelectorAll('.theme-btn').forEach((btn) => {
+    const active = btn.dataset.theme === valid;
+    btn.classList.toggle('primary', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function applyLanguage(lang) {
+  const valid = ['en', 'pa', 'hi'].includes(lang) ? lang : 'en';
+  state.lang = valid;
+  document.documentElement.lang = valid;
+  safePrefSet('lex_lang', valid);
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (key) el.textContent = t(key);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.setAttribute('placeholder', t(key));
+  });
+  document.querySelectorAll('.q-chip').forEach((btn) => {
+    const key = btn.getAttribute('data-q-key');
+    if (key) btn.textContent = t(key);
+  });
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    const active = btn.dataset.lang === valid;
+    btn.classList.toggle('primary', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  renderBanners();
+  renderQuickActions();
+  renderMissionSummary();
+  renderKpis();
+  if (state.view === 'live') renderLiveStage();
+  if (state.view === 'agents') renderAgentsDirectory();
+}
+
+function switchView(view) {
+  const valid = ['home', 'live', 'agents', 'approvals', 'settings'].includes(view) ? view : 'home';
+  state.view = valid;
+  safePrefSet('lex_last_view', valid);
+  if (window.location.hash !== `#${valid}`) {
+    window.history.replaceState(null, '', `#${valid}`);
   }
 
-  function esc(str) {
-    return String(str ?? '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#39;');
-  }
-
-  let toastTimer = null;
-  function toast(msg) {
-    const el = $('#toast');
-    el.textContent = msg;
-    el.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
-  }
-
-  async function api(path, opts = {}) {
-    const method = (opts.method || 'GET').toUpperCase();
-    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
-    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-      const csrf = readCookie('lex_csrf') || state.csrfToken;
-      if (csrf) headers['X-CSRF-Token'] = csrf;
-    }
-    const res = await fetch(path, { ...opts, method, headers, credentials: 'same-origin' });
-    let data = {};
-    try { data = await res.json(); } catch (_) {}
-    if (!res.ok) {
-      const error = new Error(data.detail || data.error || `HTTP ${res.status}`);
-      error.status = res.status;
-      throw error;
-    }
-    return data;
-  }
-
-  function t(key) {
-    const dict = (window.LEX_I18N && window.LEX_I18N[state.lang]) || window.LEX_I18N.en;
-    return dict[key] || window.LEX_I18N.en[key] || key;
-  }
-
-  function applyI18n() {
-    document.documentElement.lang = state.lang;
-    $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
-    $$('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-    updateRoleUi();
-  }
-
-  function setTheme(mode) {
-    const meta = document.querySelector('meta[name="color-scheme"]');
-    if (mode === 'reading') {
-      document.documentElement.dataset.reading = 'true';
-      meta.content = 'light';
-      localStorage.setItem('lex_reading', '1');
-      localStorage.setItem('lex_color_scheme', 'light');
-    } else if (mode === 'light' || mode === 'dark') {
-      delete document.documentElement.dataset.reading;
-      meta.content = mode;
-      localStorage.setItem('lex_reading', '0');
-      localStorage.setItem('lex_color_scheme', mode);
+  document.querySelectorAll('.view').forEach((sec) => {
+    sec.classList.toggle('active', sec.id === `view-${valid}`);
+  });
+  document.querySelectorAll('.desktop-nav-btn, .bottom-tab').forEach((btn) => {
+    if (btn.dataset.view === valid) {
+      btn.setAttribute('aria-current', 'page');
     } else {
-      delete document.documentElement.dataset.reading;
-      meta.content = 'light dark';
-      localStorage.removeItem('lex_reading');
-      localStorage.removeItem('lex_color_scheme');
+      btn.removeAttribute('aria-current');
     }
-    toast(`Theme: ${mode}`);
+  });
+
+  if (valid === 'live') {
+    renderLiveStage();
+    renderTimeline();
+  } else if (valid === 'agents') {
+    renderAgentsDirectory();
+  } else if (valid === 'approvals') {
+    renderApprovalsPanel();
+    renderSourcesAndJudgments();
+    renderRepoPanel();
+    renderOpsAccordion();
+  } else if (valid === 'settings') {
+    renderSettingsAuth();
+    renderResources();
+    renderIntegrations();
+    renderPersistence();
   }
+  syncPolling();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
 
-  function updateRoleUi() {
-    const pill = $('#auth-pill');
-    const banner = $('#mode-banner');
-    const curStatus = $('#auth-current-status');
-    const btnRotate = $('#btn-rotate-session');
-    const btnLogoutAll = $('#btn-logout-all');
-    const btnLogout = $('#btn-clear-token');
-    const devSec = $('#devices-section');
-
-    if (state.role === 'owner') {
-      pill.textContent = t('ownerBadge');
-      pill.classList.add('owner');
-      banner.hidden = true;
-      if (btnRotate) btnRotate.hidden = false;
-      if (btnLogoutAll) btnLogoutAll.hidden = false;
-      if (btnLogout) btnLogout.hidden = false;
-      if (devSec) devSec.hidden = false;
-      if (curStatus) {
-        const s = state.session;
-        curStatus.textContent = s
-          ? `Signed in on ${s.device_label} (${s.remember_device ? 'remembered device' : 'session only'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
-          : 'Signed in as Owner.';
-      }
-    } else if (state.role === 'preview' && state.previewEnabled) {
-      pill.textContent = t('previewBadge');
-      pill.classList.remove('owner');
-      banner.textContent = t('previewBanner');
-      banner.hidden = false;
-      if (btnRotate) btnRotate.hidden = true;
-      if (btnLogoutAll) btnLogoutAll.hidden = true;
-      if (btnLogout) btnLogout.hidden = true;
-      if (devSec) devSec.hidden = true;
-      if (curStatus) curStatus.textContent = 'Read-only preview mode active.';
-    } else {
-      pill.textContent = state.role === 'checking' ? '…' : 'Sign In';
-      pill.classList.remove('owner');
-      banner.hidden = true;
-      if (btnRotate) btnRotate.hidden = true;
-      if (btnLogoutAll) btnLogoutAll.hidden = true;
-      if (btnLogout) btnLogout.hidden = true;
-      if (devSec) devSec.hidden = true;
-      if (curStatus) curStatus.textContent = state.role === 'checking' ? 'Checking persistent session…' : state.role === 'unavailable' ? 'Session service temporarily unavailable. Refresh before entering your token again.' : 'Signed out — enter your Owner token once to remember this device.';
+// --- Data Loading ---
+async function safeLoad(fn, fallback = null) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err?.status === 401 || err?.status === 403 || err?.status === 501) {
+      return fallback;
     }
+    return fallback;
+  }
+}
 
-    const ghStatus = $('#gh-pat-status');
-    if (ghStatus) {
-      ghStatus.textContent = state.ghDispatchToken
-        ? 'Instant dispatch active in this browser session (never sent to Cloud Run).'
-        : 'Not set — queued cloud instructions run automatically on the 2-hour fallback poller (or trigger manually in GitHub Actions).';
-    }
+function annotateAgentStatuses() {
+  for (const a of state.agents) {
+    a._status = normalizeAgentStatus(a, state.tasks, state.messages, state.online);
+  }
+}
+
+async function bootstrapData() {
+  // Health & session first
+  const [health, sess] = await Promise.all([
+    safeLoad(() => LexAPI.health(), null),
+    safeLoad(() => LexAPI.session(), null),
+  ]);
+
+  if (health) {
+    state.previewAdapter = Boolean(health.preview_adapter || health.runtime === 'nodejs-express');
+    if (health.mode) state.controlMode = health.mode;
+  }
+  if (sess) {
+    state.role = sess.role || (sess.authenticated ? 'owner' : 'preview');
+    state.authMethod = sess.auth_method || 'none';
+    state.ownerTokenConfigured = Boolean(sess.owner_token_configured);
+    if (sess.preview_adapter) state.previewAdapter = true;
+    if (sess.csrf_token) setCsrfToken(sess.csrf_token);
   }
 
-  async function refreshSession() {
-    try {
-      const s = await api('/api/auth/session');
-      state.role = s.role;
-      state.authMethod = s.auth_method || 'none';
-      state.previewEnabled = Boolean(s.preview_enabled);
-      state.csrfToken = s.csrf_token || readCookie('lex_csrf') || '';
-      state.session = s.session || null;
-      updateRoleUi();
-    } catch (_) {
-      state.role = 'unavailable';
-      state.previewEnabled = false;
-      state.csrfToken = '';
-      state.session = null;
-      updateRoleUi();
-    }
+  // Public/read-access payloads
+  const [overview, agentsRes, sourcesRes, jdgRes] = await Promise.all([
+    safeLoad(() => LexAPI.overview(), null),
+    safeLoad(() => LexAPI.agents(), { agents: [], departments: [] }),
+    safeLoad(() => LexAPI.judgmentSources(), { sources: [] }),
+    safeLoad(() => LexAPI.judgments(''), { judgments: [] }),
+  ]);
+
+  state.overview = overview;
+  if (overview?.summary?.control_mode?.mode) {
+    state.controlMode = overview.summary.control_mode.mode;
+  }
+  state.runs = overview?.recent_runs || [];
+  state.agents = agentsRes?.agents || [];
+  state.departments = agentsRes?.departments || [];
+  state.sources = sourcesRes?.sources || [];
+  state.judgments = jdgRes?.judgments || [];
+
+  // Owner-only payloads
+  if (state.role === 'owner') {
+    await refreshOwnerData();
+  } else {
+    state.tasks = [];
+    state.messages = [];
+    state.events = [];
+    state.chain = null;
+    state.approvals = [];
+    state.schedules = [];
+    state.registerItems = [];
+    state.memoryEntries = [];
+    state.integrations = [];
+    state.modelsPayload = overview?.models || null;
+    state.repoDiff = null;
+    state.persistence = null;
   }
 
-  function statusBadge(status) {
-    const s = String(status || '').toLowerCase();
-    let cls = '';
-    if (['ok', 'connected', 'completed', 'verified', 'approved', 'ready', 'running', 'published', 'verified_read_only', 'live_llm'].includes(s)) cls = 'ok';
-    else if (['pending', 'pending_verification', 'paused', 'incomplete', 'persistence_blocked', 'completed_with_issues', 'degraded', 'not_configured', 'installed_needs_key', 'warning', 'awaiting_approval', 'queued_cloud', 'running_cloud', 'deterministic_only', 'cancelled', 'completed_with_issues'].includes(s)) cls = 'warn';
-    else if (['failed', 'error', 'rejected', 'emergency_stop', 'blocked', 'blocked_by_zero_budget', 'blocked_pii', 'blocked_quota', 'blocked_actions_quota'].includes(s)) cls = 'err';
-    return `<span class="badge ${cls}">${esc(status)}</span>`;
-  }
+  annotateAgentStatuses();
+  populateFilterSelects();
+  renderAll();
+}
 
-  async function loadOverview() {
-    const data = await api('/api/overview');
-    const sum = data.summary;
-    const mode = sum.control_mode?.mode || 'preview';
-    $('#kpi-grid').innerHTML = `
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiMode'))}</div><div class="kpi-val">${esc(mode)}</div><div class="kpi-sub">${sum.audit_chain ? (sum.audit_chain.ok ? 'Audit chain intact' : 'Audit chain alert') : 'Owner only'}</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiAgents'))}</div><div class="kpi-val">21</div><div class="kpi-sub">1 Chief · 20 Specialists</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiApprovals'))}</div><div class="kpi-val">${sum.pending_approvals ?? '—'}</div><div class="kpi-sub">Owner gated</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiSpend'))}</div><div class="kpi-val">${sum.usage ? '₹' + Number(sum.usage.estimated_cost_inr).toFixed(2) : '—'}</div><div class="kpi-sub">${sum.usage?.total_tokens ?? '—'} / ${sum.usage?.daily_token_cap ?? '—'} tok</div></div>
-    `;
-    $('#repo-target-meta').textContent = `Target repo: ${data.target_repo}`;
-    const banner = $('#mode-banner');
-    if (mode === 'emergency_stop' || mode === 'paused') {
-      banner.textContent = `System mode: ${mode.toUpperCase()} — ${sum.control_mode.reason || ''}`;
-      banner.classList.toggle('stopped', mode === 'emergency_stop');
-      banner.hidden = false;
-    } else if (state.role !== 'owner') {
-      banner.textContent = t('previewBanner');
-      banner.classList.remove('stopped');
-      banner.hidden = false;
-    } else {
-      banner.hidden = true;
-    }
-    const runs = data.recent_runs || [];
-    $('#recent-runs').innerHTML = runs.length
-      ? runs.map((r) => `<div class="item"><div class="item-head"><span class="item-title" style="overflow-wrap:anywhere;">${esc(r.goal.length > 90 ? r.goal.slice(0, 88).trimEnd() + '…' : r.goal)}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.summary || '')} · ${esc(r.created_at.slice(0, 19))}Z</div>${state.role === 'owner' && mode === 'running' && r.source !== 'github_actions_cloud' && ['running','paused','incomplete','persistence_blocked'].includes(r.status) ? `<button type="button" class="btn" data-resume-run="${esc(r.id)}">${esc(t('resumeMission'))}</button>` : ''}</div>`).join('')
-      : '<p class="meta">No runs yet. Unlock Owner mode and tap Run Agents.</p>';
-    $$('[data-resume-run]', $('#recent-runs')).forEach((btn) => btn.addEventListener('click', async () => {
-      btn.disabled = true;
-      try {
-        const result = await api(`/api/chief/runs/${encodeURIComponent(btn.dataset.resumeRun)}/resume`, { method: 'POST' });
-        toast(`Run ${result.status}: ${result.completed ?? 0} completed`);
-        await loadOverview();
-      } catch (err) { toast(err.message); }
-      finally { btn.disabled = false; }
-    }));
-    const sdk = data.sdk;
-    $('#sdk-summary').innerHTML = `
-      <div class="item"><div class="item-head"><span class="item-title">google-antigravity SDK</span>${statusBadge(sdk.live_sdk_execution_ready ? 'ready' : (sdk.sdk_installed ? 'installed_needs_key' : 'missing'))}</div><div class="meta">Agents mapped: ${sdk.total_agents_mapped} · Max subagent depth: ${sdk.subagent_depth_ceiling}</div></div>
-      <div class="item"><div class="item-head"><span class="item-title">Cloud Cron (₹0)</span>${statusBadge('github_actions')}</div><div class="meta">${esc(sdk.cloud_automations_note)}</div></div>
-    `;
-  }
-
-  async function loadAgents() {
-    const data = await api('/api/agents');
-    const depts = ['All', ...data.departments];
-    $('#dept-tabs').innerHTML = depts.map((d) => `<button type="button" role="tab" aria-selected="${state.dept === d}" data-dept="${esc(d)}">${esc(d)}</button>`).join('');
-    $$('[role="tab"]', $('#dept-tabs')).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.dept = btn.dataset.dept;
-        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        loadAgents();
-      });
-    });
-    const list = data.agents.filter((a) => state.dept === 'All' || a.department === state.dept);
-    $('#agents-list').innerHTML = list.map((a) => `
-      <div class="item">
-        <div class="item-head">
-          <span class="item-title">#${a.number} ${esc(a.name)}</span>
-          ${statusBadge(a.runtime.enabled ? a.runtime.last_status : 'disabled')}
-        </div>
-        <div class="meta">${esc(a.department)} · tier: <strong>${esc(a.model_tier)}</strong> · runs: ${a.runtime.runs_completed}/${a.runtime.runs_completed + a.runtime.runs_failed}</div>
-        <p style="margin:0.35rem 0;font-size:0.88rem;">${esc(a.role)}</p>
-        <div class="btn-row">
-          <button type="button" class="btn sm inspect-agent" data-id="${esc(a.id)}">Inspect</button>
-          <button type="button" class="btn sm toggle-agent" data-id="${esc(a.id)}" data-enabled="${!a.runtime.enabled}">${a.runtime.enabled ? 'Disable' : 'Enable'}</button>
-        </div>
-      </div>
-    `).join('');
-    $$('.inspect-agent').forEach((b) => b.addEventListener('click', () => {
-      const a = data.agents.find((x) => x.id === b.dataset.id);
-      if (!a) return;
-      $('#detail-title').textContent = `#${a.number} ${a.name}`;
-      $('#detail-body').innerHTML = `
-        <p class="meta">${esc(a.department)} · namespace: <code>${esc(a.memory_namespace)}</code></p>
-        <p style="font-size:0.9rem;">${esc(a.system_prompt)}</p>
-        <p class="meta"><strong>Allowed tools:</strong> ${esc(a.allowed_tools.join(', '))}</p>
-        <p class="meta"><strong>Denied tools:</strong> ${esc(a.denied_tools.join(', '))}</p>
-        <p class="meta"><strong>Budget:</strong> ${a.budget.max_model_calls} model calls · ${a.budget.max_tool_calls} tool calls · ${a.budget.max_total_tokens} tokens · ${a.budget.timeout_seconds}s</p>
-        <p class="meta"><strong>Verification:</strong> ${esc(a.verification_requirements.join(', '))}</p>
-      `;
-      $('#detail-dialog').showModal();
-    }));
-    $$('.toggle-agent').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        await api(`/api/agents/${b.dataset.id}/toggle`, { method: 'POST', body: JSON.stringify({ enabled: b.dataset.enabled === 'true' }) });
-        toast('Agent state updated.');
-        loadAgents();
-      } catch (e) { toast(e.message); }
-    }));
-  }
-
-  async function loadTimeline() {
-    const [td, ed] = await Promise.all([api('/api/tasks'), api('/api/events')]);
-    $('#chain-badge').textContent = ed.chain.ok ? `Chain OK (${ed.chain.checked})` : 'Chain BROKEN';
-    $('#chain-badge').className = `badge ${ed.chain.ok ? 'ok' : 'err'}`;
-    $('#tasks-list').innerHTML = td.tasks.length
-      ? td.tasks.slice(0, 25).map((t) => `<div class="item"><div class="item-head"><span class="item-title">${esc(t.title)}</span>${statusBadge(t.status)}</div><div class="meta">${esc(t.assigned_agent)} · attempts: ${t.attempts}/${t.max_retries + 1}${t.error_message ? ' · ' + esc(t.error_message) : ''}</div></div>`).join('')
-      : '<p class="meta">No tasks executed yet.</p>';
-    $('#events-list').innerHTML = ed.events.slice(0, 40).map((ev) => `
-      <div class="item">
-        <div class="item-head"><span class="item-title">${esc(ev.event_type)}</span><span class="meta">${esc(ev.created_at.slice(11, 19))}Z</span></div>
-        <div class="meta">${esc(ev.agent_id)} · ${esc(ev.summary)}</div>
-        <div class="meta"><code>hash: ${esc(ev.entry_hash.slice(0, 16))}…</code></div>
-      </div>
-    `).join('');
-  }
-
-  async function loadApprovals() {
-    const data = await api('/api/approvals');
-    $('#approvals-list').innerHTML = data.approvals.length
-      ? data.approvals.map((a) => `
-        <div class="item">
-          <div class="item-head"><span class="item-title">${esc(a.title)}</span>${statusBadge(a.status)}</div>
-          <div class="meta">${esc(a.action_type)} · requested by ${esc(a.requested_by)}</div>
-          <p style="font-size:0.86rem;margin:0.3rem 0;">${esc(a.rationale)}</p>
-          ${a.status === 'pending' ? `<div class="btn-row"><button class="btn sm primary decide-apr" data-id="${esc(a.id)}" data-d="approved">Approve</button><button class="btn sm danger decide-apr" data-id="${esc(a.id)}" data-d="rejected">Reject</button></div>` : `<div class="meta">Decided by ${esc(a.decided_by)}</div>`}
-        </div>
-      `).join('')
-      : '<p class="meta">No approval requests queued.</p>';
-    $$('.decide-apr').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        await api(`/api/approvals/${b.dataset.id}/decide`, { method: 'POST', body: JSON.stringify({ decision: b.dataset.d }) });
-        toast(`Approval ${b.dataset.d}`);
-        loadApprovals();
-      } catch (e) { toast(e.message); }
-    }));
-  }
-
-  async function loadRepo(path = state.repoPath) {
-    state.repoPath = path;
-    $('#repo-path-display').value = path || '/';
-    const [tree, diffData] = await Promise.all([
-      api(`/api/repo/tree?path=${encodeURIComponent(path)}`),
-      api('/api/repo/diff'),
+async function refreshOwnerData() {
+  const [tasksRes, eventsRes, appRes, schedRes, regRes, memRes, intRes, modRes, diffRes, persRes] =
+    await Promise.all([
+      safeLoad(() => LexAPI.tasks(100), { tasks: [], messages: [] }),
+      safeLoad(() => LexAPI.events(120), { events: [], chain: null }),
+      safeLoad(() => LexAPI.approvals(), { approvals: [] }),
+      safeLoad(() => LexAPI.schedules(), { schedules: [] }),
+      safeLoad(() => LexAPI.register(), { items: [] }),
+      safeLoad(() => LexAPI.memory(''), { entries: [] }),
+      safeLoad(() => LexAPI.integrations(), { integrations: [] }),
+      safeLoad(() => LexAPI.models(), null),
+      safeLoad(() => LexAPI.repoDiff(), null),
+      safeLoad(() => LexAPI.persistenceStatus(), null),
     ]);
-    if (tree.ok) {
-      $('#repo-tree').innerHTML = tree.entries.slice(0, 60).map((e) => `
-        <button type="button" class="item repo-entry" style="text-align:start;width:100%;cursor:pointer;" data-type="${e.type}" data-path="${esc(e.path)}">
-          <span class="item-title">${e.type === 'dir' ? '📁' : '📄'} ${esc(e.name)}</span>
-          <span class="meta">${e.type === 'file' ? e.size + ' B' : ''}</span>
-        </button>
-      `).join('');
-      $$('.repo-entry').forEach((b) => b.addEventListener('click', async () => {
-        if (b.dataset.type === 'dir') {
-          $('#repo-file-view').hidden = true;
-          loadRepo(b.dataset.path);
-        } else {
-          try {
-            const f = await api(`/api/repo/file?path=${encodeURIComponent(b.dataset.path)}`);
-            const view = $('#repo-file-view');
-            view.textContent = f.content || f.error || '';
-            view.hidden = false;
-          } catch (e) { toast(e.message); }
+
+  state.tasks = tasksRes?.tasks || [];
+  state.messages = tasksRes?.messages || [];
+  state.events = eventsRes?.events || [];
+  state.chain = eventsRes?.chain || null;
+  state.approvals = appRes?.approvals || [];
+  state.schedules = schedRes?.schedules || [];
+  state.registerItems = regRes?.items || [];
+  state.memoryEntries = memRes?.entries || [];
+  state.integrations = intRes?.integrations || [];
+  state.modelsPayload = modRes || state.overview?.models || null;
+  state.repoDiff = diffRes;
+  state.persistence = persRes;
+}
+
+async function refreshLiveState() {
+  const [overview, agentsRes] = await Promise.all([
+    safeLoad(() => LexAPI.overview(), state.overview),
+    safeLoad(() => LexAPI.agents(), null),
+  ]);
+  if (overview) {
+    state.overview = overview;
+    state.runs = overview.recent_runs || [];
+    if (overview.summary?.control_mode?.mode) {
+      state.controlMode = overview.summary.control_mode.mode;
+    }
+  }
+  if (agentsRes?.agents) {
+    state.agents = agentsRes.agents;
+  }
+  if (state.role === 'owner') {
+    const [tasksRes, eventsRes, appRes] = await Promise.all([
+      safeLoad(() => LexAPI.tasks(100), null),
+      safeLoad(() => LexAPI.events(120), null),
+      safeLoad(() => LexAPI.approvals(), null),
+    ]);
+    if (tasksRes) {
+      state.tasks = tasksRes.tasks || [];
+      state.messages = tasksRes.messages || [];
+    }
+    if (eventsRes) {
+      state.events = eventsRes.events || [];
+      state.chain = eventsRes.chain || null;
+    }
+    if (appRes) {
+      state.approvals = appRes.approvals || [];
+    }
+  }
+  annotateAgentStatuses();
+  renderBanners();
+  renderMissionSummary();
+  renderKpis();
+  if (state.view === 'live') {
+    renderLiveStage();
+    renderTimeline();
+  }
+  syncPolling();
+}
+
+function syncPolling() {
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+  }
+  const hasActiveRun = state.runs.some((r) =>
+    ['running', 'running_cloud', 'queued', 'queued_cloud'].includes(r.status)
+  );
+  if (state.view === 'live' && hasActiveRun && !document.hidden && state.online) {
+    state.pollTimer = setInterval(refreshLiveState, 12000);
+  }
+}
+
+// --- Rendering ---
+function renderAll() {
+  renderBanners();
+  renderChat();
+  renderMissionSummary();
+  renderKpis();
+  renderQuickActions();
+  renderLiveStage();
+  renderTimeline();
+  renderAgentsDirectory();
+  renderApprovalsPanel();
+  renderSourcesAndJudgments();
+  renderRepoPanel();
+  renderOpsAccordion();
+  renderSettingsAuth();
+  renderResources();
+  renderIntegrations();
+  renderPersistence();
+}
+
+function renderBanners() {
+  const topBtn = $('topbar-auth-btn');
+  if (topBtn) {
+    if (!state.online) {
+      topBtn.textContent = t('disconnectedBadge');
+      topBtn.classList.remove('owner');
+    } else if (state.role === 'owner') {
+      topBtn.textContent = t('ownerBadge');
+      topBtn.classList.add('owner');
+    } else {
+      topBtn.textContent = t('previewBadge');
+      topBtn.classList.remove('owner');
+    }
+  }
+
+  const off = $('offline-banner');
+  if (off) {
+    off.hidden = state.online;
+    if (!state.online) off.textContent = t('offlineBanner');
+  }
+
+  const mode = $('mode-banner');
+  if (mode) {
+    const msgs = [];
+    if (state.role !== 'owner') msgs.push(t('previewNotice'));
+    if (state.previewAdapter) msgs.push(t('previewAdapterNotice'));
+    if (state.controlMode !== 'running') {
+      msgs.push(`System control mode: ${state.controlMode.toUpperCase()}. Execution halted until Owner resumes.`);
+    }
+    mode.hidden = msgs.length === 0;
+    mode.className = `notice-strip ${state.controlMode !== 'running' ? 'error' : ''}`;
+    mode.textContent = msgs.join(' · ');
+  }
+}
+
+function renderChat() {
+  const log = $('chat-log');
+  if (!log) return;
+
+  const pendingApprovals = state.approvals.filter((a) => a.status === 'pending').length;
+  const approvalNote =
+    state.role === 'owner' && pendingApprovals > 0
+      ? `<div class="chat-msg chief"><strong>Action needed:</strong> ${pendingApprovals} item(s) waiting for your decision in the <strong>Approvals</strong> tab.</div>`
+      : '';
+
+  if (!state.chat.length) {
+    const historyHtml = state.runs
+      .slice(0, 4)
+      .reverse()
+      .map(
+        (r) =>
+          `<div class="chat-msg user">${esc(r.goal || 'Mission')}</div>` +
+          `<div class="chat-msg chief">${esc(r.summary || `Status: ${r.status}`)}\n<span class="meta-inline tabular">${esc(r.id)} · ${esc(r.status)} · ${esc(fmtTime(r.created_at))}</span></div>`
+      )
+      .join('');
+    log.innerHTML =
+      historyHtml ||
+      `<div class="chat-msg chief">Chief Supervisory Agent ready. Give an instruction in English, Punjabi (Gurmukhi), or Hindi. Privileged execution requires Owner sign-in in Settings.</div>` +
+        approvalNote;
+    if (historyHtml && approvalNote) log.innerHTML += approvalNote;
+    log.scrollTop = log.scrollHeight;
+    return;
+  }
+
+  log.innerHTML =
+    state.chat
+      .map(
+        (m) =>
+          `<div class="chat-msg ${m.sender === 'user' ? 'user' : 'chief'}">${esc(m.text)}</div>`
+      )
+      .join('') + approvalNote;
+  log.scrollTop = log.scrollHeight;
+}
+
+function renderMissionSummary() {
+  const body = $('mission-summary-body');
+  const srcLabel = $('mission-source-label');
+  if (!body) return;
+
+  const latest = state.runs[0] || null;
+  const p = computeMissionProgress(latest, state.tasks, state.approvals);
+
+  if (srcLabel) {
+    if (!state.online) srcLabel.textContent = 'Offline · cached';
+    else if (state.role !== 'owner') srcLabel.textContent = 'Read-only preview';
+    else if (latest?.status === 'running' || latest?.status === 'running_cloud') {
+      srcLabel.textContent = 'Live active';
+    } else srcLabel.textContent = 'Recorded state';
+  }
+
+  if (!p.hasMission) {
+    body.innerHTML = `
+      <div class="empty-state">
+        ${esc(p.nextAction)}
+        <div class="meta-inline" style="margin-top:0.35rem;">System mode: <strong>${esc(state.controlMode)}</strong> · Pending approvals: ${p.approvalsPending}</div>
+      </div>`;
+    return;
+  }
+
+  const pctBlock =
+    p.percent !== null
+      ? `<div class="progress-track" role="progressbar" aria-valuenow="${p.percent}" aria-valuemin="0" aria-valuemax="100">
+           <div class="progress-fill" style="transform:scaleX(${p.percent / 100});"></div>
+         </div>
+         <div class="meta-inline tabular">${p.completed}/${p.total} recorded tasks completed (${p.percent}%) · ${p.running} running · ${p.pending} pending · ${p.failed + p.blocked} failed/blocked</div>`
+      : `<div class="meta-inline">Status: <strong>${esc(p.missionStatus)}</strong> (task count not yet available in this session)</div>`;
+
+  const blockersHtml = p.blockers.length
+    ? `<p class="row-body" style="color:var(--st-failed);margin-top:0.45rem;">Blocker: ${esc(p.blockers[0])}</p>`
+    : '';
+
+  const canResume =
+    state.role === 'owner' && ['paused', 'failed', 'cancelled'].includes(p.missionStatus);
+
+  body.innerHTML = `
+    <div class="row-top" style="margin-bottom:0.3rem;">
+      <span class="row-title">${esc(p.objective || 'Mission')}</span>
+      <span class="meta-inline tabular">${esc(p.missionStatus)}</span>
+    </div>
+    ${pctBlock}
+    ${blockersHtml}
+    <p class="row-body" style="margin-top:0.45rem;">Next: ${esc(p.nextAction)}</p>
+    <div class="meta-inline" style="margin-top:0.35rem;">Source: ${esc(p.source)} · ${esc(fmtTime(p.createdAt))}</div>
+    ${canResume ? `<div class="btn-row" style="margin-top:0.65rem;"><button type="button" class="btn sm secondary" id="btn-resume-latest">${esc(t('resumeMission'))}</button></div>` : ''}
+  `;
+
+  const resumeBtn = $('btn-resume-latest');
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', () => handleResumeMission(p.id, p.source));
+  }
+}
+
+function renderKpis() {
+  const el = $('kpi-strip');
+  if (!el) return;
+  const working = state.agents.filter((a) => a._status === 'working').length;
+  const pendingApp =
+    state.role === 'owner'
+      ? state.approvals.filter((a) => a.status === 'pending').length
+      : state.overview?.summary?.pending_approvals ?? 0;
+  const realVerified = state.judgments.filter(
+    (j) =>
+      !j.is_sample &&
+      ['verified', 'approved_for_publication', 'published'].includes(j.lifecycle_status)
+  ).length;
+  const sampleCount = state.judgments.filter((j) => j.is_sample).length;
+  const usage = state.overview?.summary?.usage || state.modelsPayload?.usage || {};
+  const tokensUsed = Number(usage.tokens_used ?? usage.tokens_in ?? 0);
+  const tokenCap = Number(usage.token_cap ?? usage.daily_token_cap ?? 200000);
+
+  el.innerHTML = `
+    <div class="kpi-cell">
+      <div class="kpi-label">Active Team</div>
+      <div class="kpi-value tabular">${state.agents.length || 21}</div>
+      <div class="kpi-note">${working} working now · ${esc(state.controlMode)}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Pending Approvals</div>
+      <div class="kpi-value tabular">${pendingApp}</div>
+      <div class="kpi-note">${state.role === 'owner' ? 'Ready for review' : 'Owner login to decide'}</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Verified Judgments</div>
+      <div class="kpi-value tabular">${realVerified}</div>
+      <div class="kpi-note">${sampleCount} SAMPLE study record(s) separate</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">₹0 Free-Tier Guard</div>
+      <div class="kpi-value tabular">₹0</div>
+      <div class="kpi-note tabular">${tokensUsed.toLocaleString()} / ${tokenCap.toLocaleString()} tokens</div>
+    </div>
+  `;
+}
+
+function renderQuickActions() {
+  const grid = $('quick-actions-grid');
+  if (!grid) return;
+  grid.innerHTML = QUICK_ACTIONS.map(
+    (qa, idx) => `
+      <button type="button" class="quick-tile" data-qa-idx="${idx}">
+        <span>${esc(t(qa.key))}</span>
+        <small>${esc(qa.sub)}</small>
+      </button>`
+  ).join('');
+  grid.querySelectorAll('.quick-tile').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qa = QUICK_ACTIONS[Number(btn.dataset.qaIdx)];
+      if (qa) handleQuickAction(qa);
+    });
+  });
+}
+
+function bindAgentCardTriggers(container) {
+  if (!container) return;
+  container.querySelectorAll('[data-agent-id]').forEach((el) => {
+    const id = el.getAttribute('data-agent-id');
+    el.addEventListener('click', () => openAgentDialog(id));
+    if (el.tagName.toLowerCase() === 'g') {
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          openAgentDialog(id);
         }
-      }));
+      });
     }
-    const prs = (diffData.github && diffData.github.prs) || [];
-    $('#repo-prs').innerHTML = prs.length
-      ? prs.map((p) => `<div class="item"><div class="item-head"><span class="item-title">PR #${p.number} ${esc(p.title)}</span>${statusBadge(p.state)}</div><div class="meta">${esc(p.headRefName)} → ${esc(p.baseRefName)}</div></div>`).join('')
-      : '<p class="meta">No pull requests returned.</p>';
-    $('#repo-diff-view').textContent = (diffData.diff && diffData.diff.diff) || '(Working tree clean)';
+  });
+}
+
+function renderLiveStage() {
+  const stage = $('viz-stage');
+  const prov = $('viz-provenance');
+  if (!stage) return;
+
+  document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
+    const sel = btn.dataset.mode === state.vizMode;
+    btn.setAttribute('aria-selected', String(sel));
+  });
+
+  if (prov) {
+    if (!state.online) {
+      prov.textContent = 'Offline — displaying last cached state without live polling.';
+    } else if (state.role !== 'owner') {
+      prov.textContent =
+        'Read-only preview — showing structural 21-agent network and court pipelines. Sign in as Owner to inspect private task messages.';
+    } else {
+      prov.textContent =
+        'Animations correspond strictly to genuine backend task and communication records. Tap any agent to inspect details.';
+    }
   }
 
-  async function loadJudgments(q = '') {
-    const [srcData, jdgData] = await Promise.all([
-      api('/api/judgments/sources'),
-      api(`/api/judgments?q=${encodeURIComponent(q)}`),
-    ]);
-    $('#sources-list').innerHTML = srcData.sources.map((s) => `
-      <div class="item">
-        <div class="item-head"><span class="item-title">${esc(s.name)}</span><button type="button" class="btn sm probe-src" data-code="${esc(s.code)}">Probe</button></div>
-        <div class="meta">${esc(s.portal_url)} · ${esc(s.notes)}</div>
-      </div>
-    `).join('');
-    $$('.probe-src').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        const res = await api(`/api/judgments/sources/${b.dataset.code}/probe`, { method: 'POST' });
-        toast(`${res.code}: reachable=${res.reachable} TLS=${res.tls_verified} ${res.status_code || res.error || ''}`);
-      } catch (e) { toast(e.message); }
-    }));
-    $('#judgments-list').innerHTML = jdgData.judgments.length
-      ? jdgData.judgments.map((j) => `
-        <div class="item">
-          <div class="item-head">
-            <span class="item-title">${esc(j.case_title)}</span>
-            <span>${j.is_sample ? '<span class="badge sample">SAMPLE</span> ' : ''}${statusBadge(j.lifecycle_status)}</span>
+  if (state.vizMode === 'network') {
+    stage.innerHTML = renderAgentNetwork(state.agents, state.messages, state.selectedAgentId, t);
+  } else if (state.vizMode === 'office') {
+    stage.innerHTML = renderVirtualOffice(state.agents, state.messages, state.selectedAgentId, t);
+  } else {
+    stage.innerHTML = renderMissionWorkflow(
+      state.runs[0] || null,
+      state.tasks,
+      state.approvals,
+      state.judgments,
+      state.sources,
+      state.repoDiff
+    );
+  }
+  bindAgentCardTriggers(stage);
+}
+
+function populateFilterSelects() {
+  const deptSel = $('tl-filter-dept');
+  if (deptSel) {
+    const cur = deptSel.value;
+    deptSel.innerHTML =
+      `<option value="">All departments</option>` +
+      state.departments.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+    deptSel.value = cur;
+  }
+  const agentSel = $('tl-filter-agent');
+  if (agentSel) {
+    const cur = agentSel.value;
+    agentSel.innerHTML =
+      `<option value="">All agents</option>` +
+      state.agents.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+    agentSel.value = cur;
+  }
+  const deptBar = $('dept-filter-bar');
+  if (deptBar) {
+    const opts = [''].concat(state.departments);
+    deptBar.innerHTML = opts
+      .map((d) => {
+        const label = d ? d.replace('Infrastructure and Security', 'Infra & Security') : t('allDepartments');
+        const active = state.deptFilter === d;
+        return `<button type="button" class="seg-btn" role="tab" aria-selected="${active}" data-dept="${esc(d)}">${esc(label)}</button>`;
+      })
+      .join('');
+    deptBar.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.deptFilter = btn.dataset.dept || '';
+        populateFilterSelects();
+        renderAgentsDirectory();
+      });
+    });
+  }
+}
+
+function renderTimeline() {
+  const list = $('timeline-list');
+  const chainEl = $('chain-status');
+  if (!list) return;
+
+  if (chainEl) {
+    if (state.role !== 'owner') chainEl.textContent = 'Audit chain: Owner sign-in required';
+    else if (state.chain) {
+      chainEl.textContent = `Audit chain: ${state.chain.ok ? 'VERIFIED' : 'CHECK REQUIRED'} (${state.chain.checked ?? state.chain.count ?? 0} entries)`;
+    } else chainEl.textContent = 'Audit chain: unavailable';
+  }
+
+  if (state.role !== 'owner') {
+    list.innerHTML = `<div class="empty-state">Private activity timeline and SHA-256 audit log require Owner sign-in in Settings.</div>`;
+    return;
+  }
+
+  const deptF = $('tl-filter-dept')?.value || '';
+  const agentF = $('tl-filter-agent')?.value || '';
+  const missionF = ($('tl-filter-mission')?.value || '').trim().toLowerCase();
+  const dateF = $('tl-filter-date')?.value || '';
+
+  const deptMap = new Map(state.agents.map((a) => [a.id, a.department]));
+  const filtered = state.events.filter((ev) => {
+    const aid = ev.actor || ev.agent_id || '';
+    if (deptF && deptMap.get(aid) !== deptF) return false;
+    if (agentF && aid !== agentF) return false;
+    if (missionF && !JSON.stringify(ev).toLowerCase().includes(missionF)) return false;
+    if (dateF && !String(ev.created_at || '').startsWith(dateF)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">No audit events match the active filters.</div>`;
+    return;
+  }
+
+  const inferEventStatus = (ev) => {
+    const raw = String(ev.event_type || ev.action || ev.status || '').toLowerCase();
+    if (/fail|error|block|denied|reject/.test(raw)) return 'failed';
+    if (/complete|ok|verified|approved|created|pass/.test(raw)) return 'completed';
+    if (/pause|pending|wait|queue|retry/.test(raw)) return 'waiting';
+    if (/msg|message|handoff|delegat|comm/.test(raw)) return 'communicating';
+    if (/start|run|scan|probe|check/.test(raw)) return 'working';
+    return 'idle';
+  };
+
+  list.innerHTML = filtered
+    .slice(0, 60)
+    .map((ev) => {
+      const actor = ev.actor || ev.agent_id || 'system';
+      const action = ev.event_type || ev.action || 'event';
+      const msg = ev.summary || ev.message || '';
+      const missionId = ev.run_id || ev.mission_id || ev.meta?.run_id || '';
+      const st = inferEventStatus(ev);
+      const meta = STATUS_META[st] || STATUS_META.idle;
+      return `
+        <div class="row-item">
+          <span class="tl-dot" style="background:${meta.color};" aria-hidden="true"></span>
+          <div class="row-top">
+            <span class="row-title">${esc(actor)} · ${esc(action)}</span>
+            <span class="meta-inline tabular">${esc(fmtTime(ev.created_at))}</span>
           </div>
-          <div class="meta">${esc(j.court_name)} · ${esc(j.citation || 'No citation parsed')} · ${esc(j.decision_date || '')}</div>
-          <div class="meta">${j.content_hash ? `<code>SHA-256: ${esc(j.content_hash.slice(0, 20))}…</code>` : 'Preserved sample record'}${j.scores ? ` · score: ${j.scores.hybrid}` : ''}</div>
-          <p style="font-size:0.86rem;margin:0.3rem 0;">${esc(j.summary.slice(0, 240))}</p>
-          ${!j.is_sample && j.lifecycle_status === 'verified' ? `<div class="btn-row"><button class="btn sm primary jdg-approve" data-id="${esc(j.id)}">Approve for Publication</button></div>` : ''}
+          <p class="row-body">${esc(msg)}</p>
+          <span class="meta-inline">${statusChipHtml(st)}${missionId ? ` · Mission: <span class="tabular">${esc(missionId)}</span>` : ''}</span>
+        </div>`;
+    })
+    .join('');
+}
+
+function renderAgentsDirectory() {
+  const grid = $('agents-grid');
+  const countLbl = $('agents-count-label');
+  if (!grid) return;
+
+  const q = state.agentSearch.trim().toLowerCase();
+  const filtered = state.agents.filter((a) => {
+    if (state.deptFilter && a.department !== state.deptFilter) return false;
+    if (!q) return true;
+    return (
+      a.name.toLowerCase().includes(q) ||
+      a.id.toLowerCase().includes(q) ||
+      String(a.role || '').toLowerCase().includes(q) ||
+      String(a.department || '').toLowerCase().includes(q)
+    );
+  });
+
+  if (countLbl) {
+    countLbl.textContent = `${filtered.length} of ${state.agents.length || 21} agents · ${state.departments.length || 5} departments`;
+  }
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">No agents match your search or department filter.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map(
+      (a) => `
+      <button type="button" class="agent-card" data-agent-id="${esc(a.id)}">
+        <div class="row-top" style="width:100%;">
+          <span class="row-title">${esc(a.name)}</span>
+          ${statusChipHtml(a._status)}
         </div>
-      `).join('')
-      : '<p class="meta">No judgments matched.</p>';
-    $$('.jdg-approve').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        await api(`/api/judgments/${b.dataset.id}/transition`, { method: 'POST', body: JSON.stringify({ new_status: 'approved_for_publication' }) });
-        toast('Judgment approved for publication.');
-        loadJudgments(q);
-      } catch (e) { toast(e.message); }
-    }));
-  }
+        <span class="meta-inline">${esc(a.department)} · ${esc(a.runtime?.enabled === false ? 'Disabled' : 'Enabled')}</span>
+        <span class="row-body">${esc(a.role || a.description || '')}</span>
+      </button>`
+    )
+    .join('');
 
-  async function loadSchedules() {
-    const data = await api('/api/schedules');
-    $('#schedules-list').innerHTML = data.schedules.map((s) => `
-      <div class="item">
-        <div class="item-head"><span class="item-title">${esc(s.name)}</span>${statusBadge(s.last_status)}</div>
-        <div class="meta">cron: <code>${esc(s.cron_expr)}</code> · last: ${esc(s.last_run_at || 'never')}</div>
-        <p style="font-size:0.86rem;margin:0.3rem 0;">${esc(s.description)}</p>
-        ${s.last_summary ? `<div class="meta">${esc(s.last_summary)}</div>` : ''}
-        <div class="btn-row"><button type="button" class="btn sm primary run-sched" data-id="${esc(s.id)}">Run Now</button></div>
+  bindAgentCardTriggers(grid);
+}
+
+function openAgentDialog(agentId) {
+  const agent = state.agents.find((a) => a.id === agentId);
+  if (!agent) return;
+  state.selectedAgentId = agentId;
+  const dlg = $('agent-dialog');
+  if (!dlg) return;
+
+  $('agent-dlg-kicker').textContent = agent.department || 'Agent Details';
+  $('agent-dlg-title').textContent = agent.name;
+
+  const myTasks = state.tasks.filter((tk) => tk.assigned_agent === agentId);
+  const myMsgs = state.messages
+    .filter((m) => m.from_agent === agentId || m.to_agent === agentId)
+    .slice(0, 5);
+  const collaborators = [
+    ...new Set(myMsgs.map((m) => (m.from_agent === agentId ? m.to_agent : m.from_agent))),
+  ];
+  const failed = myTasks.find((tk) => tk.status === 'failed' || tk.status === 'blocked');
+  const activeTask = myTasks.find((tk) => tk.status === 'running') || myTasks[0] || null;
+  const completedCount = Number(agent.runtime?.runs_completed || 0);
+  const failedCount = Number(agent.runtime?.runs_failed || 0);
+  const tools = Array.isArray(agent.allowed_tools) ? agent.allowed_tools.join(', ') : 'Owner sign-in to view';
+
+  const startIso = activeTask?.started_at || activeTask?.created_at || agent.runtime?.last_run_at || '';
+  let durationText = 'Not recorded';
+  if (activeTask?.started_at) {
+    const endMs = activeTask.completed_at ? Date.parse(activeTask.completed_at) : Date.now();
+    const diffSec = Math.max(0, Math.round((endMs - Date.parse(activeTask.started_at)) / 1000));
+    if (Number.isFinite(diffSec)) durationText = `${diffSec}s (${activeTask.completed_at ? 'completed' : 'elapsed'})`;
+  } else if (Number(agent.runtime?.avg_latency_ms || 0) > 0) {
+    durationText = `${Math.round(Number(agent.runtime.avg_latency_ms))} ms avg`;
+  }
+  const attemptsVal = activeTask?.attempts ?? activeTask?.retry_count;
+  const completedTasks = myTasks.filter((tk) => tk.status === 'completed');
+  const verifiedResults = completedTasks.length
+    ? completedTasks
+        .slice(0, 3)
+        .map((tk) => esc(tk.output_summary || tk.result_summary || tk.title))
+        .join('<br>')
+    : 'No completed tasks recorded in current session';
+  const artifactsVal =
+    activeTask?.artifacts?.length
+      ? activeTask.artifacts.map((x) => esc(x)).join(', ')
+      : activeTask?.output_ref || 'Not recorded';
+  const nextPlanned = failed
+    ? 'Await diagnosis, fix, or Owner decision.'
+    : activeTask?.status === 'running'
+      ? 'Finish active task and hand off to Independent Auditor.'
+      : activeTask?.status === 'pending' || activeTask?.status === 'queued'
+        ? 'Wait for scheduler/worker claim or Chief dependency.'
+        : 'Stand by for next Chief instruction.';
+
+  $('agent-dlg-body').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.65rem;">
+      ${statusChipHtml(agent._status)}
+      <span class="meta-inline tabular">${completedCount} completed · ${failedCount} failed</span>
+    </div>
+    <p class="row-body" style="margin-bottom:0.75rem;">${esc(agent.role || agent.description || '')}</p>
+    <div class="kv-list">
+      <div class="kv-row">
+        <div class="kv-key">Assigned Mission / Current Task</div>
+        <div class="kv-val">${esc(activeTask ? `${activeTask.title} (${activeTask.status})${activeTask.parent_id ? ` · ${activeTask.parent_id}` : ''}` : 'No active task recorded')}</div>
       </div>
-    `).join('');
-    $$('.run-sched').forEach((b) => b.addEventListener('click', async () => {
-      try {
-        toast('Running schedule…');
-        const out = await api(`/api/schedules/${b.dataset.id}/run`, { method: 'POST' });
-        toast(out.summary);
-        loadSchedules();
-      } catch (e) { toast(e.message); }
-    }));
-  }
-
-  async function loadIntegrations() {
-    const data = await api('/api/integrations');
-    $('#integrations-list').innerHTML = data.integrations.map((i) => `
-      <div class="item">
-        <div class="item-head"><span class="item-title">${esc(i.name)}</span>${statusBadge(i.status)}</div>
-        <div class="meta">permissions: <code>${esc(i.permissions)}</code> · checked: ${esc(i.checked_at.slice(0, 19))}Z</div>
-        <div class="meta">${esc(JSON.stringify(i.details).slice(0, 260))}</div>
+      <div class="kv-row">
+        <div class="kv-key">Start Time · Execution Duration</div>
+        <div class="kv-val tabular">${esc(startIso ? fmtTime(startIso) : 'Not recorded')} · ${esc(durationText)}</div>
       </div>
-    `).join('');
-  }
-
-  async function triggerGithubDispatch(target) {
-    if (!state.ghDispatchToken || !target) return { dispatched: false, reason: 'no_pat' };
-    try {
-      const url = `https://api.github.com/repos/${target.repo}/actions/workflows/${target.workflow}/dispatches`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${state.ghDispatchToken}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ ref: target.ref || 'main', inputs: target.inputs || {} }),
-      });
-      if (res.status === 204 || res.ok) return { dispatched: true };
-      return { dispatched: false, reason: `GitHub HTTP ${res.status}` };
-    } catch (e) {
-      return { dispatched: false, reason: e.message };
-    }
-  }
-
-  function renderAgentOutput(o) {
-    const tools = (o.tool_calls || []).map((tc) => `${tc.tool}(${tc.ok ? 'ok' : 'err'})`).join(', ');
-    return `<details style="margin:0.35rem 0;border-top:1px solid var(--border);padding-top:0.3rem;">
-      <summary style="cursor:pointer;font-size:0.84rem;display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
-        <strong>${esc(o.agent_id)}</strong> ${statusBadge(o.inference_type)}
-        <span class="meta">${esc(o.model)} · ${o.tokens_in || 0}+${o.tokens_out || 0} tok · ${o.latency_ms || 0}ms</span>
-      </summary>
-      <div class="meta" style="margin-top:0.25rem;">Tools: ${esc(tools || 'none')}</div>
-      <div style="font-size:0.84rem;white-space:pre-wrap;margin:0.25rem 0;">${esc(o.response || o.error || '')}</div>
-      ${(o.attempts || []).length > 1 ? `<div class="meta">Fallback attempts: ${esc(JSON.stringify(o.attempts))}</div>` : ''}
-    </details>`;
-  }
-
-  async function loadCloudRuns() {
-    if (cloudPollTimer) { clearTimeout(cloudPollTimer); cloudPollTimer = null; }
-    const data = await api('/api/cloud/runs?limit=12');
-    const b = data.budget || {};
-    const g = b.gemini || {};
-    const a = b.actions || {};
-    const inlineEl = $('#cloud-budget-inline');
-    if (inlineEl) {
-      inlineEl.textContent = `Free-Tier Guard — Gemini: ${g.calls || 0}/${g.daily_request_cap || 250} reqs · ${g.total_tokens || 0}/${g.daily_token_cap || 200000} tok · GitHub Actions: ${a.estimated_billed_minutes || 0}/${a.safe_monthly_minute_cap || 1500} min (of 2,000 free)`;
-    }
-    const listEl = $('#cloud-runs-list');
-    if (!listEl) return;
-    const runs = data.runs || [];
-    listEl.innerHTML = runs.length ? runs.map((r) => {
-      const rep = r.report || {};
-      const outs = rep.agent_outputs || [];
-      const active = r.status === 'queued_cloud' || r.status === 'running_cloud';
-      const resumable = ['paused', 'cancelled', 'failed', 'completed_with_issues', 'blocked_quota'].includes(r.status);
-      const disc = rep.discovery;
-      return `<div class="item">
-        <div class="item-head"><span class="item-title">${esc(r.id)} · ${esc(rep.run_mode || 'queued')}</span>${statusBadge(r.status)}</div>
-        <div class="meta" style="white-space:normal;">${esc(r.goal)}</div>
-        <div class="meta">${esc(r.summary || '')} · Tokens: ${rep.tokens_in || 0}+${rep.tokens_out || 0} · Models: ${esc((rep.models_used || []).join(', ') || 'none')} · Est: ${rep.billed_minutes_estimate || 1}m</div>
-        ${disc && disc.ok ? `<div class="meta">Discovered free models: <code>${esc((disc.free_eligible || []).join(', ') || 'none')}</code> (${disc.total_models_returned || 0} total)</div>` : ''}
-        <div class="btn-row" style="margin:0.4rem 0;">
-          ${active ? `<button class="btn sm danger cloud-cancel" data-id="${esc(r.id)}" type="button">Cancel</button>` : ''}
-          ${resumable ? `<button class="btn sm navy cloud-resume" data-id="${esc(r.id)}" type="button">Resume Checkpoint</button>` : ''}
-          ${active && state.ghDispatchToken ? `<button class="btn sm cloud-dispatch-now" data-id="${esc(r.id)}" data-mode="${esc(rep.run_mode || 'queued')}" type="button">Dispatch Now</button>` : ''}
-        </div>
-        ${outs.map(renderAgentOutput).join('')}
-        ${(rep.logs || []).length ? `<details style="margin-top:0.3rem;"><summary class="meta" style="cursor:pointer;">Execution Logs (${rep.logs.length})</summary><pre class="codebox" style="margin-top:0.3rem;">${esc(rep.logs.join('\n'))}</pre></details>` : ''}
-      </div>`;
-    }).join('') : '<p class="meta">No cloud AI runs queued yet. Submit an instruction above or tap Test All 21 Agents (AI).</p>';
-
-    $$('.cloud-cancel', listEl).forEach((bEl) => bEl.addEventListener('click', async () => {
-      try { await api(`/api/cloud/runs/${bEl.dataset.id}/cancel`, { method: 'POST' }); toast('Cancel requested.'); loadCloudRuns(); } catch (e) { toast(e.message); }
-    }));
-    $$('.cloud-resume', listEl).forEach((bEl) => bEl.addEventListener('click', async () => {
-      try {
-        const res = await api(`/api/cloud/runs/${bEl.dataset.id}/resume`, { method: 'POST' });
-        const disp = await triggerGithubDispatch(res.dispatch_target);
-        toast(disp.dispatched ? 'Resumed & dispatched to GitHub Actions!' : 'Re-queued from checkpoint (poller picks up automatically).');
-        loadCloudRuns();
-      } catch (e) { toast(e.message); }
-    }));
-    $$('.cloud-dispatch-now', listEl).forEach((bEl) => bEl.addEventListener('click', async () => {
-      const disp = await triggerGithubDispatch({
-        repo: b.github_repo || 'ishadarinag3-png/lexagent-ai',
-        workflow: b.workflow_file || 'chief-cloud-agent.yml',
-        ref: 'main',
-        inputs: { run_id: bEl.dataset.id, mode: bEl.dataset.mode },
-      });
-      toast(disp.dispatched ? 'Dispatched to GitHub Actions!' : `Dispatch skipped: ${disp.reason}`);
-    }));
-
-    if (state.view === 'chat' && runs.some((r) => r.status === 'queued_cloud' || r.status === 'running_cloud')) {
-      cloudPollTimer = setTimeout(() => { if (state.view === 'chat') loadCloudRuns().catch(() => {}); }, 6000);
-    }
-  }
-
-  async function loadModels() {
-    const data = await api('/api/models');
-    const u = data.usage;
-    const cb = data.cloud_budget || {};
-    const act = cb.actions || {};
-    const disc = data.discovered_models;
-    $('#budget-summary').innerHTML = `
-      <div class="item"><div class="item-head"><span class="item-title">₹0 Strict Budget Guard</span>${statusBadge(u.free_tier_only ? 'ok' : 'warn')}</div>
-        <div class="meta">Gemini Today: ${u.calls}/${u.daily_request_cap || 250} reqs · ${u.total_tokens}/${u.daily_token_cap} tok · Spend: ₹${u.estimated_cost_inr}</div>
-        <div class="meta">GitHub Actions Month: ${act.estimated_billed_minutes || 0}/${act.safe_monthly_minute_cap || 1500} safe mins (of 2,000 free private-repo mins)</div>
-        ${disc ? `<div class="meta">Last discovered free models: <code>${esc((disc.free_eligible || []).join(', '))}</code> (${esc((disc.checked_at || '').slice(0, 19))}Z)</div>` : ''}
-      </div>`;
-    $('#models-list').innerHTML = data.providers.map((p) => `
-      <div class="item">
-        <div class="item-head"><span class="item-title">${esc(p.name)}</span>${statusBadge(p.status)}</div>
-        <div class="meta">model: <code>${esc(p.model)}</code> · tier: ${esc(p.tier)} · ₹${p.cost_per_1k_inr}/1k tok</div>
-        <div class="meta">${esc(p.notes)}</div>
+      <div class="kv-row">
+        <div class="kv-key">Collaborating Agents</div>
+        <div class="kv-val">${esc(collaborators.length ? collaborators.join(', ') : 'None recorded in current session')}</div>
       </div>
-    `).join('');
-  }
+      <div class="kv-row">
+        <div class="kv-key">Tools Being Used / Allowed</div>
+        <div class="kv-val">${esc(tools)}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Produced Documents / Code</div>
+        <div class="kv-val">${artifactsVal}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Errors &amp; Recovery Attempts</div>
+        <div class="kv-val">${esc(failed ? `${failed.error_message || 'Task blocked/failed'}` : 'No active errors')}${attemptsVal !== undefined ? ` · Attempts: ${esc(attemptsVal)}` : ''}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Next Planned Action</div>
+        <div class="kv-val">${esc(nextPlanned)}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Verified Completed Results</div>
+        <div class="kv-val">${verifiedResults}</div>
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Recent Messages</div>
+        <div class="kv-val">${
+          myMsgs.length
+            ? myMsgs
+                .map((m) => `${esc(m.from_agent)} → ${esc(m.to_agent)}: ${esc(String(m.content || '').slice(0, 100))}`)
+                .join('<br>')
+            : state.role === 'owner'
+              ? 'No recent messages.'
+              : 'Sign in as Owner to view messages.'
+        }</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:0.85rem;">
+      <button type="button" class="btn sm secondary" id="dlg-ask-specialist">Ask this specialist</button>
+      ${
+        state.role === 'owner' && agent.id !== 'chief-supervisor'
+          ? `<button type="button" class="btn sm" id="dlg-toggle-agent">${agent.runtime?.enabled === false ? 'Enable Agent' : 'Disable Agent'}</button>`
+          : ''
+      }
+    </div>
+  `;
 
-  async function loadMemory(q = '') {
-    const [mem, reg] = await Promise.all([api(`/api/memory?q=${encodeURIComponent(q)}`), api('/api/register')]);
-    $('#memory-list').innerHTML = mem.entries.length
-      ? mem.entries.map((m) => `<div class="item"><div class="item-head"><span class="item-title">${esc(m.namespace)} / ${esc(m.mem_key)}</span><span class="badge">v${m.version}</span></div><div class="meta">provenance: ${esc(m.provenance)} · ${esc(m.created_at.slice(0, 19))}Z</div><p style="font-size:0.86rem;margin:0.3rem 0;">${esc(m.content)}</p></div>`).join('')
-      : '<p class="meta">No memory entries matched.</p>';
-    $('#register-list').innerHTML = reg.items.length
-      ? reg.items.map((r) => `<div class="item"><div class="item-head"><span class="item-title">${esc(r.title)}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.category)} · ${esc(r.evidence)}</div>${r.owner_action_required ? `<div class="meta"><strong>Owner action:</strong> ${esc(r.owner_action_required)}</div>` : ''}</div>`).join('')
-      : '<p class="meta">Register empty.</p>';
-  }
+  $('dlg-ask-specialist')?.addEventListener('click', () => {
+    dlg.close();
+    switchView('home');
+    const input = $('chief-input');
+    if (input) {
+      input.value = `[@${agent.id}] `;
+      input.focus();
+    }
+  });
 
-  async function switchView(viewName) {
-    state.view = viewName;
-    if (viewName !== 'chat' && cloudPollTimer) { clearTimeout(cloudPollTimer); cloudPollTimer = null; }
-    $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${viewName}`));
-    $$('.nav-btn').forEach((b) => {
-      if (b.dataset.view === viewName) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
-    });
-    $$('.drawer-link').forEach((b) => {
-      if (b.dataset.view === viewName) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
-    });
+  $('dlg-toggle-agent')?.addEventListener('click', async () => {
+    const nextEnabled = agent.runtime?.enabled === false;
     try {
-      if (viewName === 'overview') await loadOverview();
-      else if (viewName === 'chat') await loadCloudRuns();
-      else if (viewName === 'agents') await loadAgents();
-      else if (viewName === 'timeline') await loadTimeline();
-      else if (viewName === 'approvals') await loadApprovals();
-      else if (viewName === 'repo') await loadRepo();
-      else if (viewName === 'judgments') await loadJudgments();
-      else if (viewName === 'schedules') await loadSchedules();
-      else if (viewName === 'integrations') await loadIntegrations();
-      else if (viewName === 'models') await loadModels();
-      else if (viewName === 'memory') await loadMemory();
-      else if (viewName === 'settings') await loadDevices();
-    } catch (e) {
-      toast(e.message);
-    }
-  }
-
-  // Modern Web Guidance: scroll-snap Drawer with IntersectionObserver + fallbacks
-  const drawer = $('#drawer');
-  const openBtn = $('#drawer-open');
-  const closeBtn = $('#drawer-close');
-  const scroller = $('.Drawer-scroller', drawer);
-  const sheet = $('.Drawer-sheet', drawer);
-
-  async function openDrawer() {
-    drawer.showModal();
-    if (!CSS.supports('scroll-initial-target', 'nearest')) {
-      scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    }
-    scroller.scrollTo({ left: 0, behavior: 'auto' });
-  }
-  function closeDrawer() {
-    scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
-  }
-  const visibleThreshold = 1 / Math.max(window.innerWidth, 1);
-  new IntersectionObserver((entries) => {
-    const entry = entries.at(-1);
-    if (!drawer.open) return;
-    if (entry.intersectionRatio < visibleThreshold) {
-      drawer.close();
-      openBtn.setAttribute('aria-expanded', 'false');
-    } else if (entry.intersectionRatio === 1) {
-      openBtn.setAttribute('aria-expanded', 'true');
-    }
-  }, { root: drawer, threshold: [visibleThreshold, 1] }).observe(sheet);
-  if (!CSS.supports('animation-timeline', 'scroll()')) {
-    scroller.addEventListener('scroll', () => {
-      const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / Math.max(sheet.offsetWidth, 1)));
-      drawer.style.setProperty('--drawer-backdrop', String(ratio));
-    });
-  }
-  openBtn.addEventListener('click', openDrawer);
-  closeBtn.addEventListener('click', closeDrawer);
-  drawer.addEventListener('click', (e) => { if (!sheet.contains(e.target)) closeDrawer(); });
-  drawer.addEventListener('cancel', (e) => { if (e.cancelable) { e.preventDefault(); closeDrawer(); } });
-
-  // Modern Web Guidance: closedby="any" light-dismiss fallback for Safari
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const outside = (e, dlg) => {
-      const r = dlg.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    for (const dlg of $$('dialog[closedby="any"]')) {
-      let downOut = false;
-      dlg.addEventListener('pointerdown', (e) => { downOut = outside(e, dlg); });
-      dlg.addEventListener('pointerup', (e) => { if (downOut && outside(e, dlg)) dlg.close(); });
-    }
-  }
-
-  // Event wiring
-  $$('.nav-btn, .drawer-link').forEach((b) => b.addEventListener('click', () => {
-    if (drawer.open) closeDrawer();
-    switchView(b.dataset.view);
-  }));
-  $('#auth-pill').addEventListener('click', () => switchView('settings'));
-
-  $('#btn-run-all').addEventListener('click', async () => {
-    try {
-      toast('Chief Agent running minimal specialist team…');
-      const out = await api('/api/chief/run-all', { method: 'POST' });
-      toast(`Run ${out.status}: ${out.completed} completed, ${out.failed} failed`);
-      loadOverview();
-    } catch (e) { toast(e.message); }
-  });
-  $('#btn-pause').addEventListener('click', async () => {
-    try { await api('/api/control', { method: 'POST', body: JSON.stringify({ mode: 'paused', reason: 'Owner paused via iPhone PWA' }) }); toast('Paused.'); loadOverview(); } catch (e) { toast(e.message); }
-  });
-  $('#btn-resume').addEventListener('click', async () => {
-    try { await api('/api/control', { method: 'POST', body: JSON.stringify({ mode: 'running', reason: 'Owner resumed via iPhone PWA' }) }); toast('Resumed.'); loadOverview(); } catch (e) { toast(e.message); }
-  });
-  const stopDlg = $('#confirm-stop-dialog');
-  $('#btn-stop').addEventListener('click', () => stopDlg.showModal());
-  stopDlg.addEventListener('close', async () => {
-    const val = stopDlg.returnValue;
-    stopDlg.returnValue = '';
-    if (val === 'stop') {
-      try { await api('/api/control', { method: 'POST', body: JSON.stringify({ mode: 'emergency_stop', reason: 'Emergency stop via iPhone PWA' }) }); toast('Emergency Stop active.'); loadOverview(); } catch (e) { toast(e.message); }
-    }
-  });
-
-  async function queueCloudMode(mode, instructionText = '') {
-    const log = $('#chat-log');
-    try {
-      const out = await api('/api/chief/cloud/dispatch', {
-        method: 'POST',
-        body: JSON.stringify({ instruction: instructionText, mode }),
-      });
-      const disp = await triggerGithubDispatch(out.dispatch_target);
-      const dispNote = disp.dispatched
-        ? 'GitHub Actions workflow dispatched immediately — streaming live progress below…'
-        : (state.ghDispatchToken
-            ? `Queued in Firestore (${esc(disp.reason)}). Poller or manual Dispatch Now will execute it.`
-            : 'Queued in Firestore — add optional fine-grained GitHub PAT in Settings for instant launch, or wait for the 2-hour fallback poller.');
-      log.insertAdjacentHTML(
-        'beforeend',
-        `<div class="chat-bubble agent"><strong>Cloud Run ${esc(out.run_id)} (${esc(out.status)})</strong>\nAgents: ${esc((out.selected_agents || []).join(', '))}\n${dispNote}</div>`
-      );
-      await loadCloudRuns();
+      await LexAPI.toggleAgent(agent.id, nextEnabled);
+      showToast(`${agent.name} ${nextEnabled ? 'enabled' : 'disabled'}.`);
+      dlg.close();
+      await refreshLiveState();
+      renderAgentsDirectory();
     } catch (err) {
-      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent">⚠ ${esc(err.message)}</div>`);
-      toast(err.message);
+      showToast(err.message || 'Could not update agent state.');
     }
+  });
+
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  if (state.view === 'live') renderLiveStage();
+}
+
+function renderApprovalsPanel() {
+  const list = $('approvals-list');
+  const count = $('approvals-count');
+  if (!list) return;
+
+  const pending = state.approvals.filter((a) => a.status === 'pending');
+  if (count) {
+    count.textContent =
+      state.role === 'owner'
+        ? `${pending.length} pending`
+        : `${state.overview?.summary?.pending_approvals ?? 0} pending (Owner view)`;
   }
 
-  $('#chat-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = $('#chat-input');
-    const text = input.value.trim();
-    if (!text) return;
-    const engine = ($('#chat-mode-select') && $('#chat-mode-select').value) || 'cloud';
-    const log = $('#chat-log');
-    log.insertAdjacentHTML('beforeend', `<div class="chat-bubble user">${esc(text)}</div>`);
-    input.value = '';
-    if (engine === 'cloud') {
-      await queueCloudMode('queued', text);
+  if (state.role !== 'owner') {
+    list.innerHTML = `<div class="empty-state">Sign in as Owner in Settings to inspect and approve proposed code changes, judgments, or policy decisions.</div>`;
+    return;
+  }
+
+  if (!state.approvals.length) {
+    list.innerHTML = `<div class="empty-state">No approval requests in queue.</div>`;
+    return;
+  }
+
+  list.innerHTML = state.approvals
+    .map(
+      (a) => `
+      <div class="row-item">
+        <div class="row-top">
+          <span class="row-title">${esc(a.title || a.id)}</span>
+          <span class="meta-inline">${esc(a.status)}</span>
+        </div>
+        <p class="row-body">${esc(a.summary || a.description || '')}</p>
+        <span class="meta-inline">Requested by ${esc(a.requested_by || 'agent')} · Risk: ${esc(a.risk_level || 'standard')} · ${esc(fmtTime(a.created_at))}</span>
+        ${
+          a.status === 'pending'
+            ? `<div class="btn-row" style="margin-top:0.35rem;">
+                 <button type="button" class="btn sm primary" data-approve="${esc(a.id)}" data-decision="approved">Approve</button>
+                 <button type="button" class="btn sm danger" data-approve="${esc(a.id)}" data-decision="rejected">Reject</button>
+               </div>`
+            : `<span class="meta-inline">Decided: ${esc(a.status)} by ${esc(a.decided_by || 'owner')}</span>`
+        }
+      </div>`
+    )
+    .join('');
+
+  list.querySelectorAll('[data-approve]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.approve;
+      const decision = btn.dataset.decision;
+      try {
+        await LexAPI.decideApproval(id, decision);
+        showToast(`Approval ${decision}.`);
+        await refreshOwnerData();
+        renderAll();
+      } catch (err) {
+        showToast(err.message || 'Approval update failed.');
+      }
+    });
+  });
+}
+
+function renderRepoPanel() {
+  const prsEl = $('repo-prs-list');
+  if (prsEl) {
+    if (state.role !== 'owner') {
+      prsEl.innerHTML = `<div class="empty-state">Repository PR inspection and security scan require Owner sign-in.</div>`;
+    } else {
+      const prs = state.repoDiff?.github?.prs || [];
+      if (prs.length) {
+        prsEl.innerHTML = prs
+          .map(
+            (pr) => `
+            <div class="row-item">
+              <div class="row-top">
+                <span class="row-title">#${esc(pr.number)} ${esc(pr.title)}</span>
+                <span class="meta-inline">${esc(pr.state || 'open')}</span>
+              </div>
+            </div>`
+          )
+          .join('');
+      } else {
+        prsEl.innerHTML = `<div class="empty-state">${esc(state.repoDiff?.diff?.diff || 'No open pull requests fetched in this runtime.')}</div>`;
+      }
+    }
+  }
+}
+
+async function loadRepoTree(relPath = '') {
+  const treeEl = $('repo-tree-list');
+  const pathInput = $('repo-path-input');
+  const preview = $('repo-file-preview');
+  if (!treeEl) return;
+  if (state.role !== 'owner') {
+    treeEl.innerHTML = `<div class="empty-state">Owner sign-in required to browse repository files.</div>`;
+    return;
+  }
+  state.currentRepoPath = relPath;
+  if (pathInput) pathInput.value = `/${relPath}`;
+  if (preview) preview.hidden = true;
+  try {
+    const res = await LexAPI.repoTree(relPath);
+    if (!res.ok) {
+      treeEl.innerHTML = `<div class="empty-state">${esc(res.error || 'Directory unavailable.')}</div>`;
       return;
     }
-    try {
-      const out = await api('/api/chief/ask', { method: 'POST', body: JSON.stringify({ instruction: text }) });
-      const taskSummary = (out.tasks || []).map((tk) => `• [${tk.status}] ${tk.agent}: ${tk.title}`).join('\n');
-      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent"><strong>Local Audit ${esc(out.run_id)} (${esc(out.status)})</strong>\n<em>[Deterministic Tools]</em>\n${esc(taskSummary)}${out.llm_note ? '\n\n' + esc(out.llm_note) : ''}</div>`);
-    } catch (err) {
-      log.insertAdjacentHTML('beforeend', `<div class="chat-bubble agent">⚠ ${esc(err.message)}</div>`);
+    const entries = res.entries || [];
+    if (!entries.length) {
+      treeEl.innerHTML = `<div class="empty-state">Directory is empty.</div>`;
+      return;
     }
-  });
-  $('#btn-cloud-discover').addEventListener('click', () => queueCloudMode('discover_models', 'Discover available Gemini models and verify free-tier eligibility.'));
-  $('#btn-cloud-test-21').addEventListener('click', () => queueCloudMode('test_all_21', 'Verify tool grounding and live Gemini free-tier reasoning across all 21 LexAgent AI agents.'));
-  $('#btn-refresh-cloud').addEventListener('click', () => loadCloudRuns().catch((e) => toast(e.message)));
-  $$('.quick-ask').forEach((b) => b.addEventListener('click', () => { $('#chat-input').value = b.dataset.q; }));
-
-  $('#btn-repo-up').addEventListener('click', () => {
-    const parts = state.repoPath.split('/').filter(Boolean);
-    parts.pop();
-    loadRepo(parts.join('/'));
-  });
-  $('#btn-sec-scan').addEventListener('click', async () => {
-    try {
-      const res = await api('/api/repo/security-scan', { method: 'POST' });
-      $('#sec-scan-result').innerHTML = `<div class="banner">Scanned ${res.files_scanned} files — ${res.findings_count} findings: ${esc(JSON.stringify(res.counts_by_severity))}</div>`;
-    } catch (e) { toast(e.message); }
-  });
-
-  $('#fetch-pdf-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const url = $('#pdf-url-input').value.trim();
-    if (!url) return;
-    try {
-      toast('Fetching & verifying PDF…');
-      const res = await api('/api/judgments/fetch', { method: 'POST', body: JSON.stringify({ pdf_url: url, court_code: 'SCI' }) });
-      $('#fetch-pdf-result').innerHTML = `<div class="banner">${res.duplicate ? 'Duplicate prevented!' : (res.ok ? 'Staged & verified!' : 'Failed')} — ${esc(res.error || res.content_hash || '')}</div>`;
-      loadJudgments();
-    } catch (err) { toast(err.message); }
-  });
-  $('#jdg-search-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    loadJudgments($('#jdg-search-input').value.trim());
-  });
-  $('#mem-search-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    loadMemory($('#mem-search-input').value.trim());
-  });
-  $('#btn-check-int').addEventListener('click', async () => {
-    try {
-      toast('Running live integration probes…');
-      await api('/api/integrations/check', { method: 'POST' });
-      loadIntegrations();
-    } catch (e) { toast(e.message); }
-  });
-
-  $$('.lang-btn').forEach((b) => b.addEventListener('click', () => {
-    state.lang = b.dataset.lang;
-    localStorage.setItem('lex_lang', state.lang);
-    applyI18n();
-    toast(`Language: ${state.lang}`);
-  }));
-  $$('.theme-btn').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.theme)));
-
-  async function loadDevices() {
-    const listEl = $('#devices-list');
-    if (!listEl || state.role !== 'owner') return;
-    try {
-      const data = await api('/api/auth/sessions');
-      const items = data.sessions || [];
-      listEl.innerHTML = items.length ? items.map((s) => `
-        <div class="item">
-          <div class="item-head">
-            <span class="item-title">${esc(s.device_label)}${s.is_current ? ' (This Device)' : ''}</span>
-            ${statusBadge(s.status === 'active' ? 'ok' : 'rejected')}
+    treeEl.innerHTML = entries
+      .map(
+        (e) => `
+        <button type="button" class="row-item" style="background:transparent;border-left:none;border-right:none;border-top:none;text-align:left;cursor:pointer;" data-repo-type="${esc(e.type)}" data-repo-path="${esc(e.path)}">
+          <div class="row-top" style="width:100%;">
+            <span class="row-title">${e.type === 'dir' ? '▸ ' : ''}${esc(e.name)}</span>
+            <span class="meta-inline tabular">${e.type === 'dir' ? 'folder' : `${e.size} B`}</span>
           </div>
-          <div class="meta">${s.remember_device ? 'Persistent (180d sliding)' : 'Session only'} · Seen: ${esc(String(s.last_seen_at || '').slice(0, 16))}Z · Exp: ${esc(String(s.expires_at || '').slice(0, 10))}</div>
-          ${s.status === 'active' ? `<div class="btn-row" style="margin-top:0.35rem;"><button class="btn sm danger revoke-dev" data-id="${esc(s.id)}" type="button">Revoke Access</button></div>` : `<div class="meta">Revoked: ${esc(s.revoked_reason || 'manual')}</div>`}
-        </div>
-      `).join('') : '<p class="meta">No device sessions recorded.</p>';
-      $$('.revoke-dev', listEl).forEach((b) => b.addEventListener('click', async () => {
-        try {
-          const res = await api(`/api/auth/sessions/${b.dataset.id}/revoke`, { method: 'POST' });
-          toast(res.revoked_current ? 'This device was logged out.' : 'Device access revoked.');
-          if (res.revoked_current) {
-            await refreshSession();
-          } else {
-            await loadDevices();
+        </button>`
+      )
+      .join('');
+    treeEl.querySelectorAll('[data-repo-path]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tp = btn.dataset.repoType;
+        const p = btn.dataset.repoPath;
+        if (tp === 'dir') {
+          await loadRepoTree(p);
+        } else {
+          try {
+            const f = await LexAPI.repoFile(p);
+            if (preview) {
+              preview.hidden = false;
+              preview.textContent = f.ok ? f.content : f.error || 'Cannot read file.';
+            }
+          } catch (err) {
+            showToast(err.message || 'Unable to load file.');
           }
-        } catch (e) { toast(e.message); }
-      }));
-    } catch (e) {
-      listEl.innerHTML = `<p class="meta">${esc(e.message)}</p>`;
-    }
-  }
-
-  $('#btn-save-token').addEventListener('click', async () => {
-    const val = $('#token-input').value.trim();
-    const remember = Boolean($('#remember-device-check') && $('#remember-device-check').checked);
-    if (!val) return toast('Enter your Owner Bearer Token once to sign in.');
-    try {
-      const res = await api('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ token: val, remember_device: remember }),
+        }
       });
-      $('#token-input').value = '';
-      state.role = 'owner';
-      state.authMethod = 'cookie';
-      state.csrfToken = res.csrf_token || readCookie('lex_csrf') || '';
-      state.session = res.session || null;
-      updateRoleUi();
-      toast(remember ? 'Signed in & device remembered!' : 'Signed in for this browser session.');
-      await switchView('overview');
-    } catch (e) {
-      $('#token-input').value = '';
-      toast(e.message || 'Invalid Owner Bearer Token.');
+    });
+  } catch (err) {
+    treeEl.innerHTML = `<div class="empty-state">${esc(err.message || 'Repository explorer unavailable.')}</div>`;
+  }
+}
+
+function renderSourcesAndJudgments() {
+  const srcEl = $('sources-grid');
+  if (srcEl) {
+    if (!state.sources.length) {
+      srcEl.innerHTML = `<div class="empty-state">No official court sources loaded.</div>`;
+    } else {
+      srcEl.innerHTML = state.sources
+        .map(
+          (s) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(s.name)} (${esc(s.code)})</span>
+              <button type="button" class="btn sm" data-probe-code="${esc(s.code)}">Probe</button>
+            </div>
+            <span class="meta-inline">${esc(s.portal_url || s.url || '')} · Official tier: ${esc(s.authority || 'Primary')}</span>
+          </div>`
+        )
+        .join('');
+      srcEl.querySelectorAll('[data-probe-code]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.probeCode;
+          btn.disabled = true;
+          try {
+            const res = await LexAPI.probeSource(code);
+            showToast(
+              res.reachable
+                ? `${code} reachable (HTTP ${res.status_code}, TLS verified).`
+                : `${code} unreachable (${res.error || 'check network'}).`
+            );
+          } catch (err) {
+            showToast(err.message || 'Probe requires Owner sign-in.');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
     }
-  });
-
-  $('#btn-clear-token').addEventListener('click', async () => {
-    try {
-      await api('/api/auth/logout', { method: 'POST' });
-      state.role = state.previewEnabled ? 'preview' : 'anonymous';
-      state.csrfToken = '';
-      state.session = null;
-      $('#token-input').value = '';
-      updateRoleUi();
-      toast('Logged out of this device.');
-    } catch (e) { toast(e.message); }
-  });
-
-  $('#btn-rotate-session').addEventListener('click', async () => {
-    try {
-      const res = await api('/api/auth/rotate', { method: 'POST' });
-      state.csrfToken = res.csrf_token || readCookie('lex_csrf') || '';
-      state.session = res.session || null;
-      updateRoleUi();
-      await loadDevices();
-      toast('Session token rotated — old cookie invalidated.');
-    } catch (e) { toast(e.message); }
-  });
-
-  $('#btn-logout-all').addEventListener('click', async () => {
-    try {
-      const res = await api('/api/auth/logout-all', { method: 'POST' });
-      state.role = state.previewEnabled ? 'preview' : 'anonymous';
-      state.csrfToken = '';
-      state.session = null;
-      updateRoleUi();
-      toast(`Logged out all ${res.revoked_count || 0} device(s).`);
-    } catch (e) { toast(e.message); }
-  });
-
-  $('#btn-refresh-devices').addEventListener('click', () => loadDevices());
-
-  $('#btn-save-gh-pat').addEventListener('click', () => {
-    const val = $('#gh-dispatch-input').value.trim();
-    if (!val) return toast('Paste a fine-grained GitHub PAT first.');
-    state.ghDispatchToken = val;
-    sessionStorage.setItem('lex_gh_dispatch_token', val);
-    $('#gh-dispatch-input').value = '';
-    updateRoleUi();
-    toast('GitHub instant dispatch PAT saved to this browser session only.');
-  });
-  $('#btn-clear-gh-pat').addEventListener('click', () => {
-    state.ghDispatchToken = '';
-    sessionStorage.removeItem('lex_gh_dispatch_token');
-    $('#gh-dispatch-input').value = '';
-    updateRoleUi();
-    toast('GitHub dispatch PAT cleared.');
-  });
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 
-  applyI18n();
-  refreshSession().then(() => {
-    if (state.role === 'unavailable') {
-      toast('Session service unavailable. Refresh before signing in again.');
-      return switchView('settings');
+  const jEl = $('judgments-list');
+  if (!jEl) return;
+  if (!state.judgments.length) {
+    jEl.innerHTML = `<div class="empty-state">No judgment records match your filter.</div>`;
+    return;
+  }
+
+  const realRecords = state.judgments.filter((j) => !j.is_sample);
+  const sampleRecords = state.judgments.filter((j) => j.is_sample);
+
+  const renderRow = (j) => {
+    const label = j.is_sample
+      ? '<strong style="color:var(--st-waiting);">SAMPLE · FICTIONAL STUDY RECORD</strong>'
+      : `<strong style="color:var(--st-completed);">${esc(j.lifecycle_status || 'recorded')}</strong>`;
+    const approveBtn =
+      state.role === 'owner' && !j.is_sample && j.lifecycle_status === 'verified'
+        ? `<button type="button" class="btn sm primary" data-j-approve="${esc(j.id)}">Approve Publication</button>`
+        : '';
+    return `
+      <div class="row-item">
+        <div class="row-top">
+          <span class="row-title">${esc(j.case_title)}</span>
+          <span class="meta-inline">${label}</span>
+        </div>
+        <span class="meta-inline">${esc(j.citation || 'No citation recorded')} · ${esc(j.court_name || '')} · ${esc(j.decision_date || '')}</span>
+        <p class="row-body">${esc(j.summary || '')}</p>
+        ${j.statutes?.length ? `<span class="meta-inline">Statutes: ${esc(j.statutes.join(', '))}</span>` : ''}
+        ${approveBtn ? `<div class="btn-row" style="margin-top:0.35rem;">${approveBtn}</div>` : ''}
+      </div>`;
+  };
+
+  jEl.innerHTML =
+    `<h3 style="margin-bottom:0.35rem;">Authenticated / Official Records (${realRecords.length})</h3>` +
+    (realRecords.length
+      ? realRecords.map(renderRow).join('')
+      : `<div class="empty-state" style="margin-bottom:0.9rem;">No non-sample verified judgments are published yet.</div>`) +
+    `<h3 style="margin:1rem 0 0.35rem;">Preserved Educational SAMPLE Records (${sampleRecords.length})</h3>` +
+    (sampleRecords.length
+      ? sampleRecords.map(renderRow).join('')
+      : `<div class="empty-state">No SAMPLE educational records present.</div>`);
+
+  jEl.querySelectorAll('[data-j-approve]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await LexAPI.transitionJudgment(btn.dataset.jApprove, 'approved_for_publication');
+        showToast('Judgment transitioned to approved_for_publication.');
+        const res = await safeLoad(() => LexAPI.judgments($('jdg-search-input')?.value || ''), null);
+        if (res?.judgments) state.judgments = res.judgments;
+        renderSourcesAndJudgments();
+        renderKpis();
+      } catch (err) {
+        showToast(err.message || 'Transition failed.');
+      }
+    });
+  });
+}
+
+function renderOpsAccordion() {
+  const sEl = $('schedules-list');
+  if (sEl) {
+    if (state.role !== 'owner') {
+      sEl.innerHTML = `<div class="empty-state">Owner sign-in required to view schedules.</div>`;
+    } else if (!state.schedules.length) {
+      sEl.innerHTML = `<div class="empty-state">No scheduled workflows configured.</div>`;
+    } else {
+      sEl.innerHTML = state.schedules
+        .map(
+          (sc) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(sc.name)}</span>
+              <button type="button" class="btn sm" data-run-sched="${esc(sc.id)}">Run Now</button>
+            </div>
+            <span class="meta-inline">${esc(sc.cron || sc.cadence || '')} · Last: ${esc(sc.last_status || 'never')}</span>
+          </div>`
+        )
+        .join('');
+      sEl.querySelectorAll('[data-run-sched]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            const res = await LexAPI.runSchedule(btn.dataset.runSched);
+            showToast(res.summary || `Schedule ${res.status}.`);
+            await refreshOwnerData();
+            renderOpsAccordion();
+          } catch (err) {
+            showToast(err.message || 'Could not run schedule.');
+          }
+        });
+      });
     }
-    if (state.role === 'anonymous') {
-      toast('Sign in once with your Owner token to remember this device.');
-      return switchView('settings');
+  }
+
+  const rEl = $('register-list');
+  if (rEl) {
+    if (state.role !== 'owner') {
+      rEl.innerHTML = `<div class="empty-state">Owner sign-in required to inspect development register.</div>`;
+    } else if (!state.registerItems.length) {
+      rEl.innerHTML = `<div class="empty-state">No register items recorded.</div>`;
+    } else {
+      rEl.innerHTML = state.registerItems
+        .slice(0, 12)
+        .map(
+          (item) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(item.title || item.id)}</span>
+              <span class="meta-inline">${esc(item.status || '')}</span>
+            </div>
+            <span class="meta-inline">${esc(item.owner || '')} · ${esc(item.category || '')}</span>
+          </div>`
+        )
+        .join('');
     }
-    return loadOverview();
-  }).catch(() => {});
-})();
+  }
+
+  const mEl = $('memory-list');
+  if (mEl) {
+    if (state.role !== 'owner') {
+      mEl.innerHTML = `<div class="empty-state">Owner sign-in required to search persistent memory.</div>`;
+    } else if (!state.memoryEntries.length) {
+      mEl.innerHTML = `<div class="empty-state">No memory entries match your query.</div>`;
+    } else {
+      mEl.innerHTML = state.memoryEntries
+        .slice(0, 20)
+        .map(
+          (m) => `
+          <div class="row-item">
+            <div class="row-top">
+              <span class="row-title">${esc(m.namespace)} · ${esc(m.mem_key)}</span>
+              <span class="meta-inline tabular">v${esc(m.version || 1)}</span>
+            </div>
+            <p class="row-body">${esc(String(m.content || '').slice(0, 220))}</p>
+          </div>`
+        )
+        .join('');
+    }
+  }
+}
+
+function renderSettingsAuth() {
+  const statusEl = $('auth-status-text');
+  const isOwner = state.role === 'owner';
+  if (statusEl) {
+    if (isOwner) {
+      statusEl.textContent = `Signed in as Owner (method: ${state.authMethod}). Raw tokens are never saved in localStorage.`;
+    } else if (!state.ownerTokenConfigured) {
+      statusEl.textContent =
+        'Read-only preview mode. LEXAGENT_OWNER_TOKEN is not configured on this preview server.';
+    } else {
+      statusEl.textContent = 'Currently in read-only preview mode. Sign in with your Owner token below.';
+    }
+  }
+  $('btn-login').hidden = isOwner;
+  $('btn-logout').hidden = !isOwner;
+  $('btn-rotate').hidden = !isOwner || state.authMethod !== 'cookie';
+  $('btn-logout-all').hidden = !isOwner;
+  $('devices-wrap').hidden = !isOwner;
+  if (isOwner) loadTrustedDevices();
+}
+
+async function loadTrustedDevices() {
+  const list = $('devices-list');
+  if (!list) return;
+  try {
+    const res = await LexAPI.listSessions();
+    const sessions = res.sessions || [];
+    if (!sessions.length) {
+      list.innerHTML = `<div class="empty-state">No active device sessions recorded.</div>`;
+      return;
+    }
+    list.innerHTML = sessions
+      .map(
+        (s) => `
+        <div class="row-item">
+          <div class="row-top">
+            <span class="row-title">${esc(s.device_label || s.id)}${s.current ? ' (This device)' : ''}</span>
+            <span class="meta-inline">${esc(s.status)}</span>
+          </div>
+          <span class="meta-inline">${esc(fmtTime(s.created_at))} · Expires ${esc(fmtTime(s.expires_at))}</span>
+          ${
+            s.status === 'active'
+              ? `<div><button type="button" class="btn sm danger" data-revoke-sid="${esc(s.id)}">Revoke</button></div>`
+              : ''
+          }
+        </div>`
+      )
+      .join('');
+    list.querySelectorAll('[data-revoke-sid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const out = await LexAPI.revokeSession(btn.dataset.revokeSid);
+          showToast('Device session revoked.');
+          if (out.revoked_current) {
+            setCsrfToken('');
+            await bootstrapData();
+          } else {
+            await loadTrustedDevices();
+          }
+        } catch (err) {
+          showToast(err.message || 'Revoke failed.');
+        }
+      });
+    });
+  } catch (err) {
+    list.innerHTML = `<div class="empty-state">${esc(err.message || 'Unable to load devices.')}</div>`;
+  }
+}
+
+function renderResources() {
+  const el = $('resources-body');
+  if (!el) return;
+  const usage = state.modelsPayload?.usage || state.overview?.summary?.usage || {};
+  const providers = state.modelsPayload?.providers || state.overview?.models?.providers || [];
+  const tokUsed = Number(usage.tokens_used ?? usage.tokens_in ?? 0);
+  const tokCap = Number(usage.token_cap ?? usage.daily_token_cap ?? 200000);
+  const reqUsed = Number(usage.requests_used ?? 0);
+  const reqCap = Number(usage.request_cap ?? usage.daily_request_cap ?? 250);
+  const actBudget = state.modelsPayload?.cloud_budget?.actions || null;
+  const meterBar = (used, cap) => {
+    const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
+    const cls = pct >= 90 ? 'usage-fill-danger' : pct >= 70 ? 'usage-fill-warn' : '';
+    return `<div class="usage-meter"><div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill ${cls}" style="transform:scaleX(${pct / 100});"></div></div></div>`;
+  };
+  const rateLimitErrors = state.events.filter((ev) =>
+    /429|rate.?limit|quota/i.test(String(ev.event_type || '') + ' ' + String(ev.summary || ''))
+  ).length;
+  const storageSummary = state.persistence
+    ? `${state.persistence.mode || 'unknown'} · Firestore: ${state.persistence.firestore_enabled ? 'enabled' : 'off'}`
+    : 'Owner sign-in to inspect';
+
+  el.innerHTML = `
+    <div class="kv-list">
+      <div class="kv-row">
+        <div class="kv-key">Daily Token Budget (Verified Free Tier)</div>
+        <div class="kv-val tabular">${tokUsed.toLocaleString()} / ${tokCap.toLocaleString()} tokens (${Math.max(0, tokCap - tokUsed).toLocaleString()} remaining)</div>
+        ${meterBar(tokUsed, tokCap)}
+      </div>
+      <div class="kv-row">
+        <div class="kv-key">Daily Request Cap</div>
+        <div class="kv-val tabular">${reqUsed} / ${reqCap} requests</div>
+        ${meterBar(reqUsed, reqCap)}
+      </div>
+      ${
+        actBudget
+          ? `<div class="kv-row">
+               <div class="kv-key">GitHub Actions Monthly Cap</div>
+               <div class="kv-val tabular">${Number(actBudget.minutes_used || 0)} / ${Number(actBudget.minutes_cap || 1500)} min</div>
+               ${meterBar(Number(actBudget.minutes_used || 0), Number(actBudget.minutes_cap || 1500))}
+             </div>`
+          : ''
+      }
+      <div class="kv-row">
+        <div class="kv-key">Storage · Rate-Limit Events · Billing Risk</div>
+        <div class="kv-val">${esc(storageSummary)} · <span class="tabular">${rateLimitErrors}</span> rate-limit event(s) · <strong style="color:var(--st-completed);">₹0 Guard Active</strong></div>
+      </div>
+    </div>
+    ${
+      providers.length
+        ? `<div class="list-rows" style="margin-top:0.5rem;">
+             ${providers
+               .map((p) => {
+                 const isFree = p.free_tier || p.tier === 'free' || p.tier === 'local_free';
+                 const badge = isFree
+                   ? '<strong style="color:var(--st-completed);">Free tier ✓</strong>'
+                   : p.tier === 'paid_blocked'
+                     ? '<strong style="color:var(--st-failed);">Blocked (paid)</strong>'
+                     : '<strong style="color:var(--st-waiting);">Unverified (off)</strong>';
+                 return `
+                 <div class="row-item">
+                   <div class="row-top">
+                     <span class="row-title">${esc(p.name || p.id)}</span>
+                     <span class="meta-inline">${badge}</span>
+                   </div>
+                   <span class="meta-inline">${esc(p.status || '')}${p.notes ? ` · ${esc(p.notes)}` : ''}</span>
+                 </div>`;
+               })
+               .join('')}
+           </div>`
+        : ''
+    }
+  `;
+}
+
+function renderIntegrations() {
+  const el = $('integrations-list');
+  if (!el) return;
+  if (state.role !== 'owner') {
+    el.innerHTML = `<div class="empty-state">Owner sign-in required to inspect live integration probes.</div>`;
+    return;
+  }
+  if (!state.integrations.length) {
+    el.innerHTML = `<div class="empty-state">No integrations reported yet. Tap Run Probes.</div>`;
+    return;
+  }
+  el.innerHTML = state.integrations
+    .map(
+      (i) => `
+      <div class="row-item">
+        <div class="row-top">
+          <span class="row-title">${esc(i.name || i.id)}</span>
+          <span class="meta-inline">${esc(i.status || 'unknown')}</span>
+        </div>
+        <span class="meta-inline">${esc(i.detail || i.message || '')}</span>
+      </div>`
+    )
+    .join('');
+}
+
+function renderPersistence() {
+  const el = $('persistence-meta');
+  if (!el) return;
+  if (state.role !== 'owner' || !state.persistence) {
+    el.textContent = 'Persistence telemetry visible after Owner sign-in.';
+    return;
+  }
+  const p = state.persistence;
+  el.textContent = `Mode: ${p.mode || 'unknown'} · Firestore enabled: ${Boolean(p.firestore_enabled)} · Survives restart: ${Boolean(p.survives_cloud_run_restart)}`;
+}
+
+// --- Actions ---
+async function handleChiefSubmit(instruction) {
+  const text = String(instruction || '').trim();
+  if (text.length < 3) return;
+
+  const pii = clientSidePiiCheck(text);
+  if (pii.blocked) {
+    showToast(`Blocked client-side before sending: detected ${pii.reasons.join(', ')}.`);
+    state.chat.push({
+      sender: 'chief',
+      text: `Security guard stopped this message before leaving your device: detected ${pii.reasons.join(', ')}. Remove confidential client PII before instructing agents.`,
+    });
+    renderChat();
+    return;
+  }
+
+  state.chat.push({ sender: 'user', text });
+  renderChat();
+
+  if (state.role !== 'owner') {
+    state.chat.push({
+      sender: 'chief',
+      text: 'Preview mode is read-only. Sign in with your Owner token in Settings to dispatch tasks to the 21 agents.',
+    });
+    renderChat();
+    return;
+  }
+
+  try {
+    const out = await LexAPI.askChief(text);
+    const reply =
+      out.summary ||
+      out.reply ||
+      `Mission recorded (${out.run_id || out.status || 'ok'}). Check the Live tab to follow progress.`;
+    state.chat.push({ sender: 'chief', text: reply });
+    renderChat();
+    await refreshOwnerData();
+    await refreshLiveState();
+    renderAll();
+  } catch (err) {
+    state.chat.push({ sender: 'chief', text: `Error: ${err.message || 'Request failed.'}` });
+    renderChat();
+    showToast(err.message || 'Could not dispatch instruction.');
+  }
+}
+
+async function handleResumeMission(runId, source) {
+  if (state.role !== 'owner') {
+    showToast('Owner sign-in required.');
+    return;
+  }
+  try {
+    if (source === 'github_actions_cloud') {
+      await LexAPI.resumeCloudRun(runId);
+    } else {
+      await LexAPI.resumeRun(runId);
+    }
+    showToast('Mission resume requested.');
+    await refreshLiveState();
+  } catch (err) {
+    showToast(err.message || 'Unable to resume mission.');
+  }
+}
+
+async function handleQuickAction(qa) {
+  if (qa.action === 'security-scan') {
+    switchView('approvals');
+    if (state.role !== 'owner') {
+      showToast('Sign in as Owner in Settings to run a security scan.');
+      return;
+    }
+    await runSecurityScan();
+    return;
+  }
+  if (qa.action === 'completion-report') {
+    const msg = answerActivityQuestion('What work was completed today?', {
+      lang: state.lang,
+      role: state.role,
+      agents: state.agents,
+      runs: state.runs,
+      tasks: state.tasks,
+      approvals: state.approvals,
+      judgments: state.judgments,
+      events: state.events,
+      controlMode: state.controlMode,
+    });
+    const ans = $('activity-answer');
+    if (ans) ans.textContent = msg;
+    showToast('Report updated in Ask About Activity.');
+    return;
+  }
+  if (qa.goTab && state.role !== 'owner') {
+    switchView(qa.goTab);
+    return;
+  }
+  const input = $('chief-input');
+  if (input) input.value = qa.instruction;
+  await handleChiefSubmit(qa.instruction);
+}
+
+async function runSecurityScan() {
+  const out = $('sec-scan-out');
+  if (out) out.textContent = 'Scanning workspace files...';
+  try {
+    const res = await LexAPI.securityScan();
+    const c = res.counts_by_severity || {};
+    const txt = `Scanned ${res.files_scanned} files · Findings: ${res.findings_count} (critical ${c.critical || 0}, high ${c.high || 0}, medium ${c.medium || 0}, low ${c.low || 0}).`;
+    if (out) out.textContent = txt;
+    showToast('Security scan complete.');
+  } catch (err) {
+    if (out) out.textContent = err.message || 'Security scan failed.';
+    showToast(err.message || 'Security scan failed.');
+  }
+}
+
+// --- PWA Registration, Update Detection & Install ---
+function isIosSafari() {
+  const ua = window.navigator.userAgent || '';
+  return /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios/i.test(ua);
+}
+
+function isStandalone() {
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+async function initPwa() {
+  const verEl = $('installed-version-label');
+  if (verEl) verEl.textContent = `v${APP_VERSION}`;
+  const statusEl = $('pwa-status-text');
+  const installBtn = $('btn-install-app');
+
+  if (installBtn && !isStandalone()) {
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      state.deferredInstallPrompt = ev;
+      installBtn.hidden = false;
+    });
+    if (isIosSafari()) {
+      installBtn.hidden = false;
+    }
+  }
+
+  if (!('serviceWorker' in navigator)) {
+    if (statusEl) statusEl.textContent = 'Service worker unsupported in this browser.';
+    return;
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    state.swRegistration = reg;
+    if (statusEl) statusEl.textContent = `Service worker active · installed v${APP_VERSION}`;
+
+    const revealUpdate = (worker) => {
+      state.swWaiting = worker;
+      const banner = $('update-banner');
+      if (banner) banner.hidden = false;
+      if (statusEl) statusEl.textContent = 'Update downloaded and waiting to apply.';
+    };
+
+    if (reg.waiting) revealUpdate(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const installing = reg.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+          revealUpdate(installing);
+        }
+      });
+    });
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  } catch {
+    if (statusEl) statusEl.textContent = 'Service worker registration skipped in this context.';
+  }
+
+  const remote = await detectRuntimeVersion();
+  if (remote?.version && remote.version !== APP_VERSION) {
+    const banner = $('update-banner');
+    if (banner) banner.hidden = false;
+    if (statusEl) {
+      statusEl.textContent = `Installed v${APP_VERSION} · Server version v${remote.version} available.`;
+    }
+  }
+}
+
+// --- Voice Input ---
+function initVoice() {
+  const btn = $('btn-voice');
+  if (!btn) return;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  btn.addEventListener('click', () => {
+    if (!SpeechRecognition) {
+      showToast('Voice dictation is not supported in this browser. Use keyboard microphone on iPhone.');
+      return;
+    }
+    if (state.listening && state.recognition) {
+      state.recognition.stop();
+      return;
+    }
+    const rec = new SpeechRecognition();
+    state.recognition = rec;
+    rec.lang = state.lang === 'pa' ? 'pa-IN' : state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onstart = () => {
+      state.listening = true;
+      btn.textContent = 'Listening...';
+      btn.classList.add('primary');
+    };
+    rec.onresult = (ev) => {
+      const transcript = ev.results?.[0]?.[0]?.transcript || '';
+      const input = $('chief-input');
+      if (input && transcript) {
+        input.value = (input.value ? `${input.value} ` : '') + transcript;
+        input.focus();
+      }
+    };
+    rec.onerror = () => {
+      showToast('Microphone unavailable or permission denied.');
+    };
+    rec.onend = () => {
+      state.listening = false;
+      btn.textContent = t('voiceBtn');
+      btn.classList.remove('primary');
+    };
+    rec.start();
+  });
+}
+
+// --- Wire Events ---
+function wireEvents() {
+  // Primary nav
+  document.querySelectorAll('[data-view], .brand-link').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      const v = el.dataset.view || el.dataset.nav;
+      if (!v) return;
+      ev.preventDefault();
+      switchView(v);
+    });
+  });
+
+  // Chief chat form
+  $('chief-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const input = $('chief-input');
+    const text = input?.value || '';
+    if (input) input.value = '';
+    await handleChiefSubmit(text);
+  });
+
+  // Safe attachment metadata reader (never uploads raw client files)
+  $('btn-attach')?.addEventListener('click', () => $('attach-file')?.click());
+  $('attach-file')?.addEventListener('change', (ev) => {
+    const file = ev.target.files?.[0];
+    const note = $('attach-note');
+    if (!file || !note) return;
+    note.hidden = false;
+    note.textContent = `Selected metadata only: ${file.name} (${Math.round(file.size / 1024)} KB). Raw confidential client files are never uploaded automatically.`;
+    const input = $('chief-input');
+    if (input && !input.value.includes(file.name)) {
+      input.value = `${input.value ? `${input.value}\n` : ''}[Attachment metadata: ${file.name}, ${file.size} bytes]`;
+    }
+    ev.target.value = '';
+  });
+
+  // Mission controls
+  $('btn-pause')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    try {
+      await LexAPI.setControl('paused', 'Paused from Command Centre');
+      state.controlMode = 'paused';
+      renderBanners();
+      renderKpis();
+      showToast('System paused.');
+    } catch (err) {
+      showToast(err.message || 'Pause failed.');
+    }
+  });
+  $('btn-resume')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    try {
+      await LexAPI.setControl('running', 'Resumed from Command Centre');
+      state.controlMode = 'running';
+      renderBanners();
+      renderKpis();
+      showToast('System resumed.');
+    } catch (err) {
+      showToast(err.message || 'Resume failed.');
+    }
+  });
+  $('btn-cancel-mission')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const latest = state.runs[0];
+    if (!latest) return showToast('No mission available to cancel.');
+    if (latest.source === 'github_actions_cloud') {
+      try {
+        await LexAPI.cancelCloudRun(latest.id);
+        showToast(`Cancellation requested for ${latest.id}.`);
+        await refreshLiveState();
+      } catch (err) {
+        showToast(err.message || 'Unable to cancel cloud mission.');
+      }
+    } else {
+      showToast('Local run already executed or finished. Use Pause/Emergency Stop to halt future work.');
+    }
+  });
+  const stopDlg = $('stop-dialog');
+  $('btn-stop')?.addEventListener('click', () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    stopDlg?.showModal();
+  });
+  stopDlg?.addEventListener('close', async () => {
+    if (stopDlg.returnValue !== 'stop') return;
+    try {
+      await LexAPI.setControl('emergency_stop', 'Owner emergency stop');
+      state.controlMode = 'emergency_stop';
+      renderBanners();
+      renderKpis();
+      showToast('Emergency Stop activated.');
+    } catch (err) {
+      showToast(err.message || 'Emergency stop failed.');
+    }
+  });
+
+  // Ask About Activity
+  const runAsk = (q) => {
+    const out = $('activity-answer');
+    if (!out) return;
+    out.textContent = answerActivityQuestion(q, {
+      lang: state.lang,
+      role: state.role,
+      agents: state.agents,
+      runs: state.runs,
+      tasks: state.tasks,
+      approvals: state.approvals,
+      judgments: state.judgments,
+      events: state.events,
+      controlMode: state.controlMode,
+    });
+  };
+  $('activity-form')?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    runAsk($('activity-input')?.value || '');
+  });
+  document.querySelectorAll('.q-chip').forEach((btn) => {
+    btn.addEventListener('click', () => runAsk(btn.textContent || ''));
+  });
+
+  // Visual mode tabs
+  document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.vizMode = btn.dataset.mode || 'network';
+      renderLiveStage();
+    });
+  });
+
+  // Timeline filters
+  ['tl-filter-dept', 'tl-filter-agent', 'tl-filter-mission', 'tl-filter-date'].forEach((id) => {
+    $(id)?.addEventListener('input', renderTimeline);
+    $(id)?.addEventListener('change', renderTimeline);
+  });
+
+  // Agent directory search
+  $('agent-search')?.addEventListener('input', (ev) => {
+    state.agentSearch = ev.target.value || '';
+    renderAgentsDirectory();
+  });
+
+  // Security scan & Repo explorer
+  $('btn-sec-scan')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    await runSecurityScan();
+  });
+  $('btn-repo-up')?.addEventListener('click', async () => {
+    const parts = state.currentRepoPath.split('/').filter(Boolean);
+    parts.pop();
+    await loadRepoTree(parts.join('/'));
+  });
+  $('repo-details')?.addEventListener('toggle', (ev) => {
+    if (ev.target.open && state.role === 'owner') loadRepoTree(state.currentRepoPath);
+  });
+
+  // Judgments search & fetch PDF
+  $('jdg-search-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const q = $('jdg-search-input')?.value || '';
+    const res = await safeLoad(() => LexAPI.judgments(q), null);
+    if (res?.judgments) {
+      state.judgments = res.judgments;
+      renderSourcesAndJudgments();
+    }
+  });
+  $('fetch-pdf-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const url = ($('pdf-url-input')?.value || '').trim();
+    const out = $('fetch-pdf-out');
+    if (!url) return;
+    if (out) out.textContent = 'Validating URL and fetching...';
+    try {
+      const res = await LexAPI.fetchPdf(url);
+      if (out) out.textContent = `Fetched & hashed: ${res.sha256 || 'ok'}`;
+      showToast('Official PDF verified.');
+    } catch (err) {
+      if (out) out.textContent = err.message || 'PDF extraction requires Python pypdf worker.';
+    }
+  });
+
+  // Memory search
+  $('mem-search-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const q = $('mem-search-input')?.value || '';
+    const res = await safeLoad(() => LexAPI.memory(q), { entries: [] });
+    state.memoryEntries = res.entries || [];
+    renderOpsAccordion();
+  });
+
+  // Settings: language & theme
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+  });
+  document.querySelectorAll('.theme-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+  });
+
+  // Auth controls
+  $('btn-login')?.addEventListener('click', async () => {
+    const token = ($('owner-token-input')?.value || '').trim();
+    if (!token) return showToast('Enter your Owner Bearer Token.');
+    const remember = Boolean($('remember-device-check')?.checked);
+    const label = isIosSafari() ? 'iPhone Safari' : 'Web Browser';
+    try {
+      const res = await LexAPI.login(token, remember, label);
+      $('owner-token-input').value = '';
+      if (res.csrf_token) setCsrfToken(res.csrf_token);
+      showToast('Signed in securely via HttpOnly cookie.');
+      await bootstrapData();
+    } catch (err) {
+      showToast(err.message || 'Sign-in failed.');
+    }
+  });
+  $('btn-logout')?.addEventListener('click', async () => {
+    try {
+      await LexAPI.logout();
+      setCsrfToken('');
+      showToast('Signed out.');
+      await bootstrapData();
+    } catch (err) {
+      showToast(err.message || 'Sign-out failed.');
+    }
+  });
+  $('btn-rotate')?.addEventListener('click', async () => {
+    try {
+      const res = await LexAPI.rotateSession();
+      if (res.csrf_token) setCsrfToken(res.csrf_token);
+      showToast('Session token rotated.');
+      await loadTrustedDevices();
+    } catch (err) {
+      showToast(err.message || 'Rotate failed.');
+    }
+  });
+  $('btn-logout-all')?.addEventListener('click', async () => {
+    try {
+      await LexAPI.logoutAll();
+      setCsrfToken('');
+      showToast('All trusted devices signed out.');
+      await bootstrapData();
+    } catch (err) {
+      showToast(err.message || 'Could not revoke all devices.');
+    }
+  });
+  $('btn-refresh-devices')?.addEventListener('click', loadTrustedDevices);
+
+  // Integrations check
+  $('btn-check-int')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    try {
+      const res = await LexAPI.checkIntegrations();
+      state.integrations = res.integrations || [];
+      renderIntegrations();
+      showToast('Integration probes completed.');
+    } catch (err) {
+      showToast(err.message || 'Probe failed.');
+    }
+  });
+
+  // PWA update & install
+  $('btn-apply-update')?.addEventListener('click', () => {
+    if (state.swWaiting) {
+      state.swWaiting.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      window.location.reload();
+    }
+  });
+  $('btn-check-updates')?.addEventListener('click', async () => {
+    const statusEl = $('pwa-status-text');
+    if (statusEl) statusEl.textContent = 'Checking for updates...';
+    if (state.swRegistration) {
+      try {
+        await state.swRegistration.update();
+      } catch {}
+    }
+    const remote = await detectRuntimeVersion();
+    if (remote?.version && remote.version !== APP_VERSION) {
+      $('update-banner').hidden = false;
+      if (statusEl) statusEl.textContent = `New version v${remote.version} available (installed v${APP_VERSION}).`;
+      showToast(`Version v${remote.version} is ready.`);
+    } else {
+      if (statusEl) statusEl.textContent = `Up to date · v${APP_VERSION}`;
+      showToast(`You are on the latest version (v${APP_VERSION}).`);
+    }
+  });
+  $('btn-install-app')?.addEventListener('click', async () => {
+    if (state.deferredInstallPrompt) {
+      state.deferredInstallPrompt.prompt();
+      await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      $('btn-install-app').hidden = true;
+    } else if (isIosSafari()) {
+      $('ios-guide-dialog')?.showModal();
+    }
+  });
+
+  // Optional sessionStorage-only GitHub PAT
+  const patStatus = $('gh-pat-status');
+  const syncPatStatus = () => {
+    if (!patStatus) return;
+    try {
+      patStatus.textContent = sessionStorage.getItem(GH_PAT_KEY)
+        ? 'PAT stored in sessionStorage for this tab only.'
+        : 'No PAT stored in this session.';
+    } catch {
+      patStatus.textContent = 'sessionStorage unavailable.';
+    }
+  };
+  syncPatStatus();
+  $('btn-save-gh-pat')?.addEventListener('click', () => {
+    const val = ($('gh-pat-input')?.value || '').trim();
+    if (!val) return showToast('Enter a fine-grained PAT first.');
+    try {
+      sessionStorage.setItem(GH_PAT_KEY, val);
+      $('gh-pat-input').value = '';
+      syncPatStatus();
+      showToast('PAT saved in sessionStorage only.');
+    } catch {
+      showToast('Could not access sessionStorage.');
+    }
+  });
+  $('btn-clear-gh-pat')?.addEventListener('click', () => {
+    try {
+      sessionStorage.removeItem(GH_PAT_KEY);
+      syncPatStatus();
+      showToast('Session PAT cleared.');
+    } catch {}
+  });
+
+  // Connectivity & tab visibility
+  window.addEventListener('online', () => {
+    state.online = true;
+    bootstrapData();
+  });
+  window.addEventListener('offline', () => {
+    state.online = false;
+    annotateAgentStatuses();
+    renderBanners();
+    syncPolling();
+  });
+  document.addEventListener('visibilitychange', syncPolling);
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (['home', 'live', 'agents', 'approvals', 'settings'].includes(hash)) {
+      switchView(hash);
+    }
+  });
+}
+
+// --- Boot ---
+async function init() {
+  const savedLang = safePrefGet('lex_lang', 'en');
+  const savedReading = safePrefGet('lex_reading', '0');
+  const savedScheme = safePrefGet('lex_color_scheme', 'system');
+  applyTheme(savedReading === '1' ? 'reading' : savedScheme);
+  applyLanguage(savedLang);
+
+  // Sync CSRF cookie immediately if already present
+  const existingCsrf = readCookie('lex_csrf');
+  if (existingCsrf) setCsrfToken(existingCsrf);
+
+  wireEvents();
+  initVoice();
+  initPwa();
+
+  const initialHash = window.location.hash.replace('#', '');
+  if (['home', 'live', 'agents', 'approvals', 'settings'].includes(initialHash)) {
+    switchView(initialHash);
+  }
+
+  await bootstrapData();
+  syncPolling();
+}
+
+init();

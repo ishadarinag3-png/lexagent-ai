@@ -4,372 +4,404 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <script>
-    try {
-      const saved = localStorage.getItem('lex_color_scheme');
-      if (saved === 'light' || saved === 'dark') {
-        document.querySelector('meta[name="color-scheme"]').content = saved;
-      }
-      if (localStorage.getItem('lex_reading') === '1') {
-        document.documentElement.dataset.reading = 'true';
-      }
-    } catch (_) {}
-  </script>
   <meta name="theme-color" content="#782C3C">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LexAgent AI">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=7">
+  <link rel="stylesheet" href="/static/styles.css?v=2.0.0">
+  <script src="/static/theme-init.js?v=2.0.0"></script>
   <title>LexAgent AI — Command Centre</title>
 </head>
 <body>
+  <!-- 3-Zone Top Bar Contract -->
   <header class="topbar">
-    <div class="brand">
-      <button id="drawer-open" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <img src="/icon.svg" alt="" width="32" height="32">
-      <div class="brand-text">
-        <span class="brand-title">LexAgent AI</span>
-        <span class="brand-sub" data-i18n="brandSub">CLPA LegalTech Team</span>
-      </div>
-    </div>
-    <div class="topbar-actions">
-      <button id="auth-pill" class="role-pill" type="button">Sign In</button>
-    </div>
+    <a href="#home" class="brand-link" data-nav="home">
+      <img src="/static/apple-touch-icon.png" alt="LexAgent AI crest" width="28" height="28">
+      <span data-i18n="brandTitle">LexAgent AI</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <button type="button" class="desktop-nav-btn" data-view="home" aria-current="page" data-i18n="navHome">Home</button>
+      <button type="button" class="desktop-nav-btn" data-view="live" data-i18n="navLive">Live</button>
+      <button type="button" class="desktop-nav-btn" data-view="agents" data-i18n="navAgents">Agents</button>
+      <button type="button" class="desktop-nav-btn" data-view="approvals" data-i18n="navApprovals">Approvals</button>
+      <button type="button" class="desktop-nav-btn" data-view="settings" data-i18n="navSettings">Settings</button>
+    </nav>
+
+    <button type="button" id="topbar-auth-btn" class="topbar-action" data-view="settings" data-i18n="signIn">Sign In</button>
   </header>
 
-  <!-- Scroll-snap navigation drawer -->
-  <dialog class="Drawer" id="drawer" aria-label="Command navigation">
-    <div class="Drawer-scroller">
-      <nav class="Drawer-sheet">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
-          <h2 style="color:var(--gold);margin:0;font-size:1.1rem;" data-i18n="drawerTitle">Command Navigation</h2>
-          <button id="drawer-close" class="icon-btn" type="button" aria-label="Close menu" autofocus>✕</button>
-        </div>
-        <button class="drawer-link" data-view="overview" type="button" data-i18n="navOverview">Home</button>
-        <button class="drawer-link" data-view="chat" type="button" data-i18n="navChat">Chief</button>
-        <button class="drawer-link" data-view="agents" type="button" data-i18n="navAgents">Agents (21)</button>
-        <button class="drawer-link" data-view="timeline" type="button" data-i18n="drawerTimeline">Timeline &amp; Audit Chain</button>
-        <button class="drawer-link" data-view="approvals" type="button" data-i18n="drawerApprovals">Owner Approvals</button>
-        <button class="drawer-link" data-view="repo" type="button" data-i18n="drawerRepo">Repo Explorer &amp; Diffs</button>
-        <button class="drawer-link" data-view="judgments" type="button" data-i18n="navJudgments">Courts &amp; Judgments</button>
-        <button class="drawer-link" data-view="schedules" type="button" data-i18n="drawerSchedules">Schedules &amp; Cron</button>
-        <button class="drawer-link" data-view="integrations" type="button" data-i18n="drawerIntegrations">Integrations Status</button>
-        <button class="drawer-link" data-view="models" type="button" data-i18n="drawerModels">AI Models &amp; ₹0 Budget</button>
-        <button class="drawer-link" data-view="memory" type="button" data-i18n="drawerMemory">Memory &amp; Register</button>
-        <button class="drawer-link" data-view="settings" type="button" data-i18n="drawerSettings">Language, Theme &amp; Auth</button>
-      </nav>
+  <main class="app-shell">
+    <!-- Dynamic Notices -->
+    <div id="offline-banner" class="notice-strip warn" hidden></div>
+    <div id="update-banner" class="notice-strip info" hidden>
+      <span data-i18n="updateBanner">A newer version of LexAgent AI is ready.</span>
+      <button type="button" id="btn-apply-update" class="btn sm primary" data-i18n="updateNow">Update Now</button>
     </div>
-  </dialog>
+    <div id="mode-banner" class="notice-strip" hidden></div>
 
-  <main class="main-wrap">
-    <div id="mode-banner" class="banner" hidden></div>
+    <!-- 1. HOME -->
+    <section id="view-home" class="view active" aria-label="Home">
+      <div class="hero-home">
+        <div class="panel">
+          <div class="kicker" data-i18n="heroKicker">Autonomous LegalTech Command Centre</div>
+          <h1 class="hero-title" data-i18n="heroTitle">Direct all 21 legal and engineering agents with one instruction.</h1>
+          <p class="hero-sub" data-i18n="heroSub">Speak or type in English, Punjabi, or Hindi. Watch genuine task assignments, verification steps, and audit results unfold in real time.</p>
 
-    <!-- 1. OVERVIEW -->
-    <section id="view-overview" class="view active" aria-label="Overview">
-      <div class="grid-kpi" id="kpi-grid"></div>
-      <div class="card">
-        <h2>Chief Command Controls</h2>
-        <p class="meta" id="repo-target-meta">Target: loading…</p>
-        <div class="btn-row">
-          <button id="btn-run-all" class="btn primary" type="button" data-i18n="runAgents">Run Agents</button>
-          <button id="btn-pause" class="btn" type="button" data-i18n="pause">Pause</button>
-          <button id="btn-resume" class="btn navy" type="button" data-i18n="resume">Resume</button>
-          <button id="btn-stop" class="btn danger" type="button" data-i18n="emergencyStop">Emergency Stop</button>
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+          <form id="chief-form">
+            <div class="field">
+              <label for="chief-input" class="sr-only">Instruction for Chief Agent</label>
+              <textarea id="chief-input" maxlength="2000" required minlength="3" data-i18n-placeholder="chiefPlaceholder" placeholder="Tell the Chief Agent what you need..."></textarea>
+            </div>
+            <div id="attach-note" class="meta-inline" style="margin-bottom:0.6rem;" hidden></div>
+            <div class="btn-row">
+              <button type="submit" class="btn primary" data-i18n="sendBtn">Send Instruction</button>
+              <button type="button" id="btn-voice" class="btn sm" data-i18n="voiceBtn">Voice</button>
+              <button type="button" id="btn-attach" class="btn sm" data-i18n="attachBtn">Attach Info</button>
+              <input id="attach-file" type="file" hidden accept=".txt,.md,.pdf,.json">
+            </div>
+          </form>
+
+          <hr class="divider">
+          <div class="btn-row">
+            <button type="button" id="btn-pause" class="btn sm" data-i18n="pause">Pause</button>
+            <button type="button" id="btn-resume" class="btn sm secondary" data-i18n="resume">Resume</button>
+            <button type="button" id="btn-cancel-mission" class="btn sm" data-i18n="cancelMission">Cancel</button>
+            <button type="button" id="btn-stop" class="btn sm danger" data-i18n="emergencyStop">Emergency Stop</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="missionSummaryTitle">Current Mission</h2>
+            <span id="mission-source-label" class="meta-inline">Recorded state</span>
+          </div>
+          <div id="mission-summary-body"></div>
+
+          <hr class="divider">
+          <div class="panel-head" style="margin-bottom:0.45rem;">
+            <h3 data-i18n="askActivityTitle">Ask About Activity</h3>
+          </div>
+          <div id="activity-answer" class="meta-inline" style="margin-bottom:0.65rem;">Ask in English, Punjabi, or Hindi about current tasks, delays, or verified judgments.</div>
+          <form id="activity-form" style="display:flex;gap:0.5rem;margin-bottom:0.6rem;">
+            <input id="activity-input" class="input" data-i18n-placeholder="askActivityPlaceholder" placeholder="Ask a question about your agents...">
+            <button type="submit" class="btn sm secondary" data-i18n="askBtn">Explain</button>
+          </form>
+          <div class="btn-row" id="activity-chips">
+            <button type="button" class="btn sm q-chip" data-q-key="qWhatDoing">What are my agents doing now?</button>
+            <button type="button" class="btn sm q-chip" data-q-key="qWhySlow">Why is the mission taking time?</button>
+            <button type="button" class="btn sm q-chip" data-q-key="qApprove">What should I approve?</button>
+            <button type="button" class="btn sm q-chip" data-q-key="qVerified">How many judgments were actually verified?</button>
+          </div>
         </div>
       </div>
-      <div class="grid-2">
-        <div class="card">
-          <h3>Recent Runs</h3>
-          <div id="recent-runs" class="list"></div>
+
+      <div id="kpi-strip" class="kpi-strip"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="quickActionsTitle">One-Touch Actions</h2>
+          <span class="meta-inline">Connected to genuine LexAgent endpoints</span>
         </div>
-        <div class="card">
-          <h3>Runtime &amp; Antigravity SDK</h3>
-          <div id="sdk-summary" class="list"></div>
-        </div>
+        <div id="quick-actions-grid" class="quick-grid"></div>
       </div>
     </section>
 
-    <!-- 2. CHIEF AGENT CHAT -->
-    <section id="view-chat" class="view" aria-label="Chief Agent Chat">
-      <div class="card">
-        <h2>Chief Supervisory Agent</h2>
-        <p class="meta">Cloud AI mode queues encrypted instructions in Firestore and runs real free-tier Gemini reasoning via GitHub Actions (zero secrets on Cloud Run). Confidential client data &amp; PII are automatically blocked before leaving.</p>
-        <div id="chat-log" style="margin:0.7rem 0;"></div>
-        <form id="chat-form">
-          <div class="field">
-            <label for="chat-mode-select">Execution Engine</label>
-            <select id="chat-mode-select" class="input">
-              <option value="cloud">Cloud AI Worker (GitHub Actions + Gemini Free Tier)</option>
-              <option value="local">Instant Tool Audit (Deterministic, No LLM)</option>
-            </select>
+    <!-- 2. LIVE VISUAL COLLABORATION -->
+    <section id="view-live" class="view" aria-label="Live Agent Collaboration">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Live Collaboration Studio</h2>
+          <div class="seg-bar" role="tablist" aria-label="Visual modes">
+            <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="true" data-mode="network" data-i18n="modeNetwork">Agent Network</button>
+            <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="false" data-mode="office" data-i18n="modeOffice">Virtual AI Office</button>
+            <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="false" data-mode="workflow" data-i18n="modeWorkflow">Mission Workflow</button>
           </div>
-          <div class="field">
-            <label for="chat-input" class="sr-only">Instruction</label>
-            <textarea id="chat-input" required minlength="3" maxlength="2000" data-i18n-placeholder="askPlaceholder" placeholder="Instruct the Chief Supervisory Agent..."></textarea>
-          </div>
-          <div class="btn-row">
-            <button type="submit" class="btn primary" data-i18n="sendBtn">Delegate to Chief</button>
-            <button id="btn-cloud-discover" type="button" class="btn navy sm">Discover Free Models</button>
-            <button id="btn-cloud-test-21" type="button" class="btn sm">Test All 21 Agents (AI)</button>
-            <button type="button" class="btn sm quick-ask" data-q="Audit security and database integrity">Security Audit</button>
-            <button type="button" class="btn sm quick-ask" data-q="Probe Supreme Court and P&H High Court legal sources">Court Discovery</button>
-            <button type="button" class="btn sm quick-ask" data-q="Map repository architecture and check ₹0 budget">Repo + Cost</button>
-          </div>
-        </form>
-      </div>
-      <div class="card">
-        <div class="item-head">
-          <h3>Cloud AI Queue &amp; Live Execution Trace</h3>
-          <button id="btn-refresh-cloud" class="btn sm" type="button">Refresh</button>
         </div>
-        <p class="meta" id="cloud-budget-inline">Loading free-tier quotas…</p>
-        <div id="cloud-runs-list" class="list"></div>
+        <p id="viz-provenance" class="muted-line">Animations correspond strictly to genuine backend task and communication records.</p>
+        <div id="viz-stage"></div>
+        <div class="status-legend" aria-label="Status key">
+          <span><strong style="color:var(--st-completed);">✓</strong> Completed</span>
+          <span><strong style="color:var(--st-working);">●</strong> Working</span>
+          <span><strong style="color:var(--st-comm);">⇄</strong> Communicating</span>
+          <span><strong style="color:var(--st-waiting);">◷</strong> Waiting</span>
+          <span><strong style="color:var(--st-failed);">!</strong> Failed / Blocked</span>
+          <span><strong style="color:var(--st-idle);">○</strong> Idle</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="timelineTitle">Live Activity Timeline</h2>
+          <span id="chain-status" class="meta-inline">Audit chain: owner view</span>
+        </div>
+        <div class="filter-row">
+          <select id="tl-filter-dept" aria-label="Filter by department">
+            <option value="">All departments</option>
+          </select>
+          <select id="tl-filter-agent" aria-label="Filter by agent">
+            <option value="">All agents</option>
+          </select>
+          <input id="tl-filter-mission" class="input" placeholder="Mission / run ID" aria-label="Filter by mission ID">
+          <input id="tl-filter-date" class="input" type="date" aria-label="Filter by date">
+        </div>
+        <div id="timeline-list" class="list-rows timeline-rail"></div>
       </div>
     </section>
 
     <!-- 3. AGENTS (21) -->
-    <section id="view-agents" class="view" aria-label="Agent Hierarchy">
-      <div class="card">
-        <h2>21-Agent Workforce Hierarchy</h2>
-        <div id="dept-tabs" class="tablist" role="tablist" aria-label="Departments"></div>
-        <div id="agents-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 4. TIMELINE & AUDIT CHAIN -->
-    <section id="view-timeline" class="view" aria-label="Timeline and Audit Chain">
-      <div class="card">
-        <div class="item-head">
-          <h2>Execution Timeline &amp; Hash Chain</h2>
-          <span id="chain-badge" class="badge">checking…</span>
+    <section id="view-agents" class="view" aria-label="Agents Directory">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>All 21 Agents</h2>
+          <span id="agents-count-label" class="meta-inline">5 departments</span>
         </div>
-        <div id="tasks-list" class="list" style="margin-bottom:1rem;"></div>
-        <h3>Tamper-Evident Audit Events</h3>
-        <div id="events-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 5. APPROVALS -->
-    <section id="view-approvals" class="view" aria-label="Owner Approvals">
-      <div class="card">
-        <h2>Owner Approval Queue</h2>
-        <p class="meta">Production deploys, merges to main, destructive operations, DB writes, credential changes, financial actions, and judgment publication require explicit Owner approval.</p>
-        <div id="approvals-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 6. REPO EXPLORER & DIFFS -->
-    <section id="view-repo" class="view" aria-label="Repository Explorer">
-      <div class="card">
-        <div class="item-head">
-          <h2>CLPA Repository Explorer &amp; Git Diffs</h2>
-          <button id="btn-sec-scan" class="btn sm primary" type="button">Run Security Scan</button>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:1rem;align-items:center;">
+          <input id="agent-search" class="input" style="max-width:300px;" placeholder="Search name or responsibility..." aria-label="Search agents">
+          <div id="dept-filter-bar" class="seg-bar" role="tablist" aria-label="Departments"></div>
         </div>
-        <div id="sec-scan-result"></div>
-        <div class="field" style="margin-top:0.6rem;">
-          <label for="repo-path-display">Current Path</label>
-          <div style="display:flex;gap:0.4rem;">
-            <input id="repo-path-display" class="input" value="" readonly>
-            <button id="btn-repo-up" class="btn sm" type="button">Up</button>
+        <div id="agents-grid" class="agent-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. APPROVALS, COURTS & ENGINEERING -->
+    <section id="view-approvals" class="view" aria-label="Approvals and Review">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="approvalsTitle">Owner Approvals</h2>
+            <span id="approvals-count" class="meta-inline">0 pending</span>
+          </div>
+          <div id="approvals-list" class="list-rows"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="repoTitle">Website Changes &amp; Security Scan</h2>
+            <button type="button" id="btn-sec-scan" class="btn sm primary">Scan Security</button>
+          </div>
+          <p class="muted-line">Proposed changes are never reported as deployed until verified and approved.</p>
+          <div id="sec-scan-out" class="meta-inline" style="margin-bottom:0.6rem;"></div>
+          <div id="repo-prs-list" class="list-rows"></div>
+          <details id="repo-details" class="acc">
+            <summary>Inspect Repository Files</summary>
+            <div style="display:flex;gap:0.5rem;margin:0.6rem 0;">
+              <input id="repo-path-input" class="input" readonly value="/">
+              <button type="button" id="btn-repo-up" class="btn sm">Up</button>
+            </div>
+            <div id="repo-tree-list" class="list-rows"></div>
+            <pre id="repo-file-preview" class="codebox" hidden></pre>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="courtsTitle">Official Court Sources &amp; Judgments</h2>
+          <form id="jdg-search-form" style="display:flex;gap:0.5rem;max-width:340px;width:100%;">
+            <input id="jdg-search-input" class="input" placeholder="Search NDPS, BNSS, citation...">
+            <button type="submit" class="btn sm secondary">Search</button>
+          </form>
+        </div>
+        <div id="sources-grid" class="list-rows" style="margin-bottom:1rem;"></div>
+        <div id="judgments-list" class="list-rows"></div>
+        <details class="acc" style="margin-top:0.8rem;">
+          <summary>Fetch Official PDF &amp; Verify Hash</summary>
+          <form id="fetch-pdf-form" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.6rem;">
+            <input id="pdf-url-input" class="input" style="flex:1;min-width:220px;" type="url" placeholder="https://api.sci.gov.in/supremecourt/...">
+            <button type="submit" class="btn sm primary">Fetch &amp; Verify</button>
+          </form>
+          <div id="fetch-pdf-out" class="meta-inline" style="margin-top:0.5rem;"></div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <details class="acc" style="border-top:none;padding-top:0;">
+          <summary><span data-i18n="moreOpsTitle">Schedules, Memory &amp; Development Register</span></summary>
+          <div class="grid-2" style="margin-top:0.9rem;">
+            <div>
+              <h3>Scheduled Workflows</h3>
+              <div id="schedules-list" class="list-rows"></div>
+            </div>
+            <div>
+              <h3>Development Register</h3>
+              <div id="register-list" class="list-rows"></div>
+            </div>
+          </div>
+          <hr class="divider">
+          <h3>Persistent Memory Search</h3>
+          <form id="mem-search-form" style="display:flex;gap:0.5rem;max-width:380px;margin:0.5rem 0;">
+            <input id="mem-search-input" class="input" placeholder="Search agent memory...">
+            <button type="submit" class="btn sm secondary">Search</button>
+          </form>
+          <div id="memory-list" class="list-rows"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 5. SETTINGS -->
+    <section id="view-settings" class="view" aria-label="Settings">
+      <div class="grid-2">
+        <div class="panel">
+          <h2 data-i18n="settingsLang">Language / ਭਾਸ਼ਾ / भाषा</h2>
+          <p class="muted-line">Retains necessary English legal and technical terminology.</p>
+          <div class="btn-row">
+            <button type="button" class="btn lang-btn" data-lang="en">English</button>
+            <button type="button" class="btn lang-btn" data-lang="pa">ਪੰਜਾਬੀ (Gurmukhi)</button>
+            <button type="button" class="btn lang-btn" data-lang="hi">हिन्दी (Devanagari)</button>
+          </div>
+          <hr class="divider">
+          <h2 data-i18n="settingsTheme">Display Mode</h2>
+          <div class="btn-row">
+            <button type="button" class="btn sm theme-btn" data-theme="light">Classical Light</button>
+            <button type="button" class="btn sm theme-btn" data-theme="dark">Imperial Dark</button>
+            <button type="button" class="btn sm theme-btn" data-theme="reading">Focused Reading</button>
+            <button type="button" class="btn sm theme-btn" data-theme="system">System</button>
           </div>
         </div>
-        <div id="repo-tree" class="list"></div>
-        <pre id="repo-file-view" class="codebox" hidden></pre>
-      </div>
-      <div class="card">
-        <h3>Pull Requests, CI Runs &amp; Working Diff</h3>
-        <div id="repo-prs" class="list"></div>
-        <pre id="repo-diff-view" class="codebox"></pre>
-      </div>
-    </section>
 
-    <!-- 7. JUDGMENTS & RESEARCH -->
-    <section id="view-judgments" class="view" aria-label="Judgments Research">
-      <div class="card">
-        <h2>Official Court Sources</h2>
-        <p class="meta">Strict HTTPS + TLS verification + SSRF allowlist. Never bypasses CAPTCHAs. Prioritizes Supreme Court of India &amp; Punjab and Haryana High Court.</p>
-        <div id="sources-list" class="list"></div>
-      </div>
-      <div class="card">
-        <h2>Fetch Official PDF &amp; Verify Hash</h2>
-        <form id="fetch-pdf-form">
+        <div class="panel">
+          <h2 data-i18n="settingsAuth">Trusted-Device Authentication</h2>
+          <p class="muted-line" data-i18n="settingsAuthHint">Sign in once on your iPhone. The server exchanges your token for an HttpOnly, Secure, SameSite cookie.</p>
+          <div id="auth-status-text" class="meta-inline" style="margin-bottom:0.75rem;"></div>
           <div class="field">
-            <label for="pdf-url-input">Authorized PDF URL (https://api.sci.gov.in/…)</label>
-            <input id="pdf-url-input" class="input" type="url" placeholder="https://api.sci.gov.in/supremecourt/...">
+            <label for="owner-token-input">Owner Bearer Token</label>
+            <input id="owner-token-input" class="input" type="password" autocomplete="off" placeholder="Enter once to sign in...">
+          </div>
+          <label style="display:flex;align-items:center;gap:0.5rem;margin:0.4rem 0 0.85rem;font-size:0.9rem;cursor:pointer;">
+            <input id="remember-device-check" type="checkbox" checked style="width:18px;height:18px;accent-color:#782C3C;">
+            <span data-i18n="rememberDevice">Remember this trusted device</span>
+          </label>
+          <div class="btn-row">
+            <button type="button" id="btn-login" class="btn primary" data-i18n="unlockBtn">Sign In as Owner</button>
+            <button type="button" id="btn-logout" class="btn sm" data-i18n="logoutBtn" hidden>Sign Out</button>
+            <button type="button" id="btn-rotate" class="btn sm secondary" data-i18n="rotateBtn" hidden>Rotate Session</button>
+            <button type="button" id="btn-logout-all" class="btn sm danger" data-i18n="logoutAllBtn" hidden>Sign Out All Devices</button>
+          </div>
+          <div id="devices-wrap" style="margin-top:0.9rem;" hidden>
+            <div class="panel-head" style="margin-bottom:0.4rem;">
+              <h3>Trusted Devices</h3>
+              <button type="button" id="btn-refresh-devices" class="btn sm">Refresh</button>
+            </div>
+            <div id="devices-list" class="list-rows"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2 data-i18n="resourcesTitle">Free-Tier Resources (₹0 Guard)</h2>
+          <p class="muted-line">Strict ₹0 ceiling enforced. Unverified or paid models stay blocked.</p>
+          <div id="resources-body"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 data-i18n="updatesTitle">App Version &amp; Home Screen Updates</h2>
+            <span id="installed-version-label" class="meta-inline tabular">v2.0.0</span>
+          </div>
+          <div id="pwa-status-text" class="meta-inline" style="margin-bottom:0.75rem;">Checking service worker...</div>
+          <div class="btn-row">
+            <button type="button" id="btn-check-updates" class="btn sm secondary" data-i18n="checkUpdates">Check for Updates</button>
+            <button type="button" id="btn-install-app" class="btn sm primary" data-i18n="installApp" hidden>Install App</button>
+          </div>
+          <hr class="divider">
+          <div class="panel-head" style="margin-bottom:0.4rem;">
+            <h3 data-i18n="connectionsTitle">Website Connections</h3>
+            <button type="button" id="btn-check-int" class="btn sm">Run Probes</button>
+          </div>
+          <div id="integrations-list" class="list-rows"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <details class="acc" style="border-top:none;padding-top:0;">
+          <summary><span data-i18n="advancedTitle">Advanced Technical Settings</span></summary>
+          <p class="muted-line" style="margin-top:0.65rem;">Optional instant GitHub Actions dispatch PAT (stored solely in this browser session — never sent to server or Firestore).</p>
+          <div class="field" style="max-width:460px;">
+            <label for="gh-pat-input">Fine-Grained GitHub PAT (Actions:write)</label>
+            <input id="gh-pat-input" class="input" type="password" placeholder="github_pat_...">
           </div>
           <div class="btn-row">
-            <button class="btn primary" type="submit">Fetch, Hash &amp; Verify</button>
+            <button type="button" id="btn-save-gh-pat" class="btn sm secondary">Save for Session</button>
+            <button type="button" id="btn-clear-gh-pat" class="btn sm">Clear PAT</button>
           </div>
-        </form>
-        <div id="fetch-pdf-result"></div>
-      </div>
-      <div class="card">
-        <h2>Hybrid Legal Search &amp; Verification Queue</h2>
-        <form id="jdg-search-form" style="display:flex;gap:0.4rem;margin-bottom:0.7rem;">
-          <input id="jdg-search-input" class="input" placeholder="Search NDPS, BNSS, citation, court…">
-          <button class="btn navy" type="submit">Search</button>
-        </form>
-        <div id="judgments-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 8. SCHEDULES -->
-    <section id="view-schedules" class="view" aria-label="Schedules">
-      <div class="card">
-        <h2>Scheduled Autonomous Maintenance</h2>
-        <p class="meta">Powered by GitHub Actions free-tier cron workflows when your iPhone and computer are switched off (Antigravity Cloud Automations require paid plans).</p>
-        <div id="schedules-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 9. INTEGRATIONS -->
-    <section id="view-integrations" class="view" aria-label="Integrations">
-      <div class="card">
-        <div class="item-head">
-          <h2>Website Integrations Panel</h2>
-          <button id="btn-check-int" class="btn sm primary" type="button">Run Live Probes</button>
-        </div>
-        <div id="integrations-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 10. MODELS & COST -->
-    <section id="view-models" class="view" aria-label="AI Models and Cost">
-      <div class="card">
-        <h2>Multi-Provider Model Router &amp; ₹0 Budget Guard</h2>
-        <div id="budget-summary" class="list" style="margin-bottom:0.7rem;"></div>
-        <div id="models-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 11. MEMORY & REGISTER -->
-    <section id="view-memory" class="view" aria-label="Memory and Register">
-      <div class="card">
-        <h2>Persistent Versioned Memory</h2>
-        <form id="mem-search-form" style="display:flex;gap:0.4rem;margin-bottom:0.7rem;">
-          <input id="mem-search-input" class="input" placeholder="Search agent memory…">
-          <button class="btn navy" type="submit">Search</button>
-        </form>
-        <div id="memory-list" class="list"></div>
-      </div>
-      <div class="card">
-        <h2>Persistent Development Register</h2>
-        <div id="register-list" class="list"></div>
-      </div>
-    </section>
-
-    <!-- 12. SETTINGS -->
-    <section id="view-settings" class="view" aria-label="Settings">
-      <div class="card">
-        <h2 data-i18n="settingsLangTitle">Language / ਭਾਸ਼ਾ / भाषा</h2>
-        <div class="btn-row">
-          <button class="btn lang-btn" data-lang="en" type="button">English</button>
-          <button class="btn lang-btn" data-lang="pa" type="button">ਪੰਜਾਬੀ (Gurmukhi)</button>
-          <button class="btn lang-btn" data-lang="hi" type="button">हिन्दी (Devanagari)</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="settingsThemeTitle">Display Mode</h2>
-        <div class="btn-row">
-          <button class="btn theme-btn" data-theme="light" type="button">Classical Light</button>
-          <button class="btn theme-btn" data-theme="dark" type="button">Imperial Dark</button>
-          <button class="btn theme-btn" data-theme="reading" type="button">Focused Reading</button>
-          <button class="btn theme-btn" data-theme="system" type="button">System Default</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="settingsAuthTitle">Owner Authentication</h2>
-        <p class="meta" data-i18n="settingsAuthHint">Sign in once on a trusted device. Secure cookies remember your session; the shared server stores only keyed digests and device metadata. Re-enter the token only after expiry, logout, revocation or for fresh authorization of sensitive actions.</p>
-        <div id="auth-current-status" class="meta" style="margin-bottom:0.5rem;"></div>
-        <div class="field">
-          <label for="token-input">Owner Bearer Token</label>
-          <input id="token-input" class="input" type="password" autocomplete="off" placeholder="Enter once to sign in…">
-        </div>
-        <label style="display:flex;align-items:center;gap:0.5rem;margin:0.45rem 0 0.7rem;font-size:0.9rem;cursor:pointer;">
-          <input id="remember-device-check" type="checkbox" checked style="width:1.1rem;height:1.1rem;accent-color:#782C3C;">
-          <span data-i18n="rememberDevice">Remember this device (30-day maximum, 72-hour idle timeout)</span>
-        </label>
-        <div class="btn-row">
-          <button id="btn-save-token" class="btn primary" type="button" data-i18n="settingsUnlockBtn">Unlock Owner Mode</button>
-          <button id="btn-clear-token" class="btn" type="button" data-i18n="settingsLockBtn">Logout</button>
-          <button id="btn-rotate-session" class="btn navy" type="button" hidden>Rotate Session</button>
-          <button id="btn-logout-all" class="btn danger" type="button" hidden>Logout All Devices</button>
-        </div>
-        <div id="devices-section" style="margin-top:0.85rem;" hidden>
-          <div class="item-head" style="margin-bottom:0.35rem;">
-            <h3 style="margin:0;font-size:0.96rem;">Active &amp; Recent Devices</h3>
-            <button id="btn-refresh-devices" class="btn sm" type="button">Refresh</button>
-          </div>
-          <div id="devices-list" class="list"></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>GitHub Instant Dispatch (Optional)</h2>
-        <p class="meta">For instant iPhone-to-GitHub Actions launch without waiting for the 2-hour fallback poller. Use a fine-grained PAT scoped <strong>only</strong> to <code>ishadarinag3-png/lexagent-ai</code> with <strong>Actions: Read and write</strong>. Stored solely in this iPhone browser session — never sent to Cloud Run or Firestore.</p>
-        <div class="field">
-          <label for="gh-dispatch-input">Fine-Grained GitHub PAT (Actions:write)</label>
-          <input id="gh-dispatch-input" class="input" type="password" placeholder="github_pat_...">
-        </div>
-        <div class="btn-row">
-          <button id="btn-save-gh-pat" class="btn navy" type="button">Save for Instant Dispatch</button>
-          <button id="btn-clear-gh-pat" class="btn" type="button">Clear PAT</button>
-        </div>
-        <p class="meta" id="gh-pat-status" style="margin-top:0.4rem;"></p>
+          <p id="gh-pat-status" class="meta-inline" style="margin-top:0.5rem;"></p>
+          <hr class="divider">
+          <div id="persistence-meta" class="meta-inline"></div>
+        </details>
       </div>
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Primary navigation">
-    <button class="nav-btn" data-view="overview" type="button" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
-      <span data-i18n="navOverview">Home</span>
+  <!-- Mobile Bottom Navigation (5 primary tabs) -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="bottom-tab" data-view="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+      <span data-i18n="navHome">Home</span>
     </button>
-    <button class="nav-btn" data-view="chat" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span data-i18n="navChat">Chief</span>
+    <button type="button" class="bottom-tab" data-view="live">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4m0 0l-5.5 4.5M12 12l5.5 4.5"/></svg>
+      <span data-i18n="navLive">Live</span>
     </button>
-    <button class="nav-btn" data-view="agents" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+    <button type="button" class="bottom-tab" data-view="agents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
       <span data-i18n="navAgents">Agents</span>
     </button>
-    <button class="nav-btn" data-view="judgments" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8h14M6 8l-3 7h6L6 8zm12 0l-3 7h6l-3-7zM8 21h8"/></svg>
-      <span data-i18n="navJudgments">Courts</span>
+    <button type="button" class="bottom-tab" data-view="approvals">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span data-i18n="navApprovals">Approvals</span>
     </button>
-    <button class="nav-btn" data-view="settings" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.2.6.8 1 1.5 1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.3.4-1.51 1z"/></svg>
-      <span data-i18n="navOps">Ops</span>
+    <button type="button" class="bottom-tab" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.2.6.8 1 1.5 1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.3.4-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
     </button>
   </nav>
 
-  <!-- Native Modal Dialog: Emergency Stop Confirmation -->
-  <dialog id="confirm-stop-dialog" aria-labelledby="stop-title" closedby="any">
-    <h1 id="stop-title" style="font-size:1.25rem;">Activate Emergency Stop?</h1>
-    <p>This immediately halts all scheduled and queued agent execution until you explicitly resume.</p>
-    <form method="dialog" class="btn-row" style="justify-content:flex-end;">
-      <button class="btn" value="cancel" autofocus>Cancel</button>
-      <button class="btn danger" value="stop">Confirm Emergency Stop</button>
+  <!-- Agent Inspection Dialog -->
+  <dialog id="agent-dialog" class="sheet" aria-labelledby="agent-dlg-title">
+    <div class="sheet-head">
+      <div>
+        <div id="agent-dlg-kicker" class="kicker">Agent Details</div>
+        <h2 id="agent-dlg-title">Agent</h2>
+      </div>
+      <form method="dialog"><button class="btn sm" value="close">Close</button></form>
+    </div>
+    <div id="agent-dlg-body"></div>
+  </dialog>
+
+  <!-- Emergency Stop Confirmation Dialog -->
+  <dialog id="stop-dialog" class="sheet" aria-labelledby="stop-dlg-title">
+    <h2 id="stop-dlg-title">Activate Emergency Stop?</h2>
+    <p class="muted-line" style="margin-top:0.5rem;">This immediately halts all scheduled and queued agent execution until you explicitly resume as Owner.</p>
+    <form method="dialog" class="btn-row" style="justify-content:flex-end;margin-top:1rem;">
+      <button class="btn sm" value="cancel" autofocus>Cancel</button>
+      <button class="btn sm danger" value="stop">Confirm Stop</button>
     </form>
   </dialog>
 
-  <!-- Native Modal Dialog: Detail Inspector -->
-  <dialog id="detail-dialog" aria-labelledby="detail-title" closedby="any">
-    <h1 id="detail-title" style="font-size:1.15rem;">Inspector</h1>
-    <div id="detail-body"></div>
-    <form method="dialog" class="btn-row" style="justify-content:flex-end;">
-      <button class="btn" value="close" autofocus>Close</button>
+  <!-- iOS Safari Install Guide Dialog -->
+  <dialog id="ios-guide-dialog" class="sheet" aria-labelledby="ios-dlg-title">
+    <h2 id="ios-dlg-title">Add LexAgent AI to iPhone Home Screen</h2>
+    <p class="muted-line" style="margin-top:0.5rem;">
+      1. Tap the <strong>Share</strong> button in Safari.<br>
+      2. Scroll down and tap <strong>Add to Home Screen</strong>.<br>
+      3. Future updates apply in one tap — no reinstalling required.
+    </p>
+    <form method="dialog" class="btn-row" style="justify-content:flex-end;margin-top:1rem;">
+      <button class="btn sm primary" value="close">Got it</button>
     </form>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/static/i18n.js?v=9"></script>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/i18n.js?v=2.0.0"></script>
+  <script type="module" src="/static/app.js?v=2.0.0"></script>
 </body>
 </html>

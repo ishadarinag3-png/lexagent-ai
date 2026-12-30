@@ -200,7 +200,7 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
       "img-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; " +
       "base-uri 'self'; object-src 'none'; form-action 'self'"
   );
@@ -238,6 +238,7 @@ app.get('/api/health', (_req, res) => {
     preview_enabled: config.allowPreview,
     free_tier_only: config.freeTierOnly,
     runtime: 'nodejs-express',
+    preview_adapter: true,
   });
 });
 
@@ -251,6 +252,7 @@ app.get('/api/auth/session', (req, res) => {
     owner_token_configured: Boolean(config.ownerToken),
     preview_enabled: config.allowPreview,
     preview_mode: !isOwner && config.allowPreview,
+    preview_adapter: true,
     csrf_token: session ? session.csrf_token : '',
     session: session ? store.publicSessionView(session, session.id) : null,
   });

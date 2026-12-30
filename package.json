@@ -10,8 +10,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check lib/data.js && node --check lib/store.js && node --check lib/security.js",
-    "lint": "node --check server.js && node --check lib/data.js && node --check lib/store.js && node --check lib/security.js"
+    "build": "node --check server.js && node --check lib/data.js && node --check lib/store.js && node --check lib/security.js && node --check frontend/theme-init.js && node --check frontend/i18n.js && node --check frontend/api.js && node --check frontend/activity.js && node --check frontend/visuals.js && node --check frontend/app.js && node --check frontend/sw.js",
+    "lint": "node --check server.js && node --check lib/data.js && node --check lib/store.js && node --check lib/security.js && node --check frontend/theme-init.js && node --check frontend/i18n.js && node --check frontend/api.js && node --check frontend/activity.js && node --check frontend/visuals.js && node --check frontend/app.js && node --check frontend/sw.js"
   },
   "dependencies": {
     "express": "^5.1.0"
