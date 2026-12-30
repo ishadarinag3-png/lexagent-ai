@@ -146,7 +146,6 @@ describe('getCanonicalSiteUrl fails closed', () => {
 
 # Fixed check catalog: (name, argv, timeout_seconds, required)
 MISSION_CHECKS = [
-    ("targeted_test", ["bun", "test", "tests/unit/seo-canonical.test.ts"], 180, True),
     ("unit_tests", ["bun", "test", "tests/unit"], 600, True),
     ("typecheck", ["bun", "run", "typecheck"], 300, True),
     ("lint", ["bun", "run", "lint"], 600, True),
