@@ -208,22 +208,33 @@ class DurableExecution:
     def provision_authority(self, actions_minutes_used):
         """Create missing budget documents from the owner's attestation. Never edits existing ones."""
         cap = self.settings.monthly_actions_minute_cap
-        if self.settings.free_tier_only is not True or not 0 <= actions_minutes_used <= cap <= 2000:
+        if (self.settings.free_tier_only is not True
+                or type(actions_minutes_used) is not int
+                or type(cap) is not int
+                or not 0 <= actions_minutes_used <= cap <= 2000):
             raise ExecutionDenied("Free-tier authority cannot be granted for these values.")
+        month = self.now().strftime("%Y-%m")
+        month_missing = self._read("execution_monthly", month, optional=True)[0] is None
+        day = self.now().strftime("%Y-%m-%d")
+        url = f"{self.fs.base_url}/{self.fs.collection_name('budget_authority')}/{day}"
+        try:
+            resp = self.fs._client.get(url, headers=self.fs._headers())
+        except (httpx.HTTPError, RuntimeError) as exc:
+            raise ExecutionDenied("Today's budget record could not be read.") from exc
+        if resp.status_code not in (200, 404):
+            raise ExecutionDenied("Today's budget record could not be read.")
+        self._observe_response_time(resp)
         now = self.now()
         month, day = now.strftime("%Y-%m"), now.strftime("%Y-%m-%d")
         created = []
-        if self._read("execution_monthly", month, optional=True)[0] is None:
+        writes = []
+        if month_missing:
             state = {"month": month, "enabled": True, "free_tier_verified": True, "cap": cap,
                      "reserved_minutes": actions_minutes_used, "actual_minutes": actions_minutes_used}
-            self._commit([self._write("execution_monthly", month, state, None),
-                          self._audit("owner_attested_month", month, minutes_used=actions_minutes_used)])
+            writes.append(self._write("execution_monthly", month, state, None))
+            writes.append(self._audit("owner_attested_month", month, minutes_used=actions_minutes_used))
             created.append("month")
-        url = f"{self.fs.base_url}/{self.fs.collection_name('budget_authority')}/{day}"
-        status = self.fs._client.get(url, headers=self.fs._headers()).status_code
-        if status not in (200, 404):
-            raise ExecutionDenied("Today's budget record could not be read.")
-        if status == 404:
+        if resp.status_code == 404:
             text = lambda value: {"stringValue": value}
             number = lambda value: {"integerValue": str(value)}
             fields = {"date": text(day), "enabled": {"booleanValue": True},
@@ -232,10 +243,12 @@ class DurableExecution:
                       "verified_at": text(now.isoformat()), "calls": number(0), "tokens": number(0),
                       "request_cap": number(self.settings.daily_request_cap),
                       "token_cap": number(self.settings.daily_token_cap)}
-            self._commit([{"update": {"name": self.fs._doc_path("budget_authority", day), "fields": fields},
-                           "currentDocument": {"exists": False}},
-                          self._audit("owner_attested_day", day)])
+            writes.append({"update": {"name": self.fs._doc_path("budget_authority", day), "fields": fields},
+                           "currentDocument": {"exists": False}})
+            writes.append(self._audit("owner_attested_day", day))
             created.append("day")
+        if writes:
+            self._commit(writes)
         return {"created": created, "month": month, "day": day}
 
     def reserve_dispatch(self, run_id):

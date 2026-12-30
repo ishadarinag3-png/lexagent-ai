@@ -54,7 +54,9 @@ class TaskQueue:
                     or agent not in selected or agent == "chief-supervisor" or agent in assigned
                     or not isinstance(deps, list) or any(not isinstance(d, str) or d not in key_to_id for d in deps)
                     or len(deps) != len(set(deps)) or not isinstance(t.get("input", {}), dict)
-                    or "kind" in t.get("input", {}) or not isinstance(t["kind"], str)):
+                    or "kind" in t.get("input", {}) or not isinstance(t["kind"], str)
+                    or type(t.get("requires_approval", False)) is not bool
+                    or type(t.get("approval_reason", "")) is not str):
                 raise ValueError("Invalid Chief plan task or dependency.")
             key_to_id[key] = new_id("tsk")
             assigned.add(agent)
@@ -79,15 +81,30 @@ class TaskQueue:
                 task_id = key_to_id[t["key"]]
                 deps = [key_to_id[key] for key in t["depends_on"]]
                 agent, title = t["agent"], redact_secrets(t["title"])[:240]
+                req_approval = bool(t.get("requires_approval", False))
+                approval_reason = redact_secrets(t.get("approval_reason", ""))[:500]
+                task_status = "awaiting_approval" if req_approval else ("pending" if deps else "queued")
+                approval_status = "pending" if req_approval else "none"
                 conn.execute(
                     "INSERT INTO tasks (id,parent_id,goal,title,assigned_agent,status,depends_on_json,idempotency_key,"
-                    "input_json,timeout_seconds,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "input_json,timeout_seconds,requires_approval,approval_status,created_at,updated_at) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (task_id, run_id, redact_secrets(instruction), title, agent,
-                     "pending" if deps else "queued", json.dumps(deps), f"{run_id}:{t['key']}",
+                     task_status, json.dumps(deps), f"{run_id}:{t['key']}",
                      redact_secrets(json.dumps({"kind": t["kind"], **t.get("input", {})}, ensure_ascii=False)),
-                     AGENT_BY_ID[agent].budget.timeout_seconds, now, now))
+                     AGENT_BY_ID[agent].budget.timeout_seconds, int(req_approval), approval_status, now, now))
+                if req_approval:
+                    aid = new_id("apr")
+                    conn.execute(
+                        "INSERT INTO approvals (id, task_id, action_type, title, rationale, payload_json, requested_by, status, created_at) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
+                        (aid, task_id, t["kind"], title, approval_reason,
+                         redact_secrets(json.dumps({"run_id": run_id, "task_key": t["key"], **t.get("input", {})}, ensure_ascii=False)),
+                         agent, now))
+                    self.db.append_event_in_transaction(conn, agent, "approval_requested",
+                        f"Approval requested: {title}", {"approval_id": aid, "action_type": t["kind"]}, task_id)
                 self.db.append_event_in_transaction(conn, agent, "task_enqueued", f"Task queued: {title}",
-                    {"priority": 5, "depends_on": deps, "requires_approval": False}, task_id)
+                    {"priority": 5, "depends_on": deps, "requires_approval": req_approval}, task_id)
                 conn.execute(
                     "INSERT INTO agent_messages (id,task_id,from_agent,to_agent,msg_type,payload_json,provenance,created_at) "
                     "VALUES (?,?,?,?,'delegate',?,'internal',?)",
