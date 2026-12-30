@@ -27,6 +27,7 @@ from lexagent.openhands_adapter import V5
 from lexagent.queue import TaskQueue
 from lexagent.security import generate_owner_token, hash_token
 from lexagent.telegram_bot import TelegramBotController
+from lexagent.public_report import public_report
 
 
 def build_runtime(settings: Settings | None = None) -> Dict[str, Any]:
@@ -149,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
             run_id=getattr(args, "run_id", ""), mode=mode,
             settings=load_settings(), pace_seconds=getattr(args, "pace", 2.0),
         ))
-        print(json.dumps(out, indent=2, ensure_ascii=False))
+        shown = public_report(out) if os.getenv("GITHUB_ACTIONS") == "true" else out
+        print(json.dumps(shown, indent=2, ensure_ascii=False))
         return 0 if out.get("ok") or out.get("status") in {"idle_no_queued_runs", "paused", "cancelled"} else 1
 
     rt = build_runtime()

@@ -5,7 +5,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from lexagent import cloud_worker, legal_research, model_router
+from lexagent import cli, cloud_worker, legal_research, model_router
 from lexagent.api import create_app
 from lexagent.durable_budget import DurableBudget
 from lexagent.cli import build_runtime
@@ -162,3 +162,18 @@ def test_owner_attestation_unblocks_an_empty_store_without_resetting_counters(tm
     assert again["created"] == [] and budget.snapshot()["total_tokens"] == 500
     month = DurableExecution(store.make(), tmp_settings).budget()
     assert month["estimated_billed_minutes"] == 124
+
+
+def test_public_actions_report_carries_no_website_or_model_content(monkeypatch, capsys):
+    async def fake_run(**kwargs):
+        return {"ok": True, "status": "completed", "run_id": "cloud_1", "discovery": {"models": ["m"]},
+                "agent_outputs": [{"agent_id": "software-architect", "ok": True, "model": "none",
+                                   "response": "PRIVATE-RESPONSE", "evidence": {"branch": "PRIVATE-BRANCH"},
+                                   "error": "PRIVATE-ERROR",
+                                   "tool_calls": [{"tool": "map_repository", "ok": True, "error": "PRIVATE-TOOL"}]}]}
+
+    monkeypatch.setattr(cloud_worker, "execute_cloud_run", fake_run)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert cli.main(["run-cloud"]) == 0
+    printed = capsys.readouterr().out
+    assert "PRIVATE" not in printed and "map_repository" in printed
