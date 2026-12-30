@@ -2,12 +2,12 @@
 
 Security invariants:
 - Never stores the raw Owner Bearer Token OR the raw session cookie value (only SHA-256 `token_hash`).
-- Session cookies use HttpOnly, Secure (on HTTPS), SameSite=Lax, Path=/, with 180-day sliding lifetime when
+- Session cookies use HttpOnly, Secure (on HTTPS), SameSite=Lax, Path=/, with 30-day absolute lifetime, 72-hour idle timeout when
   `remember_device=True` (browser-session cookie / 24h server expiry when False).
 - Every cookie-authenticated mutating request requires constant-time `X-CSRF-Token` verification + same-origin check.
 - Automatic token rotation (>7 days since last rotation) with optional 60s race-window grace on passive GETs;
   explicit manual rotation/revocation invalidates the old token immediately.
-- Persists cleanly to Firestore (`lex_owner_sessions`) so logins survive Cloud Run restarts and deployments.
+- Sessions are deliberately NOT synced to Firestore (csrf/hash material must not leave the server DB); logins do not survive a fresh-DB restart.
 """
 
 from __future__ import annotations
@@ -23,7 +23,8 @@ from lexagent.security import hash_token
 
 SESSION_COOKIE_NAME = "lex_session"
 CSRF_COOKIE_NAME = "lex_csrf"
-PERSISTENT_TTL_DAYS = 180
+PERSISTENT_TTL_DAYS = 30
+IDLE_TIMEOUT_HOURS = 72
 EPHEMERAL_TTL_HOURS = 24
 RENEW_AFTER_HOURS = 24
 ROTATE_AFTER_DAYS = 7
@@ -156,24 +157,46 @@ def resolve_session(db: Database, raw_token: Optional[str]) -> Optional[Dict[str
     exp = _parse_iso(str(row.get("expires_at") or ""))
     if not exp or exp <= now:
         return None
+    created = _parse_iso(str(row.get("created_at") or ""))
+    if created and now - created > timedelta(days=PERSISTENT_TTL_DAYS if row.get("remember_device", 1) else 1):
+        return None  # absolute lifetime cap; sliding renewal cannot extend forever
+    last_seen0 = _parse_iso(str(row.get("last_seen_at") or ""))
+    if last_seen0 and now - last_seen0 > timedelta(hours=IDLE_TIMEOUT_HOURS):
+        return None  # idle timeout
 
     last_seen = _parse_iso(str(row.get("last_seen_at") or "")) or now
     last_rot = _parse_iso(str(row.get("last_rotated_at") or "")) or now
     needs_renewal = (now - last_seen) >= timedelta(hours=RENEW_AFTER_HOURS)
     needs_rotation = (not used_prev) and ((now - last_rot) >= timedelta(days=ROTATE_AFTER_DAYS))
     out = dict(row)
-    out["_needs_renewal"] = needs_renewal
+    out["_used_prev"] = used_prev
+    out["_needs_renewal"] = needs_renewal and not used_prev
     out["_needs_rotation"] = needs_rotation
     return out
 
 
-def renew_session(db: Database, session_id: str) -> Optional[Dict[str, Any]]:
+def renew_session(db: Database, session_id: str, *, raw_token: str = "") -> Optional[Dict[str, Any]]:
     row = db.query_one("SELECT * FROM owner_sessions WHERE id = ? AND status = 'active'", (session_id,))
     if not row:
+        return None
+    if raw_token and (not hmac.compare_digest(row["token_hash"], hash_token(raw_token)) or resolve_session(db, raw_token) is None):
         return None
     now = _utcnow()
     ttl = timedelta(days=PERSISTENT_TTL_DAYS) if bool(row.get("remember_device", 1)) else timedelta(hours=EPHEMERAL_TTL_HOURS)
     exp = now + ttl
+    # Absolute cap: rotation never extends beyond created_at + TTL.
+    try:
+        created = datetime.fromisoformat(str(row.get("created_at", "")).replace("Z", "+00:00"))
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        exp = min(exp, created + ttl)
+    except (ValueError, TypeError):
+        pass
+    if exp <= now:
+        return None
+    created = _parse_iso(str(row.get("created_at") or ""))
+    if created:
+        exp = min(exp, created + ttl)
     db.execute(
         "UPDATE owner_sessions SET last_seen_at = ?, expires_at = ? WHERE id = ?",
         (_iso(now), _iso(exp), session_id),
@@ -181,14 +204,19 @@ def renew_session(db: Database, session_id: str) -> Optional[Dict[str, Any]]:
     return db.query_one("SELECT * FROM owner_sessions WHERE id = ?", (session_id,))
 
 
-def rotate_session(db: Database, session_id: str, *, allow_grace: bool = False) -> Optional[Tuple[str, Dict[str, Any]]]:
+def rotate_session(db: Database, session_id: str, *, allow_grace: bool = False, raw_token: str = "") -> Optional[Tuple[str, Dict[str, Any]]]:
     """Rotate opaque session token & CSRF token in place. Explicit rotation revokes old token immediately."""
     row = db.query_one("SELECT * FROM owner_sessions WHERE id = ? AND status = 'active'", (session_id,))
     if not row:
         return None
+    if raw_token and (not hmac.compare_digest(row["token_hash"], hash_token(raw_token)) or resolve_session(db, raw_token) is None):
+        return None
     now = _utcnow()
     ttl = timedelta(days=PERSISTENT_TTL_DAYS) if bool(row.get("remember_device", 1)) else timedelta(hours=EPHEMERAL_TTL_HOURS)
-    exp = now + ttl
+    created = _parse_iso(row.get("created_at", ""))
+    if not created or created + ttl <= now:
+        return None
+    exp = min(now + ttl, created + ttl)
     new_raw = f"lxs_{secrets.token_urlsafe(36)}"
     new_csrf = secrets.token_urlsafe(24)
     prev_hash = row["token_hash"] if allow_grace else ""
@@ -237,6 +265,8 @@ def list_sessions(db: Database, *, current_session_id: str = "", include_revoked
 
 def verify_csrf(session_row: Dict[str, Any], header_token: Optional[str], *, origin: Optional[str], referer: Optional[str], host: Optional[str]) -> bool:
     """Validate X-CSRF-Token in constant time + enforce same-origin when Origin/Referer is present."""
+    if session_row.get("_used_prev"):
+        return False
     expected = str(session_row.get("csrf_token") or "")
     if not expected or not header_token:
         return False
@@ -250,3 +280,10 @@ def verify_csrf(session_row: Dict[str, Any], header_token: Optional[str], *, ori
                 if parsed.hostname and parsed.hostname.lower() != req_host:
                     return False
     return True
+
+
+def session_is_fresh(row: Dict[str, Any], now: Optional[datetime] = None) -> bool:
+    """Only a genuine bearer-authenticated login is step-up, never cookie rotation."""
+    created = _parse_iso(str(row.get("created_at") or ""))
+    now = now or _utcnow()
+    return bool(created and not row.get("_used_prev") and timedelta(0) <= now - created <= timedelta(minutes=15))

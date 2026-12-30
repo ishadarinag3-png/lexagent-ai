@@ -1,0 +1,4 @@
+# RC1 Combined Candidate
+LexAgent integration/rc1-combined-20261229 = PR10 c90385d + LaneA PR11 f993240 + LaneB PR12 e30222a. Conflict in durable_service_tasks approval: nonce actor=owner, presenter=service:task_approve, expiry by server-authoritative now(). LaneA budget fixture updated with LaneB financial-authority fields (gate not weakened).
+Statutory demo: `python scripts/rc1_statutory_demo.py` offline fixture, output docs/RC1-STATUTORY-DEMO-OUTPUT.json. Metadata candidate only, coverage_verified=false, no network/download/publication, Gate 0 open, Level A 0.
+Production prerequisites: Firestore config/IAM (audit create-only, deny update/delete), worker binding map, statutory_read tokens both sides, V5 trusted origin, approve/submit/read token provisioning short expiry holder separation, live Firestore cold-start validation, Bob review after publication, Sim/independent sign-off. No merge/deploy/paid/live/migration/publication authorized.

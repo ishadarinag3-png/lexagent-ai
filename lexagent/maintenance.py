@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-import shutil
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List
@@ -91,6 +91,9 @@ class MaintenanceScheduler:
         row = self.db.query_one("SELECT * FROM schedules WHERE id = ?", (schedule_id,))
         if not row:
             raise KeyError(f"Unknown schedule '{schedule_id}'")
+        mode = self.db.get_control_mode()["mode"]
+        if mode != "running" or not row["enabled"]:
+            return {"schedule_id": schedule_id, "status": "skipped", "summary": "Schedule disabled or system stopped.", "mode": mode}
         wf = row["workflow_type"]
         now = datetime.now(timezone.utc)
         next_run = (now + timedelta(minutes=int(row["interval_minutes"]))).isoformat()
@@ -101,8 +104,10 @@ class MaintenanceScheduler:
                 initiated_by=triggered_by,
                 source="schedule",
             )
-            status = "ok" if result.get("status") in {"completed", "completed_with_issues"} else "failed"
-            summary = f"Court discovery ran: {result.get('completed', 0)} tasks completed, {result.get('failed', 0)} failed."
+            status = "ok" if result.get("ok") else "warning"
+            summary = f"Court discovery ran: {result.get('completed', 0)} tasks completed, {result.get('failed', 0)} failed; candidates require manual review."
+            result["discovered_candidates"] = [c for task in self.db.query_all("SELECT result_json FROM tasks WHERE parent_id=?", (result.get("run_id", ""),))
+                                               for c in json.loads(task["result_json"] or "{}").get("candidates", [])][:20]
         elif wf == "daily_health_security":
             result = await self.chief.execute_instruction(
                 "Run website health check, integration probes, security audit, and ₹0 cost audit",
@@ -115,10 +120,13 @@ class MaintenanceScheduler:
             bkp_dir = self.settings.data_dir / "backups"
             bkp_dir.mkdir(parents=True, exist_ok=True)
             bkp_path = bkp_dir / f"lexagent_{now.strftime('%Y%m%dT%H%M%SZ')}.db"
-            shutil.copy2(self.db.path, bkp_path)
+            # SQLite online backup includes committed WAL data. Copying only
+            # the main file can lose recent committed records.
+            with sqlite3.connect(self.db.path) as source, sqlite3.connect(bkp_path) as dest:
+                source.backup(dest)
             check_db = Database(bkp_path)
             chk = check_db.integrity_check()
-            status = "ok" if chk["sqlite_ok"] else "failed"
+            status = "ok" if chk["sqlite_ok"] and chk["audit_chain"]["ok"] else "failed"
             summary = f"Backup verified: {bkp_path.name} (sqlite_ok={chk['sqlite_ok']}, chain_ok={chk['audit_chain']['ok']})"
             result = {"backup_file": str(bkp_path), **chk}
         else:  # weekly_audit_report

@@ -4,6 +4,8 @@ import pytest
 from lexagent.config import Settings
 from lexagent.db import Database
 from lexagent.firestore_sync import FirestoreSync
+from lexagent.openhands import Proposal, initialize, propose
+from lexagent.openhands_adapter import V5
 
 
 class FakeFirestoreClient:
@@ -80,3 +82,28 @@ def test_firestore_isolation_blocks_clpa_academy_db(tmp_path):
     )
     with pytest.raises(RuntimeError):
         FirestoreSync.from_settings(s)
+
+
+def test_multilingual_write_preserves_content_and_enforces_size():
+    from lexagent.firestore_sync import _to_fs_value
+    content = "ਪੰਜਾਬੀ" * 12000
+    assert _to_fs_value(content)["stringValue"] == content
+    FirestoreSync._check_document_size({"content": _to_fs_value(content)})
+    with pytest.raises(ValueError, match="document size"):
+        FirestoreSync._check_document_size({"content": _to_fs_value(content * 10)})
+
+
+def test_offline_delegation_is_not_recoverable_from_firestore_alone(tmp_path, monkeypatch):
+    monkeypatch.setenv("LEXAGENT_OPENHANDS_MODE", "offline")
+    fs = FirestoreSync(project_id="lexagent-starter-test", database_id="lexagent-ai-db",
+                       token_provider=lambda: "fixture", http_client=FakeFirestoreClient())
+    source = Database(tmp_path / "source.db")
+    aid = propose(source, Proposal(repository=V5, revision="a" * 40))
+    assert source.query_one("SELECT id FROM openhands_jobs WHERE id=?", (aid,))
+    fs.push_all(source)
+    cold = Database(tmp_path / "fresh.db")
+    initialize(cold)
+    fs.hydrate_db(cold)
+    assert cold.query_one("SELECT id FROM approvals WHERE id=?", (aid,))
+    # Readiness boundary: never infer an executable job from the approval alone.
+    assert cold.query_one("SELECT id FROM openhands_jobs WHERE id=?", (aid,)) is None

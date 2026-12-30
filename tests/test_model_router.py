@@ -16,6 +16,7 @@ async def test_router_fallback_on_429_and_zero_budget_enforcement(tmp_path, tmp_
         openai_compat_api_key="sk_test_000000000000000000000",
         openai_compat_base_url="https://example.free/v1",
         openai_compat_model="open-free-model",
+        openai_compat_free_verified=True,  # owner explicitly verified this endpoint is free
         deepseek_api_key="sk_ds_000000000000000000000000",
     )
 

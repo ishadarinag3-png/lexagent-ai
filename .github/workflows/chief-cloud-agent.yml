@@ -39,11 +39,11 @@ jobs:
       LEXAGENT_DAILY_REQUEST_CAP: "250"
       LEXAGENT_MONTHLY_ACTIONS_MIN_CAP: "1500"
       LEXAGENT_APP_URL: ${{ vars.LEXAGENT_APP_URL }}
-      LEXAGENT_OWNER_TOKEN: ${{ secrets.LEXAGENT_OWNER_TOKEN }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Checkout LexAgent AI
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Check optional CLPA read token availability
         id: check_clpa
@@ -54,24 +54,27 @@ jobs:
       - name: Optional read-only checkout of CLPA academy repository
         if: steps.check_clpa.outputs.present == 'true'
         continue-on-error: true
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: ishadarinag3-png/Crimimal-law-version-4-consolidateion-to-phases
+          repository: ishadarinag3-png/crimimal-law-updation-v5-antigravity
           token: ${{ secrets.CLPA_REPO_READ_TOKEN }}
           path: _clpa_target
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Setup Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
       - name: Install LexAgent runtime (lean, no paid packages)
-        run: pip install --no-cache-dir fastapi uvicorn pydantic httpx pypdf
+        run: pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --no-deps -e .
 
       - name: Check monthly free-tier Actions budget & execute cloud worker
         id: worker
         env:
+          LEXAGENT_WORKER_TOKEN: ${{ secrets.LEXAGENT_WORKER_TOKEN || secrets.LEXAGENT_OWNER_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_RUN_ID: ${{ github.event.inputs.run_id }}
           INPUT_MODE: ${{ github.event.inputs.mode }}
         run: |
@@ -90,7 +93,7 @@ jobs:
 
       - name: Upload redacted execution artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: chief-cloud-agent-${{ github.run_id }}
           path: cloud_agent_report.json

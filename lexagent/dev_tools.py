@@ -20,6 +20,37 @@ from lexagent.security import (
 
 IGNORE_DIRS = {".git", "node_modules", ".next", ".venv", "__pycache__", "dist", ".pytest_cache"}
 
+_SECRET_FILE_RE = re.compile(
+    r"(^\.env(\..+)?$|\.secret$|\.pem$|\.key$|^id_rsa|^credentials(\.json)?$|\.p12$|\.pfx$)", re.I
+)
+
+
+def _is_secret_filename(name: str) -> bool:
+    if name == ".env.example":
+        return False
+    return bool(_SECRET_FILE_RE.search(name))
+
+
+def _inside(root: Path, p: Path) -> bool:
+    try:
+        p.resolve().relative_to(root.resolve())
+        return True
+    except (ValueError, OSError):
+        return False
+
+
+# Strong secret signatures scanned in staged diffs before any commit.
+_STAGED_SECRET_PATTERNS = [
+    ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----")),
+    ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("github_token", re.compile(r"\b(gh[pousr]_[0-9A-Za-z_]{20,}|github_pat_[0-9A-Za-z_]{20,})")),
+    ("google_api_key", re.compile(r"AIza[0-9A-Za-z_\-]{25,}")),
+    ("lexagent_token", re.compile(r"\b(lex|lxs)_[A-Za-z0-9_\-]{20,}")),
+    ("bearer_token", re.compile(r"(?i)bearer\s+[A-Za-z0-9._\-]{24,}")),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{5,}")),
+    ("generic_secret_assignment", re.compile(r"(?i)(api[_-]?key|secret|password|token)\s*[:=]\s*['\"][A-Za-z0-9._\-/+]{20,}['\"]")),
+]
+
 
 class DevWorkspace:
     """Sandboxed interface to the target LegalTech GitHub repository."""
@@ -96,6 +127,8 @@ class DevWorkspace:
         for child in sorted(target.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower())):
             if child.name in IGNORE_DIRS:
                 continue
+            if child.is_symlink() and not _inside(self.repo_path, child):
+                continue
             entries.append(
                 {
                     "name": child.name,
@@ -108,8 +141,8 @@ class DevWorkspace:
 
     def read_file(self, relative_path: str, max_bytes: int = 80_000) -> Dict[str, Any]:
         target = resolve_safe_path(self.repo_path, relative_path, allow_protected=True)
-        if target.name.startswith(".env") and target.name != ".env.example":
-            raise SecurityError("Reading secret .env files is forbidden.", code="secret_access_blocked")
+        if _is_secret_filename(target.name):
+            raise SecurityError("Reading secret files is forbidden.", code="secret_access_blocked")
         if not target.is_file():
             return {"ok": False, "error": f"File not found: {relative_path}"}
         data = target.read_bytes()[:max_bytes]
@@ -135,9 +168,11 @@ class DevWorkspace:
         for p in sorted(self.repo_path.rglob("*")):
             if any(part in IGNORE_DIRS for part in p.parts) or not p.is_file():
                 continue
+            if not _inside(self.repo_path, p):
+                continue  # symlink escape
             if p.suffix.lower() not in {".ts", ".tsx", ".js", ".jsx", ".mjs", ".json", ".md", ".rules", ".css", ".yml", ".yaml", ".py"}:
                 continue
-            if p.name.startswith(".env") and p.name != ".env.example":
+            if _is_secret_filename(p.name):
                 continue
             try:
                 text = p.read_text(encoding="utf-8", errors="ignore")
@@ -219,12 +254,14 @@ class DevWorkspace:
         for p in sorted(root.rglob("*")):
             if any(part in IGNORE_DIRS for part in p.parts) or not p.is_file():
                 continue
+            if not _inside(root, p):
+                continue  # symlink escape
             if p.suffix.lower() not in {".ts", ".tsx", ".js", ".jsx", ".mjs", ".py", ".yml", ".yaml", ".json"}:
                 continue
             if p.name == "package-lock.json" or p.name.endswith(".map"):
                 continue
-            if p.name.startswith(".env") and p.name != ".env.example":
-                findings.append({"severity": "high", "rule": "committed_env_file", "path": p.relative_to(root).as_posix(), "line": 0})
+            if _is_secret_filename(p.name):
+                findings.append({"severity": "high", "rule": "committed_secret_file", "path": p.relative_to(root).as_posix(), "line": 0})
                 continue
             files_scanned += 1
             try:
@@ -284,6 +321,31 @@ class DevWorkspace:
             "errors": [e for e in (prs.stderr.strip(), runs.stderr.strip()) if e],
         }
 
+    def scan_staged_diff(self, wt_dir: Path) -> Dict[str, Any]:
+        """Scan staged filenames + added lines for secret signatures; block on any hit."""
+        names = run_safe_command(["git", "diff", "--cached", "--name-only"], wt_dir, timeout_seconds=20)
+        findings: List[Dict[str, Any]] = []
+        for rel in names.stdout.splitlines():
+            rel = rel.strip()
+            if rel and _is_secret_filename(Path(rel).name):
+                findings.append({"rule": "secret_filename", "path": rel})
+        diff = run_safe_command(["git", "diff", "--cached", "--unified=0"], wt_dir, timeout_seconds=30, redact_output=False, max_output_chars=2_000_000)
+        current = ""
+        for line in diff.stdout.splitlines():
+            if line.startswith("+++ b/"):
+                current = line[6:]
+                continue
+            if not line.startswith("+") or line.startswith("+++"):
+                continue
+            added = line[1:]
+            if "REDACTED" in added or "example" in current.lower():
+                continue
+            for rule, rx in _STAGED_SECRET_PATTERNS:
+                if rx.search(added):
+                    findings.append({"rule": rule, "path": current})
+                    break
+        return {"ok": not findings, "findings": findings[:20]}
+
     def commit_and_open_pr(
         self,
         wt_dir: Path,
@@ -295,12 +357,23 @@ class DevWorkspace:
         files: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Commit strictly on feature branch, push (never main), and open PR via gh."""
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._/\-]{2,80}", branch_name or "") or ":" in branch_name:
+            raise SecurityError("Invalid branch name.", code="invalid_branch")
         if branch_name in {"main", "master"} or base_branch == branch_name:
             raise SecurityError("Refusing commit/push to main/master.", code="cmd_blocked")
+        if files:
+            for rel in files:
+                if _is_secret_filename(Path(rel).name):
+                    raise SecurityError(f"Refusing to commit secret file '{rel}'.", code="secret_access_blocked")
+                resolve_safe_path(wt_dir, rel, allow_protected=True)
         add_cmd = ["git", "add", "--"] + (files if files else ["."])
         r_add = run_safe_command(add_cmd, wt_dir, timeout_seconds=20)
         if r_add.returncode != 0:
             return {"ok": False, "step": "git_add", "error": r_add.stderr}
+        scan = self.scan_staged_diff(wt_dir)
+        if not scan["ok"]:
+            run_safe_command(["git", "restore", "--staged", "."], wt_dir, timeout_seconds=20)
+            return {"ok": False, "step": "secret_scan", "error": "Secret scanning blocked commit.", "findings": scan["findings"]}
         r_com = run_safe_command(["git", "commit", "-m", commit_message], wt_dir, timeout_seconds=20)
         if r_com.returncode != 0:
             return {"ok": False, "step": "git_commit", "error": r_com.stderr or r_com.stdout}

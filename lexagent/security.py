@@ -11,6 +11,7 @@ import secrets
 import socket
 import subprocess
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import urlparse
@@ -26,6 +27,11 @@ SECRET_PATTERNS: Tuple[re.Pattern[str], ...] = (
     re.compile(r"\b\d{8,11}:[A-Za-z0-9_\-]{30,}\b"),  # Telegram bot token
     re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]{16,}"),
     re.compile(r"(?i)(api[_-]?key|token|secret|password)\s*[:=]\s*['\"]?([A-Za-z0-9._\-/+]{16,})['\"]?"),
+    re.compile(r"\blex_[A-Za-z0-9_\-]{20,}"),
+    re.compile(r"\blxs_[A-Za-z0-9_\-]{20,}"),
+    re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{5,}"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"),
 )
 
 # Prompt-injection indicators detected inside untrusted web pages, PDFs, or repo files.
@@ -43,21 +49,14 @@ PROMPT_INJECTION_PATTERNS: Tuple[re.Pattern[str], ...] = (
 )
 
 # Strict allowlist of executables agents may invoke via subprocess (never shell=True).
-ALLOWED_EXECUTABLES: frozenset[str] = frozenset(
-    {
-        "git",
-        "gh",
-        "python3",
-        "python",
-        "pytest",
-        "node",
-        "npm",
-        "npx",
-        "bun",
-        "bunx",
-        "tsc",
-    }
+# Interpreters/package runners are arbitrary-code-execution and are NOT allowed by
+# default; they require explicit owner approval via validate_command(allow_interpreters=True).
+ALLOWED_EXECUTABLES: frozenset[str] = frozenset({"git", "gh"})
+INTERPRETER_EXECUTABLES: frozenset[str] = frozenset(
+    {"python3", "python", "pytest", "node", "npm", "npx", "bun", "bunx", "tsc"}
 )
+# Executables must resolve from trusted system locations, never a planted path.
+_TRUSTED_EXE_DIRS = ("/usr/bin", "/usr/local/bin", "/bin", "/opt/homebrew/bin")
 
 DANGEROUS_GIT_SUBCOMMANDS: frozenset[str] = frozenset({"reset", "clean", "filter-branch", "filter-repo"})
 APPROVED_NPM_INSTALL_PREFIXES: Tuple[str, ...] = ()  # Dependency installs require explicit approval.
@@ -211,30 +210,84 @@ def resolve_safe_path(base_dir: Path, relative_path: str, *, allow_protected: bo
     return target
 
 
-def validate_command(args: Sequence[str]) -> List[str]:
+def _git_subcommand_and_args(cmd: List[str]) -> tuple[str, List[str]]:
+    """Parse git global options (-C path, -c k=v, --git-dir=.., etc.) to find subcommand."""
+    i = 1
+    while i < len(cmd):
+        tok = cmd[i]
+        if tok in {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}:
+            i += 2
+            continue
+        if tok.startswith(("--git-dir=", "--work-tree=", "--namespace=", "--exec-path=", "-c")) and tok != "-c":
+            i += 1
+            continue
+        if tok in {"--no-pager", "--paginate", "--bare", "--literal-pathspecs", "--no-optional-locks"}:
+            i += 1
+            continue
+        break
+    if i >= len(cmd):
+        return "", []
+    return cmd[i], cmd[i + 1 :]
+
+
+def _refspec_targets_protected(arg: str) -> bool:
+    """True if a push refspec/arg targets main/master (incl. HEAD:main, +x:refs/heads/main, :main)."""
+    a = arg.strip()
+    if a.startswith("+"):
+        a = a[1:]
+    if a.startswith("--force-with-lease="):
+        a = a.split("=", 1)[1].split(":", 1)[0]
+        return a in {"main", "master", "refs/heads/main", "refs/heads/master"}
+    dst = a.rsplit(":", 1)[-1] if ":" in a else a
+    dst = dst.removeprefix("refs/heads/")
+    return dst in {"main", "master"}
+
+
+def validate_command(args: Sequence[str], *, allow_interpreters: bool = False) -> List[str]:
     if not args:
         raise SecurityError("Empty command rejected.", code="cmd_blocked")
     cmd = list(args)
-    exe = Path(cmd[0]).name
-    if exe not in ALLOWED_EXECUTABLES:
-        raise SecurityError(f"Executable '{exe}' is not in the sandbox allowlist.", code="cmd_blocked")
+    raw_exe = cmd[0]
+    exe = Path(raw_exe).name
+    allowed = ALLOWED_EXECUTABLES | (INTERPRETER_EXECUTABLES if allow_interpreters else frozenset())
+    if exe not in allowed:
+        raise SecurityError(
+            f"Executable '{exe}' is not in the sandbox allowlist"
+            + (" (interpreters require explicit owner approval)." if exe in INTERPRETER_EXECUTABLES else "."),
+            code="cmd_blocked",
+        )
+    if "/" in raw_exe:
+        # Path-qualified executables must live in a trusted system directory
+        # (blocks planted /tmp/x/git); bare names resolve via PATH at exec time.
+        parent = str(Path(raw_exe).parent)
+        if parent not in _TRUSTED_EXE_DIRS:
+            raise SecurityError(f"Executable path '{raw_exe}' is not in a trusted system directory.", code="cmd_blocked")
     joined = " ".join(cmd)
     if any(tok in joined for tok in (";", "&&", "||", "`", "$(", "\n", "\r")):
         raise SecurityError("Shell metacharacters are forbidden in command arguments.", code="cmd_blocked")
-    if exe == "git" and len(cmd) >= 2:
-        sub = cmd[1]
+    if exe == "git":
+        sub, rest = _git_subcommand_and_args(cmd)
         if sub in DANGEROUS_GIT_SUBCOMMANDS:
             raise SecurityError(f"Destructive git subcommand '{sub}' is blocked.", code="cmd_blocked")
         if sub == "push":
-            if any(flag in cmd for flag in ("--force", "-f", "--force-with-lease")):
-                raise SecurityError("Force-push is strictly forbidden.", code="cmd_blocked")
-            if any(ref in ("main", "master", "refs/heads/main", "refs/heads/master", "origin/main") for ref in cmd[2:]):
-                raise SecurityError("Direct push to main/master is forbidden; use a feature branch + PR.", code="cmd_blocked")
-    if exe == "gh" and len(cmd) >= 3:
-        if cmd[1] == "pr" and cmd[2] == "merge":
+            for arg in rest:
+                if arg in {"--force", "-f"} or arg.startswith("--force-with-lease"):
+                    if arg == "--force-with-lease" or _refspec_targets_protected(arg):
+                        raise SecurityError("Force-push is strictly forbidden.", code="cmd_blocked")
+                    raise SecurityError("Force-push is strictly forbidden.", code="cmd_blocked")
+                if arg.startswith("-") and not arg.startswith("--") and "f" in arg[1:]:
+                    raise SecurityError("Force-push is strictly forbidden.", code="cmd_blocked")
+                if _refspec_targets_protected(arg):
+                    raise SecurityError("Direct push to main/master is forbidden; use a feature branch + PR.", code="cmd_blocked")
+            # Bare `git push` / `git push origin` could push current branch (possibly main).
+            positional = [a for a in rest if not a.startswith("-")]
+            if len(positional) < 2:
+                raise SecurityError("Bare git push is forbidden; name an explicit non-protected branch.", code="cmd_blocked")
+    if exe == "gh":
+        # Skip gh global flags loosely; block merge anywhere as pr merge.
+        if "pr" in cmd and "merge" in cmd and cmd.index("merge") == cmd.index("pr") + 1:
             raise SecurityError("Autonomous PR merge requires explicit Owner approval.", code="approval_required")
     if exe in {"npm", "bun"} and len(cmd) >= 2 and cmd[1] in {"install", "add"}:
-        # Block arbitrary unapproved dependency installs unless --dry-run or --frozen-lockfile
         if not any(f in cmd for f in ("--dry-run", "--frozen-lockfile", "--ignore-scripts")):
             raise SecurityError(
                 "Installing new dependencies requires explicit Owner approval or --ignore-scripts/--dry-run.",
@@ -249,9 +302,11 @@ def run_safe_command(
     timeout_seconds: float = 120.0,
     extra_env: Optional[dict[str, str]] = None,
     max_output_chars: int = 32_000,
+    redact_output: bool = True,
 ) -> CommandResult:
     """Execute an allowlisted command without shell=True and with scrubbed environment."""
     cmd = validate_command(args)
+    exe_name = Path(cmd[0]).name
     if not cwd.is_dir():
         raise SecurityError(f"Working directory does not exist: {cwd}", code="invalid_cwd", status_code=400)
     safe_env = {
@@ -274,9 +329,12 @@ def run_safe_command(
         }
     }
     safe_env["GIT_TERMINAL_PROMPT"] = "0"
+    if exe_name not in {"gh", "git"}:
+        safe_env.pop("GH_TOKEN", None)
+    _blocked_env = {"GIT_SSH_COMMAND", "GIT_ASKPASS", "SSH_ASKPASS", "NODE_OPTIONS", "PYTHONSTARTUP", "BASH_ENV", "ENV"}
     if extra_env:
         for k, v in extra_env.items():
-            if k.upper().startswith("LD_") or k in {"PYTHONPATH"} and ".." in v:
+            if k.upper().startswith(("LD_", "DYLD_")) or k in _blocked_env or k in {"PYTHONPATH", "PATH"}:
                 continue
             safe_env[k] = v
     proc = subprocess.run(
@@ -289,7 +347,9 @@ def run_safe_command(
         shell=False,
         check=False,
     )
-    stdout = redact_secrets(proc.stdout)[:max_output_chars]
+    # redact_output=False is only for internal secret scanning, whose findings
+    # must never include the matched content (rule + path only).
+    stdout = (redact_secrets(proc.stdout) if redact_output else proc.stdout)[:max_output_chars]
     stderr = redact_secrets(proc.stderr)[:max_output_chars]
     return CommandResult(returncode=proc.returncode, stdout=stdout, stderr=stderr, command=cmd)
 
@@ -309,6 +369,58 @@ def verify_owner_token(presented: Optional[str], settings: Settings) -> bool:
     if not expected or len(expected) < 16:
         return False
     return hmac.compare_digest(hash_token(presented.strip()), hash_token(expected.strip()))
+
+
+def verify_scoped_token(presented: Optional[str], settings: Settings, scope: str) -> bool:
+    """Verify a scoped service token against its stored SHA-256 hash (raw token never stored).
+
+    Scopes: "worker", "read", "task_submit" (propose only),
+    "task_approve" (approve/reject/pause/cancel only). No scope implies another.
+    """
+    if not presented or len(presented.strip()) < 20:
+        return False
+    expected_hash = ""
+    expires_at = ""
+    if scope == "worker":
+        expected_hash = (getattr(settings, "worker_token_hash", "") or "").strip().lower()
+        expires_at = (getattr(settings, "worker_token_expires_at", "") or "").strip()
+    elif scope == "read":
+        expected_hash = (getattr(settings, "read_token_hash", "") or "").strip().lower()
+        expires_at = (getattr(settings, "read_token_expires_at", "") or "").strip()
+    elif scope in ("task_submit", "task_approve", "statutory_read"):
+        expected_hash = (getattr(settings, f"{scope}_token_hash", "") or "").strip().lower()
+        expires_at = (getattr(settings, f"{scope}_token_expires_at", "") or "").strip()
+    else:
+        return False
+    # Scope collapse guard: identical hash across scopes/owner fails closed.
+    all_hashes = [
+        (getattr(settings, f"{s}_token_hash", "") or "").strip().lower()
+        for s in ("worker", "read", "task_submit", "task_approve", "statutory_read")
+    ]
+    owner_raw = ""
+    try:
+        owner_raw = settings.resolve_owner_token() or ""
+    except Exception:
+        owner_raw = ""
+    if expected_hash and (all_hashes.count(expected_hash) > 1
+                          or (owner_raw and hash_token(owner_raw.strip()) == expected_hash)):
+        return False
+    if scope == "task_approve" and not expires_at:
+        # Standing approve credential is a bypass: short expiry is mandatory.
+        return False
+    if expires_at:
+        # Optional expiry: past or malformed expiry fails closed.
+        try:
+            exp = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+        except ValueError:
+            return False
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) >= exp:
+            return False
+    if not expected_hash or len(expected_hash) != 64:
+        return False
+    return hmac.compare_digest(hash_token(presented.strip()), expected_hash)
 
 
 def verify_telegram_user(user_id: Optional[str | int], settings: Settings) -> bool:
@@ -374,3 +486,14 @@ def wrap_untrusted_data(text: str, label: str = "external_data") -> str:
     cleaned = redact_secrets(str(text or "")).replace(f"</{safe_label}>", f"[escaped_close_{safe_label}]")
     return f"<{safe_label}>\n{cleaned}\n</{safe_label}>"
 
+
+
+def sanitize_for_llm(text: str) -> str:
+    """Strip PII/confidential markers + secrets from tool evidence before LLM prompts.
+    The PII guard itself is unchanged: unsanitized goals still block."""
+    if not text:
+        return ""
+    out = redact_secrets(text)
+    for label, pat in _CONFIDENTIAL_MARKER_PATTERNS:
+        out = pat.sub(f"[REDACTED:{label.upper()}]", out)
+    return out

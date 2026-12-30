@@ -14,7 +14,11 @@ data/test_*.json
 data/downloads/
 data/worktrees/
 data/owner_token.secret
+data/*.secret
+*.secret
 *.log
 node_modules/
 vendor/
 .DS_Store
+
+*.egg-info/

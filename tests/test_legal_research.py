@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import pytest
-from pypdf import PdfWriter
 
-from lexagent.legal_research import LegalResearchEngine, extract_metadata_from_text
+from lexagent.legal_research import LegalResearchEngine, extract_metadata_from_text, parse_sci_latest
 from lexagent.security import SecurityError
 
 
@@ -71,20 +70,22 @@ def test_legal_research_ingest_dedupe_verify_and_hybrid_search(tmp_settings, tmp
     assert res2["ok"] is True
     assert res2["duplicate"] is True
 
-    # Independent verification passes.
+    # Integrity can pass, but a fabricated fixture must NEVER become an authentic judgment.
     ver = eng.verify_judgment(jdg["id"])
-    assert ver["ok"] is True
-    assert ver["status"] == "verified"
+    assert ver["ok"] is False
+    assert ver["integrity_ok"] is True
+    assert ver["status"] == "pending_verification"
 
     # Cannot approve/publish without explicit owner approval!
-    with pytest.raises(SecurityError):
+    with pytest.raises((SecurityError, ValueError)):
         eng.transition_status(jdg["id"], "approved_for_publication", actor="sci-research", owner_approved=False)
 
-    pub = eng.transition_status(jdg["id"], "approved_for_publication", actor="owner", owner_approved=True)
-    assert pub["lifecycle_status"] == "approved_for_publication"
+    with pytest.raises(ValueError):
+        eng.transition_status(jdg["id"], "approved_for_publication", actor="owner", owner_approved=True)
 
     # Hybrid FTS5 + TF-IDF search locates the judgment and keeps sample intact.
-    hits = eng.hybrid_search("NDPS Section 50 Harjeet")
+    assert eng.hybrid_search("NDPS Section 50 Harjeet") == []
+    hits = eng.hybrid_search("NDPS Section 50 Harjeet", scope="review")
     assert any(h["id"] == jdg["id"] for h in hits)
     assert len(eng.list_judgments(include_samples=True)) == 2
 
@@ -93,3 +94,26 @@ def test_metadata_extraction_handles_injection_without_fabrication():
     meta = extract_metadata_from_text("Short plain note with no citation.")
     assert meta["citation"] == ""
     assert meta["bench"] == ""
+
+
+def test_bounded_prefix_pdf_hash_and_duplicate(tmp_settings, tmp_db):
+    from hashlib import sha256
+    pdf = b"\n" * 24 + _make_minimal_pdf_bytes()
+    engine = LegalResearchEngine(tmp_settings, tmp_db)
+    kwargs = dict(pdf_url="https://www.sci.gov.in/sci-get-pdf/", court_code="SCI")
+    result = engine.ingest_pdf_bytes(pdf, **kwargs)
+    assert result["ok"] and result["content_hash"] == sha256(pdf).hexdigest()
+    assert result["judgment"]["verification"]["pdf_header_offset"] == 24
+    assert engine.ingest_pdf_bytes(pdf, **kwargs)["duplicate"]
+    assert engine.verify_judgment(result["judgment"]["id"])["integrity_ok"]
+    assert not engine.ingest_pdf_bytes(b"x" + pdf, **kwargs)["ok"]
+
+
+def test_public_discovery_parser_excludes_other_links():
+    href = "/view-pdf/?diary_no=123452026&amp;type=j&amp;order_date=2026-12-18&amp;from=latest_judgements_order"
+    html = f'<a href="{href}">Example test listing <span>18-Dec-2026</span></a>' * 2
+    html += f'<a href="https://example.org{href}">Foreign link</a>'
+    html += f'<a href="{href.replace("type=j", "type=o")}">Order link</a>'
+    result = parse_sci_latest(html)
+    assert len(result) == 1 and result[0]["decision_date"] == "2026-12-18"
+    assert result[0]["status"] == "discovered_manual_review"

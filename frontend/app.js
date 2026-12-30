@@ -51,14 +51,16 @@
     const method = (opts.method || 'GET').toUpperCase();
     const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-      const csrf = state.csrfToken || readCookie('lex_csrf');
+      const csrf = readCookie('lex_csrf') || state.csrfToken;
       if (csrf) headers['X-CSRF-Token'] = csrf;
     }
     const res = await fetch(path, { ...opts, method, headers, credentials: 'same-origin' });
     let data = {};
     try { data = await res.json(); } catch (_) {}
     if (!res.ok) {
-      throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+      const error = new Error(data.detail || data.error || `HTTP ${res.status}`);
+      error.status = res.status;
+      throw error;
     }
     return data;
   }
@@ -116,7 +118,7 @@
       if (curStatus) {
         const s = state.session;
         curStatus.textContent = s
-          ? `Signed in on ${s.device_label} (${s.remember_device ? 'persistent, auto-renewing' : 'session only'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
+          ? `Signed in on ${s.device_label} (${s.remember_device ? 'remembered device' : 'session only'}) · Expires ${String(s.expires_at || '').slice(0, 10)}`
           : 'Signed in as Owner.';
       }
     } else if (state.role === 'preview' && state.previewEnabled) {
@@ -137,7 +139,7 @@
       if (btnLogoutAll) btnLogoutAll.hidden = true;
       if (btnLogout) btnLogout.hidden = true;
       if (devSec) devSec.hidden = true;
-      if (curStatus) curStatus.textContent = state.role === 'checking' ? 'Checking persistent session…' : 'Signed out — enter your Owner token once to remember this device.';
+      if (curStatus) curStatus.textContent = state.role === 'checking' ? 'Checking persistent session…' : state.role === 'unavailable' ? 'Session service temporarily unavailable. Refresh before entering your token again.' : 'Signed out — enter your Owner token once to remember this device.';
     }
 
     const ghStatus = $('#gh-pat-status');
@@ -158,7 +160,7 @@
       state.session = s.session || null;
       updateRoleUi();
     } catch (_) {
-      state.role = 'anonymous';
+      state.role = 'unavailable';
       state.previewEnabled = false;
       state.csrfToken = '';
       state.session = null;
@@ -170,7 +172,7 @@
     const s = String(status || '').toLowerCase();
     let cls = '';
     if (['ok', 'connected', 'completed', 'verified', 'approved', 'ready', 'running', 'published', 'verified_read_only', 'live_llm'].includes(s)) cls = 'ok';
-    else if (['pending', 'pending_verification', 'paused', 'degraded', 'not_configured', 'installed_needs_key', 'warning', 'awaiting_approval', 'queued_cloud', 'running_cloud', 'deterministic_only', 'cancelled', 'completed_with_issues'].includes(s)) cls = 'warn';
+    else if (['pending', 'pending_verification', 'paused', 'incomplete', 'persistence_blocked', 'completed_with_issues', 'degraded', 'not_configured', 'installed_needs_key', 'warning', 'awaiting_approval', 'queued_cloud', 'running_cloud', 'deterministic_only', 'cancelled', 'completed_with_issues'].includes(s)) cls = 'warn';
     else if (['failed', 'error', 'rejected', 'emergency_stop', 'blocked', 'blocked_by_zero_budget', 'blocked_pii', 'blocked_quota', 'blocked_actions_quota'].includes(s)) cls = 'err';
     return `<span class="badge ${cls}">${esc(status)}</span>`;
   }
@@ -178,12 +180,12 @@
   async function loadOverview() {
     const data = await api('/api/overview');
     const sum = data.summary;
-    const mode = sum.control_mode.mode;
+    const mode = sum.control_mode?.mode || 'preview';
     $('#kpi-grid').innerHTML = `
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiMode'))}</div><div class="kpi-val">${esc(mode)}</div><div class="kpi-sub">${sum.audit_chain.ok ? 'Audit chain intact' : 'Audit chain alert'}</div></div>
+      <div class="kpi"><div class="kpi-label">${esc(t('kpiMode'))}</div><div class="kpi-val">${esc(mode)}</div><div class="kpi-sub">${sum.audit_chain ? (sum.audit_chain.ok ? 'Audit chain intact' : 'Audit chain alert') : 'Owner only'}</div></div>
       <div class="kpi"><div class="kpi-label">${esc(t('kpiAgents'))}</div><div class="kpi-val">21</div><div class="kpi-sub">1 Chief · 20 Specialists</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiApprovals'))}</div><div class="kpi-val">${sum.pending_approvals}</div><div class="kpi-sub">Owner gated</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t('kpiSpend'))}</div><div class="kpi-val">₹${Number(sum.usage.estimated_cost_inr).toFixed(2)}</div><div class="kpi-sub">${sum.usage.total_tokens} / ${sum.usage.daily_token_cap} tok</div></div>
+      <div class="kpi"><div class="kpi-label">${esc(t('kpiApprovals'))}</div><div class="kpi-val">${sum.pending_approvals ?? '—'}</div><div class="kpi-sub">Owner gated</div></div>
+      <div class="kpi"><div class="kpi-label">${esc(t('kpiSpend'))}</div><div class="kpi-val">${sum.usage ? '₹' + Number(sum.usage.estimated_cost_inr).toFixed(2) : '—'}</div><div class="kpi-sub">${sum.usage?.total_tokens ?? '—'} / ${sum.usage?.daily_token_cap ?? '—'} tok</div></div>
     `;
     $('#repo-target-meta').textContent = `Target repo: ${data.target_repo}`;
     const banner = $('#mode-banner');
@@ -200,8 +202,17 @@
     }
     const runs = data.recent_runs || [];
     $('#recent-runs').innerHTML = runs.length
-      ? runs.map((r) => `<div class="item"><div class="item-head"><span class="item-title" style="overflow-wrap:anywhere;">${esc(r.goal.length > 90 ? r.goal.slice(0, 88).trimEnd() + '…' : r.goal)}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.summary || '')} · ${esc(r.created_at.slice(0, 19))}Z</div></div>`).join('')
+      ? runs.map((r) => `<div class="item"><div class="item-head"><span class="item-title" style="overflow-wrap:anywhere;">${esc(r.goal.length > 90 ? r.goal.slice(0, 88).trimEnd() + '…' : r.goal)}</span>${statusBadge(r.status)}</div><div class="meta">${esc(r.summary || '')} · ${esc(r.created_at.slice(0, 19))}Z</div>${state.role === 'owner' && mode === 'running' && r.source !== 'github_actions_cloud' && ['running','paused','incomplete','persistence_blocked'].includes(r.status) ? `<button type="button" class="btn" data-resume-run="${esc(r.id)}">${esc(t('resumeMission'))}</button>` : ''}</div>`).join('')
       : '<p class="meta">No runs yet. Unlock Owner mode and tap Run Agents.</p>';
+    $$('[data-resume-run]', $('#recent-runs')).forEach((btn) => btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const result = await api(`/api/chief/runs/${encodeURIComponent(btn.dataset.resumeRun)}/resume`, { method: 'POST' });
+        toast(`Run ${result.status}: ${result.completed ?? 0} completed`);
+        await loadOverview();
+      } catch (err) { toast(err.message); }
+      finally { btn.disabled = false; }
+    }));
     const sdk = data.sdk;
     $('#sdk-summary').innerHTML = `
       <div class="item"><div class="item-head"><span class="item-title">google-antigravity SDK</span>${statusBadge(sdk.live_sdk_execution_ready ? 'ready' : (sdk.sdk_installed ? 'installed_needs_key' : 'missing'))}</div><div class="meta">Agents mapped: ${sdk.total_agents_mapped} · Max subagent depth: ${sdk.subagent_depth_ceiling}</div></div>
@@ -851,6 +862,10 @@
 
   applyI18n();
   refreshSession().then(() => {
+    if (state.role === 'unavailable') {
+      toast('Session service unavailable. Refresh before signing in again.');
+      return switchView('settings');
+    }
     if (state.role === 'anonymous') {
       toast('Sign in once with your Owner token to remember this device.');
       return switchView('settings');

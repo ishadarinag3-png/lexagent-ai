@@ -48,6 +48,10 @@ class ModelResult:
     attempts: List[Dict[str, Any]] = field(default_factory=list)
 
 
+class SharedBudgetDenied(Exception):
+    pass
+
+
 class QuotaExhaustedError(Exception):
     def __init__(self, message: str, retry_after_seconds: float = 60.0):
         super().__init__(message)
@@ -69,6 +73,7 @@ class ModelRouter:
         self.settings = settings
         self.db = db
         self.custom_transport = custom_transport
+        self.shared_reserve = None  # injected by authorized runtime/worker only
         self._cooldown_until: Dict[str, float] = {}
         self.providers = self._build_catalog()
 
@@ -130,8 +135,8 @@ class ModelRouter:
             ),
             ProviderSpec(
                 id="openai-compat",
-                name="OpenAI-Compatible Free/Open Endpoint (Groq/OpenRouter/etc.)",
-                tier="free",
+                name="OpenAI-Compatible Endpoint (free only if owner-verified)",
+                tier="free" if getattr(self.settings, "openai_compat_free_verified", False) else "unverified",
                 capabilities=("complex", "standard", "fast"),
                 model=self.settings.openai_compat_model or "unconfigured",
                 cost_per_1k_inr=0.0,
@@ -149,7 +154,7 @@ class ModelRouter:
             ProviderSpec(
                 id="muse-ai",
                 name="Muse AI",
-                tier="unverified",
+                tier="free" if getattr(self.settings, "muse_ai_free_verified", False) else "unverified",
                 capabilities=("standard",),
                 model="unconfigured",
                 cost_per_1k_inr=0.0,
@@ -177,7 +182,7 @@ class ModelRouter:
         row = self.db.query_one(
             "SELECT COALESCE(SUM(tokens_in),0) AS tin, COALESCE(SUM(tokens_out),0) AS tout, "
             "COALESCE(SUM(estimated_cost_inr),0.0) AS cost, COUNT(*) AS calls "
-            "FROM usage_ledger WHERE created_at LIKE ? AND status IN ('ok','rate_limited','error')",
+            "FROM usage_ledger WHERE created_at LIKE ? AND status IN ('ok','rate_limited','error','reserved')",
             (f"{today}%",),
         ) or {"tin": 0, "tout": 0, "cost": 0.0, "calls": 0}
         by_model_rows = self.db.query_all(
@@ -240,6 +245,8 @@ class ModelRouter:
         key = self.settings.gemini_api_key
         if not key:
             return {"ok": False, "error": "GEMINI_API_KEY is not configured.", "models": [], "free_eligible": []}
+        if http_client is None and not self._reserve_shared(0):
+            return {"ok": False, "error": "Shared budget not authorized.", "models": [], "free_eligible": []}
         url = "https://generativelanguage.googleapis.com/v1beta/models"
         close_client = http_client is None
         client = http_client or httpx.Client(timeout=20.0, verify=True)
@@ -327,8 +334,8 @@ class ModelRouter:
                 continue
             if self.settings.free_tier_only and p.cost_per_1k_inr > 0:
                 continue
-            if p.tier in {"paid_blocked", "paid", "unverified"} and not (p.id == "muse-ai" and self.is_configured("muse-ai")):
-                continue
+            if p.tier in {"paid_blocked", "paid", "unverified"}:
+                continue  # unknown endpoints are never assumed free
             if not self.is_configured(p.id) and self.custom_transport is None:
                 continue
             if self._cooldown_until.get(p.id, 0) > now:
@@ -361,10 +368,55 @@ class ModelRouter:
             (provider, model, agent_id, task_id, tokens_in, tokens_out, cost, tier, status, utc_now_iso()),
         )
 
+    def _reserve_usage(self, agent_id: str, task_id: Optional[str], est_tokens: int) -> Optional[int]:
+        """Atomically reserve estimated tokens+1 request against daily caps.
+
+        Returns ledger row id, or None if the reservation would exceed a cap.
+        Reserved rows count in daily_usage, so parallel calls cannot overshoot.
+        """
+        today = utc_now_iso()[:10]
+        with self.db.transaction() as conn:
+            row = conn.execute(
+                "SELECT COALESCE(SUM(tokens_in+tokens_out),0) AS tot, COUNT(*) AS calls FROM usage_ledger "
+                "WHERE created_at LIKE ? AND status IN ('ok','rate_limited','error','reserved')",
+                (f"{today}%",),
+            ).fetchone()
+            tot = int(row["tot"]); calls = int(row["calls"])
+            if tot + est_tokens > self.settings.daily_token_cap or calls + 1 > self.settings.daily_request_cap:
+                return None
+            cur = conn.execute(
+                "INSERT INTO usage_ledger (provider, model, agent_id, task_id, tokens_in, tokens_out, "
+                "estimated_cost_inr, tier, status, created_at) VALUES ('router','reservation',?,?,?,0,0.0,'free','reserved',?)",
+                (agent_id, task_id, est_tokens, utc_now_iso()),
+            )
+            return int(cur.lastrowid)
+
+    def _settle_reservation(self, row_id: int, provider: str, model: str, tin: int, tout: int,
+                            cost: float, tier: str, status: str) -> None:
+        self.db.execute(
+            "UPDATE usage_ledger SET provider=?, model=?, tokens_in=?, tokens_out=?, estimated_cost_inr=?, "
+            "tier=?, status=? WHERE id=? AND status='reserved'",
+            (provider, model, tin, tout, cost, tier, status, row_id),
+        )
+
+    def _reserve_shared(self, tokens: int) -> bool:
+        # Never make a credentialed real cloud request on local-only accounting.
+        try:
+            return (self.settings.free_tier_only is True
+                    and self.db.get_control_mode()["mode"] == "running"
+                    and self.shared_reserve is not None and self.shared_reserve(tokens) is True)
+        except Exception:
+            return False
+
     async def _default_http_call(
         self, spec: ProviderSpec, system_prompt: str, user_prompt: str, max_tokens: int
     ) -> Dict[str, Any]:
         if spec.id.startswith("gemini-"):
+            # Count every actual HTTP attempt, including fallback and retries.
+            # Conservative UTF-8 bytes estimate; not a provider-enforced ceiling.
+            estimate = len(system_prompt.encode("utf-8")) + len(user_prompt.encode("utf-8")) + max_tokens + 256
+            if not self._reserve_shared(estimate):
+                raise SharedBudgetDenied("Shared budget reservation denied")
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{spec.model}:generateContent"
             payload = {
                 "system_instruction": {"parts": [{"text": system_prompt}]},
@@ -406,6 +458,10 @@ class ModelRouter:
                 base, key = self.settings.deepseek_base_url, self.settings.deepseek_api_key
             else:
                 base, key = self.settings.muse_ai_base_url, self.settings.muse_ai_api_key
+            if spec.id != "local-openai":
+                estimate = len(system_prompt.encode("utf-8")) + len(user_prompt.encode("utf-8")) + max_tokens + 256
+                if not self._reserve_shared(estimate):
+                    raise SharedBudgetDenied("Shared budget reservation denied")
             headers = {"Content-Type": "application/json"}
             if key:
                 headers["Authorization"] = f"Bearer {key}"
@@ -464,39 +520,25 @@ class ModelRouter:
                     ),
                 )
 
-        usage = self.daily_usage()
-        if usage["total_tokens"] >= self.settings.daily_token_cap:
-            self._record_usage("router", "cap", agent_id, task_id, 0, 0, 0.0, "free", "paused_quota_cap")
-            return ModelResult(
-                ok=False,
-                provider="none",
-                model="none",
-                inference_type="blocked_quota",
-                blocked_reason="daily_token_cap",
-                error=f"Daily free-tier token cap reached ({usage['total_tokens']}/{self.settings.daily_token_cap}). Task paused to stay within ₹0 budget.",
-            )
-        if usage["calls"] >= self.settings.daily_request_cap:
-            self._record_usage("router", "cap", agent_id, task_id, 0, 0, 0.0, "free", "paused_request_cap")
-            return ModelResult(
-                ok=False,
-                provider="none",
-                model="none",
-                inference_type="blocked_quota",
-                blocked_reason="daily_request_cap",
-                error=f"Daily free-tier request cap reached ({usage['calls']}/{self.settings.daily_request_cap}). Task paused to preserve free allowance.",
-            )
-
         candidates = self._select_candidates(capability)
         if not candidates:
             return ModelResult(
-                ok=False,
-                provider="none",
-                model="none",
-                inference_type="unconfigured",
-                error="No free/configured AI model provider available. Supply GEMINI_API_KEY, OPENAI_COMPAT_*, or LOCAL_LLM_* to enable LLM reasoning.",
+                ok=False, provider="none", model="none", inference_type="unconfigured",
+                error="No free/configured AI model provider available. Supply GEMINI_API_KEY, verified-free OPENAI_COMPAT_*, or LOCAL_LLM_* to enable LLM reasoning.",
+            )
+        est_in = max(1, (len(system_prompt) + len(user_prompt) + 3) // 4)
+        reservation_id = self._reserve_usage(agent_id, task_id, est_in + max(0, max_tokens))
+        if reservation_id is None:
+            usage = self.daily_usage()
+            return ModelResult(
+                ok=False, provider="none", model="none", inference_type="blocked_quota",
+                blocked_reason="daily_request_cap" if usage["calls"] >= self.settings.daily_request_cap else "daily_token_cap",
+                error=(f"Daily free-tier cap reached; reservation would exceed it ({usage['total_tokens']}/{self.settings.daily_token_cap} tokens, "
+                       f"{usage['calls']}/{self.settings.daily_request_cap} requests). Task paused to stay within ₹0 budget."),
             )
 
         attempts: List[Dict[str, Any]] = []
+        last_status = "error"
         transport = self.custom_transport or self._default_http_call
         last_err = ""
         for spec in candidates:
@@ -505,12 +547,12 @@ class ModelRouter:
                 try:
                     raw = await transport(spec, system_prompt, user_prompt, max_tokens)
                     lat_ms = round((time.monotonic() - t0) * 1000.0, 2)
-                    tin = int(raw.get("tokens_in", 0))
-                    tout = int(raw.get("tokens_out", 0))
+                    tin = int(raw.get("tokens_in", 0)) or est_in
+                    tout = int(raw.get("tokens_out", 0)) or max(0, max_tokens)
                     cost = round(((tin + tout) / 1000.0) * spec.cost_per_1k_inr, 6)
                     if self.settings.free_tier_only and cost > 0:
                         raise RuntimeError("Blocked non-zero cost call under ₹0 budget lock")
-                    self._record_usage(spec.id, spec.model, agent_id, task_id, tin, tout, cost, spec.tier, "ok")
+                    self._settle_reservation(reservation_id, spec.id, spec.model, tin, tout, cost, spec.tier, "ok")
                     attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": True, "latency_ms": lat_ms})
                     return ModelResult(
                         ok=True,
@@ -524,18 +566,23 @@ class ModelRouter:
                         inference_type="live_llm",
                         attempts=attempts,
                     )
+                except SharedBudgetDenied:
+                    self._settle_reservation(reservation_id, "router", "blocked", est_in, max_tokens, 0.0, "free", "error")
+                    return ModelResult(ok=False, provider="none", model="none", inference_type="blocked_quota",
+                                       blocked_reason="shared_budget_unverified", error="Shared budget reservation denied")
                 except QuotaExhaustedError as exc:
                     last_err = redact_secrets(str(exc))
                     self._cooldown_until[spec.id] = time.monotonic() + exc.retry_after_seconds
-                    self._record_usage(spec.id, spec.model, agent_id, task_id, 0, 0, 0.0, spec.tier, "rate_limited")
+                    last_status = "rate_limited"
                     attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": False, "error": last_err, "retry_after_s": exc.retry_after_seconds})
                     break  # immediately fall back to next provider
                 except Exception as exc:
                     last_err = redact_secrets(str(exc))
-                    self._record_usage(spec.id, spec.model, agent_id, task_id, 0, 0, 0.0, spec.tier, "error")
+                    last_status = "error"
                     attempts.append({"provider": spec.id, "model": spec.model, "attempt": attempt_idx + 1, "ok": False, "error": last_err})
                     if attempt_idx < retries_per_provider:
                         await asyncio.sleep(0.05 * (2**attempt_idx))
+        self._settle_reservation(reservation_id, "router", "failed", 0, 0, 0.0, "free", last_status)
         return ModelResult(
             ok=False,
             provider="fallback_exhausted",
