@@ -1,7 +1,7 @@
 {
-  "version": "2.0.5",
+  "version": "2.0.6",
   "channel": "development",
-  "built_at": "2026-12-30T19:30:00Z",
-  "sw_cache": "lexagent-pwa-v2.0.5",
-  "notes": "V2.0.5: PR #40 hardening + Roman Chambers CSS/SVG visualizations (dark-mode AAA tokens, Radial Constitutional Seal, conic-gradient quota/verification gauges, View Transitions, tri-script typography, and LexBot acting judicial companion)."
+  "built_at": "2026-12-30T20:35:00Z",
+  "sw_cache": "lexagent-pwa-v2.0.6",
+  "notes": "V2.0.6: Slide-out side navigation drawer (three-line menu) and intermittent red/green LLM & system readiness indicator light grounded in live backend health, control mode, free-tier model readiness, and mission state."
 }

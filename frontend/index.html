@@ -12,17 +12,24 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=2.0.5">
-  <script src="/static/theme-init.js?v=2.0.5"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=2.0.6">
+  <script src="/static/theme-init.js?v=2.0.6"></script>
   <title>LexAgent AI — Command Centre</title>
 </head>
 <body>
   <!-- 3-Zone Top Bar Contract -->
   <header class="topbar">
-    <a href="#home" class="brand-link" data-nav="home">
-      <img src="/static/apple-touch-icon.png" alt="LexAgent AI crest" width="28" height="28">
-      <span data-i18n="brandTitle">LexAgent AI</span>
-    </a>
+    <div class="topbar-left">
+      <button type="button" id="btn-side-panel" class="hamburger-btn" aria-label="Open side menu" aria-expanded="false" aria-controls="side-panel">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <a href="#home" class="brand-link" data-nav="home">
+        <img src="/static/apple-touch-icon.png" alt="LexAgent AI crest" width="28" height="28">
+        <span class="brand-text" data-i18n="brandTitle">LexAgent AI</span>
+      </a>
+    </div>
 
     <nav class="desktop-nav" aria-label="Primary navigation">
       <button type="button" class="desktop-nav-btn" data-view="home" aria-current="page" data-i18n="navHome">Home</button>
@@ -32,7 +39,13 @@
       <button type="button" class="desktop-nav-btn" data-view="settings" data-i18n="navSettings">Settings</button>
     </nav>
 
-    <button type="button" id="topbar-auth-btn" class="topbar-action" data-view="settings" data-i18n="signIn">Sign In</button>
+    <div class="topbar-right">
+      <button type="button" id="llm-beacon" class="beacon-btn tone-red" aria-live="polite" aria-controls="side-panel" aria-label="System and LLM status indicator — checking">
+        <span class="beacon-dot" aria-hidden="true"></span>
+        <span class="beacon-label">Checking</span>
+      </button>
+      <button type="button" id="topbar-auth-btn" class="topbar-action" data-view="settings" data-i18n="signIn">Sign In</button>
+    </div>
   </header>
 
   <main class="app-shell">
@@ -313,7 +326,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2 data-i18n="updatesTitle">App Version &amp; Home Screen Updates</h2>
-            <span id="installed-version-label" class="meta-inline tabular">v2.0.5</span>
+            <span id="installed-version-label" class="meta-inline tabular">v2.0.6</span>
           </div>
           <div id="pwa-status-text" class="meta-inline" style="margin-bottom:0.75rem;">Checking service worker...</div>
           <div class="btn-row">
@@ -404,9 +417,72 @@
     </form>
   </dialog>
 
+  <!-- Slide-out Side Panel Drawer (opened via 3-line menu or red/green LLM beacon) -->
+  <dialog id="side-panel" class="side-drawer" aria-labelledby="side-panel-title">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <div class="drawer-brand">
+          <img src="/static/apple-touch-icon.png" alt="LexAgent AI crest" width="28" height="28">
+          <span id="side-panel-title">LexAgent AI</span>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn sm" value="close" aria-label="Close side menu">Close</button>
+        </form>
+      </div>
+
+      <section id="drawer-diag-card" class="diag-card tone-red" aria-live="polite">
+        <div class="diag-head">
+          <span id="drawer-diag-led" class="diag-led tone-red" aria-hidden="true"></span>
+          <strong id="drawer-diag-title" class="diag-title">Checking status…</strong>
+        </div>
+        <p id="drawer-diag-sub" class="diag-sub">Reading live server health and LLM readiness.</p>
+        <div id="drawer-diag-list" class="diag-list"></div>
+      </section>
+
+      <div>
+        <p class="drawer-section-label">Navigation</p>
+        <nav class="drawer-nav" aria-label="Side panel navigation">
+          <button type="button" class="drawer-nav-btn" data-drawer-view="home" aria-current="page"><span data-i18n="navHome">Home</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="live"><span data-i18n="navLive">Live</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="agents"><span data-i18n="navAgents">Agents</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="approvals"><span data-i18n="navApprovals">Approvals</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="settings"><span data-i18n="navSettings">Settings</span><span aria-hidden="true">›</span></button>
+        </nav>
+      </div>
+
+      <div>
+        <p class="drawer-section-label">Display &amp; Language</p>
+        <div class="drawer-controls-grid" style="margin-bottom:0.45rem;">
+          <button type="button" class="btn sm theme-btn" data-theme="light">Light</button>
+          <button type="button" class="btn sm theme-btn" data-theme="dark">Dark</button>
+          <button type="button" class="btn sm theme-btn" data-theme="reading">Reading</button>
+        </div>
+        <div class="drawer-controls-grid">
+          <button type="button" class="btn sm lang-btn" data-lang="en">EN</button>
+          <button type="button" class="btn sm lang-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
+          <button type="button" class="btn sm lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+      </div>
+
+      <div>
+        <p class="drawer-section-label">Quick Controls</p>
+        <div class="drawer-controls-grid">
+          <button type="button" id="drawer-btn-refresh" class="btn sm secondary">Refresh Status</button>
+          <button type="button" id="drawer-btn-updates" class="btn sm">Check Updates</button>
+          <button type="button" id="drawer-btn-stop" class="btn sm danger">Emergency Stop</button>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div id="drawer-version-line" class="tabular">v2.0.6 · Strict ₹0 Guard</div>
+        <div>Honest status: green lights up only when online, running, and connected to an eligible free-tier LLM.</div>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/static/i18n.js?v=2.0.5"></script>
-  <script type="module" src="/static/app.js?v=2.0.5"></script>
+  <script src="/static/i18n.js?v=2.0.6"></script>
+  <script type="module" src="/static/app.js?v=2.0.6"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@ import {
   renderLexBot,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.5';
+const APP_VERSION = '2.0.6';
 const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
 
 function saveUnsentDraft() {
@@ -64,6 +64,8 @@ const state = {
   vizMode: 'network',
   networkLayout: window.innerWidth < 640 ? 'seal' : 'map',
   liveMotion: false,
+  healthOk: false,
+  serverDispatchConfigured: false,
   lang: 'en',
   theme: 'system',
   online: navigator.onLine !== false,
@@ -302,8 +304,9 @@ function switchView(view, { skipTransition = false } = {}) {
     document.querySelectorAll('.view').forEach((sec) => {
       sec.classList.toggle('active', sec.id === `view-${valid}`);
     });
-    document.querySelectorAll('.desktop-nav-btn, .bottom-tab').forEach((btn) => {
-      if (btn.dataset.view === valid) {
+    document.querySelectorAll('.desktop-nav-btn, .bottom-tab, .drawer-nav-btn').forEach((btn) => {
+      const target = btn.dataset.view || btn.dataset.drawerView;
+      if (target === valid) {
         btn.setAttribute('aria-current', 'page');
       } else {
         btn.removeAttribute('aria-current');
@@ -371,8 +374,13 @@ async function bootstrapData() {
   ]);
 
   if (health) {
+    state.healthOk = health.ok === true;
+    state.serverDispatchConfigured = Boolean(health.server_dispatch_configured);
     state.previewAdapter = Boolean(health.preview_adapter || health.runtime === 'nodejs-express');
     if (health.mode) state.controlMode = health.mode;
+  } else {
+    state.healthOk = false;
+    state.serverDispatchConfigured = false;
   }
   if (!sess) { state.role = 'anonymous'; setCsrfToken(''); }
   if (sess) {
@@ -475,10 +483,18 @@ async function refreshLiveState() {
     return;
   }
   setCsrfToken(sess.csrf_token || '');
-  const [overview, agentsRes] = await Promise.all([
+  const [health, overview, agentsRes] = await Promise.all([
+    safeLoad(() => LexAPI.health(), null),
     safeLoad(() => LexAPI.overview(), state.overview),
     safeLoad(() => LexAPI.agents(), null),
   ]);
+  if (health) {
+    state.healthOk = health.ok === true;
+    state.serverDispatchConfigured = Boolean(health.server_dispatch_configured);
+    if (health.mode) state.controlMode = health.mode;
+  } else {
+    state.healthOk = false;
+  }
   if (overview) {
     state.overview = overview;
     state.runs = overview.recent_runs || [];
@@ -550,6 +566,186 @@ function renderAll() {
   renderPersistence();
 }
 
+function computeSystemBeacon() {
+  const onlineOk = state.online && state.healthOk;
+  const controlOk = state.controlMode === 'running';
+
+  const providers = Array.isArray(state.modelsPayload?.providers)
+    ? state.modelsPayload.providers
+    : [];
+  const readyFreeModels = providers.filter(
+    (p) =>
+      p.configured === true &&
+      p.status === 'ready' &&
+      p.tier !== 'paid_blocked' &&
+      p.tier !== 'paid' &&
+      p.tier !== 'unverified' &&
+      Number(p.cost_per_1k_inr || 0) === 0
+  );
+  const llmConnected = readyFreeModels.length > 0 || state.serverDispatchConfigured;
+  const llmDetail = readyFreeModels.length > 0
+    ? `Ready: ${readyFreeModels.map((p) => p.model || p.name || p.id).slice(0, 2).join(', ')}`
+    : state.serverDispatchConfigured
+      ? 'Server cloud LLM dispatch is configured.'
+      : 'No free-tier LLM key or server cloud dispatch configured yet.';
+
+  const usage =
+    state.modelsPayload?.cloud_budget?.gemini ||
+    state.overview?.summary?.usage ||
+    state.modelsPayload?.usage ||
+    {};
+  const freeGuardOn = usage.free_tier_only === true || state.overview?.summary?.free_tier_only === true;
+  const tokUsed = Number.isFinite(usage.total_tokens) ? usage.total_tokens : null;
+  const tokCap = Number.isFinite(usage.daily_token_cap) ? usage.daily_token_cap : null;
+  const reqUsed = Number.isFinite(usage.calls) ? usage.calls : null;
+  const reqCap = Number.isFinite(usage.daily_request_cap) ? usage.daily_request_cap : null;
+  const quotaExhausted =
+    (tokUsed !== null && tokCap !== null && tokCap > 0 && tokUsed >= tokCap) ||
+    (reqUsed !== null && reqCap !== null && reqCap > 0 && reqUsed >= reqCap);
+  const quotaOk = !quotaExhausted && (state.role !== 'owner' || freeGuardOn || tokCap === null);
+  const quotaDetail = quotaExhausted
+    ? 'Daily free-tier quota exhausted — paused to preserve ₹0.'
+    : tokUsed !== null && tokCap !== null
+      ? `${tokUsed.toLocaleString()} / ${tokCap.toLocaleString()} tokens used (₹0 guard)`
+      : freeGuardOn
+        ? '₹0 free-tier guard active.'
+        : state.role === 'owner'
+          ? 'Quota status not yet verified.'
+          : 'Sign in as Owner to inspect live quota usage.';
+
+  const latest = state.runs[0] || null;
+  const missionTasks = latest ? state.tasks.filter((tk) => tk.parent_id === latest.id) : [];
+  const hasFailed =
+    ['failed', 'blocked'].includes(latest?.status) ||
+    missionTasks.some((tk) => ['failed', 'blocked'].includes(tk.status));
+  const missionOk = !hasFailed;
+  const missionDetail = hasFailed
+    ? `Latest mission (${latest?.id || 'run'}) has a failed or blocked step.`
+    : latest
+      ? `Latest mission status: ${latest.status}`
+      : 'No active mission errors recorded.';
+
+  const checks = [
+    {
+      ok: onlineOk,
+      label: 'Internet & Server',
+      detail: !state.online
+        ? 'Device appears offline.'
+        : state.healthOk
+          ? 'Connected & /api/health returned ok.'
+          : 'Server health check failed or unreachable.',
+    },
+    {
+      ok: controlOk,
+      label: 'System Control Mode',
+      detail:
+        state.controlMode === 'running'
+          ? 'Running — agents permitted to accept tasks.'
+          : `Mode is "${state.controlMode}". Execution halted until resumed.`,
+    },
+    {
+      ok: llmConnected,
+      label: 'LLM Connection',
+      detail: llmDetail,
+    },
+    {
+      ok: quotaOk,
+      label: 'Free-Tier ₹0 Guard',
+      detail: quotaDetail,
+    },
+    {
+      ok: missionOk,
+      label: 'Recent Mission Health',
+      detail: missionDetail,
+    },
+  ];
+
+  const allGreen = checks.every((c) => c.ok);
+  let shortLabel = 'Ready';
+  let headline = 'Ready & Connected to LLM';
+  let summary = 'Online, running, within ₹0 limits, and connected to an eligible LLM.';
+  if (!allGreen) {
+    if (!state.online || !state.healthOk) {
+      shortLabel = 'Offline';
+      headline = 'Connection Problem';
+      summary = 'Cannot verify live connection to the LexAgent server.';
+    } else if (state.controlMode === 'emergency_stop') {
+      shortLabel = 'Stopped';
+      headline = 'Emergency Stop Active';
+      summary = 'All agent work is halted until Owner resumes.';
+    } else if (state.controlMode === 'paused') {
+      shortLabel = 'Paused';
+      headline = 'System Paused';
+      summary = 'Resume when you want agents to continue.';
+    } else if (quotaExhausted) {
+      shortLabel = 'Quota Full';
+      headline = 'Free Quota Reached';
+      summary = 'Paused automatically to keep ₹0 expenditure.';
+    } else if (!llmConnected) {
+      shortLabel = 'No LLM';
+      headline = 'LLM Not Connected Yet';
+      summary = 'Server is online, but no free-tier LLM provider or cloud dispatch is connected yet.';
+    } else {
+      shortLabel = 'Issue';
+      headline = 'Attention Needed';
+      summary = 'One or more recorded mission steps failed or were blocked.';
+    }
+  }
+  return {
+    tone: allGreen ? 'green' : 'red',
+    shortLabel,
+    headline,
+    summary,
+    checks,
+  };
+}
+
+function renderBeaconAndDrawer() {
+  const b = computeSystemBeacon();
+  const btn = $('llm-beacon');
+  if (btn) {
+    btn.classList.remove('tone-red', 'tone-green');
+    btn.classList.add(b.tone === 'green' ? 'tone-green' : 'tone-red');
+    btn.setAttribute(
+      'aria-label',
+      `${b.tone === 'green' ? 'Green' : 'Red'} status indicator: ${b.headline}. ${b.summary} Tap to open side panel details.`
+    );
+    const lbl = btn.querySelector('.beacon-label');
+    if (lbl) lbl.textContent = b.shortLabel;
+  }
+
+  const card = $('drawer-diag-card');
+  const led = $('drawer-diag-led');
+  const title = $('drawer-diag-title');
+  const sub = $('drawer-diag-sub');
+  const list = $('drawer-diag-list');
+  const verLine = $('drawer-version-line');
+  if (card) {
+    card.classList.remove('tone-red', 'tone-green');
+    card.classList.add(b.tone === 'green' ? 'tone-green' : 'tone-red');
+  }
+  if (led) {
+    led.classList.remove('tone-red', 'tone-green');
+    led.classList.add(b.tone === 'green' ? 'tone-green' : 'tone-red');
+  }
+  if (title) title.textContent = b.headline;
+  if (sub) sub.textContent = b.summary;
+  if (list) {
+    list.innerHTML = b.checks
+      .map(
+        (c) => `
+        <div class="diag-row">
+          <span class="diag-glyph ${c.ok ? 'ok' : 'bad'}" aria-hidden="true">${c.ok ? '✓' : '!'}</span>
+          <span><strong>${esc(c.label)}:</strong> ${esc(c.detail)}</span>
+        </div>`
+      )
+      .join('');
+  }
+  if (verLine) {
+    verLine.textContent = `v${APP_VERSION} · ${state.role === 'owner' ? 'Owner signed in' : 'Preview mode'} · Strict ₹0 Guard`;
+  }
+}
+
 function renderBanners() {
   const topBtn = $('topbar-auth-btn');
   if (topBtn) {
@@ -583,6 +779,8 @@ function renderBanners() {
     mode.className = `notice-strip ${state.controlMode !== 'running' ? 'error' : ''}`;
     mode.textContent = msgs.join(' · ');
   }
+
+  renderBeaconAndDrawer();
 }
 
 function renderChat() {
@@ -1975,6 +2173,52 @@ function initVoice() {
 
 // --- Wire Events ---
 function wireEvents() {
+  // Slide-out side panel drawer (three-line menu + red/green LLM beacon)
+  const sidePanel = $('side-panel');
+  const menuBtn = $('btn-side-panel');
+  const openSidePanel = () => {
+    if (!sidePanel) return;
+    renderBeaconAndDrawer();
+    if (!sidePanel.open && typeof sidePanel.showModal === 'function') {
+      sidePanel.showModal();
+    } else if (!sidePanel.open) {
+      sidePanel.setAttribute('open', '');
+    }
+    menuBtn?.setAttribute('aria-expanded', 'true');
+  };
+  const closeSidePanel = () => {
+    if (!sidePanel || !sidePanel.open) return;
+    if (typeof sidePanel.close === 'function') sidePanel.close();
+    else sidePanel.removeAttribute('open');
+  };
+  menuBtn?.addEventListener('click', openSidePanel);
+  $('llm-beacon')?.addEventListener('click', openSidePanel);
+  sidePanel?.addEventListener('close', () => {
+    menuBtn?.setAttribute('aria-expanded', 'false');
+  });
+  sidePanel?.addEventListener('click', (ev) => {
+    if (ev.target === sidePanel) closeSidePanel();
+  });
+  document.querySelectorAll('[data-drawer-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.drawerView;
+      closeSidePanel();
+      if (v) switchView(v);
+    });
+  });
+  $('drawer-btn-refresh')?.addEventListener('click', async () => {
+    await refreshLiveState();
+    showToast('Status refreshed from live server.');
+  });
+  $('drawer-btn-updates')?.addEventListener('click', () => {
+    closeSidePanel();
+    $('btn-check-updates')?.click();
+  });
+  $('drawer-btn-stop')?.addEventListener('click', () => {
+    closeSidePanel();
+    $('btn-stop')?.click();
+  });
+
   // Primary nav
   document.querySelectorAll('[data-view], .brand-link').forEach((el) => {
     el.addEventListener('click', (ev) => {
