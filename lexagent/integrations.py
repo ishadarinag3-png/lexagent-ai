@@ -200,7 +200,7 @@ class IntegrationManager:
         return self._save(
             "github_actions",
             "GitHub Actions (Manual Cloud Worker)",
-            "connected" if local_wfs or remote_runs else ("missing_cli" if not gh_available else "pending_push"),
+            "missing_cli" if not gh_available else ("connected" if local_wfs or remote_runs else "pending_push"),
             "server_dispatch_credential_configured" if server_dispatch else "manual_workflow_only",
             {
                 "lexagent_workflows": local_wfs,

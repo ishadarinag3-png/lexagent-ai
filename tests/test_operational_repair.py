@@ -39,10 +39,61 @@ def _make_settings(tmp_path: Path, **overrides) -> Settings:
 def test_check_github_actions_missing_gh_never_crashes(tmp_path: Path) -> None:
     rt = build_runtime(_make_settings(tmp_path))
     with patch("lexagent.integrations.shutil.which", return_value=None):
-        res = rt["integrations"].check_github_actions()
-    assert res["integration_id"] == "github_actions"
-    assert res["details"]["gh_cli_available"] is False
-    assert "gh CLI not installed" in res["details"]["note"]
+        res_gh = rt["integrations"].check_github()
+        res_act = rt["integrations"].check_github_actions()
+    assert res_gh["integration_id"] == "github"
+    assert res_gh["status"] == "missing_cli"
+    assert res_act["integration_id"] == "github_actions"
+    assert res_act["status"] == "missing_cli"
+    assert res_act["details"]["gh_cli_available"] is False
+    assert "gh CLI not installed" in res_act["details"]["note"]
+
+
+def test_dev_tools_list_and_pr_create_without_gh(tmp_path: Path) -> None:
+    import subprocess
+
+    s = _make_settings(tmp_path)
+    # Create a real local bare origin + working clone so commit/push runs with git while gh is absent.
+    origin_dir = tmp_path / "origin.git"
+    wt_dir = tmp_path / "wt"
+    subprocess.run(["git", "init", "--bare", str(origin_dir)], check=True, capture_output=True)
+    subprocess.run(["git", "clone", str(origin_dir), str(wt_dir)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(wt_dir), "config", "user.email", "test@example.com"], check=True)
+    subprocess.run(["git", "-C", str(wt_dir), "config", "user.name", "LexAgent Test"], check=True)
+    subprocess.run(["git", "-C", str(wt_dir), "checkout", "-b", "fix/no-gh-test"], check=True, capture_output=True)
+    sample = wt_dir / "note.txt"
+    sample.write_text("safe test line\n", encoding="utf-8")
+
+    rt = build_runtime(s)
+    real_which = __import__("shutil").which
+
+    def fake_which(cmd: str, *args, **kwargs):
+        return None if cmd == "gh" else real_which(cmd, *args, **kwargs)
+
+    with patch("lexagent.dev_tools.shutil.which", side_effect=fake_which):
+        listed = rt["dev"].list_github_prs_and_runs()
+        pr_res = rt["dev"].commit_and_open_pr(
+            wt_dir,
+            branch_name="fix/no-gh-test",
+            commit_message="test: branch commit without gh",
+            pr_title="Test PR without gh",
+            pr_body="Safe local bare-origin test.",
+            base_branch="main",
+            files=["note.txt"],
+            draft=True,
+        )
+
+    assert listed["status"] == "missing_cli"
+    assert listed["gh_cli_available"] is False
+    assert listed["prs"] == []
+    assert listed["runs"] == []
+    assert any("gh CLI" in e for e in listed["errors"])
+
+    assert pr_res["ok"] is False
+    assert pr_res["status"] == "missing_cli"
+    assert pr_res["step"] == "gh_pr_create"
+    assert pr_res["gh_cli_available"] is False
+    assert "gh CLI" in pr_res["error"]
 
 
 def test_health_security_plan_decouples_missing_repo_from_independent_checks(tmp_path: Path) -> None:
