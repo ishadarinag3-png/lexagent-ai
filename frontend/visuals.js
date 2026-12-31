@@ -11,13 +11,13 @@
 import { esc } from './api.js';
 
 export const STATUS_META = {
-  completed: { labelKey: 'statusCompleted', fallback: 'Completed', color: '#1E6B43', glyph: '✓' },
-  working: { labelKey: 'statusWorking', fallback: 'Working', color: '#1D5B9B', glyph: '●' },
-  communicating: { labelKey: 'statusCommunicating', fallback: 'Communicating', color: '#6B3FA0', glyph: '⇄' },
-  waiting: { labelKey: 'statusWaiting', fallback: 'Waiting', color: '#9C6500', glyph: '◷' },
-  failed: { labelKey: 'statusFailed', fallback: 'Failed / Blocked', color: '#A62630', glyph: '!' },
-  idle: { labelKey: 'statusIdle', fallback: 'Idle', color: '#5E5A58', glyph: '○' },
-  disconnected: { labelKey: 'statusDisconnected', fallback: 'Disconnected', color: '#707070', glyph: '×' },
+  completed: { labelKey: 'statusCompleted', fallback: 'Completed', color: 'var(--st-completed)', glyph: '✓' },
+  working: { labelKey: 'statusWorking', fallback: 'Working', color: 'var(--st-working)', glyph: '●' },
+  communicating: { labelKey: 'statusCommunicating', fallback: 'Communicating', color: 'var(--st-comm)', glyph: '⇄' },
+  waiting: { labelKey: 'statusWaiting', fallback: 'Waiting', color: 'var(--st-waiting)', glyph: '◷' },
+  failed: { labelKey: 'statusFailed', fallback: 'Failed / Blocked', color: 'var(--st-failed)', glyph: '!' },
+  idle: { labelKey: 'statusIdle', fallback: 'Idle', color: 'var(--st-idle)', glyph: '○' },
+  disconnected: { labelKey: 'statusDisconnected', fallback: 'Disconnected', color: 'var(--st-idle)', glyph: '×' },
 };
 
 const ROLE_ICONS = {
@@ -133,7 +133,7 @@ function networkCoords(agents) {
   return coords;
 }
 
-export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (k) => k) {
+export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (k) => k, { liveMotion = false } = {}) {
   if (!agents.length) {
     return '<div class="empty-state">Agent registry unavailable. Refresh or check connection.</div>';
   }
@@ -159,11 +159,10 @@ export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (
       st === 'communicating' ||
       activePairs.has(`chief-supervisor->${a.id}`) ||
       activePairs.has(`${a.id}->chief-supervisor`);
-    const stroke = isActive ? (STATUS_META[st]?.color || '#1D5B9B') : 'var(--border)';
+    const stroke = isActive ? (STATUS_META[st]?.color || 'var(--st-working)') : 'var(--border)';
     const cls = isActive ? 'net-edge active' : 'net-edge';
-    const marker = ''; // Structural links are not evidence of message direction.
     lines.push(
-      `<line x1="${chiefPos.x}" y1="${chiefPos.y + 34}" x2="${p.x}" y2="${p.y - 25}" stroke="${stroke}" class="${cls}"${marker} />`
+      `<line x1="${chiefPos.x}" y1="${chiefPos.y + 34}" x2="${p.x}" y2="${p.y - 25}" stroke="${stroke}" class="${cls}" />`
     );
   }
 
@@ -175,14 +174,12 @@ export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (
     const p2 = coords.get(m.to_agent);
     if (!p1 || !p2) continue;
     const pathD = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
-    {
-      lines.push(
-        `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#6B3FA0" class="net-edge active msg" marker-end="url(#lex-arrow-comm)" />`
-      );
-    }
+    lines.push(
+      `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--st-comm)" class="net-edge active msg" marker-end="url(#lex-arrow-comm)" />`
+    );
     const dur = (2.2 + (realPacketCount % 3) * 0.45).toFixed(2);
-    if (!reducedMotion) packets.push(
-      `<circle r="4.5" fill="#6B3FA0" class="transfer-packet"><animateMotion dur="${dur}s" repeatCount="1" path="${pathD}" /></circle>`
+    if (liveMotion && !reducedMotion) packets.push(
+      `<circle r="4.5" fill="var(--st-comm)" class="transfer-packet"><animateMotion dur="${dur}s" repeatCount="1" path="${pathD}" /></circle>`
     );
     realPacketCount += 1;
   }
@@ -219,8 +216,8 @@ export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (
           <g fill="none" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="scale(${isChief ? 1.25 : 1})">
             ${iconPath(ROLE_ICONS[a.id])}
           </g>
-          <text y="${r + 15}" text-anchor="middle" class="node-title">${esc(label)}</text>
-          <text y="${r + 27}" text-anchor="middle" class="node-sub" fill="${meta.color}">${esc(meta.glyph)} ${esc(stText)}</text>
+          <text y="${r + 16}" text-anchor="middle" class="node-title">${esc(label)}</text>
+          <text y="${r + 30}" text-anchor="middle" class="node-sub" fill="${meta.color}">${esc(meta.glyph)} ${esc(stText)}</text>
         </g>
       `;
     })
@@ -230,16 +227,16 @@ export function renderAgentNetwork(agents, messages = [], selectedId = '', t = (
   return `
     <div class="viz-meta-bar">
       <span>Nodes: <strong>${agents.length}</strong> (Chief + ${Math.max(0, agents.length - 1)} specialists)</span>
-      <span>Active working: <strong>${workingCount}</strong> · Recorded messages animated: <strong>${realPacketCount}</strong></span>
+      <span>Active working: <strong>${workingCount}</strong> · Recorded messages: <strong>${realPacketCount}</strong></span>
     </div>
     <div class="viz-scroll">
       <svg viewBox="0 0 1120 706" class="viz-svg" role="img" aria-label="Interactive 21-agent communication network">
         <defs>
           <marker id="lex-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D5B9B"/>
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--st-working)"/>
           </marker>
           <marker id="lex-arrow-comm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B3FA0"/>
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--st-comm)"/>
           </marker>
         </defs>
         ${headers}
@@ -432,5 +429,253 @@ export function renderMissionWorkflow(mission, tasks = [], approvals = [], judgm
       ${repoSummaryHtml}
       ${renderStrip(engStages)}
     </div>
+  `;
+}
+
+/**
+ * Mobile-first Radial Constitutional Seal (420x420 SVG, zero horizontal panning).
+ * Shows Chief at center with 20 specialists orbiting evenly; animates only genuine edges.
+ */
+export function renderAgentSeal(agents, messages = [], selectedId = '', t = (k) => k) {
+  if (!agents.length) {
+    return '<div class="empty-state">Agent registry unavailable. Refresh or check connection.</div>';
+  }
+  const chief = agents.find((a) => a.id === 'chief-supervisor') || agents[0];
+  const specialists = agents.filter((a) => a.id !== chief.id);
+  const innerGroup = specialists.filter(
+    (a) => a.department === 'Legal Research' || a.department === 'Independent Oversight'
+  );
+  const outerGroup = specialists.filter(
+    (a) => a.department !== 'Legal Research' && a.department !== 'Independent Oversight'
+  );
+
+  const recentMessages = messages.filter((m) => {
+    const age = Date.now() - Date.parse(m.created_at);
+    return Number.isFinite(age) && age >= 0 && age < 120000;
+  });
+  const activeIds = new Set();
+  for (const m of recentMessages.slice(0, 20)) {
+    if (m.from_agent) activeIds.add(m.from_agent);
+    if (m.to_agent) activeIds.add(m.to_agent);
+  }
+
+  const cx = 230;
+  const cy = 226;
+  const rInner = 104;
+  const rOuter = 184;
+  const edges = [];
+  const nodes = [];
+
+  const placeRing = (group, radius, discR) => {
+    group.forEach((a, i) => {
+      const ang = (i / Math.max(1, group.length)) * Math.PI * 2 - Math.PI / 2;
+      const x = cx + Math.cos(ang) * radius;
+      const y = cy + Math.sin(ang) * radius;
+      const st = a._status || 'idle';
+      const meta = STATUS_META[st] || STATUS_META.idle;
+      const active = st === 'working' || st === 'communicating' || activeIds.has(a.id);
+      const sel = a.id === selectedId ? ' selected' : '';
+      const stText = t(meta.labelKey) || meta.fallback;
+      const ic = ROLE_ICONS[a.id] || 'dot';
+      edges.push(
+        `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${active ? meta.color : 'var(--border)'}" stroke-width="${active ? 2 : 1}" stroke-opacity="${active ? 0.85 : 0.4}" class="${active ? 'seal-edge-active' : ''}" />`
+      );
+      nodes.push(
+        `<g class="seal-node status-${esc(st)}${sel}" data-agent-id="${esc(a.id)}" role="button" tabindex="0" aria-label="${esc(a.name)} — ${esc(stText)}">
+          ${st === 'working' ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${discR + 5}" fill="none" stroke="${meta.color}" stroke-width="1.8" class="seal-ring-pulse"/>` : ''}
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${discR}" class="seal-disc" fill="var(--surface)" stroke="${meta.color}" stroke-width="2.2"/>
+          <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(1.05)" fill="none" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPath(ic)}</g>
+          <text x="${x.toFixed(1)}" y="${(y + discR + 12).toFixed(1)}" text-anchor="middle" class="seal-label">${esc(shortName(a))}</text>
+          <circle cx="${(x + discR - 3).toFixed(1)}" cy="${(y - discR + 3).toFixed(1)}" r="7" fill="var(--surface)" stroke="${meta.color}" stroke-width="1.5"/>
+          <text x="${(x + discR - 3).toFixed(1)}" y="${(y - discR + 6.8).toFixed(1)}" text-anchor="middle" class="seal-glyph" fill="${meta.color}" aria-hidden="true">${esc(meta.glyph)}</text>
+        </g>`
+      );
+    });
+  };
+
+  placeRing(outerGroup, rOuter, 17);
+  placeRing(innerGroup, rInner, 18);
+
+  const cSt = chief._status || 'idle';
+  const cMeta = STATUS_META[cSt] || STATUS_META.idle;
+  const cSel = chief.id === selectedId ? ' selected' : '';
+  const cText = t(cMeta.labelKey) || cMeta.fallback;
+  const workingCount = agents.filter((a) => a._status === 'working').length;
+
+  return `
+    <div class="viz-meta-bar">
+      <span>Chamber Seal: <strong>${agents.length}</strong> agents (${innerGroup.length} legal/audit · ${outerGroup.length} eng/infra)</span>
+      <span>Working: <strong>${workingCount}</strong> · Active msgs: <strong>${recentMessages.length}</strong></span>
+    </div>
+    <div class="seal-wrap">
+      <svg viewBox="0 0 460 458" class="seal-svg" role="img" aria-label="Two-ring radial 21-agent constitutional seal">
+        <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="var(--border)" stroke-dasharray="4 4"/>
+        <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="var(--gold)" stroke-opacity="0.55" stroke-dasharray="3 3"/>
+        <circle cx="${cx}" cy="${cy}" r="54" fill="none" stroke="var(--gold)" stroke-opacity="0.28"/>
+        ${edges.join('')}
+        ${nodes.join('')}
+        <g class="seal-node status-${esc(cSt)}${cSel}" data-agent-id="${esc(chief.id)}" role="button" tabindex="0" aria-label="${esc(chief.name)} — ${esc(cText)}">
+          ${cSt === 'working' ? `<circle cx="${cx}" cy="${cy}" r="39" fill="none" stroke="${cMeta.color}" stroke-width="2" class="seal-ring-pulse"/>` : ''}
+          <circle cx="${cx}" cy="${cy}" r="30" class="seal-disc" fill="var(--navy)" stroke="var(--gold)" stroke-width="3"/>
+          <g transform="translate(${cx}, ${cy - 7}) scale(1.1)" fill="none" stroke="#F8F4EA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPath('crown')}</g>
+          <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#F8F4EA" font-size="11.5" font-weight="700">Chief</text>
+          <text x="${cx}" y="${cy + 23}" text-anchor="middle" fill="#D6B477" font-size="10.5" font-weight="700">${esc(cMeta.glyph)}</text>
+        </g>
+      </svg>
+    </div>
+  `;
+}
+
+/**
+ * Pure CSS conic-gradient ring gauges grounded strictly in real backend telemetry.
+ */
+export function renderLedgerGauges({ cloudBudget = null, usage = {}, judgments = [], auditChain = null, isOwner = false } = {}) {
+  const actions = cloudBudget?.actions || null;
+  const actsUsed = Number.isFinite(actions?.estimated_billed_minutes) ? actions.estimated_billed_minutes : null;
+  const actsCap = Number.isFinite(actions?.safe_monthly_minute_cap) ? actions.safe_monthly_minute_cap : 1500;
+  const actsPct = actsUsed !== null && actsCap > 0 ? Math.min(100, Math.round((actsUsed / actsCap) * 100)) : 0;
+  const actsColor = actsUsed === null ? 'var(--st-idle)' : actsPct >= 90 ? 'var(--st-failed)' : actsPct >= 65 ? 'var(--st-waiting)' : 'var(--st-completed)';
+
+  const tokUsed = Number.isFinite(usage?.total_tokens) ? usage.total_tokens : null;
+  const tokCap = Number.isFinite(usage?.daily_token_cap) ? usage.daily_token_cap : 200000;
+  const tokPct = tokUsed !== null && tokCap > 0 ? Math.min(100, Math.round((tokUsed / tokCap) * 100)) : 0;
+  const tokColor = tokUsed === null ? 'var(--st-idle)' : tokPct >= 90 ? 'var(--st-failed)' : tokPct >= 65 ? 'var(--st-waiting)' : 'var(--st-working)';
+
+  const realJudgments = judgments.filter((j) => !j.is_sample);
+  const pendingVerify = realJudgments.filter((j) => j.lifecycle_status === 'pending_verification').length;
+  const jPct = realJudgments.length ? Math.round((pendingVerify / realJudgments.length) * 100) : 0;
+
+  const auditOk = auditChain?.ok === true;
+  const auditChecked = Number.isFinite(auditChain?.checked) ? auditChain.checked : null;
+
+  return `
+    <div class="gauge-grid" aria-label="Free-tier budget and verification gauges">
+      <div class="gauge-card">
+        <div class="gauge-ring" style="--g-pct:${actsPct};--g-color:${actsColor};">
+          <div class="gauge-inner">
+            <div class="gauge-val">${actsUsed !== null ? `${actsPct}%` : '—'}</div>
+            <div class="gauge-sub">mins</div>
+          </div>
+        </div>
+        <div class="gauge-title">Actions Cap</div>
+        <div class="gauge-note">${actsUsed !== null ? `${actsUsed}/${actsCap} · ₹0` : 'Unverified'}</div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-ring" style="--g-pct:${tokPct};--g-color:${tokColor};">
+          <div class="gauge-inner">
+            <div class="gauge-val">${tokUsed !== null ? `${tokPct}%` : '—'}</div>
+            <div class="gauge-sub">toks</div>
+          </div>
+        </div>
+        <div class="gauge-title">Gemini Free</div>
+        <div class="gauge-note">${tokUsed !== null ? `${Math.round(tokUsed / 1000)}k/${Math.round(tokCap / 1000)}k` : 'Unavailable'}</div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-ring" style="--g-pct:${jPct};--g-color:${pendingVerify > 0 ? 'var(--st-waiting)' : 'var(--st-completed)'};">
+          <div class="gauge-inner">
+            <div class="gauge-val">${pendingVerify}/${realJudgments.length}</div>
+            <div class="gauge-sub">real</div>
+          </div>
+        </div>
+        <div class="gauge-title">Pending Verify</div>
+        <div class="gauge-note">${pendingVerify > 0 ? '◷ Owner review' : '✓ Queue clear'}</div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-ring" style="--g-pct:${auditOk ? 100 : 0};--g-color:${!isOwner ? 'var(--st-idle)' : auditOk ? 'var(--st-completed)' : 'var(--st-failed)'};">
+          <div class="gauge-inner">
+            <div class="gauge-val">${auditChecked !== null ? auditChecked : '—'}</div>
+            <div class="gauge-sub">evts</div>
+          </div>
+        </div>
+        <div class="gauge-title">Audit Chain</div>
+        <div class="gauge-note">${!isOwner ? '○ Sign in' : auditOk ? '✓ Hash intact' : '! Check chain'}</div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * LexBot — Cute acting judicial robot companion (Roman Burgundy robe, Ivory shell,
+ * Imperial Navy visor, Muted Gold crest). Mood reflects real recorded backend state only.
+ */
+export function renderLexBot(mood = 'idle', moodLabel = 'Ready', ariaDetail = '') {
+  const safeMood = ['idle', 'working', 'communicating', 'waiting', 'alert', 'completed'].includes(mood) ? mood : 'idle';
+  const visorColor = {
+    idle: 'var(--st-idle)',
+    working: 'var(--st-working)',
+    communicating: 'var(--st-comm)',
+    waiting: 'var(--st-waiting)',
+    alert: 'var(--st-failed)',
+    completed: 'var(--st-completed)',
+  }[safeMood];
+
+  let eyes = `
+    <circle cx="24" cy="24" r="2.6" fill="${visorColor}"/>
+    <circle cx="36" cy="24" r="2.6" fill="${visorColor}"/>
+  `;
+  if (safeMood === 'completed') {
+    eyes = `
+      <path d="M21 25c1.5-2.6 4.5-2.6 6 0M33 25c1.5-2.6 4.5-2.6 6 0" fill="none" stroke="${visorColor}" stroke-width="2.2" stroke-linecap="round"/>
+    `;
+  } else if (safeMood === 'alert') {
+    eyes = `
+      <path d="M21.5 22l4.5 4M26 22l-4.5 4M34 22l4.5 4M38.5 22L34 26" stroke="${visorColor}" stroke-width="2.1" stroke-linecap="round"/>
+    `;
+  } else if (safeMood === 'waiting') {
+    eyes = `
+      <ellipse cx="24" cy="24.5" rx="2.5" ry="1.8" fill="${visorColor}"/>
+      <ellipse cx="36" cy="24.5" rx="2.5" ry="1.8" fill="${visorColor}"/>
+    `;
+  }
+
+  let prop = '';
+  if (safeMood === 'working') {
+    prop = '<path d="M47 36l6-6m-1 5l2 2" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>';
+  } else if (safeMood === 'communicating') {
+    prop = '<rect x="46" y="29" width="10" height="7" rx="1.2" fill="var(--surface)" stroke="var(--gold)" stroke-width="1.4"/><path d="M46 30l5 3.2L56 30" fill="none" stroke="var(--burgundy)" stroke-width="1.2"/>';
+  } else if (safeMood === 'waiting') {
+    prop = '<path d="M49 39V28m-3.5 0h7" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round"/>';
+  } else if (safeMood === 'alert') {
+    prop = '<path d="M51 28l4.5 2v4c0 3-2 4.6-4.5 5.4-2.5-.8-4.5-2.4-4.5-5.4v-4z" fill="var(--st-failed)" stroke="var(--bg)" stroke-width="1.2"/>';
+  } else if (safeMood === 'completed') {
+    prop = '<circle cx="51" cy="31" r="5" fill="var(--st-completed)"/><path d="M48.5 31l1.8 1.8 3.2-3.4" fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  const labelText = ariaDetail || `LexBot status: ${moodLabel}`;
+  return `
+    <span class="lexbot-mood-${safeMood}" style="display:inline-flex;align-items:center;gap:0.5rem;">
+      <svg viewBox="0 0 60 60" class="lexbot-svg" role="img" aria-label="${esc(labelText)}">
+        <g class="lexbot-body">
+          <!-- Gold judicial antenna crest -->
+          <line x1="30" y1="7" x2="30" y2="12" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="30" cy="6" r="2.8" fill="var(--gold)"/>
+          <!-- Ivory ceramic head -->
+          <rect x="13" y="12" width="34" height="24" rx="11" fill="#F8F4EA" stroke="var(--navy)" stroke-width="2"/>
+          <!-- Side audio buds -->
+          <rect x="9.5" y="20" width="3.5" height="8" rx="1.6" fill="var(--gold)" stroke="var(--navy)" stroke-width="1.2"/>
+          <rect x="47" y="20" width="3.5" height="8" rx="1.6" fill="var(--gold)" stroke="var(--navy)" stroke-width="1.2"/>
+          <!-- Imperial Navy visor -->
+          <rect x="17" y="17" width="26" height="14" rx="6.5" fill="var(--navy)"/>
+          <g class="lexbot-eyes">${eyes}</g>
+          <rect class="lexbot-eyelid" x="17" y="17" width="26" height="14" rx="6.5" fill="var(--navy)" style="transform:scaleY(0);"/>
+          <!-- Roman Burgundy judicial robe torso -->
+          <path d="M17 37c0-1.5 1.5-2.5 3-2.5h20c1.5 0 3 1 3 2.5v13a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z" fill="var(--burgundy)" stroke="var(--navy)" stroke-width="1.8"/>
+          <!-- Crisp white & gold advocate bands -->
+          <path d="M27 36v8l-3.5 1.5m9.5-9.5v8l3.5 1.5" fill="none" stroke="#F8F4EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 36l8 5 8-5" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Left hand -->
+          <circle cx="12" cy="41" r="3.4" fill="#F8F4EA" stroke="var(--navy)" stroke-width="1.6"/>
+          <!-- Acting right arm + prop -->
+          <g class="lexbot-arm-r">
+            <circle cx="47" cy="39" r="3.4" fill="#F8F4EA" stroke="var(--navy)" stroke-width="1.6"/>
+            ${prop}
+          </g>
+        </g>
+      </svg>
+      <span class="lexbot-meta">
+        <span class="lexbot-name">LexBot</span>
+        <span class="lexbot-mood" style="color:${visorColor};">${esc(moodLabel)}</span>
+      </span>
+    </span>
   `;
 }

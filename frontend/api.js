@@ -172,6 +172,20 @@ export const LexAPI = {
   integrations: () => apiRequest('/api/integrations'),
   checkIntegrations: () => apiRequest('/api/integrations/check', { method: 'POST' }),
   models: () => apiRequest('/api/models'),
+  modelSetup: () => apiRequest('/api/models/setup'),
+  saveModelSetup: (payload) =>
+    apiRequest('/api/models/setup', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  deleteModelSetup: (provider) =>
+    apiRequest(`/api/models/setup/${encodeURIComponent(provider)}`, {
+      method: 'DELETE',
+    }),
+  testModelSetup: (provider) =>
+    apiRequest(`/api/models/test/${encodeURIComponent(provider)}`, {
+      method: 'POST',
+    }),
   persistenceStatus: () => apiRequest('/api/system/persistence-status'),
 };
 
