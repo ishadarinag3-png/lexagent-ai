@@ -1,7 +1,7 @@
 {
-  "version": "2.0.7",
+  "version": "2.0.7.1",
   "channel": "development",
-  "built_at": "2026-12-31T03:35:00Z",
-  "sw_cache": "lexagent-pwa-v2.0.7",
-  "notes": "V2.0.7: Encrypted owner-only LLM Model & API Key setup inside the side panel (Google Gemini Free Tier, OpenAI-compatible Groq/OpenRouter/Mistral/Together, DeepSeek, Local Ollama/LM Studio, Muse AI), zero browser secret storage, live key test & model discovery, and preferred Gemini model selector."
+  "built_at": "2026-12-31T05:51:00Z",
+  "sw_cache": "lexagent-pwa-v2.0.7.1",
+  "notes": "V2.0.7.1: Top readiness beacon shows green when Internet, Control Mode, LLM Connection, and ₹0 Guard are healthy while keeping past failed missions visibly flagged inside the side panel."
 }

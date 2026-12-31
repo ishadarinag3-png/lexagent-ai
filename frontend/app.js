@@ -33,7 +33,7 @@ import {
   renderLexBot,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.7';
+const APP_VERSION = '2.0.7.1';
 const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
 
 function saveUnsentDraft() {
@@ -623,9 +623,11 @@ function computeSystemBeacon() {
   const hasFailed =
     ['failed', 'blocked'].includes(latest?.status) ||
     missionTasks.some((tk) => ['failed', 'blocked'].includes(tk.status));
+  const missionActive = ['running', 'running_cloud', 'queued', 'queued_cloud'].includes(latest?.status);
+  const activeMissionIssue = missionActive && hasFailed;
   const missionOk = !hasFailed;
   const missionDetail = hasFailed
-    ? `Latest mission (${latest?.id || 'run'}) has a failed or blocked step.`
+    ? `${missionActive ? 'Active' : 'Past'} mission (${latest?.id || 'run'}) has a failed or blocked step.`
     : latest
       ? `Latest mission status: ${latest.status}`
       : 'No active mission errors recorded.';
@@ -665,11 +667,15 @@ function computeSystemBeacon() {
     },
   ];
 
-  const allGreen = checks.every((c) => c.ok);
+  // Top beacon reflects live readiness (Internet + Control Mode + LLM + ₹0 Guard + active mission errors).
+  // Historical past failed/blocked missions remain visibly flagged inside the side-panel card below.
+  const readyGreen = onlineOk && controlOk && llmConnected && quotaOk && !activeMissionIssue;
   let shortLabel = 'Ready';
   let headline = 'Ready & Connected to LLM';
-  let summary = 'Online, running, within ₹0 limits, and connected to an eligible LLM.';
-  if (!allGreen) {
+  let summary = hasFailed
+    ? `Live & LLM ready — note: past mission (${latest?.id || 'run'}) had failed or blocked steps.`
+    : 'Online, running, within ₹0 limits, and connected to an eligible LLM.';
+  if (!readyGreen) {
     if (!state.online || !state.healthOk) {
       shortLabel = 'Offline';
       headline = 'Connection Problem';
@@ -693,11 +699,11 @@ function computeSystemBeacon() {
     } else {
       shortLabel = 'Issue';
       headline = 'Attention Needed';
-      summary = 'One or more recorded mission steps failed or were blocked.';
+      summary = 'An active mission has a failed or blocked step.';
     }
   }
   return {
-    tone: allGreen ? 'green' : 'red',
+    tone: readyGreen ? 'green' : 'red',
     shortLabel,
     headline,
     summary,
