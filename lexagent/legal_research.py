@@ -216,12 +216,17 @@ class _SCILatestParser(HTMLParser):
             self.parts = []
 
 
-def parse_sci_latest(html: str, limit: int = 10) -> List[Dict[str, str]]:
+def parse_sci_latest(html: str, limit: int = 10, *, month: Optional[str] = None) -> List[Dict[str, str]]:
+    # Filter before the candidate cap; this public listing is not a complete monthly archive.
+    if month is not None:
+        date.fromisoformat(month + '-01')
     parser = _SCILatestParser()
     parser.feed(html)
     seen = set()
     out = []
     for candidate in parser.candidates:
+        if month is not None and not candidate["decision_date"].startswith(month + "-"):
+            continue
         key = (candidate["diary_no"], candidate["decision_date"])
         if key not in seen:
             seen.add(key)
@@ -401,7 +406,7 @@ class LegalResearchEngine:
                 "manual_required": True,
             }
 
-    def discover_sci_recent(self, limit: int = 10) -> Dict[str, Any]:
+    def discover_sci_recent(self, limit: int = 10, *, month: Optional[str] = None) -> Dict[str, Any]:
         """Fetch a bounded public list. No access to protected search forms."""
         url = "https://www.sci.gov.in/"
         try:
@@ -416,11 +421,13 @@ class LegalResearchEngine:
                         if size > 2_000_000:
                             return {"ok": False, "error": "SCI public listing exceeded response budget.", "retryable": False}
                         chunks.append(chunk)
-            candidates = parse_sci_latest(b"".join(chunks).decode("utf-8", errors="replace"), limit)
+            candidates = parse_sci_latest(b"".join(chunks).decode("utf-8", errors="replace"), limit, month=month)
             if not candidates:
-                return {"ok": False, "error": "No public judgment anchors found; manual review required.", "retryable": False}
+                return {"ok": False, "error": "No matching public judgment anchors found; manual review required.", "retryable": False,
+                        "requested_month": month, "coverage": "bounded_public_latest_listing", "month_complete": False}
             return {"ok": True, "source_url": url, "candidates": candidates, "count": len(candidates),
-                    "publication_status": "manual_review_required"}
+                    "publication_status": "manual_review_required", "requested_month": month,
+                    "coverage": "bounded_public_latest_listing", "month_complete": False}
         except Exception as exc:
             return {"ok": False, "error": redact_secrets(str(exc))[:300], "retryable": False}
 
