@@ -33,7 +33,7 @@ import {
   renderLexBot,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.6';
+const APP_VERSION = '2.0.7';
 const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
 
 function saveUnsentDraft() {
@@ -94,6 +94,7 @@ const state = {
   memoryEntries: [],
   integrations: [],
   modelsPayload: null,
+  modelSetup: null,
   repoDiff: null,
   persistence: null,
   chat: [],
@@ -423,6 +424,7 @@ async function bootstrapData() {
     state.memoryEntries = [];
     state.integrations = [];
     state.modelsPayload = overview?.models || null;
+    state.modelSetup = null;
     state.repoDiff = null;
     state.persistence = null;
   }
@@ -433,7 +435,7 @@ async function bootstrapData() {
 }
 
 async function refreshOwnerData() {
-  const [tasksRes, eventsRes, appRes, schedRes, regRes, memRes, intRes, modRes, diffRes, persRes] =
+  const [tasksRes, eventsRes, appRes, schedRes, regRes, memRes, intRes, modRes, setupRes, diffRes, persRes] =
     await Promise.all([
       safeLoad(() => LexAPI.tasks(100), { tasks: [], messages: [] }),
       safeLoad(() => LexAPI.events(120), { events: [], chain: null }),
@@ -443,6 +445,7 @@ async function refreshOwnerData() {
       safeLoad(() => LexAPI.memory(''), { entries: [] }),
       safeLoad(() => LexAPI.integrations(), { integrations: [] }),
       safeLoad(() => LexAPI.models(), null),
+      safeLoad(() => LexAPI.modelSetup(), null),
       safeLoad(() => LexAPI.repoDiff(), null),
       safeLoad(() => LexAPI.persistenceStatus(), null),
     ]);
@@ -458,6 +461,7 @@ async function refreshOwnerData() {
   state.memoryEntries = memRes?.entries || [];
   state.integrations = intRes?.integrations || [];
   state.modelsPayload = modRes || state.overview?.models || null;
+  state.modelSetup = setupRes;
   state.repoDiff = diffRes;
   state.persistence = persRes;
 }
@@ -562,6 +566,7 @@ function renderAll() {
   renderOpsAccordion();
   renderSettingsAuth();
   renderResources();
+  renderModelSetup();
   renderIntegrations();
   renderPersistence();
 }
@@ -2171,14 +2176,151 @@ function initVoice() {
   });
 }
 
+const LLM_PRESET_NOTES = {
+  gemini:
+    'Google AI Studio free key: aistudio.google.com (keep billing off). Leave key blank to only update the preferred model.',
+  'openai-compat':
+    'Free HTTPS presets — Groq: https://api.groq.com/openai/v1 · OpenRouter: https://openrouter.ai/api/v1 · Mistral: https://api.mistral.ai/v1. Tick free-tier verification below.',
+  deepseek:
+    'DeepSeek API requires paid credit. You can store the key encrypted, and it stays blocked while FREE_TIER_ONLY=true.',
+  'local-openai':
+    'Use http://localhost:11434/v1 (Ollama) or http://localhost:1234/v1 (LM Studio). Works only on local deployments, not Cloud Run.',
+  'muse-ai':
+    'Only usable if you have an authorized HTTPS Muse AI endpoint on the allowlist.',
+};
+
+function syncLlmSetupFields() {
+  const pid = $('llm-provider-select')?.value || 'gemini';
+  const prefWrap = $('llm-pref-wrap');
+  const urlWrap = $('llm-url-wrap');
+  const modelWrap = $('llm-model-wrap');
+  const keyWrap = $('llm-key-wrap');
+  const freeWrap = $('llm-free-check-wrap');
+  const presets = $('llm-presets-note');
+  const keyInput = $('llm-api-key');
+
+  if (prefWrap) prefWrap.hidden = pid !== 'gemini';
+  if (urlWrap) urlWrap.hidden = pid === 'gemini';
+  if (modelWrap) modelWrap.hidden = !['openai-compat', 'local-openai'].includes(pid);
+  if (keyWrap) keyWrap.hidden = pid === 'local-openai';
+  if (freeWrap) freeWrap.hidden = !['openai-compat', 'muse-ai'].includes(pid);
+  if (presets) presets.textContent = LLM_PRESET_NOTES[pid] || '';
+
+  if (keyInput) {
+    keyInput.placeholder =
+      pid === 'gemini'
+        ? 'Paste key from Google AI Studio...'
+        : pid === 'deepseek'
+          ? 'Paste DeepSeek API key...'
+          : 'Paste provider API key...';
+  }
+  const existing = (state.modelSetup?.providers || []).find((p) => p.id === pid);
+  const urlEl = $('llm-base-url');
+  const modEl = $('llm-model-id');
+  const freeEl = $('llm-free-verified');
+  if (urlEl && existing?.base_url) urlEl.value = existing.base_url;
+  else if (urlEl && !existing?.base_url && pid === 'local-openai') urlEl.value = 'http://127.0.0.1:11434/v1';
+  else if (urlEl) urlEl.value = '';
+  if (modEl) modEl.value = existing?.model && existing.model !== 'auto' ? existing.model : '';
+  if (freeEl) freeEl.checked = Boolean(existing?.free_verified);
+}
+
+function renderModelSetup() {
+  const authNote = $('llm-setup-auth-note');
+  const form = $('llm-setup-form');
+  const list = $('llm-providers-summary');
+  const prefSel = $('llm-pref-gemini');
+  const isOwner = state.role === 'owner';
+
+  if (form) {
+    form.querySelectorAll('input, select, button').forEach((el) => {
+      el.disabled = !isOwner;
+    });
+  }
+  if (authNote) {
+    if (!isOwner) {
+      authNote.textContent =
+        'Sign in as Owner in Settings to save encrypted API keys on the server. Raw keys are never saved in your browser.';
+    } else if (state.modelSetup) {
+      const storeLabel =
+        state.modelSetup.storage === 'firestore_encrypted'
+          ? 'Encrypted Firestore vault (survives restarts)'
+          : 'Encrypted local file (0600)';
+      const budLabel = state.modelSetup.budget_authorized_today
+        ? 'Free budget authorised today'
+        : 'Server inference also needs "Authorise today\'s free budget" in Settings → Advanced';
+      authNote.textContent = `${storeLabel} · ${budLabel}.`;
+    } else {
+      authNote.textContent = 'Encrypted server-side vault ready. Raw keys are never stored in browser storage.';
+    }
+  }
+  if (prefSel && state.modelSetup?.preferred_gemini_model) {
+    prefSel.value = state.modelSetup.preferred_gemini_model;
+  }
+  syncLlmSetupFields();
+  if (!list) return;
+
+  const providers = state.modelSetup?.providers || [];
+  if (!isOwner || !providers.length) {
+    list.innerHTML = '';
+    return;
+  }
+  list.innerHTML = providers
+    .map((p) => {
+      let badgeCls = 'off';
+      let badgeText = 'Not set';
+      if (p.status === 'ready') {
+        badgeCls = 'ready';
+        badgeText = p.source === 'env' ? 'Ready (env)' : 'Ready';
+      } else if (p.status === 'blocked_by_zero_budget') {
+        badgeCls = 'blocked';
+        badgeText = 'Blocked (₹0)';
+      } else if (p.status === 'unverified_free_tier') {
+        badgeCls = 'warn';
+        badgeText = 'Unverified';
+      }
+      const metaParts = [];
+      if (p.key_hint) metaParts.push(p.key_hint);
+      if (p.model && p.model !== 'auto') metaParts.push(p.model);
+      if (p.source === 'vault') metaParts.push('saved in vault');
+      return `
+        <div class="llm-provider-row">
+          <div class="llm-provider-top">
+            <strong>${esc(p.name.split(' (')[0])}</strong>
+            <span class="llm-badge ${badgeCls}">${esc(badgeText)}</span>
+          </div>
+          <span class="meta-inline">${esc(metaParts.join(' · ') || 'No key configured')}</span>
+        </div>`;
+    })
+    .join('');
+}
+
+async function refreshModelsAfterSetup() {
+  const [modRes, setupRes] = await Promise.all([
+    safeLoad(() => LexAPI.models(), state.modelsPayload),
+    safeLoad(() => LexAPI.modelSetup(), state.modelSetup),
+  ]);
+  if (modRes) state.modelsPayload = modRes;
+  if (setupRes) state.modelSetup = setupRes;
+  renderBanners();
+  renderResources();
+  renderModelSetup();
+  renderKpis();
+}
+
 // --- Wire Events ---
 function wireEvents() {
   // Slide-out side panel drawer (three-line menu + red/green LLM beacon)
   const sidePanel = $('side-panel');
   const menuBtn = $('btn-side-panel');
-  const openSidePanel = () => {
+  const openSidePanel = ({ openLlmSetup = false } = {}) => {
     if (!sidePanel) return;
     renderBeaconAndDrawer();
+    renderModelSetup();
+    if (openLlmSetup) {
+      const det = $('drawer-llm-setup');
+      if (det) det.open = true;
+    }
     if (!sidePanel.open && typeof sidePanel.showModal === 'function') {
       sidePanel.showModal();
     } else if (!sidePanel.open) {
@@ -2188,16 +2330,118 @@ function wireEvents() {
   };
   const closeSidePanel = () => {
     if (!sidePanel || !sidePanel.open) return;
+    const keyInput = $('llm-api-key');
+    if (keyInput) keyInput.value = '';
     if (typeof sidePanel.close === 'function') sidePanel.close();
     else sidePanel.removeAttribute('open');
   };
-  menuBtn?.addEventListener('click', openSidePanel);
-  $('llm-beacon')?.addEventListener('click', openSidePanel);
+  menuBtn?.addEventListener('click', () => openSidePanel());
+  $('llm-beacon')?.addEventListener('click', () => openSidePanel());
+  $('btn-open-llm-setup')?.addEventListener('click', () => openSidePanel({ openLlmSetup: true }));
   sidePanel?.addEventListener('close', () => {
+    const keyInput = $('llm-api-key');
+    if (keyInput) keyInput.value = '';
     menuBtn?.setAttribute('aria-expanded', 'false');
   });
   sidePanel?.addEventListener('click', (ev) => {
     if (ev.target === sidePanel) closeSidePanel();
+  });
+
+  // Side-panel AI Model & API Key setup handlers
+  $('llm-provider-select')?.addEventListener('change', () => {
+    const keyInput = $('llm-api-key');
+    if (keyInput) keyInput.value = '';
+    const fb = $('llm-setup-feedback');
+    if (fb) {
+      fb.textContent = '';
+      fb.className = 'llm-setup-status';
+    }
+    syncLlmSetupFields();
+  });
+  $('llm-setup-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const provider = $('llm-provider-select')?.value || 'gemini';
+    const keyEl = $('llm-api-key');
+    const fb = $('llm-setup-feedback');
+    const payload = {
+      provider,
+      api_key: (keyEl?.value || '').trim(),
+      base_url: ($('llm-base-url')?.value || '').trim(),
+      model: ($('llm-model-id')?.value || '').trim(),
+      free_verified: ['openai-compat', 'muse-ai'].includes(provider)
+        ? Boolean($('llm-free-verified')?.checked)
+        : null,
+      preferred_gemini_model: provider === 'gemini' ? ($('llm-pref-gemini')?.value || 'auto') : '',
+    };
+    if (fb) {
+      fb.textContent = 'Encrypting & saving on server…';
+      fb.className = 'llm-setup-status';
+    }
+    try {
+      const res = await LexAPI.saveModelSetup(payload);
+      if (keyEl) keyEl.value = '';
+      await refreshModelsAfterSetup();
+      const hint = res.saved?.key_hint ? ` (${res.saved.key_hint})` : '';
+      if (fb) {
+        fb.textContent = `Saved securely on server${hint}. Tap Test to verify connection.`;
+        fb.className = 'llm-setup-status ok';
+      }
+      showToast(`${provider} settings saved securely.`);
+    } catch (err) {
+      if (keyEl) keyEl.value = '';
+      if (fb) {
+        fb.textContent = err.message || 'Could not save provider settings.';
+        fb.className = 'llm-setup-status err';
+      }
+      showToast(err.message || 'Save failed.');
+    }
+  });
+  $('btn-llm-test')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const provider = $('llm-provider-select')?.value || 'gemini';
+    const fb = $('llm-setup-feedback');
+    if (fb) {
+      fb.textContent = `Testing ${provider} (read-only, zero token cost)…`;
+      fb.className = 'llm-setup-status';
+    }
+    try {
+      const res = await LexAPI.testModelSetup(provider);
+      await refreshModelsAfterSetup();
+      if (fb) {
+        fb.textContent = res.ok ? (res.message || 'Connected & verified!') : (res.error || res.message || 'Connection test failed.');
+        fb.className = `llm-setup-status ${res.ok ? 'ok' : 'err'}`;
+      }
+      showToast(res.ok ? `${provider} verified!` : `${provider} test failed.`);
+    } catch (err) {
+      if (fb) {
+        fb.textContent = err.message || 'Test request failed.';
+        fb.className = 'llm-setup-status err';
+      }
+      showToast(err.message || 'Test failed.');
+    }
+  });
+  $('btn-llm-delete')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const provider = $('llm-provider-select')?.value || 'gemini';
+    const fb = $('llm-setup-feedback');
+    try {
+      await LexAPI.deleteModelSetup(provider);
+      const keyEl = $('llm-api-key');
+      if (keyEl) keyEl.value = '';
+      await refreshModelsAfterSetup();
+      if (fb) {
+        fb.textContent = `Removed saved vault credentials for ${provider}.`;
+        fb.className = 'llm-setup-status';
+      }
+      showToast(`Removed ${provider} key from vault.`);
+    } catch (err) {
+      if (fb) {
+        fb.textContent = err.message || 'Could not remove provider key.';
+        fb.className = 'llm-setup-status err';
+      }
+      showToast(err.message || 'Remove failed.');
+    }
   });
   document.querySelectorAll('[data-drawer-view]').forEach((btn) => {
     btn.addEventListener('click', () => {

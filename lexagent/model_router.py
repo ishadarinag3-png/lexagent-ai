@@ -75,6 +75,7 @@ class ModelRouter:
         self.db = db
         self.custom_transport = custom_transport
         self.shared_reserve = None  # injected by authorized runtime/worker only
+        self.preferred_gemini_model: str = "auto"
         self._cooldown_until: Dict[str, float] = {}
         self.providers = self._build_catalog()
 
@@ -348,8 +349,17 @@ class ModelRouter:
             "fast": ("gemini-flash-lite", "gemini-flash", "openai-compat", "local-openai"),
         }.get(capability, ())
         order_idx = {pid: i for i, pid in enumerate(pref_order)}
-        candidates.sort(key=lambda p: order_idx.get(p.id, 99))
+        pref_model = getattr(self, "preferred_gemini_model", "auto")
+        if pref_model in VERIFIED_FREE_GEMINI_MODELS:
+            candidates.sort(key=lambda p: (-1 if p.model == pref_model else order_idx.get(p.id, 99)))
+        else:
+            candidates.sort(key=lambda p: order_idx.get(p.id, 99))
         return candidates
+
+    def refresh_settings(self, settings: Settings, preferred_gemini_model: str = "auto") -> None:
+        self.settings = settings
+        self.preferred_gemini_model = preferred_gemini_model if preferred_gemini_model in VERIFIED_FREE_GEMINI_MODELS else "auto"
+        self.providers = self._build_catalog()
 
     def _record_usage(
         self,

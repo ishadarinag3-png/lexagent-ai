@@ -1798,3 +1798,136 @@ dialog.side-drawer::backdrop {
   line-height: 1.45;
 }
 
+/* --- V2.0.7 Side Panel AI Model & API Key Setup --- */
+.llm-setup-acc {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.15rem 0.85rem 0.75rem;
+}
+.llm-setup-acc > summary {
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+}
+.llm-setup-acc > summary::-webkit-details-marker { display: none; }
+.llm-setup-acc > summary::after {
+  content: '▾';
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: transform 160ms var(--ease);
+}
+.llm-setup-acc[open] > summary::after { transform: rotate(180deg); }
+.llm-setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+}
+.llm-setup-form .field {
+  margin-bottom: 0;
+}
+.llm-setup-form label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.llm-setup-form .input,
+.llm-setup-form select {
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+.llm-setup-form label.llm-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  margin-bottom: 0;
+  cursor: pointer;
+}
+.llm-check-row input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  accent-color: var(--burgundy);
+}
+.llm-presets {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.6rem;
+}
+.llm-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 0.65rem;
+}
+.llm-provider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.76rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+.llm-provider-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.llm-provider-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.llm-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.llm-badge.ready {
+  background: var(--st-completed-bg);
+  color: var(--st-completed);
+}
+.llm-badge.warn {
+  background: var(--st-waiting-bg);
+  color: var(--st-waiting);
+}
+.llm-badge.blocked {
+  background: var(--st-failed-bg);
+  color: var(--st-failed);
+}
+.llm-badge.off {
+  background: var(--st-idle-bg);
+  color: var(--st-idle);
+}
+.llm-setup-status {
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+}
+.llm-setup-status.ok { color: var(--st-completed); font-weight: 600; }
+.llm-setup-status.err { color: var(--st-failed); font-weight: 600; }
+
+
