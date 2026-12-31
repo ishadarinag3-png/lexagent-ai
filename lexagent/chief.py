@@ -6,6 +6,7 @@ import asyncio
 import json
 import re
 import time
+from datetime import datetime, timezone, timedelta
 from typing import Any, Awaitable, Callable, Dict, List, Optional, Sequence
 
 from lexagent.agents import AGENT_BY_ID
@@ -132,10 +133,12 @@ class ChiefSupervisor:
             selected.extend(["cybersecurity", "database-engineer"])
 
         if wants_legal:
+            month = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m") if _mentions(text, ("this month", "current month", "ਇਸ ਮਹੀਨੇ")) else None
             tasks.append({"key": "sci", "agent": "sci-research", "title": "Discover public Supreme Court judgment candidates", "kind": "discover_sci", "depends_on": [],
-                          "input": {"stage": 4, "criminal_only": _mentions(text, ("criminal", "bail", "crl", "जमानत", "ਜ਼ਮਾਨਤ"))}})
+                          "input": {"stage": 4, **({"month": month} if month else {}), "criminal_only": _mentions(text, ("criminal", "bail", "crl", "जमानत", "ਜ਼ਮਾਨਤ"))}})
             tasks.append({"key": "phhc", "agent": "phhc-research", "title": "Probe P&H High Court reachability", "kind": "probe_source", "input": {"source_code": "PHHC"}, "depends_on": []})
-            tasks.append({"key": "jver", "agent": "judgment-verifier", "title": "Verify staged judgment PDFs and hashes", "kind": "verify_staged_judgments", "depends_on": ["sci"]})
+            tasks.append({"key": "jver", "agent": "judgment-verifier", "title": "Verify staged judgment PDFs and hashes", "kind": "verify_staged_judgments", "depends_on": ["sci"],
+                          "input": {"month": month} if month else {}})
             tasks.append({"key": "stat", "agent": "statutory-research", "title": "Review referenced statutes and provisions", "kind": "statutory_inventory", "depends_on": []})
             tasks.append({"key": "rag", "agent": "rag-engineer", "title": "Verify hybrid legal search index", "kind": "rag_status", "depends_on": ["sci", "jver"]})
             selected.extend(["sci-research", "phhc-research", "judgment-verifier", "statutory-research", "rag-engineer"])
@@ -553,7 +556,8 @@ class ChiefSupervisor:
             return {**result, "ok": result["sqlite_ok"] and result["audit_chain"]["ok"]}
 
         if kind == "discover_sci":
-            found = await asyncio.to_thread(self.legal.discover_sci_recent, 20 if inp.get("stage") else 10)
+            kwargs = {"month": inp["month"]} if inp.get("month") else {}
+            found = await asyncio.to_thread(self.legal.discover_sci_recent, 20 if inp.get("stage") else 10, **kwargs)
             if inp.get("stage") and found.get("ok"):
                 found["staged"] = await asyncio.to_thread(
                     self.legal.stage_listed, found["candidates"], int(inp["stage"]), bool(inp.get("criminal_only")))
@@ -647,9 +651,12 @@ class ChiefSupervisor:
             }
 
         if kind == "verify_staged_judgments":
-            pending = self.db.query_all(
-                "SELECT id, case_title FROM judgments WHERE is_sample = 0 AND lifecycle_status IN ('downloaded', 'pending_verification') ORDER BY updated_at DESC LIMIT 5"
-            )
+            sql = "SELECT id, case_title FROM judgments WHERE is_sample = 0 AND lifecycle_status IN ('downloaded', 'pending_verification')"
+            params = ()
+            if inp.get("month"):
+                sql += " AND decision_date LIKE ?"
+                params = (str(inp["month"]) + "-%",)
+            pending = self.db.query_all(sql + " ORDER BY updated_at DESC LIMIT 5", params)
             results = []
             for row in pending:
                 vr = await asyncio.to_thread(self.legal.verify_judgment, row["id"])
@@ -660,7 +667,10 @@ class ChiefSupervisor:
                     "local_integrity_ok": bool(vr.get("local_integrity_ok", vr.get("integrity_ok", False))),
                     **self.legal.provenance(row["id"]),
                 })
-            return {"ok": True, "checked_count": len(results), "results": results}
+            return {"ok": True, "checked_count": len(results), "results": results,
+                    "integrity_passed_count": sum(r["local_integrity_ok"] for r in results),
+                    "authenticity_confirmed_count": sum(r["authenticity_confirmed"] is True for r in results),
+                    "published_count": 0, "publication_performed": False}
 
         if kind == "statutory_inventory":
             rows = self.db.query_all("SELECT statutes_json, is_sample FROM judgments LIMIT 200")

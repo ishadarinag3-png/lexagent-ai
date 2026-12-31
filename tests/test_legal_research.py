@@ -117,3 +117,25 @@ def test_public_discovery_parser_excludes_other_links():
     result = parse_sci_latest(html)
     assert len(result) == 1 and result[0]["decision_date"] == "2026-12-18"
     assert result[0]["status"] == "discovered_manual_review"
+
+
+def test_month_filter_before_limit_and_excludes_other_months():
+    def link(diary, day):
+        return f'<a href="/view-pdf/?diary_no={diary}&amp;type=j&amp;order_date={day}&amp;from=latest_judgements_order">Court listing</a>'
+    html = link("123452026", "2026-11-30") + link("223452026", "2026-12-01") + link("323452026", "2026-12-31") + link("423452026", "2027-01-01")
+    assert [x["decision_date"] for x in parse_sci_latest(html, 1, month="2026-12")] == ["2026-12-01"]
+    assert [x["decision_date"] for x in parse_sci_latest(html, 20, month="2026-12")] == ["2026-12-01", "2026-12-31"]
+    with pytest.raises(ValueError):
+        parse_sci_latest(html, month="2026-13")
+
+
+def test_chief_monthly_discovery_and_verification_scoped():
+    from datetime import datetime, timedelta, timezone
+    from lexagent.chief import ChiefSupervisor
+    chief = object.__new__(ChiefSupervisor)
+    month = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m")
+    tasks = {t["key"]: t for t in chief.plan_instruction("Discover judgments this month")["tasks"]}
+    assert tasks["sci"]["input"]["month"] == month
+    assert tasks["jver"]["input"]["month"] == month
+    recent = {t["key"]: t for t in chief.plan_instruction("Discover recent judgments")["tasks"]}
+    assert "month" not in recent["sci"]["input"]
