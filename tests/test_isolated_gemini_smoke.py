@@ -50,3 +50,39 @@ def test_missing_credential_cli(monkeypatch,capsys):
         monkeypatch.delenv(k,raising=False)
     assert load().main()==2
     assert "No model request" in capsys.readouterr().out
+
+def test_cli_transport_single_request_and_no_proxy(monkeypatch, capsys):
+    import json
+    import io
+    mod = load()
+    for key, value in {**BASE, "LEXAGENT_SMOKE_READONLY_ACCESS_TOKEN": "fake-oauth"}.items():
+        monkeypatch.setenv(key, value)
+    for key in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_GEMINI_BASE_URL", "GOOGLE_VERTEX_BASE_URL"):
+        monkeypatch.delenv(key, raising=False)
+    seen = []
+    class Response(io.BytesIO):
+        status = 200
+    class Opener:
+        def open(self, req, timeout):
+            seen.append(req)
+            if "lookupKey" in req.full_url:
+                result = request(req.full_url, None)
+            elif "billingInfo" in req.full_url:
+                result = {"billingEnabled": False}
+            else:
+                result = {"candidates":[{"content":{"parts":[{"text":"OK"}]}}]}
+            return Response(json.dumps(result).encode())
+    def fake_build(proxy, redirect):
+        assert proxy.proxies == {}
+        assert redirect.redirect_request(None,None,None,None,None,None) is None
+        return Opener()
+    monkeypatch.setattr(mod, "build_opener", fake_build)
+    assert mod.main() == 0
+    assert [r.get_method() for r in seen] == ["GET", "GET", "POST"]
+    assert seen[0].get_header("Authorization") == "Bearer fake-oauth"
+    assert seen[2].get_header("Authorization") is None
+    assert seen[2].get_header("X-goog-api-key") == BASE["GEMINI_API_KEY"]
+    assert json.loads(seen[2].data) == mod.BODY
+    out = capsys.readouterr().out
+    assert "model requests attempted=1" in out
+    assert "fake-oauth" not in out and BASE["GEMINI_API_KEY"] not in out

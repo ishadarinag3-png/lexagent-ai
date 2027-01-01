@@ -1,8 +1,11 @@
 """One synthetic Gemini Developer API call, only after verified key/billing binding."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import sys
+from urllib.parse import urlencode
+from urllib.request import build_opener, ProxyHandler, HTTPRedirectHandler, Request
 
 MODEL = "gemini-3.5-flash-lite"
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
@@ -32,22 +35,26 @@ def main():
         return 2
     calls = 0
     try:
-        import httpx
-        with httpx.Client(timeout=20, follow_redirects=False, trust_env=False,
-                          transport=httpx.HTTPTransport(retries=0, trust_env=False)) as client:
-            def request(url, params):
-                r = client.get(url, params=params, headers={"Authorization": "Bearer " + env["LEXAGENT_SMOKE_READONLY_ACCESS_TOKEN"]})
-                if r.status_code != 200:
-                    raise RuntimeError("Read-only Google verification denied")
-                return r.json()
-            def generate(url, key, body):
-                nonlocal calls
-                calls += 1
-                r = client.post(url, headers={"x-goog-api-key": key}, json=body)
-                if r.status_code != 200:
-                    raise RuntimeError("Provider rejected smoke request")
-                return r.json()
-            ok = smoke(env, request, generate)
+        class NoRedirect(HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+        # No installed dependencies, proxy environment, retries or redirects.
+        opener = build_opener(ProxyHandler({}), NoRedirect())
+        def fetch(req):
+            with opener.open(req, timeout=20) as response:
+                if response.status != 200:
+                    raise RuntimeError("Google request denied")
+                return json.loads(response.read(65537))
+        def request(url, params):
+            if params:
+                url += "?" + urlencode(params)
+            return fetch(Request(url, headers={"Authorization": "Bearer " + env["LEXAGENT_SMOKE_READONLY_ACCESS_TOKEN"]}))
+        def generate(url, key, body):
+            nonlocal calls
+            calls += 1
+            return fetch(Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"x-goog-api-key": key, "Content-Type": "application/json"}))
+        ok = smoke(env, request, generate)
     except Exception:
         print(f"BLOCKED: verification or provider request failed; model requests attempted={calls}. No retry.")
         return 2
