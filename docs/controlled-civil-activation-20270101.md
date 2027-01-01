@@ -120,3 +120,27 @@ resolved by fetching exact frontend and packaging files; both failed tests passe
 on targeted retest. The full suite is rerun with outbound network blocked to avoid
 credential transmission. Real Google, official TLS access and GitHub workflow
 execution not certified by local tests.
+
+## Follow-up dashboard observation (1 January 2027 IST)
+
+Read-only inspection of the authorized Google AI Studio dashboard showed existing
+Gemini API keys in projects labeled Free tier. The inspected default project
+showed Gemini Helium limits of 5 RPM, 250,000 input TPM and 20 RPD; the 28-day
+peak was 17 RPD, not today's remaining quota. These limits are time- and
+project-dependent and shared across keys in the same project. A free-tier label
+is not a substitute for the runtime key-binding and billing-disabled proof.
+The deployed Command Centre showed owner authentication active but model
+billing unverified and zero agents actively working. Its activity timeline
+showed four Supreme Court PDF candidates staged on the previous mission,
+all pending verification, and failed High Court research retry steps.
+This is a prior live observation, not a new model run or an authentication
+of those judgments. No key or identifying account detail was copied into the
+repository. No production setting was altered.
+
+Next operational gate: privately provision the designated key and explicit
+read-only Google credential on an isolated runner, check the binding and
+billing guard, confirm the current model quota, and use at most one smoke
+request before any bounded pilot. Stop on failure or quota exhaustion;
+do not use paid fallbacks, shared production storage or confidential client
+material. The local deterministic research timer may run separately once
+installed on the owner's machine. It requires no model credentials.
