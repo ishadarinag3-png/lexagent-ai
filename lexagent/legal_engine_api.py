@@ -361,3 +361,41 @@ def install_legal_engine_routes(
             qwen_url=os.getenv("QWEN_VERIFIER_URL", ""),
             allowed_hosts=settings.allowed_hosts,
         )
+
+    @app.get("/api/legal-engine/verification-centre")
+    def api_le_verification_centre(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
+        from lexagent.legal_verification_centre import verification_centre_snapshot
+
+        return verification_centre_snapshot(rt["db"])
+
+    @app.post("/api/legal-engine/blind-package/import")
+    def api_le_blind_package_import(payload: Dict[str, Any], _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        from lexagent.legal_verification_centre import sanitize_blind_claim_record
+
+        raw_claims = payload.get("claims") or []
+        if not isinstance(raw_claims, list):
+            raise HTTPException(status_code=400, detail="'claims' must be a list.")
+        pkg_id = str(payload.get("package_id") or "")[:80]
+        seen = set()
+        imported: List[Dict[str, Any]] = []
+        dups = 0
+        for rc in raw_claims[:500]:
+            if not isinstance(rc, dict):
+                continue
+            clean = sanitize_blind_claim_record(rc, package_id=pkg_id)
+            if not clean["claim_text"]:
+                continue
+            if clean["claim_hash"] in seen:
+                dups += 1
+                continue
+            seen.add(clean["claim_hash"])
+            imported.append(clean)
+        return {
+            "package_id": pkg_id,
+            "blind_to_proposer": True,
+            "claims_imported": len(imported),
+            "duplicates_skipped": dups,
+            "claims": imported,
+            "publication_allowed": False,
+        }
+

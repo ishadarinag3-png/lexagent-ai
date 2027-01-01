@@ -223,6 +223,19 @@
         </div>
       </div>
 
+      <div id="verification-centre-panel" class="panel">
+        <div class="panel-head">
+          <h2>Legal Verification Centre</h2>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <span id="vc-mode-badge" class="meta-inline">Not loaded</span>
+            <button type="button" id="btn-refresh-vc" class="btn sm secondary">Refresh</button>
+          </div>
+        </div>
+        <div id="vc-body">
+          <p class="muted-line">Tap Refresh to load recorded claims, source evidence, disagreements, and operating cost.</p>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-head">
           <h2 data-i18n="courtsTitle">Official Court Sources &amp; Judgments</h2>
@@ -546,5 +559,6 @@
 
   <script src="/static/i18n.js?v=2.0.7.1"></script>
   <script type="module" src="/static/app.js?v=2.0.7.1"></script>
+  <script type="module" src="/static/verification-centre.js?v=2.0.7.1"></script>
 </body>
 </html>
