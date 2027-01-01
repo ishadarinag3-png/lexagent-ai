@@ -229,9 +229,25 @@ def _cosine_tfidf(q_tokens: Sequence[str], d_tokens: Sequence[str], idf: Dict[st
 class HybridLegalRAG:
     """Zero-cost hybrid retrieval over strictly separated legal collections."""
 
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Database, *, embedder: Any = None) -> None:
+        from lexagent.legal_embeddings import SubwordDenseEmbedder, ensure_embeddings_schema
+
         self.db = db
+        self.embedder = embedder or SubwordDenseEmbedder()
         ensure_legal_engine_schema(db)
+        ensure_embeddings_schema(db)
+
+    def _index_vec(self, chunk_id: str, doc_id: str, collection: str, text: str) -> None:
+        from lexagent.legal_embeddings import index_chunk_embedding
+
+        index_chunk_embedding(
+            self.db,
+            chunk_id=chunk_id,
+            doc_id=doc_id,
+            collection=collection,
+            text=text,
+            embedder=self.embedder,
+        )
 
     def add_document_chunks(
         self,
@@ -251,21 +267,24 @@ class HybridLegalRAG:
         hierarchy_rank: int = 10,
         authenticity_confirmed: bool = False,
         treatment_status: str = "unknown_incomplete",
+        version: int = 1,
+        supersedes_id: str = "",
     ) -> str:
-        """Insert a structured document + chunks directly (used for tests, Academy chapters, or bare-act splits)."""
+        """Insert a structured document + chunks + dense embeddings."""
         if collection not in COLLECTIONS:
             raise ValueError(f"Unknown collection '{collection}'.")
         doc_id = new_id("ldoc")
         now = utc_now_iso()
+        chunk_pairs: List[Tuple[str, str]] = []
         with self.db.transaction() as conn:
             conn.execute(
                 "INSERT INTO legal_documents ("
                 "id, canonical_key, sha256, source_code, official_url, title, doc_kind, collection, "
-                "jurisdiction, citation, publication_date, effective_date, retrieved_at, "
+                "jurisdiction, citation, publication_date, effective_date, retrieved_at, version, supersedes_id, "
                 "integrity_ok, authenticity_confirmed, injection_safe, hierarchy_rank, treatment_status"
-                ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,1,?,?)",
+                ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,1,?,?)",
                 (doc_id, canonical_key, sha256, source_code, official_url, title, doc_kind, collection,
-                 jurisdiction, citation, publication_date, effective_date, now,
+                 jurisdiction, citation, publication_date, effective_date, now, version, supersedes_id,
                  1 if authenticity_confirmed else 0, hierarchy_rank, treatment_status),
             )
             for idx, ch in enumerate(chunks, start=1):
@@ -282,7 +301,31 @@ class HybridLegalRAG:
                     "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
                     (cid, doc_id, collection, jurisdiction, f"{citation} {sec}".strip(), text),
                 )
+                chunk_pairs.append((cid, f"{citation} {sec} {text}".strip()))
+        for cid, vec_text in chunk_pairs:
+            self._index_vec(cid, doc_id, collection, vec_text)
         return doc_id
+
+    def _adjacent_chunks(self, doc_id: str, chunk_id: str, window: int) -> List[Dict[str, Any]]:
+        if window <= 0:
+            return []
+        m = re.search(r"_c(\d+)$", chunk_id)
+        if not m:
+            return []
+        idx = int(m.group(1))
+        lo, hi = max(1, idx - window), idx + window
+        neighbors = []
+        for i in range(lo, hi + 1):
+            if i == idx:
+                continue
+            nid = f"{doc_id}_c{i:04d}"
+            row = self.db.query_one(
+                "SELECT id, section_ref, paragraph_no, page_no, text FROM legal_chunks WHERE id = ? AND doc_id = ?",
+                (nid, doc_id),
+            )
+            if row:
+                neighbors.append(dict(row))
+        return neighbors
 
     def search(
         self,
@@ -292,13 +335,18 @@ class HybridLegalRAG:
         evidence_only: bool = True,
         jurisdiction: Optional[str] = None,
         as_of_date: Optional[str] = None,
+        proviso_only: bool = False,
+        context_window: int = 0,
+        include_superseded: bool = False,
         limit: int = 8,
     ) -> List[Dict[str, Any]]:
-        """Hybrid search (exact citation/section + FTS5 BM25 + multilingual TF-IDF + hierarchy).
+        """Hybrid search (exact citation/section + FTS5 BM25 + TF-IDF + dense subword vector + hierarchy).
 
         When evidence_only=True, academy_content, unverified_discovery, and quarantined
         collections are HARD-BLOCKED from serving as evidence of law.
         """
+        from lexagent.legal_embeddings import cosine_similarity, unpack_vector
+
         if evidence_only:
             target_collection = "authoritative_source"
         else:
@@ -310,11 +358,13 @@ class HybridLegalRAG:
             "SELECT c.id, c.doc_id, c.collection, c.chunk_type, c.section_ref, c.paragraph_no, c.page_no, "
             "c.jurisdiction, c.effective_date, c.hierarchy_rank, c.text, "
             "d.title, d.citation, d.source_code, d.official_url, d.sha256, d.authenticity_confirmed, "
-            "d.treatment_status, d.publication_date, d.doc_kind "
+            "d.treatment_status, d.publication_date, d.doc_kind, d.version, d.supersedes_id "
             "FROM legal_chunks c JOIN legal_documents d ON d.id = c.doc_id "
             "WHERE c.collection = ? AND d.collection = ?"
         )
         params: List[Any] = [target_collection, target_collection]
+        if not include_superseded:
+            sql += " AND d.id NOT IN (SELECT supersedes_id FROM legal_documents WHERE supersedes_id != '')"
         if jurisdiction:
             sql += " AND (c.jurisdiction = ? OR c.jurisdiction = 'India')"
             params.append(jurisdiction)
@@ -325,9 +375,23 @@ class HybridLegalRAG:
         if not rows or not query.strip():
             return []
 
+        proviso_re = re.compile(r"\b(provided\s+that|except\s+(?:in|where|when)|notwithstanding|subject\s+to|save\s+as|unless\s+otherwise|explanation)\b", re.I)
+        if proviso_only:
+            rows = [r for r in rows if proviso_re.search(r["text"])]
+            if not rows:
+                return []
+
+        # Two-stage retrieval for large corpora: gather FTS5 + exact citation/section
+        # candidates plus top dense-vector matches, then compute exact TF-IDF + reranking
+        # ONLY on candidates (instead of regex-tokenizing thousands of chunks per query).
+        import operator as _op
+
         q_tokens = tokenize_multilingual(query)
         q_cites = {re.sub(r"\s+", " ", c).lower() for c in _CITATION_EXTRACT_RE.findall(query)}
         q_secs = {re.sub(r"\s+", "", s).lower() for s in _STATUTE_REF_RE.findall(query)}
+        q_vec = self.embedder.embed(query)
+        q_norm = math.sqrt(sum(map(_op.mul, q_vec, q_vec))) or 1.0
+        q_vec_u = tuple(x / q_norm for x in q_vec)
 
         fts_scores: Dict[str, float] = {}
         if q_tokens:
@@ -335,13 +399,48 @@ class HybridLegalRAG:
             try:
                 for rank, r in enumerate(
                     self.db.query_all(
-                        "SELECT id FROM legal_chunks_fts WHERE legal_chunks_fts MATCH ? AND collection = ? ORDER BY bm25(legal_chunks_fts) LIMIT 60",
+                        "SELECT id FROM legal_chunks_fts WHERE legal_chunks_fts MATCH ? AND collection = ? ORDER BY bm25(legal_chunks_fts) LIMIT 100",
                         (expr, target_collection),
                     )
                 ):
                     fts_scores[r["id"]] = round(1.0 / (1.0 + 0.18 * rank), 4)
             except Exception:
                 pass
+
+        # Load persisted dense vectors for this collection/model and compute cosine similarity.
+        vec_scores: Dict[str, float] = {}
+        row_ids = {r["id"] for r in rows}
+        for er in self.db.query_all(
+            "SELECT chunk_id, vec_blob, dims FROM legal_chunk_embeddings WHERE collection = ? AND model_name = ?",
+            (target_collection, self.embedder.model_name),
+        ):
+            cid = er["chunk_id"]
+            if cid not in row_ids:
+                continue
+            v = unpack_vector(er["vec_blob"], int(er["dims"]))
+            if len(v) == len(q_vec_u):
+                dot = sum(map(_op.mul, q_vec_u, v))
+                vec_scores[cid] = round(max(0.0, min(1.0, dot)), 4)
+
+        if len(rows) > 150:
+            cand_ids = set(fts_scores.keys())
+            if vec_scores:
+                top_dense = sorted(vec_scores.items(), key=lambda kv: -kv[1])[:80]
+                cand_ids.update(cid for cid, sc in top_dense if sc >= 0.18)
+            if q_cites:
+                for r in rows:
+                    low_c = r["citation"].lower()
+                    if low_c and any(c in low_c for c in q_cites):
+                        cand_ids.add(r["id"])
+                    elif any(c in r["text"].lower() for c in q_cites):
+                        cand_ids.add(r["id"])
+            if q_secs:
+                for r in rows:
+                    sec_l = r["section_ref"].replace(" ", "").lower()
+                    if sec_l and any(s in sec_l for s in q_secs):
+                        cand_ids.add(r["id"])
+            if cand_ids:
+                rows = [r for r in rows if r["id"] in cand_ids]
 
         docs_tokens = {r["id"]: tokenize_multilingual(f"{r['title']} {r['citation']} {r['section_ref']} {r['text']}") for r in rows}
         n_docs = max(1, len(rows))
@@ -359,22 +458,36 @@ class HybridLegalRAG:
             exact_sec = 0.6 if (q_secs and any(s in sec_hay for s in q_secs)) else 0.0
             bm25_s = fts_scores.get(r["id"], 0.0)
             sem_s = _cosine_tfidf(q_tokens, docs_tokens[r["id"]], idf)
+            if r["id"] in vec_scores:
+                dense_s = vec_scores[r["id"]]
+            else:
+                v_fb = self.embedder.embed(f"{r['citation']} {r['section_ref']} {r['text']}")
+                dense_s = max(0.0, cosine_similarity(q_vec, v_fb))
             hier_s = round(min(1.0, max(0.0, int(r["hierarchy_rank"]) / 100.0)), 4)
-            total = round(0.35 * exact_cite + 0.15 * exact_sec + 0.25 * bm25_s + 0.20 * sem_s + 0.05 * hier_s, 4)
-            if total >= 0.08 or exact_cite > 0 or bm25_s > 0:
+            total = round(0.30 * exact_cite + 0.14 * exact_sec + 0.22 * bm25_s + 0.15 * sem_s + 0.14 * dense_s + 0.05 * hier_s, 4)
+            if total >= 0.08 or exact_cite > 0 or bm25_s > 0 or dense_s >= 0.28:
                 item = dict(r)
                 item["authenticity_confirmed"] = bool(r["authenticity_confirmed"])
+                item["has_proviso"] = bool(proviso_re.search(r["text"]))
+                item["embedding_backend"] = self.embedder.model_name
+                item["neural_transformer"] = bool(getattr(self.embedder, "neural_transformer", False))
                 item["scores"] = {
                     "exact_citation": exact_cite,
                     "exact_section": exact_sec,
                     "fts_bm25": bm25_s,
                     "semantic_tfidf": sem_s,
+                    "dense_vector": round(dense_s, 4),
                     "hierarchy": hier_s,
                     "hybrid": total,
                 }
                 scored.append(item)
         scored.sort(key=lambda x: -x["scores"]["hybrid"])
-        return scored[: max(1, min(limit, 50))]
+        top = scored[: max(1, min(limit, 50))]
+        if context_window > 0:
+            win = min(context_window, 2)
+            for item in top:
+                item["context_chunks"] = self._adjacent_chunks(item["doc_id"], item["id"], win)
+        return top
 
     def record_citation_edge(
         self,

@@ -589,17 +589,27 @@ def ingest_primary_bytes(
                 "unknown_incomplete", json.dumps(sig), json.dumps(meta),
             ),
         )
+        from lexagent.legal_embeddings import EMBEDDINGS_SCHEMA_SQL, SubwordDenseEmbedder, pack_vector
+
+        conn.execute(EMBEDDINGS_SCHEMA_SQL)
+        embedder = rag.embedder if (rag is not None and hasattr(rag, "embedder")) else SubwordDenseEmbedder()
         for idx, ch in enumerate(chunks, start=1):
             cid = f"{doc_id}_c{idx:04d}"
             safe_txt = redact_secrets(ch["text"])
             conn.execute(
                 "INSERT INTO legal_chunks (id, doc_id, collection, chunk_type, section_ref, paragraph_no, page_no, jurisdiction, effective_date, hierarchy_rank, text) "
                 "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                (cid, doc_id, final_collection, ch["chunk_type"], ch["section_ref"], ch["paragraph_no"], ch["page_no"], jurisdiction, effective_date[:32], hierarchy, safe_txt),
+                (cid, doc_id, final_collection, ch["chunk_type"], ch["section_ref"], ch.get("paragraph_no"), ch["page_no"], jurisdiction, effective_date[:32], hierarchy, safe_txt),
             )
             conn.execute(
                 "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
                 (cid, doc_id, final_collection, jurisdiction, f"{citation} {ch['section_ref']}".strip(), safe_txt),
+            )
+            vec = embedder.embed(f"{citation} {ch['section_ref']} {safe_txt}".strip())
+            conn.execute(
+                "INSERT OR REPLACE INTO legal_chunk_embeddings (chunk_id, doc_id, collection, model_name, dims, neural_transformer, vec_blob, created_at) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                (cid, doc_id, final_collection, embedder.model_name, len(vec), 1 if embedder.neural_transformer else 0, pack_vector(vec), now),
             )
     if rag is not None and supersedes_id:
         rag.record_citation_edge(doc_id, supersedes_id, "supersedes", verified_by="ingestion_pipeline")

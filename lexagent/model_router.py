@@ -46,6 +46,8 @@ class ModelResult:
     blocked_reason: str = ""
     routing_reason: str = ""
     error: str = ""
+    response_id: str = ""
+    model_version: str = ""
     attempts: List[Dict[str, Any]] = field(default_factory=list)
 
 
@@ -464,6 +466,8 @@ class ModelRouter:
                     "finish_reason": candidate.get("finishReason"),
                     "tokens_in": int(usage.get("promptTokenCount", 0)),
                     "tokens_out": int(usage.get("candidatesTokenCount", 0)) + int(usage.get("thoughtsTokenCount", 0)),
+                    "response_id": str(data.get("responseId") or resp.headers.get("x-request-id") or ""),
+                    "model_version": str(data.get("modelVersion") or spec.model),
                 }
 
         if spec.id in {"openai-compat", "local-openai", "muse-ai", "deepseek"}:
@@ -600,6 +604,8 @@ class ModelRouter:
                         latency_ms=lat_ms,
                         inference_type="live_llm",
                         routing_reason=reason,
+                        response_id=str(raw.get("response_id") or ""),
+                        model_version=str(raw.get("model_version") or spec.model),
                         attempts=attempts,
                     )
                 except SharedBudgetDenied:

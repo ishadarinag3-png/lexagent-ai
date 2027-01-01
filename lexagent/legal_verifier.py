@@ -273,42 +273,76 @@ class IndependentLegalVerifier:
         db: Database,
         *,
         proposer_fn: Optional[Callable[[str, List[Dict[str, Any]]], Dict[str, Any]]] = None,
+        async_proposer_fn: Optional[Callable[..., Any]] = None,
     ) -> None:
         self.rag = rag
         self.db = db
         self.proposer_fn = proposer_fn
+        self.async_proposer_fn = async_proposer_fn
         ensure_legal_engine_schema(db)
 
-    def _stage1_proposer(self, claim_text: str, *, jurisdiction: str, as_of_date: str) -> Dict[str, Any]:
-        """Stage 1: Gemini / Proposer (falls back honestly to deterministic_only when no LLM configured)."""
-        ev = self.rag.search(claim_text, evidence_only=True, jurisdiction=jurisdiction, as_of_date=as_of_date, limit=5)
-        if self.proposer_fn is not None:
-            res = self.proposer_fn(claim_text, ev)
-            return {
-                "role": "gemini_proposer",
-                "inference_type": str(res.get("inference_type", "live_llm")),
-                "verdict": str(res.get("verdict", "abstain")),
-                "rationale": redact_secrets(str(res.get("rationale", "")))[:600],
-                "cited_chunk_ids": list(res.get("cited_chunk_ids", [])),
-            }
-        # Honest deterministic Stage 1 when no live Gemini key is available in runtime.
+    def _deterministic_stage1(self, claim_text: str, ev: List[Dict[str, Any]], *, as_of_date: str, fallback_reason: str = "") -> Dict[str, Any]:
         cite_check = detect_fabricated_or_unverified_citations(claim_text, self.rag)
         outdated = detect_outdated_statutes(claim_text, as_of_date=as_of_date)
         if cite_check["suspicious"] or cite_check["unverified_not_in_corpus"]:
             verdict = "contradicted_or_unverified_citation"
         elif outdated:
             verdict = "outdated_law"
-        elif ev and ev[0]["scores"]["hybrid"] >= 0.30:
+        elif ev and ev[0]["scores"]["hybrid"] >= 0.30 and _token_overlap_ratio(claim_text, ev[0]["text"]) >= 0.30:
             verdict = "supported"
         else:
             verdict = "abstain"
-        return {
+        out: Dict[str, Any] = {
             "role": "deterministic_proposer",
             "inference_type": "deterministic_only",
             "verdict": verdict,
             "rationale": f"Top evidence score={ev[0]['scores']['hybrid'] if ev else 0.0}; outdated={len(outdated)}; unverified_cites={len(cite_check['unverified_not_in_corpus'])}.",
             "cited_chunk_ids": [h["id"] for h in ev[:2]],
         }
+        if fallback_reason:
+            out["llm_fallback_reason"] = redact_secrets(fallback_reason)[:300]
+        return out
+
+    def _format_proposer_res(self, res: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "role": "gemini_proposer" if res.get("inference_type") == "live_llm" else str(res.get("role", "proposer")),
+            "inference_type": str(res.get("inference_type", "live_llm")),
+            "verdict": str(res.get("verdict", "abstain")),
+            "rationale": redact_secrets(str(res.get("rationale", "")))[:600],
+            "cited_chunk_ids": list(res.get("cited_chunk_ids", [])),
+            "model": str(res.get("model", "")),
+            "provider": str(res.get("provider", "")),
+            "response_id": str(res.get("response_id", "")),
+            "tokens_in": int(res.get("tokens_in", 0) or 0),
+            "tokens_out": int(res.get("tokens_out", 0) or 0),
+            "latency_ms": float(res.get("latency_ms", 0.0) or 0.0),
+            "estimated_cost_inr": float(res.get("estimated_cost_inr", 0.0) or 0.0),
+            "routing_reason": str(res.get("routing_reason", "")),
+        }
+
+    def _stage1_proposer(self, claim_text: str, *, jurisdiction: str, as_of_date: str) -> Dict[str, Any]:
+        """Stage 1: Sync proposer or honest deterministic_only fallback."""
+        ev = self.rag.search(claim_text, evidence_only=True, jurisdiction=jurisdiction, as_of_date=as_of_date, limit=5)
+        if self.proposer_fn is not None:
+            return self._format_proposer_res(self.proposer_fn(claim_text, ev))
+        return self._deterministic_stage1(claim_text, ev, as_of_date=as_of_date)
+
+    async def _stage1_proposer_async(self, claim_text: str, *, jurisdiction: str, as_of_date: str) -> Dict[str, Any]:
+        """Stage 1 async: real Gemini proposer via encrypted vault/router, or honest deterministic fallback."""
+        ev = self.rag.search(claim_text, evidence_only=True, jurisdiction=jurisdiction, as_of_date=as_of_date, limit=5)
+        if self.async_proposer_fn is not None:
+            res = await self.async_proposer_fn(claim_text, ev)
+            if res.get("inference_type") == "live_llm":
+                return self._format_proposer_res(res)
+            return self._deterministic_stage1(
+                claim_text,
+                ev,
+                as_of_date=as_of_date,
+                fallback_reason=str(res.get("error") or res.get("inference_type") or "live_llm_unavailable"),
+            )
+        if self.proposer_fn is not None:
+            return self._format_proposer_res(self.proposer_fn(claim_text, ev))
+        return self._deterministic_stage1(claim_text, ev, as_of_date=as_of_date)
 
     def _stage2_blind_auditor(self, audit_in: AuditInput) -> Dict[str, Any]:
         """Stage 2: BLIND independent evidence retrieval and adversarial checks."""
@@ -318,6 +352,7 @@ class IndependentLegalVerifier:
             evidence_only=True,
             jurisdiction=audit_in.jurisdiction,
             as_of_date=audit_in.as_of_date,
+            context_window=1,
             limit=6,
         )
         cite_check = detect_fabricated_or_unverified_citations(audit_in.claim_text, self.rag)
@@ -353,23 +388,24 @@ class IndependentLegalVerifier:
         # Check proviso/exception omission & numeric/negation contradictions against top evidence.
         contradiction = ""
         best = evidence[0] if evidence else None
+        best_overlap = _token_overlap_ratio(audit_in.claim_text, best["text"]) if best else 0.0
         if best is not None:
-            overlap = _token_overlap_ratio(audit_in.claim_text, best["text"])
             # Require real textual grounding (or exact citation match), not weak noise.
-            if overlap >= 0.25 or best["scores"]["exact_citation"] > 0 or best["scores"]["exact_section"] > 0:
+            if best_overlap >= 0.25 or best["scores"]["exact_citation"] > 0 or best["scores"]["exact_section"] > 0:
                 num_err = _check_numeric_contradiction(audit_in.claim_text, best["text"])
                 if num_err:
                     contradiction = num_err
                     issues.append(num_err)
-                if overlap >= 0.40 and _check_negation_flip(audit_in.claim_text, best["text"]):
+                if best_overlap >= 0.40 and _check_negation_flip(audit_in.claim_text, best["text"]):
                     contradiction = contradiction or "Polarity/negation mismatch against authoritative source text."
                     issues.append("Polarity/negation mismatch against authoritative source text.")
-                if PROVISO_MARKERS.search(best["text"]) and not PROVISO_MARKERS.search(audit_in.claim_text):
+                combined_src = best["text"] + " " + " ".join(c["text"] for c in best.get("context_chunks", []))
+                if PROVISO_MARKERS.search(combined_src) and not PROVISO_MARKERS.search(audit_in.claim_text):
                     proviso_alerts.append(
-                        f"Source chunk {best['id']} (p.{best.get('page_no')}) contains a proviso/exception absent from the claim."
+                        f"Source chunk {best['id']} (p.{best.get('page_no')}) or its adjacent clause contains a proviso/exception absent from the claim."
                     )
 
-        # Strict verdict determination.
+        # Strict verdict: even matching a citation string requires substantive proposition overlap (>= 0.30).
         if cite_check["suspicious"] or contradiction:
             verdict = "contradicted"
         elif any(c["status"] in {"overruled", "repealed"} for c in contrary_authority):
@@ -380,10 +416,7 @@ class IndependentLegalVerifier:
             verdict = "outdated_law"
         elif bilingual and not bilingual["ok"]:
             verdict = "discrepancy_bilingual"
-        elif not evidence or (
-            evidence[0]["scores"]["exact_citation"] == 0
-            and _token_overlap_ratio(audit_in.claim_text, evidence[0]["text"]) < 0.30
-        ):
+        elif not evidence or best_overlap < 0.30:
             verdict = "abstain"
         elif proviso_alerts:
             verdict = "discrepancy_missing_exception"
@@ -396,6 +429,7 @@ class IndependentLegalVerifier:
             "verdict": verdict,
             "evidence_count": len(evidence),
             "cited_chunk_ids": [h["id"] for h in evidence[:3]],
+            "best_evidence_overlap": best_overlap,
             "best_evidence": (
                 {
                     "chunk_id": best["id"],
@@ -423,17 +457,17 @@ class IndependentLegalVerifier:
         }
 
     def _stage3_adjudicate(self, s1: Dict[str, Any], s2: Dict[str, Any]) -> Dict[str, Any]:
-        """Stage 3: Resolve disagreements conservatively. Never promotes without evidence."""
+        """Stage 3: Resolve disagreements conservatively. Never promotes without substantive evidence."""
         v1, v2 = s1["verdict"], s2["verdict"]
-        ev_present = bool(s2.get("best_evidence"))
+        ev_present = bool(s2.get("best_evidence")) and float(s2.get("best_evidence_overlap", 0.0)) >= 0.30
         auth_ok = bool(ev_present and s2["best_evidence"]["authenticity_confirmed"])
         if v1 == v2 == "supported":
             if not ev_present:
-                return {"triggered": False, "outcome": "abstained_insufficient_evidence", "reason": "Agreement without authoritative primary-source evidence cannot verify a claim."}
+                return {"triggered": False, "outcome": "abstained_insufficient_evidence", "reason": "Agreement without substantive primary-source overlap cannot verify a claim."}
             return {
                 "triggered": False,
                 "outcome": "verified_primary_source" if auth_ok else "verified_local_corpus_pending_authenticity",
-                "reason": "Independent stages agree with primary-source support.",
+                "reason": "Independent stages agree with substantive primary-source support.",
             }
         # Disagreement or issue detected -> conservative adjudication.
         if v2 in {"contradicted"}:
@@ -446,21 +480,21 @@ class IndependentLegalVerifier:
             return {"triggered": v1 != v2, "outcome": "abstained_insufficient_evidence", "reason": f"Insufficient authoritative primary-source evidence ({v1} vs {v2})."}
         return {"triggered": True, "outcome": "quarantined_disagreement", "reason": f"Unresolved disagreement between proposer ({v1}) and auditor ({v2})."}
 
-    def verify_claim(
+    def _finalize_claim(
         self,
         claim_text: str,
+        s1: Dict[str, Any],
         *,
-        category: str = "statutory_statement",
-        jurisdiction: str = "India",
-        as_of_date: str = "2027-01-01",
-        punjabi_text: str = "",
-        repo: str = "",
-        file_path: str = "",
-        chapter_id: str = "",
-        section_id: str = "",
-        persist: bool = True,
+        category: str,
+        jurisdiction: str,
+        as_of_date: str,
+        punjabi_text: str,
+        repo: str,
+        file_path: str,
+        chapter_id: str,
+        section_id: str,
+        persist: bool,
     ) -> Dict[str, Any]:
-        s1 = self._stage1_proposer(claim_text, jurisdiction=jurisdiction, as_of_date=as_of_date)
         audit_in = AuditInput(
             claim_text=claim_text,
             category=category,
@@ -496,6 +530,48 @@ class IndependentLegalVerifier:
             "stage3": s3,
             "evidence": evidence_list,
         }
+
+    def verify_claim(
+        self,
+        claim_text: str,
+        *,
+        category: str = "statutory_statement",
+        jurisdiction: str = "India",
+        as_of_date: str = "2027-01-01",
+        punjabi_text: str = "",
+        repo: str = "",
+        file_path: str = "",
+        chapter_id: str = "",
+        section_id: str = "",
+        persist: bool = True,
+    ) -> Dict[str, Any]:
+        s1 = self._stage1_proposer(claim_text, jurisdiction=jurisdiction, as_of_date=as_of_date)
+        return self._finalize_claim(
+            claim_text, s1, category=category, jurisdiction=jurisdiction, as_of_date=as_of_date,
+            punjabi_text=punjabi_text, repo=repo, file_path=file_path,
+            chapter_id=chapter_id, section_id=section_id, persist=persist,
+        )
+
+    async def verify_claim_async(
+        self,
+        claim_text: str,
+        *,
+        category: str = "statutory_statement",
+        jurisdiction: str = "India",
+        as_of_date: str = "2027-01-01",
+        punjabi_text: str = "",
+        repo: str = "",
+        file_path: str = "",
+        chapter_id: str = "",
+        section_id: str = "",
+        persist: bool = True,
+    ) -> Dict[str, Any]:
+        s1 = await self._stage1_proposer_async(claim_text, jurisdiction=jurisdiction, as_of_date=as_of_date)
+        return self._finalize_claim(
+            claim_text, s1, category=category, jurisdiction=jurisdiction, as_of_date=as_of_date,
+            punjabi_text=punjabi_text, repo=repo, file_path=file_path,
+            chapter_id=chapter_id, section_id=section_id, persist=persist,
+        )
 
 
 class CorrectionStore:
@@ -576,7 +652,27 @@ class CorrectionStore:
         )
 
 
-def build_judgment_card(doc: Dict[str, Any], page_texts: Sequence[Tuple[int, str]], *, linked_chapters: Sequence[str] = ()) -> Dict[str, Any]:
+def classify_judicial_order_kind(text: str, type_code: str = "") -> str:
+    """Honest separation of final judgments, interim orders, and procedural orders."""
+    head = (text or "")[:3000]
+    tail = (text or "")[-1500:]
+    if type_code == "j" or re.search(r"\bJ\s+U\s+D\s+G\s+M?\s*E\s+N\s+T\b", head, re.I):
+        return "final_judgment"
+    if re.search(r"\b(status\s+quo|interim\s+order|ex[- ]?parte\s+stay|stay\s+granted|ad[- ]?interim)\b", tail, re.I):
+        return "interim_order"
+    if re.search(r"\b(dismissed|disposed\s+of|allowed|partly\s+allowed)\b", tail, re.I):
+        return "final_order"
+    return "procedural_order"
+
+
+def build_judgment_card(
+    doc: Dict[str, Any],
+    page_texts: Sequence[Tuple[int, str]],
+    *,
+    linked_chapters: Sequence[str] = (),
+    type_code: str = "",
+    verified_punjabi_summary: str = "",
+) -> Dict[str, Any]:
     """Structured §9 judgment card strictly grounded in extracted PDF pages."""
     joined = "\n\n".join(f"[Page {p}] {t}" for p, t in page_texts if t)
     head = joined[:4000]
@@ -586,7 +682,7 @@ def build_judgment_card(doc: Dict[str, Any], page_texts: Sequence[Tuple[int, str
     statutes = sorted(
         set(
             re.findall(
-                r"\b(?:BNS|BNSS|BSA|IPC|Cr\.?\s*P\.?\s*C\.?|IEA|NI\s+Act|NDPS|POCSO|Dowry\s+Prohibition\s+Act|Section\s+\d+[A-Z]?(?:\s*\(\d+\))?|Article\s+\d+)\b",
+                r"\b(?:BNS|BNSS|BSA|IPC|Cr\.?\s*P\.?\s*C\.?|IEA|NI\s+Act|NDPS|POCSO|CPC|Limitation\s+Act|Dowry\s+Prohibition\s+Act|Section\s+\d+[A-Z]?(?:\s*\(\d+\))?|Article\s+\d+)\b",
                 joined,
                 re.I,
             )
@@ -594,6 +690,7 @@ def build_judgment_card(doc: Dict[str, Any], page_texts: Sequence[Tuple[int, str
     )
     disp_m = re.search(r"(allowed|dismissed|disposed\s+of|partly\s+allowed|remanded|set\s+aside)", tail, re.I)
     first_para = page_texts[0][1][:500].strip() if page_texts and page_texts[0][1] else ""
+    tc = type_code or ("j" if doc.get("doc_kind") == "judgment" else "o")
     return {
         "doc_id": doc.get("doc_id") or doc.get("id", ""),
         "case_name": doc.get("title", ""),
@@ -601,11 +698,13 @@ def build_judgment_card(doc: Dict[str, Any], page_texts: Sequence[Tuple[int, str
         "neutral_citation": doc.get("citation", "") or (insc.group(1) if insc else "unavailable"),
         "decision_date": doc.get("publication_date", ""),
         "court": doc.get("source_code", ""),
+        "judicial_kind": classify_judicial_order_kind(joined, tc),
         "bench": list(dict.fromkeys(" ".join(b.split()) for b in bench_m))[:5],
         "statutory_provisions": statutes[:20],
         "facts_excerpt_page_1": first_para or "not_extracted",
         "findings_tail_excerpt": tail[-600:].strip() if tail else "not_extracted",
         "final_disposition": disp_m.group(1) if disp_m else "manual_review_required",
+        "punjabi_summary": verified_punjabi_summary or "pending_verified_translation",
         "subsequent_treatment": "unknown_incomplete",
         "official_url": doc.get("official_url", ""),
         "sha256": doc.get("sha256", ""),
@@ -676,6 +775,48 @@ class LegalMissionRunner:
                 break
             c = claims[idx]
             res = self.verifier.verify_claim(
+                c["claim_text"],
+                category=c.get("category", "statutory_statement"),
+                jurisdiction=c.get("jurisdiction", "India"),
+                as_of_date=c.get("as_of_date", "2027-01-01"),
+                punjabi_text=c.get("punjabi_text", ""),
+                repo=c.get("repo", ""),
+                file_path=c.get("file_path", ""),
+                chapter_id=c.get("chapter_id", ""),
+                section_id=c.get("section_id", ""),
+            )
+            results.append({"index": idx, "claim_id": res["claim_id"], "status": res["status"], "inference_type": res["inference_type"]})
+            idx += 1
+            ran += 1
+            status = "completed" if idx >= len(claims) else "running"
+            counts: Dict[str, int] = {}
+            for r in results:
+                counts[r["status"]] = counts.get(r["status"], 0) + 1
+            self.db.execute(
+                "UPDATE legal_missions SET status = ?, next_index = ?, checkpoint_json = ?, summary_json = ?, updated_at = ? WHERE id = ?",
+                (status, idx, json.dumps({"claims": claims, "results": results}), json.dumps({"counts": counts, "processed": idx}), utc_now_iso(), mission_id),
+            )
+        return self.get_mission(mission_id) or {}
+
+    async def run_steps_async(self, mission_id: str, *, max_steps: Optional[int] = None) -> Dict[str, Any]:
+        m = self.get_mission(mission_id)
+        if not m:
+            raise KeyError(mission_id)
+        if m["status"] in {"paused", "cancelled", "completed"}:
+            return m
+        self.db.execute("UPDATE legal_missions SET status = 'running', updated_at = ? WHERE id = ?", (utc_now_iso(), mission_id))
+        claims = m["checkpoint"]["claims"]
+        results = list(m["checkpoint"]["results"])
+        idx = int(m["next_index"])
+        ran = 0
+        while idx < len(claims):
+            cur = self.get_mission(mission_id)
+            if cur and cur["status"] in {"paused", "cancelled"}:
+                return cur
+            if max_steps is not None and ran >= max_steps:
+                break
+            c = claims[idx]
+            res = await self.verifier.verify_claim_async(
                 c["claim_text"],
                 category=c.get("category", "statutory_statement"),
                 jurisdiction=c.get("jurisdiction", "India"),
