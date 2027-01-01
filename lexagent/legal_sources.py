@@ -1,0 +1,627 @@
+"""Authoritative Indian legal source registry and versioned ingestion pipeline.
+
+Covers the 11 official judicial/legislative portals required for Civil and
+Criminal Law Practice Academy verification. Preserves original bytes, hashes
+exact untouched payloads, flags sparse/scanned PDFs honestly for OCR, and
+strictly separates integrity checks from judicial authenticity.
+Never circumvents CAPTCHAs, TLS verification, or access controls.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import re
+import shutil
+from dataclasses import asdict, dataclass
+from datetime import date
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import parse_qs, urljoin, urlsplit
+
+import httpx
+from pypdf import PdfReader
+
+from lexagent.config import Settings
+from lexagent.db import Database, new_id, utc_now_iso
+from lexagent.legal_research import CAPTCHA_MARKERS, _pdf_offset
+from lexagent.pdf_signature import signature_report
+from lexagent.security import (
+    SecurityError,
+    redact_secrets,
+    scan_untrusted_text,
+    sha256_bytes,
+    validate_outbound_url,
+)
+
+
+@dataclass(frozen=True)
+class AuthoritativeSource:
+    code: str
+    name: str
+    portal_url: str
+    canonical_hosts: Tuple[str, ...]
+    category: str  # "legislation" | "gazette" | "apex_court" | "high_court" | "district_court" | "ecourts" | "state_gov" | "land_records"
+    jurisdiction: str  # "India" | "Punjab" | "Sangrur"
+    priority: int
+    captcha_expected: bool = False
+    notes: str = ""
+
+
+AUTHORITATIVE_REGISTRY: Tuple[AuthoritativeSource, ...] = (
+    AuthoritativeSource(
+        code="INDIACODE",
+        name="India Code (Central & State Acts)",
+        portal_url="https://indiacode.gov.in/",
+        canonical_hosts=("www.indiacode.nic.in", "indiacode.nic.in", "indiacode.gov.in", "www.indiacode.gov.in"),
+        category="legislation",
+        jurisdiction="India",
+        priority=1,
+        notes="Primary legislative source; legacy indiacode.nic.in redirects to indiacode.gov.in.",
+    ),
+    AuthoritativeSource(
+        code="EGAZETTE",
+        name="Gazette of India",
+        portal_url="https://egazette.gov.in/",
+        canonical_hosts=("egazette.gov.in", "www.egazette.gov.in"),
+        category="gazette",
+        jurisdiction="India",
+        priority=2,
+        notes="Official commencement notifications; TLS chain strictly verified (never bypassed).",
+    ),
+    AuthoritativeSource(
+        code="SCI",
+        name="Supreme Court of India",
+        portal_url="https://www.sci.gov.in/",
+        canonical_hosts=("sci.gov.in", "www.sci.gov.in", "api.sci.gov.in"),
+        category="apex_court",
+        jurisdiction="India",
+        priority=3,
+        notes="Primary apex-court portal for latest judgments (type=j) and vacation/daily orders (type=o).",
+    ),
+    AuthoritativeSource(
+        code="SCR_SCI",
+        name="Supreme Court Reports (SCR / eSCR)",
+        portal_url="https://scr.sci.gov.in/",
+        canonical_hosts=("scr.sci.gov.in", "escr.sci.gov.in"),
+        category="apex_court",
+        jurisdiction="India",
+        priority=4,
+        captcha_expected=True,
+        notes="Official reported judgments; search forms may be CAPTCHA-gated (never bypassed).",
+    ),
+    AuthoritativeSource(
+        code="PHHC",
+        name="Punjab and Haryana High Court, Chandigarh",
+        portal_url="https://highcourtchd.gov.in/",
+        canonical_hosts=("highcourtchd.gov.in", "www.highcourtchd.gov.in", "phhc.gov.in", "www.phhc.gov.in"),
+        category="high_court",
+        jurisdiction="Punjab",
+        priority=5,
+        notes="Primary High Court for Punjab & Haryana; may refuse non-India cloud egress.",
+    ),
+    AuthoritativeSource(
+        code="ECOURTS_SERVICES",
+        name="eCourts Services",
+        portal_url="https://services.ecourts.gov.in/",
+        canonical_hosts=("services.ecourts.gov.in", "ecourts.gov.in"),
+        category="ecourts",
+        jurisdiction="India",
+        priority=6,
+        captcha_expected=True,
+        notes="Case-status & orders portal; CAPTCHA-gated (never bypassed).",
+    ),
+    AuthoritativeSource(
+        code="ECOURTS",
+        name="eCourts Judgments Portal",
+        portal_url="https://judgments.ecourts.gov.in/",
+        canonical_hosts=("judgments.ecourts.gov.in",),
+        category="ecourts",
+        jurisdiction="India",
+        priority=7,
+        captcha_expected=True,
+        notes="National judgment search; CAPTCHA-gated (never bypassed).",
+    ),
+    AuthoritativeSource(
+        code="PUNJAB_GOV",
+        name="Government of Punjab",
+        portal_url="https://punjab.gov.in/",
+        canonical_hosts=("punjab.gov.in", "www.punjab.gov.in"),
+        category="state_gov",
+        jurisdiction="Punjab",
+        priority=8,
+        notes="State notifications, rules, and official circulars.",
+    ),
+    AuthoritativeSource(
+        code="REVENUE_PUNJAB",
+        name="Punjab Revenue Department",
+        portal_url="https://revenue.punjab.gov.in/",
+        canonical_hosts=("revenue.punjab.gov.in", "www.revenue.punjab.gov.in"),
+        category="land_records",
+        jurisdiction="Punjab",
+        priority=9,
+        notes="Revenue manuals, court-fee notifications, and mutation/partition circulars.",
+    ),
+    AuthoritativeSource(
+        code="JAMABANDI_PUNJAB",
+        name="Punjab Land Records (Jamabandi)",
+        portal_url="https://jamabandi.punjab.gov.in/",
+        canonical_hosts=("jamabandi.punjab.gov.in", "www.jamabandi.punjab.gov.in"),
+        category="land_records",
+        jurisdiction="Punjab",
+        priority=10,
+        notes="Official Punjab Land Records Society portal (Fard, mutation, khasra/khatauni).",
+    ),
+    AuthoritativeSource(
+        code="SANGRUR_DCOURTS",
+        name="District Court Sangrur",
+        portal_url="https://sangrur.dcourts.gov.in/",
+        canonical_hosts=("sangrur.dcourts.gov.in", "districts.ecourts.gov.in"),
+        category="district_court",
+        jurisdiction="Sangrur",
+        priority=11,
+        notes="Local court roster, notifications, filing instructions, and cause lists for Sangrur.",
+    ),
+)
+
+REGISTRY_BY_CODE: Dict[str, AuthoritativeSource] = {s.code: s for s in AUTHORITATIVE_REGISTRY}
+
+AUTHORITATIVE_HOST_ALLOWLIST: Tuple[str, ...] = tuple(
+    dict.fromkeys(h for src in AUTHORITATIVE_REGISTRY for h in src.canonical_hosts)
+)
+
+
+def approved_registry_hosts(settings: Settings) -> Tuple[str, ...]:
+    """Combine runtime allowed hosts with the pinned official source registry."""
+    return tuple(dict.fromkeys((*settings.allowed_hosts, *AUTHORITATIVE_HOST_ALLOWLIST)))
+
+
+def probe_registry_source(source_code: str, settings: Settings, *, timeout_seconds: float = 10.0) -> Dict[str, Any]:
+    """Strictly TLS-verified, SSRF-checked probe respecting redirects and CAPTCHAs."""
+    code = source_code.strip().upper()
+    if code == "GAZETTE":
+        code = "EGAZETTE"
+    src = REGISTRY_BY_CODE.get(code)
+    if not src:
+        raise ValueError(f"Unknown authoritative source code '{source_code}'.")
+    allowed = approved_registry_hosts(settings)
+    current = src.portal_url
+    try:
+        current = validate_outbound_url(current, allowed, resolve_dns=True)
+        with httpx.Client(timeout=timeout_seconds, verify=True, follow_redirects=False) as client:
+            for _ in range(4):
+                with client.stream("GET", current, headers={"User-Agent": "LexAgent-AI/1.0 (Academic Legal Research)"}) as resp:
+                    if resp.status_code in {301, 302, 303, 307, 308}:
+                        loc = resp.headers.get("location", "")
+                        if not loc:
+                            return {
+                                "code": code,
+                                "name": src.name,
+                                "url": current,
+                                "reachable": False,
+                                "status_code": resp.status_code,
+                                "tls_verified": True,
+                                "captcha_detected": None,
+                                "manual_required": True,
+                                "error": "Redirect missing Location header.",
+                            }
+                        current = validate_outbound_url(urljoin(current, loc), allowed, resolve_dns=True)
+                        continue
+                    sample = b""
+                    for chunk in resp.iter_bytes():
+                        sample += chunk
+                        if len(sample) >= 80_000:
+                            break
+                    text = sample.decode("utf-8", errors="replace")
+                    cap = bool(CAPTCHA_MARKERS.search(text))
+                    ok = resp.status_code == 200
+                    return {
+                        "code": code,
+                        "name": src.name,
+                        "url": src.portal_url,
+                        "final_url": current,
+                        "jurisdiction": src.jurisdiction,
+                        "category": src.category,
+                        "reachable": ok,
+                        "status_code": resp.status_code,
+                        "tls_verified": True,
+                        "captcha_detected": cap,
+                        "manual_required": (not ok) or cap,
+                        "error": None if ok else f"HTTP {resp.status_code}",
+                        "checked_at": utc_now_iso(),
+                    }
+        return {
+            "code": code,
+            "name": src.name,
+            "url": src.portal_url,
+            "reachable": False,
+            "status_code": None,
+            "tls_verified": True,
+            "captcha_detected": None,
+            "manual_required": True,
+            "error": "Too many redirects.",
+            "checked_at": utc_now_iso(),
+        }
+    except Exception as exc:
+        return {
+            "code": code,
+            "name": src.name,
+            "url": src.portal_url,
+            "jurisdiction": src.jurisdiction,
+            "category": src.category,
+            "reachable": False,
+            "status_code": None,
+            "tls_verified": False if "CERTIFICATE" in str(exc).upper() or "SSL" in str(exc).upper() else None,
+            "captcha_detected": None,
+            "manual_required": True,
+            "error": redact_secrets(str(exc))[:240],
+            "checked_at": utc_now_iso(),
+        }
+
+
+def probe_all_sources(settings: Settings, *, timeout_seconds: float = 10.0) -> List[Dict[str, Any]]:
+    return [probe_registry_source(src.code, settings, timeout_seconds=timeout_seconds) for src in AUTHORITATIVE_REGISTRY]
+
+
+class _SCIPublicListingParser(HTMLParser):
+    """Parse both official judgments (type=j) and vacation/daily orders (type=o)."""
+
+    def __init__(self, *, include_orders: bool = True) -> None:
+        super().__init__(convert_charrefs=True)
+        self.allowed_types = {"j", "o"} if include_orders else {"j"}
+        self.candidates: List[Dict[str, str]] = []
+        self.active: Optional[Dict[str, str]] = None
+        self.parts: List[str] = []
+
+    def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        if tag != "a":
+            return
+        self.active = None
+        self.parts = []
+        url = urljoin("https://www.sci.gov.in/", dict(attrs).get("href") or "")
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.netloc != "www.sci.gov.in" or parsed.path != "/view-pdf/":
+            return
+        q = parse_qs(parsed.query)
+        ptype = (q.get("type") or [""])[0]
+        if ptype not in self.allowed_types or q.get("from") != ["latest_judgements_order"]:
+            return
+        diary = (q.get("diary_no") or [""])[0]
+        order_date = (q.get("order_date") or [""])[0]
+        if not re.fullmatch(r"\d{5,16}", diary):
+            return
+        try:
+            date.fromisoformat(order_date)
+        except ValueError:
+            return
+        self.active = {
+            "official_viewer_url": url,
+            "official_pdf_url": url.replace("/view-pdf/?", "/sci-get-pdf/?"),
+            "decision_date": order_date,
+            "diary_no": diary,
+            "doc_kind": "order" if ptype == "o" else "judgment",
+            "type_code": ptype,
+        }
+
+    def handle_data(self, data: str) -> None:
+        if self.active is not None:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "a" and self.active is not None:
+            listing = " ".join(" ".join(self.parts).split())
+            if listing and len(listing) <= 1200:
+                self.candidates.append(
+                    {
+                        **self.active,
+                        "listing": listing,
+                        "court": "SCI",
+                        "is_criminal": bool(re.search(r"\b(crl|criminal|slp\(crl\)|bail)\b", listing, re.I)),
+                        "status": "discovered_manual_review",
+                    }
+                )
+            self.active = None
+            self.parts = []
+
+
+def parse_sci_public_listings(
+    html: str,
+    *,
+    limit: int = 20,
+    month: Optional[str] = None,
+    include_orders: bool = True,
+) -> Dict[str, Any]:
+    """Extract bounded public SCI judgment and order listings with honest coverage flags."""
+    if month is not None:
+        date.fromisoformat(month + "-01")
+    parser = _SCIPublicListingParser(include_orders=include_orders)
+    parser.feed(html)
+    seen = set()
+    out: List[Dict[str, str]] = []
+    for item in parser.candidates:
+        if month is not None and not item["decision_date"].startswith(month + "-"):
+            continue
+        key = (item["diary_no"], item["decision_date"], item["type_code"])
+        if key not in seen:
+            seen.add(key)
+            out.append(item)
+        if len(out) >= max(1, min(limit, 40)):
+            break
+    return {
+        "candidates": out,
+        "count": len(out),
+        "requested_month": month,
+        "include_orders": include_orders,
+        "coverage": "bounded_public_latest_listing",
+        "month_complete": False,
+        "publication_status": "manual_review_required",
+    }
+
+
+def extract_pdf_pages(raw_bytes: bytes) -> Dict[str, Any]:
+    """Extract per-page text from raw PDF bytes without modifying the original payload."""
+    offset = _pdf_offset(raw_bytes)
+    if offset is None:
+        raise ValueError("Payload is not a valid PDF (missing %PDF- header within 1024 bytes).")
+    reader = PdfReader(io.BytesIO(raw_bytes[offset:]))
+    pages: List[Tuple[int, str]] = []
+    for idx, page in enumerate(reader.pages, start=1):
+        pages.append((idx, (page.extract_text() or "").strip()))
+    full_text = "\n\n".join(txt for _, txt in pages if txt)
+    page_count = max(1, len(pages))
+    chars_per_page = len(full_text) / page_count
+    ocr_required = chars_per_page < 40.0
+    return {
+        "pages": pages,
+        "page_count": len(pages),
+        "full_text": full_text,
+        "chars_per_page": round(chars_per_page, 1),
+        "leading_whitespace_bytes": offset,
+        "ocr_required": ocr_required,
+        "ocr_engine_available": bool(shutil.which("tesseract")),
+    }
+
+
+_SECTION_HEAD_RE = re.compile(
+    r"(?m)^[ \t]*((?:Section|Sec\.|Article|Art\.|Order|Rule)\s+[0-9IVXLC]+[A-Z]?(?:\s*Rule\s+[0-9]+[A-Z]?)?(?:\s*\([0-9a-z]+\))?|\d+[A-Z]?\.\s+[A-Z][^\n]{3,90})"
+)
+_PARA_HEAD_RE = re.compile(r"(?m)^[ \t]*(?:¶\s*)?(?:\[(\d{1,4})\]|(\d{1,4})\.)[ \t]+")
+
+
+def chunk_by_sections(page_texts: List[Tuple[int, str]], *, max_chars: int = 2400) -> List[Dict[str, Any]]:
+    """Statutory section-level chunking preserving page and section identifiers."""
+    chunks: List[Dict[str, Any]] = []
+    for page_no, txt in page_texts:
+        if not txt.strip():
+            continue
+        matches = list(_SECTION_HEAD_RE.finditer(txt))
+        if not matches:
+            for start in range(0, len(txt), max_chars):
+                piece = txt[start : start + max_chars].strip()
+                if piece:
+                    chunks.append({"chunk_type": "section", "section_ref": "", "paragraph_no": None, "page_no": page_no, "text": piece})
+            continue
+        if matches[0].start() > 40:
+            preamble = txt[: matches[0].start()].strip()
+            if preamble:
+                chunks.append({"chunk_type": "section", "section_ref": "preamble", "paragraph_no": None, "page_no": page_no, "text": preamble[:max_chars]})
+        for i, m in enumerate(matches):
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(txt)
+            body = txt[m.start() : end].strip()
+            ref = " ".join(m.group(1).split())[:80]
+            for start in range(0, len(body), max_chars):
+                piece = body[start : start + max_chars].strip()
+                if piece:
+                    chunks.append({"chunk_type": "section", "section_ref": ref, "paragraph_no": None, "page_no": page_no, "text": piece})
+    return chunks
+
+
+def chunk_by_paragraphs(page_texts: List[Tuple[int, str]], *, max_chars: int = 1800) -> List[Dict[str, Any]]:
+    """Judgment paragraph-level chunking; never invents paragraph numbers when absent."""
+    chunks: List[Dict[str, Any]] = []
+    for page_no, txt in page_texts:
+        if not txt.strip():
+            continue
+        matches = list(_PARA_HEAD_RE.finditer(txt))
+        if not matches:
+            blocks = [b.strip() for b in re.split(r"\n{2,}", txt) if b.strip()]
+            for b in blocks:
+                for start in range(0, len(b), max_chars):
+                    piece = b[start : start + max_chars].strip()
+                    if piece:
+                        chunks.append({"chunk_type": "paragraph", "section_ref": "", "paragraph_no": None, "page_no": page_no, "text": piece})
+            continue
+        if matches[0].start() > 20:
+            head = txt[: matches[0].start()].strip()
+            if head:
+                chunks.append({"chunk_type": "paragraph", "section_ref": "header", "paragraph_no": None, "page_no": page_no, "text": head[:max_chars]})
+        for i, m in enumerate(matches):
+            end = matches[i + 1].start() if i + 1 < len(matches) else len(txt)
+            body = txt[m.start() : end].strip()
+            para_str = m.group(1) or m.group(2)
+            para_no = int(para_str) if para_str and para_str.isdigit() else None
+            for start in range(0, len(body), max_chars):
+                piece = body[start : start + max_chars].strip()
+                if piece:
+                    chunks.append({"chunk_type": "paragraph", "section_ref": "", "paragraph_no": para_no, "page_no": page_no, "text": piece})
+    return chunks
+
+
+def _infer_hierarchy_rank(source_code: str, text: str, doc_kind: str) -> int:
+    """Higher integer = stronger legal authority. Used only for reranking."""
+    if doc_kind in {"statute", "constitution", "gazette"} or source_code in {"INDIACODE", "EGAZETTE"}:
+        return 100
+    if source_code in {"SCI", "SCR_SCI"}:
+        head = text[:2000]
+        if re.search(r"\bconstitution\s+bench\b", head, re.I):
+            return 95
+        if re.search(r"\bthree[- ]judge|\b3[- ]judge", head, re.I):
+            return 90
+        return 85 if doc_kind == "judgment" else 75
+    if source_code == "PHHC":
+        return 70
+    if source_code in {"ECOURTS", "ECOURTS_SERVICES"}:
+        return 60
+    if source_code in {"PUNJAB_GOV", "REVENUE_PUNJAB", "JAMABANDI_PUNJAB"}:
+        return 55
+    if source_code == "SANGRUR_DCOURTS":
+        return 45
+    return 10
+
+
+def _collection_for_ingest(*, injection_safe: bool, ocr_required: bool, verified_origin: bool, requested: str) -> str:
+    if not injection_safe:
+        return "quarantined"
+    if requested == "academy_content":
+        return "academy_content"
+    if ocr_required or not verified_origin:
+        return "unverified_discovery"
+    return requested if requested in {"authoritative_source", "unverified_discovery", "quarantined"} else "unverified_discovery"
+
+
+def _store_original(corpus_dir: Path, raw_bytes: bytes, ext: str) -> Tuple[Path, str]:
+    corpus_dir.mkdir(parents=True, exist_ok=True)
+    digest = sha256_bytes(raw_bytes)
+    target = corpus_dir / f"{digest}.{ext}"
+    if not target.exists():
+        target.write_bytes(raw_bytes)
+    return target, digest
+
+
+def ingest_primary_bytes(
+    db: Database,
+    corpus_dir: Path,
+    raw_bytes: bytes,
+    *,
+    source_code: str,
+    official_url: str,
+    title: str,
+    doc_kind: str,
+    jurisdiction: str = "India",
+    citation: str = "",
+    case_number: str = "",
+    publication_date: str = "",
+    effective_date: str = "",
+    file_ext: str = "pdf",
+    collection: str = "authoritative_source",
+    verified_official_origin: bool = False,
+    rag: Any = None,
+) -> Dict[str, Any]:
+    """Ingest untouched primary bytes into the Legal RAG store with deduplication & versioning."""
+    from lexagent.legal_rag import ensure_legal_engine_schema
+
+    ensure_legal_engine_schema(db)
+    ext = file_ext.lower().lstrip(".")
+    if ext not in {"pdf", "html", "txt", "json"}:
+        raise ValueError(f"Unsupported format '.{ext}'.")
+
+    raw_path, digest = _store_original(corpus_dir, raw_bytes, ext)
+    existing_exact = db.query_one("SELECT id, collection, version, title FROM legal_documents WHERE sha256 = ?", (digest,))
+    if existing_exact:
+        return {"ok": True, "duplicate": True, "duplicate_reason": "exact_sha256", "doc_id": existing_exact["id"], "sha256": digest, "collection": existing_exact["collection"]}
+
+    trimmed_digest = ""
+    page_texts: List[Tuple[int, str]] = []
+    ocr_required = False
+    ocr_available = bool(shutil.which("tesseract"))
+    sig: Dict[str, Any] = {}
+    leading_ws = 0
+    if ext == "pdf":
+        parsed = extract_pdf_pages(raw_bytes)
+        page_texts = parsed["pages"]
+        full_text = parsed["full_text"]
+        ocr_required = parsed["ocr_required"]
+        leading_ws = parsed["leading_whitespace_bytes"]
+        if leading_ws > 0:
+            trimmed_digest = sha256_bytes(raw_bytes[leading_ws:])
+        sig = signature_report(raw_bytes)
+    else:
+        full_text = raw_bytes.decode("utf-8", errors="replace").strip()
+        page_texts = [(1, full_text)]
+
+    scan = scan_untrusted_text(full_text)
+    injection_safe = bool(scan.safe)
+    final_collection = _collection_for_ingest(
+        injection_safe=injection_safe,
+        ocr_required=ocr_required,
+        verified_origin=verified_official_origin,
+        requested=collection,
+    )
+
+    canonical_key = re.sub(r"[^a-z0-9]+", "-", f"{source_code}-{citation or title}-{publication_date}".lower()).strip("-")[:140]
+    prev = db.query_one("SELECT id, version FROM legal_documents WHERE canonical_key = ? ORDER BY version DESC LIMIT 1", (canonical_key,))
+    version = (int(prev["version"]) + 1) if prev else 1
+    supersedes_id = prev["id"] if prev else ""
+
+    if doc_kind in {"statute", "constitution", "gazette", "manual"}:
+        chunks = chunk_by_sections(page_texts)
+    else:
+        chunks = chunk_by_paragraphs(page_texts)
+
+    hierarchy = _infer_hierarchy_rank(source_code, full_text, doc_kind)
+    doc_id = new_id("ldoc")
+    now = utc_now_iso()
+    meta = {
+        "integrity_only_not_authenticity": True,
+        "leading_whitespace_bytes": leading_ws,
+        "page_count": len(page_texts),
+        "ocr_engine_available": ocr_available,
+        "injection_findings": list(scan.findings) if not injection_safe else [],
+        "chunk_count": len(chunks),
+    }
+
+    with db.transaction() as conn:
+        conn.execute(
+            "INSERT INTO legal_documents ("
+            "id, canonical_key, sha256, trimmed_sha256, source_code, official_url, title, doc_kind, "
+            "collection, jurisdiction, citation, case_number, publication_date, effective_date, "
+            "retrieved_at, version, supersedes_id, raw_path, integrity_ok, authenticity_confirmed, "
+            "injection_safe, ocr_required, hierarchy_rank, treatment_status, signature_json, meta_json"
+            ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                doc_id, canonical_key, digest, trimmed_digest, source_code, official_url,
+                redact_secrets(title)[:300], doc_kind, final_collection, jurisdiction,
+                citation[:120], case_number[:120], publication_date[:32], effective_date[:32],
+                now, version, supersedes_id, str(raw_path), 1, 0,
+                1 if injection_safe else 0, 1 if ocr_required else 0, hierarchy,
+                "unknown_incomplete", json.dumps(sig), json.dumps(meta),
+            ),
+        )
+        for idx, ch in enumerate(chunks, start=1):
+            cid = f"{doc_id}_c{idx:04d}"
+            safe_txt = redact_secrets(ch["text"])
+            conn.execute(
+                "INSERT INTO legal_chunks (id, doc_id, collection, chunk_type, section_ref, paragraph_no, page_no, jurisdiction, effective_date, hierarchy_rank, text) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (cid, doc_id, final_collection, ch["chunk_type"], ch["section_ref"], ch["paragraph_no"], ch["page_no"], jurisdiction, effective_date[:32], hierarchy, safe_txt),
+            )
+            conn.execute(
+                "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
+                (cid, doc_id, final_collection, jurisdiction, f"{citation} {ch['section_ref']}".strip(), safe_txt),
+            )
+    if rag is not None and supersedes_id:
+        rag.record_citation_edge(doc_id, supersedes_id, "supersedes", verified_by="ingestion_pipeline")
+    return {
+        "ok": True,
+        "duplicate": False,
+        "doc_id": doc_id,
+        "canonical_key": canonical_key,
+        "version": version,
+        "supersedes_id": supersedes_id,
+        "sha256": digest,
+        "trimmed_sha256": trimmed_digest,
+        "collection": final_collection,
+        "chunks_indexed": len(chunks),
+        "ocr_required": ocr_required,
+        "injection_safe": injection_safe,
+        "integrity_only_not_authenticity": True,
+        "authenticity_confirmed": False,
+        "signature": sig,
+        "raw_path": str(raw_path),
+    }
+
+
+def source_registry_view() -> List[Dict[str, Any]]:
+    return [asdict(src) for src in AUTHORITATIVE_REGISTRY]
