@@ -126,18 +126,38 @@ def build_router_proposer(rt: Dict[str, Any]):
         )
         if not res.ok or res.inference_type != "live_llm":
             return {"inference_type": res.inference_type, "error": res.error or res.blocked_reason or "live_llm_unavailable"}
+        if settings_cost_guard := float(res.estimated_cost_inr or 0.0):
+            if settings_cost_guard > 0.0:
+                return {"inference_type": "blocked_paid_guard", "error": "Non-zero estimated cost rejected by ₹0 guard."}
+        from lexagent.db import utc_now_iso
+        model_id = str(res.model_version or res.model or "")
+        receipt = {
+            "inference_type": "live_llm",
+            "provider": str(res.provider or ""),
+            "model": str(res.model or ""),
+            "model_version": model_id,
+            "response_id": str(res.response_id or ""),
+            "tokens_in": int(res.tokens_in or 0),
+            "tokens_out": int(res.tokens_out or 0),
+            "latency_ms": float(res.latency_ms or 0.0),
+            "estimated_cost_inr": 0.0,
+            "free_tier_only": True,
+            "paid_fallback_blocked": True,
+            "recorded_at": utc_now_iso(),
+        }
         parsed = _parse_json_verdict(res.text)
         return {
             **parsed,
             "inference_type": "live_llm",
             "provider": res.provider,
-            "model": res.model_version or res.model,
+            "model": model_id,
             "response_id": res.response_id,
             "tokens_in": res.tokens_in,
             "tokens_out": res.tokens_out,
             "latency_ms": res.latency_ms,
-            "estimated_cost_inr": res.estimated_cost_inr,
+            "estimated_cost_inr": 0.0,
             "routing_reason": res.routing_reason,
+            "execution_receipt": receipt,
         }
 
     return _propose

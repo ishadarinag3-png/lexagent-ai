@@ -381,7 +381,10 @@ _OPERATIVE_VERB_RE = re.compile(
     r"\b(shall|may|means|includes|provided\s+that|no\s+court|every\s+suit|every\s+person|is\s+liable|entitled|guilty|punished|rejected|admitted|dismissed|void|voidable|barred|competent|bound|held)\b",
     re.I,
 )
-_SEC_NUM_RE = re.compile(r"\b(?:Section|Sec\.?|s\.)\s*(\d+[A-Z]?)\b|\bOrder\s+([IVXLC]+)\s+Rule\s+(\d+[A-Z]?)\b", re.I)
+_SEC_NUM_RE = re.compile(
+    r"\b(?:Section|Sec\.?|s\.|Article|Art\.?)\s*(\d+[A-Z]?)\b|\bOrder\s+([IVXLC]+)\s+Rule\s+(\d+[A-Z]?)\b",
+    re.I,
+)
 
 
 def is_toc_chunk(text: str, section_ref: str = "", doc_kind: str = "", page_no: Optional[int] = None) -> bool:
@@ -418,15 +421,33 @@ def _extract_section_numbers(text: str) -> set[str]:
 
 def _chunk_matches_sec_num(sec_num: str, section_ref: str, text_head: str) -> bool:
     sr = (section_ref or "").lower()
+    th = (text_head or "").lower()
     if sec_num.startswith("o") and "r" in sec_num:
-        # e.g., oviir11 -> check order vii rule 11
+        # e.g., oviir11 -> require BOTH matching Order VII AND Rule 11; NEVER match bare "1." across Orders!
         m = re.fullmatch(r"o([ivxlc]+)r(\d+[a-z]?)", sec_num)
         if m:
             ord_r, rule_n = m.group(1), m.group(2)
-            hay = f"{sr} {text_head}".lower()
-            return bool(re.search(rf"\border\s+{ord_r}\s+rule\s+{rule_n}\b", hay)) or bool(re.match(rf"^\s*{rule_n}\.\s+", sr))
-    return bool(re.match(rf"^\s*(?:section\s+|sec\.?\s*)?{re.escape(sec_num)}(?:\.|\b)", sr)) or bool(
-        re.search(rf"(?:^|\n|\s)(?:section\s+)?{re.escape(sec_num)}\.\s+[A-Z]", text_head)
+            hay = f"{sr} {th}"
+            # If the chunk declares any Order, that Order MUST match ord_r.
+            orders_in_sr = re.findall(r"\border\s+([ivxlc]+)\b", sr)
+            if orders_in_sr and ord_r not in orders_in_sr:
+                return False
+            if re.search(rf"\border\s+{ord_r}\s+rule\s+{rule_n}\b", hay):
+                return True
+            if re.search(rf"\bo\.?\s*{ord_r}\b[^.\n]{{0,12}}\br\.?\s*{rule_n}\b", hay):
+                return True
+            # Accept "Order VII ... 11." only when Order VII is explicitly tagged in section_ref.
+            if ord_r in orders_in_sr and (
+                re.search(rf"\brule\s+{rule_n}\b", sr)
+                or re.search(rf"(?:^|[:\-|\s]){rule_n}\.\s*", sr)
+                or re.search(rf"(?:^|\n|\s){rule_n}\.\s+", th[:120])
+            ):
+                return True
+            return False
+    return (
+        bool(re.match(rf"^\s*(?:section\s+|sec\.?\s*|article\s+|art\.?\s*)?{re.escape(sec_num)}(?:[\.:]|\b)", sr))
+        or bool(re.search(rf"(?:^|\n|\s)(?:section|sec\.?|article|art\.?)\s+{re.escape(sec_num)}\b", f"{sr} {text_head or ''}".lower()))
+        or bool(re.search(rf"(?:^|\n|\s){re.escape(sec_num)}\.\s+[A-Z]", text_head or ""))
     )
 
 
@@ -535,7 +556,7 @@ def _patched_search(
             rows = non_toc
 
     eff_query = query
-    if expand_terminology and not bool(getattr(self.embedder, "native_cross_lingual", False)):
+    if expand_terminology:
         from lexagent.legal_terminology import expand_multilingual_query
 
         exp_info = expand_multilingual_query(query)

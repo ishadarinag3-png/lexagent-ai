@@ -77,6 +77,20 @@ PA_LEGAL_TERMS: Tuple[Tuple[str, str], ...] = (
     ("ਇਨਸਾਫ਼", "justice"),
     ("ਮੁਦਈ", "plaintiff"),
     ("ਮੁਦਾਲਾ", "defendant"),
+    ("ਪੂਰਵ ਨਿਰਣਾ", "res judicata"),
+    ("ਪੂਰਵ-ਨਿਰਣਾ", "res judicata"),
+    ("ਜਵਾਬ ਦਾਅਵਾ", "written statement"),
+    ("ਲਿਖਤੀ ਬਿਆਨ", "written statement"),
+    ("ਬਦਲਵੀਂ ਤਾਮੀਲ", "substituted service"),
+    ("ਦਸਤੀ ਸੰਮਨ", "dasti summons personal service"),
+    ("ਤਾਮੀਲ", "service summons"),
+    ("ਅਧਿਕਾਰ ਖੇਤਰ", "jurisdiction territorial pecuniary"),
+    ("ਪਲੀਡਿੰਗ", "pleading pleadings"),
+    ("ਸੋਧ", "amendment"),
+    ("ਅਰਜ਼ੀ ਵਾਪਸੀ", "return of plaint"),
+    ("ਲਾਜ਼ਮੀ ਰੋਕ", "mandatory injunction"),
+    ("ਵਕਫ਼ਾ", "proviso"),
+    ("ਸ਼ਰਤ", "proviso condition"),
 )
 
 # Curated high-precision Hindi Devanagari -> English Indian legal terms.
@@ -136,11 +150,26 @@ HI_LEGAL_TERMS: Tuple[Tuple[str, str], ...] = (
     ("प्रमाणित प्रति", "certified copy"),
     ("न्यायालय", "court"),
     ("वीडियो कॉन्फ्रेंसिंग", "video conferencing"),
+    ("पूर्व न्याय", "res judicata"),
+    ("लिखित कथन", "written statement"),
+    ("वैकल्पिक तामील", "substituted service"),
+    ("तामील", "service summons"),
+    ("अधिकार क्षेत्र", "jurisdiction territorial pecuniary"),
+    ("अभिवचन", "pleading pleadings"),
+    ("संशोधन", "amendment"),
+    ("वादपत्र की वापसी", "return of plaint"),
+    ("आज्ञापक व्यादेश", "mandatory injunction"),
+    ("परंतु", "proviso"),
 )
 
 # Phrase-level canonical statutory hints triggered ONLY when explicit legal topic terms align.
 TOPIC_STATUTE_HINTS: Tuple[Tuple[Tuple[str, ...], str], ...] = (
     (("plaint", "rejection"), "Order VII Rule 11 CPC"),
+    (("return", "plaint"), "Order VII Rule 10 CPC"),
+    (("substituted service",), "Order V Rule 20 CPC"),
+    (("written statement",), "Order VIII Rule 1 CPC"),
+    (("res judicata",), "Section 11 CPC"),
+    (("mandatory injunction",), "Article 135 Limitation Act"),
     (("sufficient cause", "appeal", "limitation"), "Section 5 Limitation Act"),
     (("murder", "imprisonment for life"), "Section 103 BNS"),
     (("electronic", "certificate", "admissible"), "Section 63 BSA"),

@@ -170,11 +170,22 @@ def detect_fabricated_or_unverified_citations(text: str, rag: HybridLegalRAG) ->
     return {"found": found, "verified_in_corpus": verified, "unverified_not_in_corpus": unverified, "suspicious": suspicious}
 
 
+_DISMISSIVE_TRANSITION_RE = re.compile(
+    r"\b(?:without|ignoring|omitting|lacking|excluding|not\s+mentioning|no)\s+"
+    r"(?:any\s+)?(?:mention(?:ing)?\s+(?:of\s+)?|citing\s+)?(?:the\s+)?"
+    r"(?:bns|bnss|bsa|new\s+code|new\s+act|transition(?:al)?(?:\s+(?:note|provision|context))?)\b",
+    re.I,
+)
+
+
 def detect_outdated_statutes(text: str, *, as_of_date: str = "2027-01-01") -> List[Dict[str, Any]]:
-    """Flag post-2024-07-01 standalone IPC/CrPC/IEA citations lacking transitional context."""
+    """Flag post-2024-07-01 standalone IPC/CrPC/IEA citations lacking genuine transitional context."""
     if as_of_date < "2024-07-01":
         return []
-    if TRANSITION_NOTE_RE.search(text or ""):
+    # Never let "without mentioning BNSS" or "without BSA transition" suppress outdated-law flagging!
+    sanitized = _DISMISSIVE_TRANSITION_RE.sub(" ", text or "")
+    has_dismissive = sanitized != (text or "")
+    if not has_dismissive and TRANSITION_NOTE_RE.search(sanitized):
         return []
     flags: List[Dict[str, Any]] = []
     seen = set()
@@ -245,17 +256,60 @@ def _token_overlap_ratio(claim: str, chunk_text: str) -> float:
     return round(len(ct & dt) / len(ct), 3)
 
 
+_WORD_NUMS: Dict[str, int] = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+    "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
+    "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
+
+
+def _extract_period_values(text: str, unit_pat: str) -> set[str]:
+    """Extract normalized period counts (Arabic digits, Indic digits, and English number words)."""
+    norm = _normalize_digits(text or "").lower()
+    vals = set(re.findall(rf"\b(\d{{1,3}})\s+{unit_pat}\b", norm))
+    # One hundred and twenty / eighty days
+    for m in re.finditer(rf"\b(?:one\s+)?hundred\s+(?:and\s+)?([a-z]+)(?:[-\s]+([a-z]+))?\s+{unit_pat}\b", norm):
+        tot = 100 + _WORD_NUMS.get(m.group(1), 0) + (_WORD_NUMS.get(m.group(2), 0) if m.group(2) else 0)
+        if tot > 100:
+            vals.add(str(tot))
+    # Compound tens + ones (e.g., twenty-one days) or single word (e.g., three years)
+    for m in re.finditer(rf"\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[-\s]+(one|two|three|four|five|six|seven|eight|nine)\s+{unit_pat}\b", norm):
+        vals.add(str(_WORD_NUMS[m.group(1)] + _WORD_NUMS[m.group(2)]))
+    word_alt = "|".join(sorted(_WORD_NUMS.keys(), key=len, reverse=True))
+    for m in re.finditer(rf"\b({word_alt})\s+{unit_pat}\b", norm):
+        # Skip if part of "hundred and <word>" already captured above
+        prefix = norm[max(0, m.start() - 16) : m.start()]
+        if "hundred" in prefix:
+            continue
+        vals.add(str(_WORD_NUMS[m.group(1)]))
+    return vals
+
+
 def _check_numeric_contradiction(claim: str, evidence_text: str) -> Optional[str]:
-    """Detect explicit section/day/year contradictions when same anchor keywords match."""
-    # Example: claim says "Section 138 ... 60 days" while statute chunk says "30 days"
-    c_days = set(re.findall(r"\b(\d{1,3})\s+days?\b", claim, re.I))
-    e_days = set(re.findall(r"\b(\d{1,3})\s+days?\b", evidence_text, re.I))
+    """Detect explicit day/month/year contradictions (supports Arabic/Indic digits & English words)."""
+    c_days = _extract_period_values(claim, r"days?")
+    e_days = _extract_period_values(evidence_text, r"days?")
     if c_days and e_days and c_days.isdisjoint(e_days):
         return f"Day-period mismatch: claim states {sorted(c_days)} day(s) vs authoritative source {sorted(e_days)} day(s)."
-    c_yrs = set(re.findall(r"\b(\d{1,2})\s+years?\b", claim, re.I))
-    e_yrs = set(re.findall(r"\b(\d{1,2})\s+years?\b", evidence_text, re.I))
+    c_mos = _extract_period_values(claim, r"months?")
+    e_mos = _extract_period_values(evidence_text, r"months?")
+    if c_mos and e_mos and c_mos.isdisjoint(e_mos):
+        return f"Month-period mismatch: claim states {sorted(c_mos)} month(s) vs authoritative source {sorted(e_mos)} month(s)."
+    c_yrs = _extract_period_values(claim, r"years?")
+    e_yrs = _extract_period_values(evidence_text, r"years?")
     if c_yrs and e_yrs and c_yrs.isdisjoint(e_yrs):
         return f"Year-period mismatch: claim states {sorted(c_yrs)} year(s) vs authoritative source {sorted(e_yrs)} year(s)."
+    # Cross-unit check for common statutory month<->day pairs (e.g. 1 month vs 7 days; 3 months vs 180 days)
+    if c_days and not e_days and e_mos:
+        approx_e = {str(int(m) * 30) for m in e_mos if m.isdigit()}
+        if not any(abs(int(cd) - int(ed)) <= 5 for cd in c_days if cd.isdigit() for ed in approx_e):
+            return f"Day/month-period mismatch: claim states {sorted(c_days)} day(s) vs authoritative source {sorted(e_mos)} month(s)."
+    if c_mos and not e_mos and e_days:
+        approx_c = {str(int(m) * 30) for m in c_mos if m.isdigit()}
+        if not any(abs(int(cd) - int(ed)) <= 5 for cd in approx_c for ed in e_days if ed.isdigit()):
+            return f"Month/day-period mismatch: claim states {sorted(c_mos)} month(s) vs authoritative source {sorted(e_days)} day(s)."
     return None
 
 
@@ -289,7 +343,8 @@ def _check_negation_flip(claim: str, evidence_text: str) -> bool:
     """Anchor-scoped polarity check comparing negation near matched substantive verbs/nouns.
 
     Avoids false positives from document-wide `bool('not' in A) != bool('not' in B)`
-    and ignores case/Act 'No.' abbreviations.
+    and ignores case/Act 'No.' abbreviations and equivalent 'no provided period' vs
+    'no period ... is provided' clause phrasing.
     """
     c_clean = _strip_case_no_abbrev(claim).lower()
     e_clean = _strip_case_no_abbrev(evidence_text).lower()
@@ -306,14 +361,9 @@ def _check_negation_flip(claim: str, evidence_text: str) -> bool:
     if not shared:
         return False
     neg_words = {"not", "never", "cannot", "barred", "forbidden", "inapplicable", "without", "no", "none", "nothing"}
+    cw = re.findall(r"[a-z]+", c_clean)
+    ew = re.findall(r"[a-z]+", e_clean)
     for anchor in shared[:8]:
-        c_pos = [i for i, t in enumerate(c_toks) if t == anchor]
-        e_pos = [i for i, t in enumerate(e_toks) if t == anchor]
-        if not c_pos or not e_pos:
-            continue
-        # Check tight local window around matching anchor in raw word stream
-        cw = re.findall(r"[a-z]+", c_clean)
-        ew = re.findall(r"[a-z]+", e_clean)
         c_idx = next((i for i, w in enumerate(cw) if w == anchor), None)
         e_idx = next((i for i, w in enumerate(ew) if w == anchor), None)
         if c_idx is None or e_idx is None:
@@ -321,9 +371,15 @@ def _check_negation_flip(claim: str, evidence_text: str) -> bool:
         c_neg = any(w in neg_words for w in cw[max(0, c_idx - 3) : c_idx + 1])
         e_neg = any(w in neg_words for w in ew[max(0, e_idx - 3) : e_idx + 1])
         if c_neg != e_neg:
+            c_win = " ".join(cw[max(0, c_idx - 6) : c_idx + 3])
+            e_win = " ".join(ew[max(0, e_idx - 6) : e_idx + 3])
             # Allow statutory phrase 'nothing in this section shall' vs concise positive summary
-            e_win = " ".join(ew[max(0, e_idx - 4) : e_idx + 2])
             if "nothing in this" in e_win or "not hereby" in e_win or "not preclude" in e_win or "not set up" in e_win:
+                continue
+            # Allow equivalent word order / determiner distance when BOTH clauses contain matching negator ("no"/"not")
+            if ("no " in c_win and "no " in e_win) and anchor in {"provided", "prescribed", "specified", "period", "carries", "limitation"}:
+                continue
+            if ("not " in c_win and "not " in e_win) and any(w in neg_words for w in ew[max(0, e_idx - 5) : e_idx + 1]) and any(w in neg_words for w in cw[max(0, c_idx - 5) : c_idx + 1]):
                 continue
             return True
     return False
@@ -410,20 +466,42 @@ class IndependentLegalVerifier:
         return out
 
     def _format_proposer_res(self, res: Dict[str, Any]) -> Dict[str, Any]:
+        inf_type = str(res.get("inference_type", "live_llm"))
+        provider = str(res.get("provider", ""))
+        model = str(res.get("model", ""))
+        response_id = str(res.get("response_id", ""))
+        tin = int(res.get("tokens_in", 0) or 0)
+        tout = int(res.get("tokens_out", 0) or 0)
+        cost = float(res.get("estimated_cost_inr", 0.0) or 0.0)
+        receipt = dict(res.get("execution_receipt") or {})
+        if not receipt:
+            receipt = {
+                "inference_type": inf_type,
+                "provider": provider,
+                "model": model,
+                "response_id": response_id,
+                "tokens_in": tin,
+                "tokens_out": tout,
+                "estimated_cost_inr": cost,
+                "free_tier_only": True,
+                "paid_fallback_blocked": True,
+                "recorded_at": utc_now_iso(),
+            }
         return {
-            "role": "gemini_proposer" if res.get("inference_type") == "live_llm" else str(res.get("role", "proposer")),
-            "inference_type": str(res.get("inference_type", "live_llm")),
+            "role": "gemini_proposer" if inf_type == "live_llm" else str(res.get("role", "proposer")),
+            "inference_type": inf_type,
             "verdict": str(res.get("verdict", "abstain")),
             "rationale": redact_secrets(str(res.get("rationale", "")))[:600],
             "cited_chunk_ids": list(res.get("cited_chunk_ids", [])),
-            "model": str(res.get("model", "")),
-            "provider": str(res.get("provider", "")),
-            "response_id": str(res.get("response_id", "")),
-            "tokens_in": int(res.get("tokens_in", 0) or 0),
-            "tokens_out": int(res.get("tokens_out", 0) or 0),
+            "model": model,
+            "provider": provider,
+            "response_id": response_id,
+            "tokens_in": tin,
+            "tokens_out": tout,
             "latency_ms": float(res.get("latency_ms", 0.0) or 0.0),
-            "estimated_cost_inr": float(res.get("estimated_cost_inr", 0.0) or 0.0),
+            "estimated_cost_inr": cost,
             "routing_reason": str(res.get("routing_reason", "")),
+            "execution_receipt": receipt,
         }
 
     def _stage1_proposer(self, claim_text: str, *, jurisdiction: str, as_of_date: str) -> Dict[str, Any]:
@@ -452,7 +530,7 @@ class IndependentLegalVerifier:
 
     def _stage2_blind_auditor(self, audit_in: AuditInput) -> Dict[str, Any]:
         """Stage 2: BLIND independent evidence retrieval and adversarial checks."""
-        from lexagent.legal_rag import _extract_section_numbers, is_toc_chunk
+        from lexagent.legal_rag import _chunk_matches_sec_num, _extract_section_numbers, is_toc_chunk
 
         # AuditInput structurally carries ZERO fields from Stage 1.
         raw_evidence = self.rag.search(
@@ -514,22 +592,15 @@ class IndependentLegalVerifier:
                 section_ref=best.get("section_ref", ""),
                 sha256=best.get("sha256", ""),
             )
-            # If claim explicitly references Section X (not a case citation), verify best chunk isn't a different Section Y!
+            # If claim explicitly references Section/Article/Order+Rule, require strict match (never cross-Order!).
             if claim_secs and best.get("doc_kind") in {"statute", "rules"}:
                 b_sec = str(best.get("section_ref") or "").lower()
                 b_text = best["text"].lower()
-                b_ok = any(
-                    (re.match(rf"^\s*(?:section\s+|sec\.?\s*)?{re.escape(sn)}\b", b_sec) or f"rule {sn.split('r')[-1]}" in b_sec or re.search(rf"(?:^|\n|\s)(?:section\s+)?{re.escape(sn)}\.\s+", b_text))
-                    for sn in claim_secs
-                    if not (sn.startswith("o") and "r" in sn)
-                ) or any(
-                    ("order vii rule 11" in b_sec or "order vii rule 11" in b_text[:200] or "11. rejection" in b_text[:120])
+                orders_in_b = re.findall(r"\border\s+([ivxlc]+)\b", b_sec)
+                b_ok = any(_chunk_matches_sec_num(sn, b_sec, b_text[:250]) for sn in claim_secs) or any(
+                    (not orders_in_b or "vii" in orders_in_b) and ("order vii rule 11" in b_text[:200] or "11. rejection" in b_text[:120])
                     for sn in claim_secs
                     if sn == "oviir11"
-                ) or any(
-                    (re.search(rf"\b{re.escape(sn.split('r')[-1])}\.\s+", b_sec + " " + b_text[:120]))
-                    for sn in claim_secs
-                    if sn.startswith("o") and "r" in sn
                 )
                 section_match = b_ok
 
@@ -557,7 +628,38 @@ class IndependentLegalVerifier:
                         f"Source chunk {best['id']} (p.{best.get('page_no')}) or its same-section continuation contains a proviso/exception absent from the claim."
                     )
                 span_ov = _token_overlap_ratio(audit_in.claim_text, evidence_span["quote"])
-                entailment_ok = bool(best_overlap >= 0.30 and span_ov >= 0.25 and not contradiction and not proviso_alerts)
+                # Strip statutory header boilerplate so "Order VII Rule 1 CPC" alone cannot pass wrong rule text!
+                _bp = {
+                    "the", "and", "for", "with", "that", "this", "from", "under", "shall", "have", "been", "are", "was",
+                    "may", "can", "not", "all", "any", "into", "over", "after", "before", "without", "against", "which",
+                    "where", "when", "upon", "such", "also", "more", "than", "then", "only", "even", "both", "very",
+                    "order", "rule", "section", "article", "act", "cpc", "bns", "bnss", "bsa", "ipc", "crpc", "iea",
+                    "india", "indian", "punjab", "high", "district", "court", "courts", "civil", "code", "law", "rule",
+                    "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii", "xiv", "xv", "xvi", "xvii", "xx", "xxi", "xxx",
+                    "xxxix", "xliii", "1870", "1872", "1908", "1918", "1963", "1973", "1999", "2015", "2018", "2023",
+                    "who", "does", "his", "her", "its", "their", "them", "they", "one", "two", "three", "being",
+                }
+                c_sub = {w for w in re.findall(r"[a-z0-9]{3,}", audit_in.claim_text.lower()) if w not in _bp}
+                e_sub = {w for w in re.findall(r"[a-z0-9]{3,}", best["text"].lower()) if w not in _bp}
+                sub_ov = (len(c_sub & e_sub) / len(c_sub)) if c_sub else 0.0
+                # Standalone "Rule 99" must appear in best evidence.
+                rule_nums = re.findall(r"\brule\s+(\d+[a-z]?)\b", audit_in.claim_text.lower())
+                e_hay = f"{best.get('section_ref','')} {best.get('title','')} {best['text']}".lower()
+                rule_ok = all(re.search(rf"\b(?:rule\s+)?{re.escape(rn)}\b", e_hay) for rn in rule_nums)
+                # Explicit currency amounts (e.g. INR 777, Rs. 500, ₹50) must exist in evidence.
+                amts = re.findall(r"(?:inr|rs\.?|₹)\s*([\d,]+)", audit_in.claim_text.lower())
+                amt_ok = all(a.replace(",", "") in e_hay.replace(",", "") for a in amts)
+                # Explicit competing state/High Court names (e.g. Delhi, Bombay, Madras) must exist in evidence.
+                _states = ("delhi", "bombay", "calcutta", "madras", "karnataka", "kerala", "allahabad", "gujarat", "rajasthan", "maharashtra", "telangana")
+                st_ok = all(st in e_hay for st in _states if re.search(rf"\b{st}\b", audit_in.claim_text.lower()))
+                if not rule_ok or not amt_ok or not st_ok:
+                    section_match = section_match and rule_ok
+                    issues.append("Claim references specific Rule/fee/state authority absent from retrieved primary-source text.")
+                entailment_ok = bool(
+                    best_overlap >= 0.30 and span_ov >= 0.25 and sub_ov >= 0.45
+                    and rule_ok and amt_ok and st_ok
+                    and not contradiction and not proviso_alerts
+                )
 
         # Strict verdict: requires non-TOC body chunk, section consistency, exact evidence span, and entailment!
         if cite_check["suspicious"] or contradiction:

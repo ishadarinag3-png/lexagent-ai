@@ -35,22 +35,61 @@ export async function refreshVerificationCentre() {
       )
       .join('');
 
+    const cur = d.curriculum_availability || {};
+    const ms = d.manuscript_completeness || {};
+    const proc = d.claims_processed || {};
+    const ver = d.legally_verified_claims || {};
+    const disp = d.disputed_claims || {};
+    const pend = d.pending_independent_reviews || {};
+    const engRows = (pend.by_engine || [])
+      .map((e) => `<div class="list-row"><div class="list-main"><strong>${esc(e.engine)}</strong><div class="meta-inline">${esc(e.blocker || e.status)}</div></div><span class="meta-inline tabular">${esc(e.reviewed_count)} done · ${esc(e.pending_count)} pending</span></div>`)
+      .join('');
+
     host.innerHTML = [
       '<div class="list-rows">',
+      renderKV(
+        'Curriculum availability',
+        cur.recorded
+          ? `${cur.canonical_chapters}/${cur.planned_chapters} canonical (${cur.pct_canonical}%) · ${cur.any_material_chapters} any (${cur.pct_any_material}%)`
+          : 'No canonical snapshot imported'
+      ),
+      renderKV(
+        'Manuscript completeness',
+        ms.recorded
+          ? `${ms.partial_review_count} partial · missing through Ph.10: ${(ms.missing_through_phase10 || []).join(', ') || 'none'}`
+          : 'Not measured'
+      ),
+      renderKV(
+        'Claims processed (≠ legal accuracy)',
+        `${proc.non_abstained_processed ?? 0}/${proc.total_claims ?? 0} (${proc.processing_coverage_pct ?? 0}%)`
+      ),
+      renderKV(
+        'Legally verified (primary source)',
+        `${ver.verified_primary_source ?? 0} confirmed · ${ver.verified_local_pending_authenticity ?? 0} pending auth`
+      ),
+      renderKV(
+        'Disputed / flagged claims',
+        `${disp.total_disputed ?? 0} (${disp.discrepancies ?? 0} discrepancies · ${disp.quarantined_disagreements ?? 0} disagreements)`
+      ),
+      renderKV(
+        'Unresolved / abstained',
+        `${proc.abstained_unresolved ?? 0} (${proc.unresolved_pct ?? 0}%)`
+      ),
+      renderKV(
+        'Pending independent reviews',
+        `${pend.total_pending ?? 0} pending across ${(pend.by_engine || []).length} engine(s)`
+      ),
       renderKV('Agents participating', d.agents_participating ?? 0),
-      renderKV('Genuine model calls', d.genuine_model_calls ?? 0),
-      renderKV('Chapters reviewed', d.chapters_reviewed ?? 0),
-      renderKV('Total claims logged', d.total_claims ?? 0),
-      renderKV('Reviewed / completion', `${d.completion_pct ?? 0}%`),
-      renderKV('Unresolved / abstained', `${d.unresolved_abstained ?? 0} (${d.unresolved_pct ?? 0}%)`),
-      renderKV('Outstanding discrepancies', d.discrepancies ?? 0),
-      renderKV('Reviewer disagreements', d.disagreements ?? 0),
+      renderKV('Genuine AI calls', `${d.genuine_model_calls ?? 0} (${d.inference_mode || 'deterministic_only'})`),
       renderKV('Ledger versions stored', d.ledger_entries ?? 0),
       renderKV('Operating cost (₹0 Guard)', `₹${Number(d.estimated_cost_inr ?? 0).toFixed(2)}`),
-      renderKV('Publication gate', d.publication_allowed ? 'Open' : 'Approval required'),
+      renderKV('Publication authorization', d.publication_allowed ? 'Open' : 'Blocked — owner approval required'),
       '</div>',
+      engRows
+        ? `<details class="acc" style="margin-top:0.75rem;"><summary>Independent Reviewer Status (${esc((pend.by_engine || []).length)})</summary><div class="list-rows">${engRows}</div></details>`
+        : '',
       sourcesHtml
-        ? `<details class="acc" style="margin-top:0.75rem;"><summary>Official Source Evidence (${esc(d.official_sources_count ?? 0)})</summary><div class="list-rows">${sourcesHtml}</div></details>`
+        ? `<details class="acc" style="margin-top:0.5rem;"><summary>Official Source Evidence (${esc(d.official_sources_count ?? 0)})</summary><div class="list-rows">${sourcesHtml}</div></details>`
         : '',
       corrHtml
         ? `<details class="acc" style="margin-top:0.5rem;"><summary>Proposed Bilingual Corrections (${esc(d.proposed_corrections_count ?? 0)})</summary><div class="list-rows">${corrHtml}</div></details>`
