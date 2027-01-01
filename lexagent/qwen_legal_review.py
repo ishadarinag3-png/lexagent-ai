@@ -69,10 +69,11 @@ class LocalQwen:
         if not model or len(model) > 100 or not model.lower().startswith("qwen") or "cloud" in model.lower():
             raise ValueError("choose an installed local Qwen model, not a cloud model")
         # Explicit local endpoint; no env-supplied API key or tools.
-        from qwen_agent.agents import Assistant
-        self.agent = Assistant(llm={"model": model, "model_type": "oai",
+        from qwen_agent.agent import BasicAgent
+        local_only()
+        self.agent = BasicAgent(llm={"model": model, "model_type": "oai",
                                     "model_server": MODEL_SERVER, "api_key": "EMPTY",
-                                    "generate_cfg": {"temperature": 0, "max_tokens": 512}},
+                                    "generate_cfg": {"temperature": 0, "max_tokens": 512, "request_timeout": 120, "max_retries": 0}},
                                system_message=SYSTEM, function_list=[])
 
     def __call__(self, claim, evidence):

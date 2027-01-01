@@ -62,3 +62,14 @@ Targeted regression tests cover quote grounding, evidence isolation, invalid
 source hosts, injection, invalid reranker IDs and fail-closed inference.
 The existing verification engine's tests are reused. Real model weights,
 live Qwen inference and heavy dependencies require further target-host tests.
+
+Core verification in the isolated development environment (2027-01-01):
+Qwen-Agent 0.0.34 imports with its RAG/MCP/executor extras plus soundfile and tqdm;
+these tools are installed for library import compatibility only and are NOT
+registered in the BasicAgent. An actual Qwen-Agent HTTP request against a
+synthetic local protocol fixture returned valid JSON (not live Qwen inference).
+Real Qdrant in-memory vector query also passed; vectors in this smoke test were
+synthetic, not model embeddings. pip check, six sidecar tests and eleven
+existing legal-engine tests passed. Full partial-checkout suite: 433 passed,
+4 failures caused by missing local snapshot files or proxy dependency; 3 subtests
+passed. Heavy package/model/runtime checks remain pending.
