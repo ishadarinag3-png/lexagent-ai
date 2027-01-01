@@ -28,3 +28,21 @@ live-LLM 0/21.
   `verified_local_corpus_pending_authenticity`. Draft corrections
   only; nothing published; Civil/Criminal DBs not connected.
 - Agent communication: deterministic tests only; live-LLM 0/21.
+
+## Patch V2 integration (owner-supplied ZIP, 23:45 IST)
+ZIP sha256 verified, MANIFEST 16/16 OK, static scan: core stdlib-only,
+Gemini gated off by default, shell script NOT executed. Isolated
+regression reproduced 10/10 exit 0, then integrated as
+`lexagent/hybrid_v2/` + held-out datasets + adapted tests (10) +
+docs; saving-clause check wired into verifier Stage 2. Overlap map:
+Patch V2 adds Indic normalisation, injection quarantine, RRF/DBSF/
+CombSUM fusion, temporal graph pipeline, saving clauses, proposition
+guard — complements Sprint 01 legal_graph (evidence-classified edges)
+and verifier; no duplication removed, stronger safeguards retained.
+
+## E5-small genuine run
+intfloat/multilingual-e5-small ONNX INT8 (112 MB, MIT), batch-size-1,
+2 threads: held-out ZIP n=25 R@1 0.96 R@5 0.96 R@10 1.0 MRR 0.9657
+(PA 7/7, HI 7/7, EN 10/11), mean query latency 5.1 ms, peak RSS
+544.9 MB. Sprint01 fixture n=17 R@1 0.8235 MRR 0.8771 (PA 2/2).
+E5-large/BGE-M3 not run — available RAM 0.65–1.6 GiB.

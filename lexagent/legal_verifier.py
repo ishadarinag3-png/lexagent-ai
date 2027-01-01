@@ -768,6 +768,9 @@ class IndependentLegalVerifier:
             "outdated_statutes": outdated,
             "contrary_authority": contrary_authority,
             "graph_evidence": graph_evidence,
+            "saving_clause": __import__(
+                "lexagent.hybrid_v2.verification_guard_v2", fromlist=["check_saving_clause"]
+            ).check_saving_clause(audit_in.claim_text, as_of_date=audit_in.as_of_date),
             "proviso_alerts": proviso_alerts,
             "bilingual_check": bilingual,
             "issues": issues,
