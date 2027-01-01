@@ -2022,6 +2022,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             return FileResponse(FRONTEND_DIR / "index.html", media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
     install_openhands_routes(app, rt["chief"], require_owner)
+    from lexagent.legal_engine_api import install_legal_engine_routes
+    install_legal_engine_routes(app, rt, s, require_owner, require_owner_read)
     return app
 
 
