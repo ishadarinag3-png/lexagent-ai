@@ -490,6 +490,104 @@ def _store_original(corpus_dir: Path, raw_bytes: bytes, ext: str) -> Tuple[Path,
     return target, digest
 
 
+def run_safe_local_ocr(
+    raw_bytes: bytes,
+    *,
+    max_pages: int = 10,
+    dpi: int = 200,
+    languages: str = "eng+pan+hin",
+    timeout_per_page: int = 25,
+) -> Dict[str, Any]:
+    """Safe, sandboxed local Tesseract OCR (shell=False, page-capped, timeout-bounded)."""
+    import subprocess
+    import tempfile
+
+    if not shutil.which("tesseract") or not shutil.which("pdftoppm"):
+        return {"ok": False, "ocr_engine": "unavailable", "pages": [], "error": "tesseract and/or pdftoppm not installed."}
+    offset = _pdf_offset(raw_bytes)
+    if offset is None:
+        return {"ok": False, "ocr_engine": "tesseract", "pages": [], "error": "Invalid PDF payload."}
+    allowed_langs = set(re.findall(r"[a-z]+", languages.lower()))
+    safe_langs = "+".join(sorted(allowed_langs & {"eng", "pan", "hin", "osd"})) or "eng"
+    capped_pages = max(1, min(int(max_pages), 40))
+    capped_dpi = max(100, min(int(dpi), 300))
+
+    pages_out: List[Tuple[int, str]] = []
+    errors: List[str] = []
+    with tempfile.TemporaryDirectory(prefix="lexagent_ocr_") as td:
+        pdf_path = Path(td) / "input.pdf"
+        pdf_path.write_bytes(raw_bytes[offset:])
+        img_prefix = str(Path(td) / "pg")
+        try:
+            subprocess.run(
+                ["pdftoppm", "-png", "-r", str(capped_dpi), "-f", "1", "-l", str(capped_pages), str(pdf_path), img_prefix],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                timeout=max(30, capped_pages * 10),
+                shell=False,
+            )
+        except Exception as exc:
+            return {"ok": False, "ocr_engine": "tesseract", "pages": [], "error": redact_secrets(str(exc))[:240]}
+        img_files = sorted(Path(td).glob("pg-*.png"))
+        for idx, img in enumerate(img_files, start=1):
+            try:
+                cp = subprocess.run(
+                    ["tesseract", str(img), "stdout", "-l", safe_langs, "--psm", "6"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_per_page,
+                    shell=False,
+                )
+                pages_out.append((idx, (cp.stdout or "").strip()))
+            except Exception as exc:
+                errors.append(f"p.{idx}: {redact_secrets(str(exc))[:120]}")
+                pages_out.append((idx, ""))
+    full_text = "\n\n".join(t for _, t in pages_out if t)
+    return {
+        "ok": bool(full_text.strip()),
+        "ocr_engine": f"tesseract:{safe_langs}",
+        "pages_processed": len(pages_out),
+        "pages": pages_out,
+        "full_text": full_text,
+        "chars_extracted": len(full_text),
+        "errors": errors,
+    }
+
+
+def extract_pdf_pages_bounded(
+    raw_bytes: bytes,
+    *,
+    page_offset: int = 0,
+    max_pages: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Extract a bounded page window from large statutory PDFs without blowing RAM."""
+    offset = _pdf_offset(raw_bytes)
+    if offset is None:
+        raise ValueError("Payload is not a valid PDF (missing %PDF- header within 1024 bytes).")
+    reader = PdfReader(io.BytesIO(raw_bytes[offset:]))
+    total_pages = len(reader.pages)
+    start = max(0, min(int(page_offset), total_pages))
+    end = total_pages if max_pages is None else min(total_pages, start + max(1, int(max_pages)))
+    pages: List[Tuple[int, str]] = []
+    for idx in range(start, end):
+        pages.append((idx + 1, (reader.pages[idx].extract_text() or "").strip()))
+    full_text = "\n\n".join(txt for _, txt in pages if txt)
+    processed = max(1, len(pages))
+    chars_per_page = len(full_text) / processed
+    return {
+        "pages": pages,
+        "page_count": total_pages,
+        "page_window": {"start": start + 1 if pages else 0, "end": end, "truncated": end < total_pages},
+        "full_text": full_text,
+        "chars_per_page": round(chars_per_page, 1),
+        "leading_whitespace_bytes": offset,
+        "ocr_required": chars_per_page < 40.0,
+        "ocr_engine_available": bool(shutil.which("tesseract") and shutil.which("pdftoppm")),
+    }
+
+
 def ingest_primary_bytes(
     db: Database,
     corpus_dir: Path,
@@ -508,6 +606,11 @@ def ingest_primary_bytes(
     collection: str = "authoritative_source",
     verified_official_origin: bool = False,
     rag: Any = None,
+    enable_ocr: bool = False,
+    ocr_languages: str = "eng+pan+hin",
+    ocr_max_pages: int = 10,
+    max_pdf_pages: Optional[int] = None,
+    pdf_page_offset: int = 0,
 ) -> Dict[str, Any]:
     """Ingest untouched primary bytes into the Legal RAG store with deduplication & versioning."""
     from lexagent.legal_rag import ensure_legal_engine_schema
@@ -516,7 +619,6 @@ def ingest_primary_bytes(
     ext = file_ext.lower().lstrip(".")
     if ext not in {"pdf", "html", "txt", "json"}:
         raise ValueError(f"Unsupported format '.{ext}'.")
-
     raw_path, digest = _store_original(corpus_dir, raw_bytes, ext)
     existing_exact = db.query_one("SELECT id, collection, version, title FROM legal_documents WHERE sha256 = ?", (digest,))
     if existing_exact:
@@ -525,17 +627,27 @@ def ingest_primary_bytes(
     trimmed_digest = ""
     page_texts: List[Tuple[int, str]] = []
     ocr_required = False
+    ocr_engine_used = ""
+    page_window_meta: Dict[str, Any] = {}
     ocr_available = bool(shutil.which("tesseract"))
     sig: Dict[str, Any] = {}
     leading_ws = 0
     if ext == "pdf":
-        parsed = extract_pdf_pages(raw_bytes)
+        parsed = extract_pdf_pages_bounded(raw_bytes, page_offset=pdf_page_offset, max_pages=max_pdf_pages)
         page_texts = parsed["pages"]
         full_text = parsed["full_text"]
         ocr_required = parsed["ocr_required"]
+        page_window_meta = parsed.get("page_window", {})
         leading_ws = parsed["leading_whitespace_bytes"]
         if leading_ws > 0:
             trimmed_digest = sha256_bytes(raw_bytes[leading_ws:])
+        if ocr_required and enable_ocr:
+            ocr_res = run_safe_local_ocr(raw_bytes, max_pages=ocr_max_pages, languages=ocr_languages)
+            if ocr_res["ok"]:
+                page_texts = ocr_res["pages"]
+                full_text = ocr_res["full_text"]
+                ocr_engine_used = ocr_res["ocr_engine"]
+                ocr_required = False
         sig = signature_report(raw_bytes)
     else:
         full_text = raw_bytes.decode("utf-8", errors="replace").strip()
@@ -555,7 +667,7 @@ def ingest_primary_bytes(
     version = (int(prev["version"]) + 1) if prev else 1
     supersedes_id = prev["id"] if prev else ""
 
-    if doc_kind in {"statute", "constitution", "gazette", "manual"}:
+    if doc_kind in {"statute", "constitution", "gazette", "manual", "rules"}:
         chunks = chunk_by_sections(page_texts)
     else:
         chunks = chunk_by_paragraphs(page_texts)
@@ -567,7 +679,9 @@ def ingest_primary_bytes(
         "integrity_only_not_authenticity": True,
         "leading_whitespace_bytes": leading_ws,
         "page_count": len(page_texts),
+        "page_window": page_window_meta,
         "ocr_engine_available": ocr_available,
+        "ocr_engine": ocr_engine_used,
         "injection_findings": list(scan.findings) if not injection_safe else [],
         "chunk_count": len(chunks),
     }
@@ -593,7 +707,12 @@ def ingest_primary_bytes(
 
         conn.execute(EMBEDDINGS_SCHEMA_SQL)
         embedder = rag.embedder if (rag is not None and hasattr(rag, "embedder")) else SubwordDenseEmbedder()
-        for idx, ch in enumerate(chunks, start=1):
+        vec_texts = [f"{citation} {ch['section_ref']} {redact_secrets(ch['text'])}".strip() for ch in chunks]
+        if hasattr(embedder, "embed_batch"):
+            vecs = embedder.embed_batch(vec_texts)
+        else:
+            vecs = [embedder.embed(vt) for vt in vec_texts]
+        for idx, (ch, vec) in enumerate(zip(chunks, vecs), start=1):
             cid = f"{doc_id}_c{idx:04d}"
             safe_txt = redact_secrets(ch["text"])
             conn.execute(
@@ -605,7 +724,6 @@ def ingest_primary_bytes(
                 "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
                 (cid, doc_id, final_collection, jurisdiction, f"{citation} {ch['section_ref']}".strip(), safe_txt),
             )
-            vec = embedder.embed(f"{citation} {ch['section_ref']} {safe_txt}".strip())
             conn.execute(
                 "INSERT OR REPLACE INTO legal_chunk_embeddings (chunk_id, doc_id, collection, model_name, dims, neural_transformer, vec_blob, created_at) "
                 "VALUES (?,?,?,?,?,?,?,?)",
@@ -625,6 +743,8 @@ def ingest_primary_bytes(
         "collection": final_collection,
         "chunks_indexed": len(chunks),
         "ocr_required": ocr_required,
+        "ocr_engine": ocr_engine_used,
+        "page_window": page_window_meta,
         "injection_safe": injection_safe,
         "integrity_only_not_authenticity": True,
         "authenticity_confirmed": False,

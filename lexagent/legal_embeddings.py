@@ -190,3 +190,68 @@ def index_chunk_embedding(
         (chunk_id, doc_id, collection, emb.model_name, len(vec), 1 if emb.neural_transformer else 0, blob, utc_now_iso()),
     )
     return {"chunk_id": chunk_id, "model_name": emb.model_name, "dims": len(vec), "neural_transformer": emb.neural_transformer}
+
+
+NEURAL_LOCAL_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+NEURAL_LOCAL_DIMS = 384
+
+
+class FastEmbedMultilingualEmbedder:
+    """Zero-cost local ONNX multilingual neural Transformer embedder (EN / PA / HI).
+
+    Requires optional `fastembed` (ONNX Runtime, no PyTorch). Explicitly labeled
+    `neural_transformer=True` and performs true cross-lingual semantic alignment
+    (e.g., Punjabi Gurmukhi or Hindi Devanagari queries against English Bare Acts).
+    """
+
+    model_name = NEURAL_LOCAL_MODEL
+    dims = NEURAL_LOCAL_DIMS
+    neural_transformer = True
+
+    def __init__(self, model_name: str = NEURAL_LOCAL_MODEL, cache_dir: Optional[str] = None) -> None:
+        from fastembed import TextEmbedding
+
+        self.model_name = model_name
+        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir)
+
+    def embed(self, text: str) -> List[float]:
+        norm = " ".join((text or "").split()).strip()
+        if not norm:
+            return [0.0] * self.dims
+        vec = next(self._model.embed([norm[:2000]]))
+        out = [float(x) for x in vec]
+        mag = math.sqrt(sum(x * x for x in out))
+        if mag > 0.0:
+            out = [x / mag for x in out]
+        return out
+
+    def embed_batch(self, texts: Sequence[str], batch_size: int = 32) -> List[List[float]]:
+        clean = [" ".join((t or "").split()).strip()[:2000] or " " for t in texts]
+        if not clean:
+            return []
+        results: List[List[float]] = []
+        for raw_vec, orig in zip(self._model.embed(clean, batch_size=batch_size), texts):
+            if not (orig or "").strip():
+                results.append([0.0] * self.dims)
+                continue
+            out = [float(x) for x in raw_vec]
+            mag = math.sqrt(sum(x * x for x in out))
+            results.append([x / mag for x in out] if mag > 0.0 else out)
+        return results
+
+
+def fastembed_available() -> bool:
+    try:
+        import fastembed  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
+def get_best_local_embedder(*, prefer_neural: bool = False) -> Any:
+    """Return local ONNX multilingual neural embedder when opted in & installed, else subword fallback."""
+    if prefer_neural and fastembed_available():
+        return FastEmbedMultilingualEmbedder()
+    return SubwordDenseEmbedder()
+

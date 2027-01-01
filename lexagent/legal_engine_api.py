@@ -320,3 +320,27 @@ def install_legal_engine_routes(
             raise HTTPException(status_code=404, detail="Mission not found.")
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.get("/api/legal-engine/interop/schema")
+    def api_le_interop_schema(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
+        from lexagent.legal_interop import EVIDENCE_SCHEMA_SPEC
+
+        return EVIDENCE_SCHEMA_SPEC
+
+    @app.get("/api/legal-engine/interop/export")
+    def api_le_interop_export(collection: str = "authoritative_source", limit: int = 200, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
+        from lexagent.legal_interop import export_evidence_bundle
+
+        try:
+            return export_evidence_bundle(rt["db"], collection=collection, limit=limit)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.post("/api/legal-engine/interop/import")
+    def api_le_interop_import(bundle: Dict[str, Any], _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        from lexagent.legal_interop import import_evidence_bundle
+
+        try:
+            return import_evidence_bundle(rt["db"], bundle, rag=rag)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))

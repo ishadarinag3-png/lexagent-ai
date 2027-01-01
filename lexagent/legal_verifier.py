@@ -259,9 +259,115 @@ def _check_numeric_contradiction(claim: str, evidence_text: str) -> Optional[str
     return None
 
 
+_NEG_RE = re.compile(r"\b(not|never|cannot|barred|forbidden|inapplicable|does\s+not|is\s+not|shall\s+not|no\s+(?=[a-z]{3,}))\b", re.I)
+_ABSOLUTIST_RE = re.compile(
+    r"\b(always|never|every|all\s+suits|in\s+all\s+cases|on\s+any\s+subject|completely|zero\s+possibility|without\s+conditions?|automatically|under\s+no\s+circumstances?)\b",
+    re.I,
+)
+_QUALIFIER_RE = re.compile(
+    r"\b(provided\s+that|except|unless|subject\s+to|save\s+(?:as|where)|notwithstanding|may\b|reasonable|natural\s+course"
+    r"|not\s+to\s+be|only\s+(?:if|where|when|in)|directly\s+and\s+substantially|competent\s+to\s+try"
+    r"|heard\s+and\s+finally\s+decided|to\s+the\s+extent|in\s+so\s+far\s+as|reasons\s+to\s+be\s+recorded"
+    r"|for\s+sufficient\s+cause|exceptional\s+nature|usual\s+course)\b",
+    re.I,
+)
+_PASSIVE_NEG_FOR_RE = re.compile(
+    r"\b(?:is|are|shall|will|may)\s+not\s+(?:[a-z]+\s+){0,6}for\s+(?:any\s+)?([a-z]{4,})",
+    re.I,
+)
+
+
+def _strip_case_no_abbrev(text: str) -> str:
+    """Strip 'No.' / 'Nos.' / 'Non-Reportable' so citation abbreviations aren't parsed as negation."""
+    cleaned = re.sub(r"\bNos?\.\s*", "number ", text or "", flags=re.I)
+    cleaned = re.sub(r"\bnon[-\s]reportable\b", "nonreportable", cleaned, flags=re.I)
+    cleaned = re.sub(r"\bno\s+good\s+ground\b", "insufficient_ground", cleaned, flags=re.I)
+    return cleaned
+
+
 def _check_negation_flip(claim: str, evidence_text: str) -> bool:
-    neg = re.compile(r"\b(not|no|never|cannot|barred|forbidden|inapplicable|does\s+not|is\s+not)\b", re.I)
-    return bool(neg.search(claim)) != bool(neg.search(evidence_text))
+    """Anchor-scoped polarity check comparing negation near matched substantive verbs/nouns.
+
+    Avoids false positives from document-wide `bool('not' in A) != bool('not' in B)`
+    and ignores case/Act 'No.' abbreviations.
+    """
+    c_clean = _strip_case_no_abbrev(claim).lower()
+    e_clean = _strip_case_no_abbrev(evidence_text).lower()
+    # Direct passive statutory prohibition check (e.g. "is not to be given for any remote [loss]")
+    if not _NEG_RE.search(c_clean):
+        for m in _PASSIVE_NEG_FOR_RE.finditer(e_clean):
+            noun = m.group(1)
+            if noun not in {"purpose", "reason", "period", "time"} and re.search(rf"\b{re.escape(noun)}\b", c_clean):
+                return True
+    stop = {"the", "and", "for", "with", "that", "this", "from", "under", "shall", "have", "been", "are", "was", "where", "which", "any", "not", "may", "can", "will", "act", "section", "rule", "order", "cpc", "court", "india", "number"}
+    c_toks = re.findall(r"[a-z]{4,}", c_clean)
+    e_toks = re.findall(r"[a-z]{4,}", e_clean)
+    shared = [w for w in dict.fromkeys(c_toks) if w not in stop and w in set(e_toks)]
+    if not shared:
+        return False
+    neg_words = {"not", "never", "cannot", "barred", "forbidden", "inapplicable", "without", "no", "none", "nothing"}
+    for anchor in shared[:8]:
+        c_pos = [i for i, t in enumerate(c_toks) if t == anchor]
+        e_pos = [i for i, t in enumerate(e_toks) if t == anchor]
+        if not c_pos or not e_pos:
+            continue
+        # Check tight local window around matching anchor in raw word stream
+        cw = re.findall(r"[a-z]+", c_clean)
+        ew = re.findall(r"[a-z]+", e_clean)
+        c_idx = next((i for i, w in enumerate(cw) if w == anchor), None)
+        e_idx = next((i for i, w in enumerate(ew) if w == anchor), None)
+        if c_idx is None or e_idx is None:
+            continue
+        c_neg = any(w in neg_words for w in cw[max(0, c_idx - 3) : c_idx + 1])
+        e_neg = any(w in neg_words for w in ew[max(0, e_idx - 3) : e_idx + 1])
+        if c_neg != e_neg:
+            # Allow statutory phrase 'nothing in this section shall' vs concise positive summary
+            e_win = " ".join(ew[max(0, e_idx - 4) : e_idx + 2])
+            if "nothing in this" in e_win or "not hereby" in e_win or "not preclude" in e_win or "not set up" in e_win:
+                continue
+            return True
+    return False
+
+
+def extract_evidence_span(claim: str, chunk_text: str, *, page_no: Optional[int] = None, section_ref: str = "", sha256: str = "") -> Dict[str, Any]:
+    """Return the best verbatim sentence/clause span from authoritative source text."""
+    raw = chunk_text or ""
+    if not raw.strip():
+        return {"quote": "", "char_start": 0, "char_end": 0, "page_no": page_no, "section_ref": section_ref, "sha256": sha256}
+    # Split into sentence/semicolon clauses preserving offsets
+    spans = list(re.finditer(r"[^.;\n]{20,}[.;]?", raw))
+    if not spans:
+        return {"quote": raw[:320].strip(), "char_start": 0, "char_end": min(320, len(raw)), "page_no": page_no, "section_ref": section_ref, "sha256": sha256}
+    best_m = max(spans, key=lambda m: _token_overlap_ratio(claim, m.group(0)))
+    return {
+        "quote": best_m.group(0).strip()[:400],
+        "char_start": best_m.start(),
+        "char_end": best_m.end(),
+        "page_no": page_no,
+        "section_ref": section_ref,
+        "sha256": sha256,
+    }
+
+
+def _same_section_context(primary_sec_ref: str, neighbor_sec_ref: str, neighbor_text: str) -> bool:
+    """Only attach adjacent chunk for proviso checks if it belongs to the SAME section/rule."""
+    p = (primary_sec_ref or "").strip().lower()
+    n = (neighbor_sec_ref or "").strip().lower()
+    if not n or n in {"preamble", "header"}:
+        return True
+    if n.startswith("proviso") or "proviso" in n:
+        # e.g. "Order VII Rule 11 Proviso" matches "Order VII Rule 11"
+        p_nums = re.findall(r"\d+[a-z]?", p)
+        n_nums = re.findall(r"\d+[a-z]?", n)
+        return (not n_nums) or (p_nums == n_nums)
+    p_m = re.match(r"^\s*(?:section\s+|order\s+[ivxlc]+\s+rule\s+)?(\d+[a-z]?)\b", p)
+    n_m = re.match(r"^\s*(?:section\s+|order\s+[ivxlc]+\s+rule\s+)?(\d+[a-z]?)\b", n)
+    if p_m and n_m:
+        return p_m.group(1) == n_m.group(1)
+    # Continuation chunk starting with "(2)", "Provided that", or lowercase clause
+    if re.match(r"^\s*(?:provided\s+that|\(\d+\)|\([a-z]\)|explanation)", (neighbor_text or "").lower()):
+        return p_m is None or n_m is None
+    return p == n
 
 
 class IndependentLegalVerifier:
@@ -288,7 +394,7 @@ class IndependentLegalVerifier:
             verdict = "contradicted_or_unverified_citation"
         elif outdated:
             verdict = "outdated_law"
-        elif ev and ev[0]["scores"]["hybrid"] >= 0.30 and _token_overlap_ratio(claim_text, ev[0]["text"]) >= 0.30:
+        elif ev and not ev[0].get("is_toc") and ev[0]["scores"]["hybrid"] >= 0.25 and _token_overlap_ratio(claim_text, ev[0]["text"]) >= 0.30:
             verdict = "supported"
         else:
             verdict = "abstain"
@@ -346,15 +452,21 @@ class IndependentLegalVerifier:
 
     def _stage2_blind_auditor(self, audit_in: AuditInput) -> Dict[str, Any]:
         """Stage 2: BLIND independent evidence retrieval and adversarial checks."""
+        from lexagent.legal_rag import _extract_section_numbers, is_toc_chunk
+
         # AuditInput structurally carries ZERO fields from Stage 1.
-        evidence = self.rag.search(
+        raw_evidence = self.rag.search(
             audit_in.claim_text,
             evidence_only=True,
             jurisdiction=audit_in.jurisdiction,
             as_of_date=audit_in.as_of_date,
             context_window=1,
-            limit=6,
+            limit=8,
         )
+        # Never allow Bare Act TOC / Arrangement-of-Sections heading lines to verify substantive law!
+        evidence = [h for h in raw_evidence if not h.get("is_toc") and not is_toc_chunk(h["text"], h.get("section_ref", ""), h.get("doc_kind", ""), h.get("page_no"))]
+        toc_rejected_count = len(raw_evidence) - len(evidence)
+
         cite_check = detect_fabricated_or_unverified_citations(audit_in.claim_text, self.rag)
         outdated = detect_outdated_statutes(audit_in.claim_text, as_of_date=audit_in.as_of_date)
         bilingual = check_bilingual_consistency(audit_in.claim_text, audit_in.punjabi_text) if audit_in.punjabi_text else None
@@ -385,27 +497,69 @@ class IndependentLegalVerifier:
                 contrary_authority.append(tr)
                 issues.append(f"Subsequent treatment alert for '{ref}': {tr['status']}.")
 
-        # Check proviso/exception omission & numeric/negation contradictions against top evidence.
+        # Check section consistency, exact evidence span, proviso omission, absolutist flips & numeric/negation contradictions.
         contradiction = ""
         best = evidence[0] if evidence else None
         best_overlap = _token_overlap_ratio(audit_in.claim_text, best["text"]) if best else 0.0
+        claim_secs = _extract_section_numbers(audit_in.claim_text)
+        section_match = True
+        evidence_span = None
+        entailment_ok = False
+
         if best is not None:
-            # Require real textual grounding (or exact citation match), not weak noise.
-            if best_overlap >= 0.25 or best["scores"]["exact_citation"] > 0 or best["scores"]["exact_section"] > 0:
+            evidence_span = extract_evidence_span(
+                audit_in.claim_text,
+                best["text"],
+                page_no=best.get("page_no"),
+                section_ref=best.get("section_ref", ""),
+                sha256=best.get("sha256", ""),
+            )
+            # If claim explicitly references Section X (not a case citation), verify best chunk isn't a different Section Y!
+            if claim_secs and best.get("doc_kind") in {"statute", "rules"}:
+                b_sec = str(best.get("section_ref") or "").lower()
+                b_text = best["text"].lower()
+                b_ok = any(
+                    (re.match(rf"^\s*(?:section\s+|sec\.?\s*)?{re.escape(sn)}\b", b_sec) or f"rule {sn.split('r')[-1]}" in b_sec or re.search(rf"(?:^|\n|\s)(?:section\s+)?{re.escape(sn)}\.\s+", b_text))
+                    for sn in claim_secs
+                    if not (sn.startswith("o") and "r" in sn)
+                ) or any(
+                    ("order vii rule 11" in b_sec or "order vii rule 11" in b_text[:200] or "11. rejection" in b_text[:120])
+                    for sn in claim_secs
+                    if sn == "oviir11"
+                ) or any(
+                    (re.search(rf"\b{re.escape(sn.split('r')[-1])}\.\s+", b_sec + " " + b_text[:120]))
+                    for sn in claim_secs
+                    if sn.startswith("o") and "r" in sn
+                )
+                section_match = b_ok
+
+            if section_match and (best_overlap >= 0.25 or best["scores"]["exact_citation"] > 0 or best["scores"]["exact_section"] > 0):
                 num_err = _check_numeric_contradiction(audit_in.claim_text, best["text"])
                 if num_err:
                     contradiction = num_err
                     issues.append(num_err)
-                if best_overlap >= 0.40 and _check_negation_flip(audit_in.claim_text, best["text"]):
+                if best_overlap >= 0.35 and _check_negation_flip(audit_in.claim_text, best["text"]):
                     contradiction = contradiction or "Polarity/negation mismatch against authoritative source text."
                     issues.append("Polarity/negation mismatch against authoritative source text.")
-                combined_src = best["text"] + " " + " ".join(c["text"] for c in best.get("context_chunks", []))
-                if PROVISO_MARKERS.search(combined_src) and not PROVISO_MARKERS.search(audit_in.claim_text):
+                # Same-section proviso scoping so Rule 11's proviso never falsely flags Rule 12!
+                same_ctx = [
+                    c for c in best.get("context_chunks", [])
+                    if _same_section_context(best.get("section_ref", ""), c.get("section_ref", ""), c.get("text", ""))
+                ]
+                combined_src = best["text"] + " " + " ".join(c["text"] for c in same_ctx)
+                # Catch absolutist claims ("always", "never", "every", "completely") contradicting qualified statutory text
+                if _ABSOLUTIST_RE.search(audit_in.claim_text) and _QUALIFIER_RE.search(combined_src) and not PROVISO_MARKERS.search(audit_in.claim_text):
                     proviso_alerts.append(
-                        f"Source chunk {best['id']} (p.{best.get('page_no')}) or its adjacent clause contains a proviso/exception absent from the claim."
+                        f"Absolutist claim conflicts with qualified/exception-bearing language in {best['id']} (p.{best.get('page_no')})."
                     )
+                elif PROVISO_MARKERS.search(combined_src) and not PROVISO_MARKERS.search(audit_in.claim_text):
+                    proviso_alerts.append(
+                        f"Source chunk {best['id']} (p.{best.get('page_no')}) or its same-section continuation contains a proviso/exception absent from the claim."
+                    )
+                span_ov = _token_overlap_ratio(audit_in.claim_text, evidence_span["quote"])
+                entailment_ok = bool(best_overlap >= 0.30 and span_ov >= 0.25 and not contradiction and not proviso_alerts)
 
-        # Strict verdict: even matching a citation string requires substantive proposition overlap (>= 0.30).
+        # Strict verdict: requires non-TOC body chunk, section consistency, exact evidence span, and entailment!
         if cite_check["suspicious"] or contradiction:
             verdict = "contradicted"
         elif any(c["status"] in {"overruled", "repealed"} for c in contrary_authority):
@@ -416,10 +570,12 @@ class IndependentLegalVerifier:
             verdict = "outdated_law"
         elif bilingual and not bilingual["ok"]:
             verdict = "discrepancy_bilingual"
-        elif not evidence or best_overlap < 0.30:
+        elif not evidence or not section_match or best_overlap < 0.30 or not evidence_span or not evidence_span.get("quote"):
             verdict = "abstain"
         elif proviso_alerts:
             verdict = "discrepancy_missing_exception"
+        elif not entailment_ok:
+            verdict = "abstain"
         else:
             verdict = "supported"
 
@@ -428,6 +584,10 @@ class IndependentLegalVerifier:
             "blind_to_proposer": True,
             "verdict": verdict,
             "evidence_count": len(evidence),
+            "toc_rejected_count": toc_rejected_count,
+            "section_match": section_match,
+            "entailment_check": entailment_ok,
+            "evidence_span": evidence_span,
             "cited_chunk_ids": [h["id"] for h in evidence[:3]],
             "best_evidence_overlap": best_overlap,
             "best_evidence": (
