@@ -1,0 +1,9 @@
+# Isolated sidecar only; do not install into production or include full service lock.
+# Runtime imports needed for the existing evidence engine:
+httpx>=0.28,<1
+pypdf>=6,<8
+asn1crypto==1.5.1
+cryptography>=45,<52
+# Optional local verifier and in-memory vector reranker:
+qwen-agent==0.0.34
+qdrant-client==1.21.0
