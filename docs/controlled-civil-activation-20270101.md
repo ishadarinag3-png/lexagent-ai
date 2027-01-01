@@ -144,3 +144,49 @@ request before any bounded pilot. Stop on failure or quota exhaustion;
 do not use paid fallbacks, shared production storage or confidential client
 material. The local deterministic research timer may run separately once
 installed on the owner's machine. It requires no model credentials.
+
+## Cloud-only isolated smoke path (1 January 2027)
+
+The existing registered manual workflow now has an isolated branch-only preflight:
+select the controlled Civil review branch, mode `discover_models`, and run ID
+`cloud_isolated_gemini_preflight`. It reads only non-secret readiness flags,
+requires the owner actor, first attempt, public standard runner, and cannot
+invoke production or a model. Real GitHub run 53153780536 completed in 7 seconds:
+preflight succeeded and reported BLOCKED because readiness was absent;
+both production and actual smoke jobs were skipped. No provider requests.
+Commit 06820b6fb1f98d754bf95cafcdaba5141b6d406c, PR CI run 53153672914,
+479 tests and 3 subtests passed; 24 focused tests passed locally.
+
+A separate run ID `cloud_isolated_gemini_smoke`, same branch and mode, is
+prepared but not authorized by configuration. It requires all of:
+- Repository variables LEXAGENT_SMOKE_PROJECT_NUMBER (numeric, independently
+  confirmed), LEXAGENT_SMOKE_MODEL (gemini-3.5-flash-lite only, free eligibility
+  must be confirmed for the selected project), and LEXAGENT_SMOKE_READY=true.
+  Never set READY until the protected environment and project are reviewed.
+- Protected environment lexagent-isolated-smoke limited to the review branch,
+  with separate owner approval and dedicated environment secret
+  LEXAGENT_SMOKE_GEMINI_API_KEY plus short-lived, least-privilege OAuth access
+  token secret LEXAGENT_SMOKE_READONLY_ACCESS_TOKEN. Do not reuse production
+  credentials or store access tokens in chat or source control. No secret or
+  readiness variable was created in this change.
+- The Google identity must have only the necessary project-level read permissions
+  (apikeys.keys.lookup, resourcemanager.projects.get), with appropriate read-only
+  OAuth scopes for API Keys and Cloud Billing. Google may require service/API
+  configuration on the selected project. No billing linking, broad role grants,
+  service-account key generation or API enablement has been performed.
+- The script reuses the key-binding and unlinked billing guard, sends a single
+  synthetic request with no tools, no retries, no client data, and no results
+  or credentials printed. It is not a legal verification or production mission.
+
+For recurring autonomous cloud operation, prefer separately approved GitHub OIDC /
+Google Workload Identity Federation with a branch- and repository-restricted
+identity, short-lived tokens, and durable private state. A manually supplied
+short-lived access token is for this smoke test only, not a persistent solution.
+Official references:
+- https://docs.cloud.google.com/api-keys/docs/reference/rest/v2/keys/lookupKey
+- https://docs.cloud.google.com/billing/docs/reference/rest/v1/projects/getBillingInfo
+- https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines
+- https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow
+
+The main branch and paused workflows remain untouched. No merge, deployment,
+schedule reactivation, or paid billing. Actual Gemini smoke remains blocked.
