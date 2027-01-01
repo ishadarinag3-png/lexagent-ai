@@ -344,3 +344,20 @@ def install_legal_engine_routes(
             return import_evidence_bundle(rt["db"], bundle, rag=rag)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.post("/api/legal-engine/interop/cross-check")
+    def api_le_interop_cross_check(payload: Dict[str, Any], _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        import os
+        from lexagent.legal_interop import dispatch_cross_engine_verification
+
+        claim = str(payload.get("claim_text") or "").strip()
+        if not claim:
+            raise HTTPException(status_code=400, detail="claim_text is required.")
+        return dispatch_cross_engine_verification(
+            claim,
+            jurisdiction=str(payload.get("jurisdiction") or "India"),
+            as_of_date=str(payload.get("as_of_date") or ""),
+            lexverify_url=os.getenv("LEXVERIFY_URL", ""),
+            qwen_url=os.getenv("QWEN_VERIFIER_URL", ""),
+            allowed_hosts=settings.allowed_hosts,
+        )

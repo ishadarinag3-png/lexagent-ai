@@ -216,3 +216,80 @@ def import_evidence_bundle(
         "publication_allowed": False,
         "results": results,
     }
+
+
+def dispatch_cross_engine_verification(
+    claim_text: str,
+    *,
+    jurisdiction: str = "India",
+    as_of_date: str = "",
+    lexverify_url: str = "",
+    qwen_url: str = "",
+    allowed_hosts: tuple[str, ...] = (),
+    timeout_seconds: float = 12.0,
+) -> Dict[str, Any]:
+    """Send a BLIND claim payload to configured LexVerify and/or Qwen HTTP endpoints.
+
+    Never fabricates engine responses: unconfigured endpoints return
+    `engine_connected=False, status='not_configured'`. Never passes Stage-1 conclusions.
+    """
+    import httpx
+    from lexagent.security import validate_outbound_url
+
+    blind_payload = {
+        "schema_version": SCHEMA_VERSION,
+        "mode": "blind_independent_review",
+        "claim_text": redact_secrets(claim_text)[:2000],
+        "jurisdiction": jurisdiction,
+        "as_of_date": as_of_date,
+        "require_primary_source_evidence": True,
+        "publication_allowed": False,
+    }
+
+    engines: Dict[str, Dict[str, Any]] = {}
+    for name, raw_url in (("lexverify-indian-law", lexverify_url), ("qwen-legal-verifier", qwen_url)):
+        url = (raw_url or "").strip()
+        if not url:
+            engines[name] = {
+                "engine_connected": False,
+                "status": "not_configured",
+                "detail": f"No endpoint URL configured for {name} (env unset / repository not shared).",
+            }
+            continue
+        try:
+            safe_url = validate_outbound_url(url, allowed_hosts, resolve_dns=True)
+            with httpx.Client(timeout=timeout_seconds, verify=True, follow_redirects=False) as client:
+                resp = client.post(safe_url, json=blind_payload)
+            if resp.status_code != 200:
+                engines[name] = {
+                    "engine_connected": False,
+                    "status": f"http_{resp.status_code}",
+                    "detail": redact_secrets(resp.text)[:240],
+                }
+            else:
+                body = resp.json()
+                engines[name] = {
+                    "engine_connected": True,
+                    "status": str(body.get("verdict") or "received"),
+                    "blind_to_proposer": True,
+                    "evidence_count": len(body.get("evidence_spans") or []),
+                    "model_id": str(body.get("model_id") or "")[:80],
+                    "response_id": str(body.get("response_id") or "")[:120],
+                    "publication_allowed": False,
+                }
+        except Exception as exc:
+            engines[name] = {
+                "engine_connected": False,
+                "status": "error",
+                "detail": redact_secrets(str(exc))[:240],
+            }
+
+    connected = sum(1 for e in engines.values() if e.get("engine_connected"))
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "blind_to_proposer": True,
+        "connected_engines": connected,
+        "engines": engines,
+        "publication_allowed": False,
+    }
+

@@ -444,7 +444,11 @@ def _act_tokens(query: str) -> set[str]:
         ("bnss", ("bnss", "bharatiya nagarik")),
         ("iea", ("iea", "indian evidence")),
         ("land revenue", ("punjab land revenue", "land revenue act")),
-        ("video conferencing", ("video conferencing", "vc rules")),
+        ("video conferencing", ("video conferencing", "vc rules", "nyaya shruti")),
+        ("rules and orders", ("rules and orders", "court hours", "petition box")),
+        ("court fees", ("court fees", "court-fees", "suits valuation")),
+        ("stamp rules", ("stamp rules", "punjab stamp")),
+        ("copying", ("copying agency", "ch.17", "chapter 17")),
     ):
         if any(p in low for p in pats):
             out.add(key)
@@ -468,6 +472,7 @@ def _patched_search(
     context_window: int = 0,
     include_superseded: bool = False,
     exclude_toc: bool = True,
+    expand_terminology: bool = True,
     limit: int = 8,
 ) -> List[Dict[str, Any]]:
     """Hybrid search (exact citation + exact act/section + FTS5 BM25 + TF-IDF + dense vector + hierarchy)."""
@@ -509,15 +514,39 @@ def _patched_search(
             return []
 
     if exclude_toc and evidence_only:
-        non_toc = [r for r in rows if not is_toc_chunk(r["text"], r["section_ref"], r["doc_kind"], r["page_no"])]
+        tcache = getattr(self, "_toc_cache", None)
+        if tcache is None:
+            tcache = {}
+            self._toc_cache = tcache  # type: ignore[attr-defined]
+        tst = self.db.query_one("SELECT COUNT(*) AS c, COALESCE(MAX(rowid), 0) AS m FROM legal_chunks WHERE collection = ?", (target_collection,))
+        tstamp = (int(tst["c"]), int(tst["m"])) if tst else (0, 0)
+        tentry = tcache.get(target_collection)
+        if tentry is None or tentry[0] != tstamp:
+            tmap = {r["id"]: is_toc_chunk(r["text"], r["section_ref"], r["doc_kind"], r["page_no"]) for r in rows}
+            tentry = (tstamp, tmap)
+            tcache[target_collection] = tentry
+        else:
+            tmap = tentry[1]
+            for r in rows:
+                if r["id"] not in tmap:
+                    tmap[r["id"]] = is_toc_chunk(r["text"], r["section_ref"], r["doc_kind"], r["page_no"])
+        non_toc = [r for r in rows if not tmap.get(r["id"], False)]
         if non_toc:
             rows = non_toc
 
-    q_tokens = tokenize_multilingual(query)
-    q_cites = {re.sub(r"\s+", " ", c).lower() for c in _CITATION_EXTRACT_RE.findall(query)}
-    q_sec_nums = _extract_section_numbers(query)
-    q_acts = _act_tokens(query)
-    q_vec = self.embedder.embed(query)
+    eff_query = query
+    if expand_terminology and not bool(getattr(self.embedder, "native_cross_lingual", False)):
+        from lexagent.legal_terminology import expand_multilingual_query
+
+        exp_info = expand_multilingual_query(query)
+        if exp_info["script"] != "en":
+            eff_query = str(exp_info["expanded"])
+
+    q_tokens = tokenize_multilingual(eff_query)
+    q_cites = {re.sub(r"\s+", " ", c).lower() for c in _CITATION_EXTRACT_RE.findall(eff_query)}
+    q_sec_nums = _extract_section_numbers(eff_query)
+    q_acts = _act_tokens(eff_query)
+    q_vec = self.embedder.embed(eff_query)
     q_norm = math.sqrt(sum(map(_op.mul, q_vec, q_vec))) or 1.0
     q_vec_u = tuple(x / q_norm for x in q_vec)
 
@@ -549,20 +578,48 @@ def _patched_search(
     stamp = (int(stamp_row["c"]), int(stamp_row["m"])) if stamp_row else (0, 0)
     cached_entry = cache.get(ckey)
     if cached_entry is None or cached_entry[0] != stamp:
-        loaded: List[Tuple[str, Tuple[float, ...]]] = []
+        loaded_ids: List[str] = []
+        loaded_vecs: List[Tuple[float, ...]] = []
+        dims_seen = 0
         for er in self.db.query_all(
             "SELECT chunk_id, vec_blob, dims FROM legal_chunk_embeddings WHERE collection = ? AND model_name = ?",
             ckey,
         ):
-            loaded.append((er["chunk_id"], unpack_vector(er["vec_blob"], int(er["dims"]))))
-        cached_entry = (stamp, loaded)
+            d = int(er["dims"])
+            if dims_seen == 0:
+                dims_seen = d
+            if d == dims_seen:
+                loaded_ids.append(er["chunk_id"])
+                loaded_vecs.append(unpack_vector(er["vec_blob"], d))
+        np_mat = None
+        if loaded_vecs:
+            try:
+                import numpy as _np  # type: ignore[import-not-found]
+
+                np_mat = _np.asarray(loaded_vecs, dtype=_np.float32)
+            except Exception:
+                np_mat = None
+        cached_entry = (stamp, loaded_ids, loaded_vecs, np_mat, dims_seen)
         cache[ckey] = cached_entry
+    _, loaded_ids, loaded_vecs, np_mat, dims_seen = cached_entry
     q_len = len(q_vec_u)
-    for cid, v in cached_entry[1]:
-        if cid not in row_ids or len(v) != q_len:
-            continue
-        dot = sum(map(_op.mul, q_vec_u, v))
-        vec_scores[cid] = round(max(0.0, min(1.0, dot)), 4)
+    if loaded_ids and dims_seen == q_len:
+        if np_mat is not None:
+            import numpy as _np  # type: ignore[import-not-found]
+
+            dots = np_mat @ _np.asarray(q_vec_u, dtype=_np.float32)
+            for cid, dval in zip(loaded_ids, dots.tolist()):
+                if cid in row_ids:
+                    if dval > 0.0:
+                        vec_scores[cid] = round(1.0 if dval > 1.0 else dval, 4)
+                    else:
+                        vec_scores[cid] = 0.0
+        else:
+            for cid, v in zip(loaded_ids, loaded_vecs):
+                if cid not in row_ids:
+                    continue
+                dot = sum(map(_op.mul, q_vec_u, v))
+                vec_scores[cid] = round(max(0.0, min(1.0, dot)), 4)
 
     if len(rows) > 150:
         cand_ids = set(fts_scores.keys())

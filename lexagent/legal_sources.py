@@ -449,10 +449,29 @@ def chunk_by_paragraphs(page_texts: List[Tuple[int, str]], *, max_chars: int = 1
     return chunks
 
 
-def _infer_hierarchy_rank(source_code: str, text: str, doc_kind: str) -> int:
+_NON_ENACTED_DOC_KINDS = frozenset({"bill", "proposed_bill", "draft_bill", "draft_rules"})
+_BILL_TITLE_RE = re.compile(r"\b(?:amendment\s+)?bill\s*(?:,|\s+no\.|\s+20\d{2}|\s*$)", re.I)
+
+
+def is_bill_or_draft(doc_kind: str, title: str = "") -> bool:
+    """Return True for legislative Bills or draft rules that are NOT enacted law."""
+    dk = (doc_kind or "").strip().lower()
+    if dk in _NON_ENACTED_DOC_KINDS:
+        return True
+    t = (title or "").strip()
+    if dk in {"statute", "gazette", "rules", ""} and _BILL_TITLE_RE.search(t) and not re.search(r"\bact\s+(?:no\.\s*)?\d+\s+of\s+\d{4}\b", t, re.I):
+        return True
+    return False
+
+
+def _infer_hierarchy_rank(source_code: str, text: str, doc_kind: str, title: str = "") -> int:
     """Higher integer = stronger legal authority. Used only for reranking."""
+    if is_bill_or_draft(doc_kind, title):
+        return 15
     if doc_kind in {"statute", "constitution", "gazette"} or source_code in {"INDIACODE", "EGAZETTE"}:
         return 100
+    if doc_kind == "rules":
+        return 80
     if source_code in {"SCI", "SCR_SCI"}:
         head = text[:2000]
         if re.search(r"\bconstitution\s+bench\b", head, re.I):
@@ -471,12 +490,20 @@ def _infer_hierarchy_rank(source_code: str, text: str, doc_kind: str) -> int:
     return 10
 
 
-def _collection_for_ingest(*, injection_safe: bool, ocr_required: bool, verified_origin: bool, requested: str) -> str:
+def _collection_for_ingest(
+    *,
+    injection_safe: bool,
+    ocr_required: bool,
+    verified_origin: bool,
+    requested: str,
+    is_non_enacted: bool = False,
+) -> str:
     if not injection_safe:
         return "quarantined"
     if requested == "academy_content":
         return "academy_content"
-    if ocr_required or not verified_origin:
+    # Bills and draft rules MUST NEVER enter authoritative_source as enacted law.
+    if is_non_enacted or ocr_required or not verified_origin:
         return "unverified_discovery"
     return requested if requested in {"authoritative_source", "unverified_discovery", "quarantined"} else "unverified_discovery"
 
@@ -655,11 +682,13 @@ def ingest_primary_bytes(
 
     scan = scan_untrusted_text(full_text)
     injection_safe = bool(scan.safe)
+    non_enacted = is_bill_or_draft(doc_kind, title)
     final_collection = _collection_for_ingest(
         injection_safe=injection_safe,
         ocr_required=ocr_required,
         verified_origin=verified_official_origin,
         requested=collection,
+        is_non_enacted=non_enacted,
     )
 
     canonical_key = re.sub(r"[^a-z0-9]+", "-", f"{source_code}-{citation or title}-{publication_date}".lower()).strip("-")[:140]
@@ -667,14 +696,15 @@ def ingest_primary_bytes(
     version = (int(prev["version"]) + 1) if prev else 1
     supersedes_id = prev["id"] if prev else ""
 
-    if doc_kind in {"statute", "constitution", "gazette", "manual", "rules"}:
+    if doc_kind in {"statute", "constitution", "gazette", "manual", "rules", "bill", "proposed_bill", "draft_bill", "draft_rules"}:
         chunks = chunk_by_sections(page_texts)
     else:
         chunks = chunk_by_paragraphs(page_texts)
 
-    hierarchy = _infer_hierarchy_rank(source_code, full_text, doc_kind)
+    hierarchy = _infer_hierarchy_rank(source_code, full_text, doc_kind, title)
     doc_id = new_id("ldoc")
     now = utc_now_iso()
+    leg_status = "bill_or_draft_not_enacted" if non_enacted else ("judicial_record" if doc_kind in {"judgment", "order"} else "enacted_or_notified")
     meta = {
         "integrity_only_not_authenticity": True,
         "leading_whitespace_bytes": leading_ws,
@@ -682,6 +712,8 @@ def ingest_primary_bytes(
         "page_window": page_window_meta,
         "ocr_engine_available": ocr_available,
         "ocr_engine": ocr_engine_used,
+        "legislative_status": leg_status,
+        "enacted": not non_enacted if doc_kind not in {"judgment", "order"} else None,
         "injection_findings": list(scan.findings) if not injection_safe else [],
         "chunk_count": len(chunks),
     }
