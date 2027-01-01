@@ -1,0 +1,134 @@
+{
+  "graph": "gate0_graph_candidates",
+  "sprint": "Sprint03 Lane A",
+  "date": "2027-01-01",
+  "note": "Candidate edges are NOT verified legal relations and must not enter citation_edges as verified; relation names extend legal_rag.LEGAL_RELATIONS (amends/cites/supersedes) with candidate-only types",
+  "edges": [
+    {
+      "edge_id": "G0-GRAPH-001",
+      "from": "Registration Act 1908 s.17(1A)",
+      "to": "Transfer of Property Act 1882 s.53A",
+      "relation": "cross_reference",
+      "status": "candidate",
+      "provenance": "s.17(1A) text names s.53A; unregistered contract has no effect for s.53A (Act 48 of 2001)",
+      "source_id": "G0-DOC-002"
+    },
+    {
+      "edge_id": "G0-GRAPH-002",
+      "from": "Registration Act 1908 s.49 proviso",
+      "to": "Specific Relief Act 1963 Ch.II",
+      "relation": "saving",
+      "status": "candidate",
+      "provenance": "Proviso saves unregistered document as evidence of contract in specific-performance suit / collateral transaction; official text cites 1877 Act, footnote: see now 1963 Act",
+      "source_id": "G0-DOC-002"
+    },
+    {
+      "edge_id": "G0-GRAPH-003",
+      "from": "Registration and Other Related Laws (Amendment) Act 2001 (48 of 2001)",
+      "to": "Registration Act 1908 ss.17(1A), 49",
+      "relation": "amends",
+      "status": "verified",
+      "provenance": "Official footnotes: ins./omitted by Act 48 of 2001 w.e.f. 24-9-2001",
+      "source_id": "G0-DOC-002"
+    },
+    {
+      "edge_id": "G0-GRAPH-004",
+      "from": "Bharatiya Sakshya Adhiniyam 2023 s.170(1)",
+      "to": "Indian Evidence Act 1872",
+      "relation": "repeals",
+      "status": "candidate",
+      "provenance": "Repeal text corroborated secondary; official PDF not read",
+      "source_id": "G0-DOC-004"
+    },
+    {
+      "edge_id": "G0-GRAPH-005",
+      "from": "Bharatiya Sakshya Adhiniyam 2023 s.170(2)",
+      "to": "Indian Evidence Act 1872 (pending proceedings)",
+      "relation": "saving",
+      "status": "candidate",
+      "provenance": "Pending application/trial/inquiry/investigation/proceeding/appeal immediately before 1-7-2024 dealt with under IEA as if BSA had not come into force",
+      "source_id": "G0-DOC-004"
+    },
+    {
+      "edge_id": "G0-GRAPH-006",
+      "from": "BSA s.63",
+      "to": "IEA s.65B",
+      "relation": "temporal_transition",
+      "status": "candidate",
+      "provenance": "legal_rag TRANSITION_MAP entry, bare_act_verified=False; correspondence not verified against bare Acts this sprint",
+      "source_id": "G0-DOC-004"
+    },
+    {
+      "edge_id": "G0-GRAPH-007",
+      "from": "Registration of Births and Deaths (Amendment) Act 12 of 2026 s.2",
+      "to": "Registration of Births and Deaths Act 1969 s.13(3)/(3A)",
+      "relation": "amends",
+      "status": "candidate",
+      "provenance": "Substitutes s.13(3), inserts s.13(3A); Gazette text not retrieved this sprint",
+      "source_id": "G0-DOC-009"
+    },
+    {
+      "edge_id": "G0-GRAPH-008",
+      "from": "S.O. 5081(E) 16-9-2026",
+      "to": "RBD (Amendment) Act 12 of 2026",
+      "relation": "temporal_commencement",
+      "status": "candidate",
+      "provenance": "Appoints 1-10-2026; whole Act in force (project record + secondary)",
+      "source_id": "G0-DOC-009"
+    },
+    {
+      "edge_id": "G0-GRAPH-009",
+      "from": "Commercial Courts Act 2015 Schedule",
+      "to": "CPC 1908 ss.26, 35, 35A, First Schedule",
+      "relation": "amends",
+      "status": "verified",
+      "provenance": "Official Schedule text; scope limited to commercial disputes",
+      "source_id": "G0-DOC-010"
+    },
+    {
+      "edge_id": "G0-GRAPH-010",
+      "from": "Constitution Art.141",
+      "to": "Supreme Court of India law declared",
+      "relation": "court_hierarchy",
+      "status": "candidate",
+      "provenance": "Anchor recorded only; operative text not captured - do not use as verified hierarchy edge",
+      "source_id": "G0-DOC-005"
+    },
+    {
+      "edge_id": "G0-GRAPH-011",
+      "from": "Constitution Art.227",
+      "to": "Punjab and Haryana High Court superintendence over subordinate courts",
+      "relation": "court_hierarchy",
+      "status": "candidate",
+      "provenance": "High Court jurisdiction note snippet; Art.227 text not captured",
+      "source_id": "G0-DOC-011"
+    },
+    {
+      "edge_id": "G0-GRAPH-012",
+      "from": "Punjab Courts Act 1918",
+      "to": "Punjab subordinate civil courts jurisdiction",
+      "relation": "court_hierarchy",
+      "status": "candidate",
+      "provenance": "High Court note: Act determines jurisdiction, amended by Punjab/Haryana; current text pending, historical Ch.20 limits superseded",
+      "source_id": "G0-DOC-011"
+    },
+    {
+      "edge_id": "G0-GRAPH-013",
+      "from": "CPC s.148A(5)",
+      "to": "Caveat duration 90 days",
+      "relation": "temporal",
+      "status": "candidate",
+      "provenance": "Expiry rule in excerpt; 2025 service-mode amendment unverified",
+      "source_id": "G0-DOC-001"
+    },
+    {
+      "edge_id": "G0-GRAPH-014",
+      "from": "Copyright Act s.52(1)(q)(ii)",
+      "to": "Acts of a Legislature in this register",
+      "relation": "reuse_basis_candidate",
+      "status": "candidate",
+      "provenance": "Reproduction with commentary/original matter; counsel to decide, incl. index/RAG/translation scope",
+      "source_id": "G0-DOC-007"
+    }
+  ]
+}
