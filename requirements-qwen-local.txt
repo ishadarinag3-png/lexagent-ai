@@ -1,0 +1,12 @@
+# Isolated sidecar only; do not install into production or include full service lock.
+# Runtime imports needed for the existing evidence engine:
+httpx>=0.28,<1
+pypdf>=6,<8
+asn1crypto==1.5.1
+cryptography>=45,<52
+# Optional local verifier and in-memory vector reranker:
+qwen-agent[rag,mcp,python-executor]==0.0.34
+# Upstream imports these even when tools are disabled.
+soundfile==0.14.0
+tqdm>=4.65
+qdrant-client==1.21.0
