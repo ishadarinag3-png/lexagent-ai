@@ -1,0 +1,10 @@
+[Unit]
+Description=Isolated LexAgent Civil Academy legal discovery and verification
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/lexagent/civil-review.env
+ExecStart=/bin/bash -c 'exec "$LEXAGENT_SOURCE/scripts/run-civil-review.sh" --discover'
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStartSec=12min

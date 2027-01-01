@@ -76,7 +76,17 @@ jobs:
           python-version: "3.12"
 
       - name: Install LexAgent runtime (lean, no paid packages)
-        run: pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --no-deps -e .
+        run: |
+          test -s requirements.txt || { echo "ERROR: requirements.txt missing at checked-out commit"; exit 1; }
+          python -m pip install --no-cache-dir -r requirements.txt
+          python -m pip install --no-cache-dir --no-deps -e .
+          python -m pip check
+
+      - name: Verify designated Gemini free project before any inference
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LEXAGENT_CONFIRMED_FREE_PROJECT_NUMBER: ${{ vars.LEXAGENT_CONFIRMED_FREE_PROJECT_NUMBER }}
+        run: python scripts/confirm-free-gemini.py
 
       - name: Check monthly free-tier Actions budget & execute cloud worker
         id: worker
