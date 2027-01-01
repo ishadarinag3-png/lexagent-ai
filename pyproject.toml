@@ -27,6 +27,14 @@ dev = [
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
 ]
+# Optional local neural embeddings (Sprint 02, genuine inference verified
+# 2027-01-01 with paraphrase-multilingual-MiniLM-L12-v2, Apache-2.0 model;
+# fastembed Apache-2.0, onnxruntime MIT).  Not a core dependency: code
+# fail-closes to the subword embedder when absent.  E5-large (2.24 GB)
+# exceeds this VM's available RAM and is NOT the default.
+neural = [
+    "fastembed==0.10.1",
+]
 
 [project.scripts]
 lexagent = "lexagent.cli:main"

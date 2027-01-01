@@ -436,12 +436,57 @@ class IndependentLegalVerifier:
         *,
         proposer_fn: Optional[Callable[[str, List[Dict[str, Any]]], Dict[str, Any]]] = None,
         async_proposer_fn: Optional[Callable[..., Any]] = None,
+        graph: Any = None,
+        use_graph: bool = True,
     ) -> None:
         self.rag = rag
         self.db = db
         self.proposer_fn = proposer_fn
         self.async_proposer_fn = async_proposer_fn
         ensure_legal_engine_schema(db)
+        # Sprint 02: GraphRAG evidence is part of the actual verification
+        # pipeline (Stage 2), not a standalone demo.  Deterministic/SQLite
+        # only; an empty graph yields unknown_incomplete, never good law.
+        self.use_graph = use_graph
+        self.graph = graph
+        if self.use_graph and self.graph is None:
+            from lexagent.legal_graph import LegalGraph
+
+            self.graph = LegalGraph(db, rag)
+
+    def _graph_evidence(self, claim_text: str, *, as_of_date: str) -> Dict[str, Any]:
+        """Multi-hop graph evidence for references extracted from the claim.
+
+        Verified overruled/repealed treatment found here is surfaced to
+        Stage 2 as contrary authority; unverified edges never determine
+        status.  No graph evidence => abstention discipline unchanged.
+        """
+        out: Dict[str, Any] = {
+            "enabled": bool(self.use_graph and self.graph is not None),
+            "references": [],
+            "treatments": [],
+            "impacted_chapters": [],
+            "publication_allowed": False,
+        }
+        if not out["enabled"]:
+            return out
+        from lexagent.legal_graph import extract_references
+
+        seen_chapters: List[str] = []
+        for ref_info in extract_references(claim_text):
+            ref = ref_info["ref"]
+            trav = self.graph.traverse(ref, max_depth=2, max_nodes=50, direction="both")
+            treatment = self.graph.subsequent_treatment(ref)
+            out["references"].append(
+                {"ref": ref, "reached_refs": [n["ref"] for n in trav["nodes"]],
+                 "cycles_detected": trav.get("cycles_detected", 0)}
+            )
+            out["treatments"].append({"ref": ref, **treatment})
+            for ch in self.graph.impacted_chapters(ref):
+                if ch not in seen_chapters:
+                    seen_chapters.append(ch)
+        out["impacted_chapters"] = seen_chapters
+        return out
 
     def _deterministic_stage1(self, claim_text: str, ev: List[Dict[str, Any]], *, as_of_date: str, fallback_reason: str = "") -> Dict[str, Any]:
         cite_check = detect_fabricated_or_unverified_citations(claim_text, self.rag)
@@ -574,6 +619,15 @@ class IndependentLegalVerifier:
             if tr["status"] in {"overruled", "distinguished", "repealed", "amended"}:
                 contrary_authority.append(tr)
                 issues.append(f"Subsequent treatment alert for '{ref}': {tr['status']}.")
+
+        graph_evidence = self._graph_evidence(audit_in.claim_text, as_of_date=audit_in.as_of_date)
+        for tr in graph_evidence["treatments"]:
+            if tr.get("status") in {"overruled", "distinguished", "repealed", "amended"}:
+                if not any(c.get("citation") == tr["ref"] for c in contrary_authority):
+                    contrary_authority.append(
+                        {"citation": tr["ref"], "status": tr["status"], "source": "legal_graph_verified_edges"}
+                    )
+                issues.append(f"Graph subsequent-treatment alert for '{tr['ref']}': {tr['status']}.")
 
         # Check section consistency, exact evidence span, proviso omission, absolutist flips & numeric/negation contradictions.
         contradiction = ""
@@ -713,6 +767,7 @@ class IndependentLegalVerifier:
             "citation_check": cite_check,
             "outdated_statutes": outdated,
             "contrary_authority": contrary_authority,
+            "graph_evidence": graph_evidence,
             "proviso_alerts": proviso_alerts,
             "bilingual_check": bilingual,
             "issues": issues,
