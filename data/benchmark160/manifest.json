@@ -1,0 +1,39 @@
+{
+  "benchmark": "lexagent_sprint03_benchmark160",
+  "frozen": true,
+  "eval_queries": 162,
+  "dev_queries": 36,
+  "corpus_docs": 94,
+  "per_language_eval": {
+    "en": 54,
+    "pa": 54,
+    "hi": 54
+  },
+  "per_category_eval": {
+    "exact_citation": 24,
+    "cross_lingual": 24,
+    "multi_hop": 24,
+    "negation_numeric": 30,
+    "fabricated_citation": 21,
+    "outdated": 21,
+    "conflicting": 18
+  },
+  "per_provenance_eval": {
+    "manuscript-topic": 59,
+    "ZIP-heldout": 35,
+    "synthetic-adversarial": 68
+  },
+  "corpus_labels": {
+    "real": 2,
+    "synthetic": 92
+  },
+  "human_review": "0/162",
+  "publication_allowed": false,
+  "sha256": {
+    "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+    "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+    "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+    "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+  },
+  "note": "Eval frozen by hash; thresholds calibrated on dev only; no tuning on eval."
+}
