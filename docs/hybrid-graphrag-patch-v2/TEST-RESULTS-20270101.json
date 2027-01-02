@@ -1,0 +1,131 @@
+{
+  "inference_type": "deterministic_fixture_eval",
+  "live_llm_calls": 0,
+  "estimated_cost_inr": 0.0,
+  "note": "Synthetic held-out fixture eval only — NOT production legal accuracy.",
+  "dataset_summary": {
+    "corpus_chunks": 16,
+    "total_queries": 30,
+    "retrieval_queries": 25,
+    "languages": [
+      "en",
+      "hi",
+      "pa"
+    ],
+    "categories": [
+      "civil_exact_ref",
+      "constitutional",
+      "cross_lingual_digits_danda",
+      "cross_lingual_digits_nukta",
+      "cross_lingual_evidence",
+      "cross_lingual_ndps",
+      "cross_lingual_saving",
+      "cross_lingual_special_act",
+      "cross_lingual_substantive",
+      "evidence_transition",
+      "false_premise",
+      "incorrect_citation",
+      "malformed_fts_injection",
+      "saving_clause_evidence",
+      "saving_clause_pre_cutoff",
+      "special_act_deadline",
+      "special_act_hard",
+      "statutory_lookup",
+      "statutory_transition",
+      "temporal_conflict_graphrag",
+      "unanswerable"
+    ]
+  },
+  "retrieval_fusion_fts5_only": {
+    "rrf": {
+      "queries": 25,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0
+    },
+    "dbsf": {
+      "queries": 25,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0
+    },
+    "combsum": {
+      "queries": 25,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0
+    }
+  },
+  "cross_lingual_pa_hi_top1": {
+    "hits": 14,
+    "total": 14,
+    "accuracy": 1.0
+  },
+  "prompt_injection_resistance": {
+    "blocked": 4,
+    "total": 4,
+    "block_rate": 1.0
+  },
+  "graph_rag_end_to_end": {
+    "checks": {
+      "cycle_detected_no_loop": true,
+      "retrieval_expanded_superseding_chunk": true,
+      "ranking_promoted_overruling_authority": true,
+      "temporal_excludes_future_overrule_2024": true,
+      "verification_flipped_without_vs_with_graphrag": true,
+      "provenance_sha_attached": true
+    },
+    "accuracy": 1.0,
+    "baseline_verdict_without_graphrag": "verified_all_propositions",
+    "verdict_with_graphrag_2024": "verified_with_adverse_treatment_alert",
+    "verdict_with_graphrag_2027": "rejected_superseded_authority",
+    "expanded_chunk_ids_2027": [
+      "sample_sc_cb_overrule",
+      "sample_hc_other_dist",
+      "sample_hc_punjab_follow"
+    ],
+    "top_ranked_chunk_2027": "sample_sc_cb_overrule"
+  },
+  "verification_and_abstention": {
+    "saving_clause_bnss_531_applies": true,
+    "saving_clause_bns_358_applies": true,
+    "wrong_citation_and_unanswerable_abstention": "4/4",
+    "false_premise_rejected": true,
+    "a2a_claim_sha_preserved": true,
+    "a2a_rounds_used": 2,
+    "a2a_final_verdict": "rejected_superseded_authority",
+    "a2a_graph_rag_expanded": true
+  },
+  "embedding_backends_available": [
+    {
+      "id": "intfloat/multilingual-e5-large",
+      "family": "e5-large",
+      "dims": 1024,
+      "cost": "local_free_onnx",
+      "runnable": false,
+      "status": "missing_runtime_fastembed_and_sentence_transformers"
+    },
+    {
+      "id": "BAAI/bge-m3",
+      "family": "bge-m3",
+      "dims": 1024,
+      "cost": "local_free_onnx_or_torch",
+      "runnable": false,
+      "status": "missing_runtime_fastembed_and_sentence_transformers"
+    },
+    {
+      "id": "gemini-embedding-001",
+      "family": "gemini",
+      "dims": 768,
+      "cost": "free_tier_api_gated",
+      "runnable": false,
+      "status": "unverified_free_tier_or_missing_api_key"
+    }
+  ]
+}

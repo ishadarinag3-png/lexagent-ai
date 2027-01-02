@@ -46,6 +46,218 @@ class PersistenceCheckpointError(RuntimeError):
     """A configured durable store could not confirm a checkpoint."""
 
 
+# Explicit mapping from DAG task kinds to registry `requires_approval_for` categories.
+# Read-only discovery/audit/staging/inventory kinds are intentionally omitted so
+# ordinary owner audits remain frictionless; mutating/irreversible kinds are ALWAYS gated.
+ACTION_APPROVAL_MAP: Dict[str, str] = {
+    "publish_judgment": "publish_judgment",
+    "production_deploy": "production_deploy",
+    "merge_to_main": "merge_to_main",
+    "destructive_operation": "destructive_operation",
+    "financial_commitment": "financial_commitment",
+    "credential_change": "credential_change",
+    "permission_change": "permission_change",
+    "firestore_rules_deploy": "firestore_rules_deploy",
+    "dependency_addition": "dependency_addition",
+    "sensitive_db_write": "sensitive_db_write",
+    "major_refactor": "major_refactor",
+    "brand_palette_change": "brand_palette_change",
+}
+
+
+# Intent-based mapping from natural-language owner instructions to registry
+# `requires_approval_for` actions. Read-only audits/status checks and negated
+# clauses are NOT stamped; matched intents always gate the responsible agent's
+# task (adding one before independent-auditor if absent from the plan).
+# Format: (action, responsible_agent, whole-word phrase patterns)
+_APPROVAL_INTENTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("production_deploy", "devops-deployment", (
+        r"deploy(?:s|ed|ing)?\s+to\s+production",
+        r"production\s+deploy(?:ment)?",
+        r"release\s+to\s+production",
+        r"deploy(?:s|ed|ing)?\s+(?:the\s+)?(?:website|app|service|application|lexagent)",
+        r"deploy(?:s|ed|ing)?",
+    )),
+    ("merge_to_main", "devops-deployment", (
+        r"merge\s+(?:the\s+)?(?:pr|pull\s+request|branch)?\s*(?:to|into)\s+main",
+        r"merge\s+(?:the\s+)?pr",
+        r"merge\s+(?:the\s+)?pull\s+request",
+        r"merge(?:s|d|ing)?",
+    )),
+    ("publish_judgment", "judgment-verifier", (
+        r"publish(?:es|ed|ing)?\s+(?:the\s+)?judg(?:e)?ments?",
+        r"publish(?:es|ed|ing)?\s+to\s+(?:the\s+)?website",
+        r"publish(?:es|ed|ing)?",
+        r"publication",
+    )),
+    ("credential_change", "cybersecurity", (
+        r"(?:rotate|change|update|replace|set|regenerate|revoke)\s+(?:the\s+)?(?:api\s+key|secret|credential|owner\s+token|worker\s+token|token)s?",
+        r"secret\s+rotation",
+        r"credential\s+(?:change|rotation)",
+        r"api\s+key\s+(?:rotation|change)",
+    )),
+    ("financial_commitment", "resource-cost-manager", (
+        r"(?:enable|activate|upgrade|add|attach)\s+(?:paid\s+)?billing",
+        r"purchase\s+(?:credits?|plan|tier|subscription|api)",
+        r"paid\s+(?:plan|tier|model|api|billing|service|fallback|spend|upgrade)",
+        r"spend\s+(?:money|budget|credits?|₹|\$)",
+        r"billing\s+upgrade",
+    )),
+    ("destructive_operation", "database-engineer", (
+        r"drop\s+(?:the\s+)?table",
+        r"truncate\s+(?:the\s+)?table",
+        r"wipe\s+(?:the\s+)?(?:db|database|data|records|storage|firestore)",
+        r"delete\s+(?:the\s+)?(?:db|database|table|all\s+records|records|data|service|bucket|firestore)",
+        r"destroy\s+(?:the\s+)?(?:db|database|resource|service|data|infrastructure)",
+        r"purge\s+(?:the\s+)?(?:db|database|records|data)",
+    )),
+    ("firestore_rules_deploy", "database-engineer", (
+        r"(?:deploy|publish|release|push|update)\s+(?:the\s+)?firestore\s+rules",
+        r"firestore\s+rules\s+deploy(?:ment)?",
+    )),
+    ("permission_change", "cybersecurity", (
+        r"(?:change|modify|update|grant|add|set|expand)\s+(?:the\s+)?(?:iam|role|roles|permissions?|access)",
+        r"permission\s+change",
+        r"change\s+(?:repo(?:sitory)?\s+)?visibility",
+        r"make\s+(?:the\s+)?repo(?:sitory)?\s+public",
+    )),
+    ("dependency_addition", "software-architect", (
+        r"(?:add|install|upgrade)\s+(?:a\s+|new\s+)?(?:dependenc(?:y|ies)|packages?|librar(?:y|ies))",
+        r"pip\s+install",
+        r"npm\s+install",
+    )),
+    ("sensitive_db_write", "database-engineer", (
+        r"(?:write|mutate|modify|update|backfill)\s+(?:to\s+)?(?:the\s+)?(?:production|prod|shared)\s+(?:db|database|firestore)",
+        r"migrate\s+(?:the\s+)?database",
+        r"sensitive\s+(?:db|database)\s+write",
+    )),
+    ("major_refactor", "software-architect", (
+        r"major\s+refactor(?:ing)?",
+        r"rewrite\s+(?:the\s+)?(?:architecture|backend|frontend|application|app)",
+        r"full\s+rewrite",
+        r"replace\s+(?:the\s+)?backend",
+        r"migrate\s+(?:the\s+)?framework",
+    )),
+    ("brand_palette_change", "ui-ux-designer", (
+        r"(?:change|replace|update)\s+(?:the\s+)?(?:brand\s+)?(?:color\s+|colour\s+)?palette",
+        r"(?:change|replace|update)\s+(?:the\s+)?brand\s+colou?rs?",
+        r"brand\s+palette\s+change",
+    )),
+)
+
+_NEGATION_PREFIX_RE = re.compile(
+    r"(?<![a-z])(?:do\s+not|don't|does\s+not|doesn't|cannot|can't|never|without|no|not|avoid|stop|prevent|skip|defer|prohibit|forbid|freeze|block|disable|refuse|unapproved|unauthorized)"
+    r"(?:\s+(?:any|the|to|a|an|ever|unauthorized|unapproved|further|new|live|paid|production|automatic|auto|enable|activate|upgrade|add|attach|execute|run|perform|make|allow|permit|start|trigger|push|apply|commit|use|call|send|create|write|modify|update|change|replace|rotate|delete|drop|wipe|destroy|merge|deploy|publish|grant|set|install))*[\s-]*$"
+)
+_READONLY_SUFFIX_RE = re.compile(
+    r"^[\s-]*(?:status|statuses|readiness|health|check|checks|audit|report|reports|log|logs|history|info|eligibility|policy|policies|gate|gates|plan|proposal|review|inspection|inventory|documentation|doc|docs)\b"
+)
+_READONLY_PREFIX_RE = re.compile(
+    r"(?<![a-z])(?:check|inspect|audit|review|verify|report|list|show|display|explain|describe|document|prepare|read-only|only\s+check|only\s+report)\s+(?:the\s+|current\s+|existing\s+|our\s+)*$"
+)
+
+
+def _validate_approval_intents() -> None:
+    """Fail loudly at import time if _APPROVAL_INTENTS drifts from the registry."""
+    for action, agent_id, patterns in _APPROVAL_INTENTS:
+        if action not in ACTION_APPROVAL_MAP:
+            raise RuntimeError(f"_APPROVAL_INTENTS action '{action}' missing from ACTION_APPROVAL_MAP")
+        spec = AGENT_BY_ID.get(agent_id)
+        if spec is None or action not in spec.requires_approval_for:
+            raise RuntimeError(f"_APPROVAL_INTENTS ({action}, {agent_id}) drifted from AGENT_BY_ID")
+        if not patterns:
+            raise RuntimeError(f"_APPROVAL_INTENTS action '{action}' has empty patterns")
+
+
+_validate_approval_intents()
+
+
+def _clause_requests_action(text: str, patterns: Sequence[str]) -> bool:
+    """Return True if any pattern appears in an affirmative, non-read-only clause."""
+    for pat in patterns:
+        rx = re.compile(rf"(?<![a-z])(?:{pat})(?![a-z])")
+        for m in rx.finditer(text):
+            raw_prefix = text[max(0, m.start() - 64):m.start()]
+            # Restrict negation/read-only context to the current clause so "do not merge, deploy now" still gates deploy.
+            clause_prefix = re.split(r"[,;.\n]|\b(?:but|however|instead|then|and)\b", raw_prefix)[-1]
+            suffix = text[m.end():m.end() + 28]
+            if _NEGATION_PREFIX_RE.search(clause_prefix):
+                continue
+            if _READONLY_SUFFIX_RE.search(suffix) and not re.search(r"\b(?:enable|activate|execute|run|perform|force)\b", clause_prefix):
+                continue
+            if _READONLY_PREFIX_RE.search(clause_prefix) and _READONLY_SUFFIX_RE.search(suffix):
+                continue
+            return True
+    return False
+
+
+def _approval_stamp(instruction: str, tasks: List[Dict[str, Any]], selected: List[str]) -> None:
+    """Stamp requires_approval=True on tasks for owner-gated intents in instruction.
+
+    Registry (`AGENT_BY_ID[agent_id].requires_approval_for`) is authoritative:
+    removing an action from the spec prevents stamping. If a matched intent's
+    responsible agent is absent from `tasks`, insert a gated task right before
+    `independent-auditor` and wire it into the auditor's fan-in `depends_on`.
+    `independent-auditor` itself is never stamped.
+    """
+    text = (instruction or "").lower()
+    audit_task = next((t for t in reversed(tasks) if t.get("agent") == "independent-auditor"), None)
+    for action, agent_id, patterns in _APPROVAL_INTENTS:
+        spec = AGENT_BY_ID.get(agent_id)
+        if spec is None or action not in spec.requires_approval_for:
+            continue
+        if not _clause_requests_action(text, patterns):
+            continue
+        reason = (
+            f"Instruction requests owner-gated action '{action}' "
+            f"({agent_id}.requires_approval_for); explicit owner approval required before execution."
+        )
+        matched_tasks = [t for t in tasks if t.get("agent") == agent_id and t.get("agent") != "independent-auditor"]
+        if not matched_tasks:
+            key = f"gate_{action}"
+            existing_keys = {t["key"] for t in tasks}
+            if key in existing_keys:
+                key = f"gate_{action}_{len(existing_keys)}"
+            new_task: Dict[str, Any] = {
+                "key": key,
+                "agent": agent_id,
+                "title": f"Owner-gated request: {action.replace('_', ' ')}",
+                "kind": action,
+                "depends_on": [],
+                "requires_approval": True,
+                "approval_reason": reason,
+            }
+            if audit_task is not None:
+                idx = tasks.index(audit_task)
+                tasks.insert(idx, new_task)
+                if key not in audit_task["depends_on"]:
+                    audit_task["depends_on"].append(key)
+            else:
+                tasks.append(new_task)
+            if agent_id not in selected:
+                selected.append(agent_id)
+        else:
+            for task in matched_tasks:
+                task["requires_approval"] = True
+                prev = task.get("approval_reason", "")
+                if f"'{action}'" not in prev:
+                    task["approval_reason"] = f"{prev} | {reason}" if prev else reason
+
+
+def resolve_task_approval(agent_id: str, task_kind: str) -> tuple[bool, str]:
+    """Map registry `requires_approval_for` policy onto a Chief DAG task kind."""
+    action = ACTION_APPROVAL_MAP.get((task_kind or "").strip().lower(), "")
+    if not action:
+        return False, ""
+    spec = AGENT_BY_ID.get(agent_id)
+    if spec is None:
+        # Unknown agent attempting a gated action fails closed.
+        return True, f"Unknown agent '{agent_id}' requested approval-gated action '{action}'."
+    if action in spec.requires_approval_for or action in AGENT_BY_ID["chief-supervisor"].requires_approval_for:
+        return True, f"Registry approval policy requires owner approval for '{action}' ({agent_id})."
+    return True, f"Approval-gated action '{action}' requires explicit owner approval."
+
+
 class ChiefSupervisor:
     """Orchestrates the 21-agent workforce using real tools, DAG dependencies, A2A review, and checkpoints."""
 
@@ -73,13 +285,33 @@ class ChiefSupervisor:
         self._custom_handlers: Dict[str, SpecialistHandler] = {}
         register_mission_handlers(self)
 
+    @staticmethod
+    def approval_policy_report() -> Dict[str, Any]:
+        """Expose transparent registry-to-DAG approval mapping for audit and Codex coordination."""
+        return {
+            "mapped_kinds": dict(ACTION_APPROVAL_MAP),
+            "intent_actions": {action: agent_id for action, agent_id, _ in _APPROVAL_INTENTS},
+            "agents": {
+                aid: list(spec.requires_approval_for)
+                for aid, spec in AGENT_BY_ID.items()
+                if spec.requires_approval_for
+            },
+        }
+
     def register_custom_handler(self, task_kind: str, handler: SpecialistHandler) -> None:
         self._custom_handlers[task_kind] = handler
 
     def plan_instruction(self, instruction: str, *, categories: Optional[Sequence[str]] = None) -> Dict[str, Any]:
         """Decompose natural-language owner instruction into a minimal specialist DAG."""
         if is_mission_instruction(instruction):
-            return mission_plan(instruction)
+            plan = mission_plan(instruction)
+            for t in plan.get("tasks", []):
+                if not t.get("requires_approval"):
+                    req, reason = resolve_task_approval(t["agent"], t["kind"])
+                    if req:
+                        t["requires_approval"] = True
+                        t["approval_reason"] = reason
+            return plan
         text = instruction.lower()
         tasks: List[Dict[str, Any]] = []
         selected: List[str] = ["chief-supervisor"]
@@ -170,6 +402,16 @@ class ChiefSupervisor:
         upstream_keys = [t["key"] for t in tasks]
         tasks.append({"key": "audit", "agent": "independent-auditor", "title": "Independent audit and verification", "kind": "independent_audit", "depends_on": upstream_keys})
         selected.append("independent-auditor")
+
+        # Enforce registry-to-DAG approval mapping on every planned task, both by
+        # task kind and by affirmative owner-gated instruction intent.
+        for t in tasks:
+            if not t.get("requires_approval"):
+                req, reason = resolve_task_approval(t["agent"], t["kind"])
+                if req:
+                    t["requires_approval"] = True
+                    t["approval_reason"] = reason
+        _approval_stamp(instruction, tasks, selected)
 
         return {
             "instruction": redact_secrets(instruction),

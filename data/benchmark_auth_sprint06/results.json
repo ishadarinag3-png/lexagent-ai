@@ -1,0 +1,6570 @@
+{
+  "benchmark": "lexagent_sprint06_authentic",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "human_validation": "0/156",
+  "manifest": {
+    "benchmark": "lexagent_sprint06_authentic",
+    "frozen": true,
+    "eval_queries": 156,
+    "dev_queries": 36,
+    "corpus_docs": 22,
+    "per_language_eval": {
+      "en": 52,
+      "pa": 52,
+      "hi": 52
+    },
+    "per_category_eval": {
+      "exact_citation": 18,
+      "difficult_terminology": 24,
+      "paraphrase": 24,
+      "amendment": 18,
+      "temporal": 18,
+      "conflicting": 12,
+      "multi_hop": 18,
+      "fabricated_citation": 12,
+      "abstention": 12
+    },
+    "answerable_eval": 132,
+    "abstain_eval": 24,
+    "corpus_authenticity": {
+      "pending": 13,
+      "official-primary": 7,
+      "fixture_public_text": 2
+    },
+    "corpus_labels": {
+      "authentic_register_excerpt": 20,
+      "authentic_fixture_public_text": 2
+    },
+    "corpus_rule": "every doc text is an exact substring of a Gate0 register excerpt (sha256 re-verified) or Sprint01 fixture Art.14/21 public text; G0-DOC-008/009 (no verbatim excerpt) and G0-DOC-005 (headings only) contribute no doc",
+    "query_authorship": "authored by Sprint06 Lane B agent; templated category frames over authored EN/PA/HI topic phrases",
+    "human_validation": "0/156",
+    "publication_allowed": false,
+    "gate0_status": "OPEN",
+    "level_a_count": 0,
+    "sha256": {
+      "corpus.jsonl": "5adb2640190733cb6921143ee6c0013422263211aa0281e437738f40c7913bf1",
+      "eval_queries.jsonl": "410c8a7a6fd07ff497b29556152adabaee8ae11a28aa55127ac5a7966d07340f",
+      "dev_queries.jsonl": "59044025d54d26e91d0500a51aca1b1e64c6e973ab80a55e8c601255bbbd2cb2",
+      "graph_sprint06.json": "db57fc9bf961785e1fc1d16b97573a93367ef350e65a9e27412029ab69408bbd"
+    },
+    "note": "Dev/eval disjoint by id and normalised query text; thresholds calibrated on dev only; eval not used for tuning. Small corpus: recall@10 is inflated by construction."
+  },
+  "dense": {
+    "backend": "e5-small_onnx_int8_genuine",
+    "neural": true,
+    "model": "intfloat/multilingual-e5-small",
+    "quantized": "int8_qint8_avx512_vnni",
+    "dims": 384,
+    "batch_size": 1,
+    "threads": 2,
+    "load_s": 0.824,
+    "peak_rss_mb": 545.9,
+    "mean_latency_ms": 15.66,
+    "p95_latency_ms": 45.43
+  },
+  "hybrid_config": "sprint05 dict_plus_cite (dictionary+transliteration sparse+dense, citation rerank); sparse/dense are raw-query baselines",
+  "thresholds_calibrated_on_dev": {
+    "sparse": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0,
+    "hybrid_graph": 0.0,
+    "hybrid_graph_candidate_sensitivity": 0.0
+  },
+  "frozen162_sha256_before": {
+    "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+    "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+    "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+    "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+  },
+  "dev": {
+    "sparse": {
+      "n": 30,
+      "recall@1": 0.6667,
+      "recall@5": 0.7333,
+      "recall@10": 0.7333,
+      "mrr": 0.7333,
+      "ndcg@10": 0.7285,
+      "answerable_queries": 30,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 6,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.5,
+      "fp_count": 3,
+      "fn_count": 8,
+      "fp_rate": 0.5,
+      "fn_rate": 0.2667,
+      "by_language": {
+        "en": {
+          "n": 10,
+          "recall@1": 0.9,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9909
+        },
+        "pa": {
+          "n": 10,
+          "recall@1": 0.55,
+          "recall@5": 0.6,
+          "recall@10": 0.6,
+          "mrr": 0.6,
+          "ndcg@10": 0.5945
+        },
+        "hi": {
+          "n": 10,
+          "recall@1": 0.55,
+          "recall@5": 0.6,
+          "recall@10": 0.6,
+          "mrr": 0.6,
+          "ndcg@10": 0.6
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 3,
+          "recall@1": 0.1667,
+          "recall@5": 0.3333,
+          "recall@10": 0.3333,
+          "mrr": 0.3333,
+          "ndcg@10": 0.3213
+        },
+        "difficult_terminology": {
+          "n": 6,
+          "recall@1": 0.6667,
+          "recall@5": 0.6667,
+          "recall@10": 0.6667,
+          "mrr": 0.6667,
+          "ndcg@10": 0.6667
+        },
+        "exact_citation": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 3,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9632
+        },
+        "paraphrase": {
+          "n": 6,
+          "recall@1": 0.5,
+          "recall@5": 0.5,
+          "recall@10": 0.5,
+          "mrr": 0.5,
+          "ndcg@10": 0.5
+        },
+        "temporal": {
+          "n": 3,
+          "recall@1": 0.6667,
+          "recall@5": 0.6667,
+          "recall@10": 0.6667,
+          "mrr": 0.6667,
+          "ndcg@10": 0.6667
+        }
+      }
+    },
+    "dense": {
+      "n": 30,
+      "recall@1": 0.7333,
+      "recall@5": 0.9167,
+      "recall@10": 0.95,
+      "mrr": 0.8671,
+      "ndcg@10": 0.8845,
+      "answerable_queries": 30,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 6,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.5,
+      "fp_count": 3,
+      "fn_count": 0,
+      "fp_rate": 0.5,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 10,
+          "recall@1": 0.9,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9945
+        },
+        "pa": {
+          "n": 10,
+          "recall@1": 0.65,
+          "recall@5": 0.9,
+          "recall@10": 0.95,
+          "mrr": 0.825,
+          "ndcg@10": 0.8542
+        },
+        "hi": {
+          "n": 10,
+          "recall@1": 0.65,
+          "recall@5": 0.85,
+          "recall@10": 0.9,
+          "mrr": 0.7762,
+          "ndcg@10": 0.8049
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 3,
+          "recall@1": 0.6667,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.8333,
+          "ndcg@10": 0.877
+        },
+        "conflicting": {
+          "n": 3,
+          "recall@1": 0.1667,
+          "recall@5": 0.6667,
+          "recall@10": 1.0,
+          "mrr": 0.4833,
+          "ndcg@10": 0.6239
+        },
+        "difficult_terminology": {
+          "n": 6,
+          "recall@1": 0.8333,
+          "recall@5": 0.8333,
+          "recall@10": 0.8333,
+          "mrr": 0.8438,
+          "ndcg@10": 0.8333
+        },
+        "exact_citation": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 3,
+          "recall@1": 0.5,
+          "recall@5": 0.8333,
+          "recall@10": 0.8333,
+          "mrr": 1.0,
+          "ndcg@10": 0.9237
+        },
+        "paraphrase": {
+          "n": 6,
+          "recall@1": 0.8333,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9167,
+          "ndcg@10": 0.9385
+        },
+        "temporal": {
+          "n": 3,
+          "recall@1": 0.6667,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.8333,
+          "ndcg@10": 0.877
+        }
+      }
+    },
+    "hybrid": {
+      "n": 30,
+      "recall@1": 0.85,
+      "recall@5": 0.95,
+      "recall@10": 0.9667,
+      "mrr": 0.9435,
+      "ndcg@10": 0.942,
+      "answerable_queries": 30,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 6,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.5,
+      "fp_count": 3,
+      "fn_count": 0,
+      "fp_rate": 0.5,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 10,
+          "recall@1": 0.9,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9945
+        },
+        "pa": {
+          "n": 10,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 1.0,
+          "mrr": 0.925,
+          "ndcg@10": 0.9384
+        },
+        "hi": {
+          "n": 10,
+          "recall@1": 0.8,
+          "recall@5": 0.9,
+          "recall@10": 0.9,
+          "mrr": 0.9056,
+          "ndcg@10": 0.8933
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 3,
+          "recall@1": 0.3333,
+          "recall@5": 0.8333,
+          "recall@10": 1.0,
+          "mrr": 0.75,
+          "ndcg@10": 0.7905
+        },
+        "difficult_terminology": {
+          "n": 6,
+          "recall@1": 0.8333,
+          "recall@5": 0.8333,
+          "recall@10": 0.8333,
+          "mrr": 0.8426,
+          "ndcg@10": 0.8333
+        },
+        "exact_citation": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 3,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9632
+        },
+        "paraphrase": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "temporal": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    },
+    "hybrid_graph": {
+      "n": 30,
+      "recall@1": 0.85,
+      "recall@5": 0.95,
+      "recall@10": 0.9667,
+      "mrr": 0.9444,
+      "ndcg@10": 0.9438,
+      "answerable_queries": 30,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 6,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.5,
+      "fp_count": 3,
+      "fn_count": 0,
+      "fp_rate": 0.5,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 10,
+          "recall@1": 0.9,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9945
+        },
+        "pa": {
+          "n": 10,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 1.0,
+          "mrr": 0.925,
+          "ndcg@10": 0.9435
+        },
+        "hi": {
+          "n": 10,
+          "recall@1": 0.8,
+          "recall@5": 0.9,
+          "recall@10": 0.9,
+          "mrr": 0.9083,
+          "ndcg@10": 0.8933
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 3,
+          "recall@1": 0.3333,
+          "recall@5": 0.8333,
+          "recall@10": 1.0,
+          "mrr": 0.75,
+          "ndcg@10": 0.7894
+        },
+        "difficult_terminology": {
+          "n": 6,
+          "recall@1": 0.8333,
+          "recall@5": 0.8333,
+          "recall@10": 0.8333,
+          "mrr": 0.8472,
+          "ndcg@10": 0.8333
+        },
+        "exact_citation": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 3,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9816
+        },
+        "paraphrase": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "temporal": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    },
+    "hybrid_graph_candidate_sensitivity": {
+      "n": 30,
+      "recall@1": 0.85,
+      "recall@5": 0.95,
+      "recall@10": 0.9667,
+      "mrr": 0.9444,
+      "ndcg@10": 0.9438,
+      "answerable_queries": 30,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 6,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.5,
+      "fp_count": 3,
+      "fn_count": 0,
+      "fp_rate": 0.5,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 10,
+          "recall@1": 0.9,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9945
+        },
+        "pa": {
+          "n": 10,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 1.0,
+          "mrr": 0.925,
+          "ndcg@10": 0.9435
+        },
+        "hi": {
+          "n": 10,
+          "recall@1": 0.8,
+          "recall@5": 0.9,
+          "recall@10": 0.9,
+          "mrr": 0.9083,
+          "ndcg@10": 0.8933
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 3,
+          "recall@1": 0.3333,
+          "recall@5": 0.8333,
+          "recall@10": 1.0,
+          "mrr": 0.75,
+          "ndcg@10": 0.7894
+        },
+        "difficult_terminology": {
+          "n": 6,
+          "recall@1": 0.8333,
+          "recall@5": 0.8333,
+          "recall@10": 0.8333,
+          "mrr": 0.8472,
+          "ndcg@10": 0.8333
+        },
+        "exact_citation": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 3,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9816
+        },
+        "paraphrase": {
+          "n": 6,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "temporal": {
+          "n": 3,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    }
+  },
+  "eval": {
+    "sparse": {
+      "n": 132,
+      "recall@1": 0.6061,
+      "recall@5": 0.7045,
+      "recall@10": 0.7045,
+      "mrr": 0.7045,
+      "ndcg@10": 0.696,
+      "answerable_queries": 132,
+      "citation_accuracy": 0.9444,
+      "citation_accuracy_n": 18,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.9167,
+      "fp_count": 2,
+      "fn_count": 38,
+      "fp_rate": 0.0833,
+      "fn_rate": 0.2879,
+      "by_language": {
+        "en": {
+          "n": 44,
+          "recall@1": 0.8864,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9971
+        },
+        "pa": {
+          "n": 44,
+          "recall@1": 0.4659,
+          "recall@5": 0.5341,
+          "recall@10": 0.5341,
+          "mrr": 0.5455,
+          "ndcg@10": 0.531
+        },
+        "hi": {
+          "n": 44,
+          "recall@1": 0.4659,
+          "recall@5": 0.5795,
+          "recall@10": 0.5795,
+          "mrr": 0.5682,
+          "ndcg@10": 0.5599
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 0.7778,
+          "recall@5": 0.7778,
+          "recall@10": 0.7778,
+          "mrr": 0.7778,
+          "ndcg@10": 0.7778
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.2917,
+          "recall@5": 0.5,
+          "recall@10": 0.5,
+          "mrr": 0.5833,
+          "ndcg@10": 0.5514
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.5,
+          "recall@5": 0.5,
+          "recall@10": 0.5,
+          "mrr": 0.5,
+          "ndcg@10": 0.5
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 0.9444,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9722,
+          "ndcg@10": 0.9795
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.4722,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9722,
+          "ndcg@10": 0.9236
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.5417,
+          "recall@5": 0.5417,
+          "recall@10": 0.5417,
+          "mrr": 0.5417,
+          "ndcg@10": 0.5417
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 0.6667,
+          "recall@5": 0.6667,
+          "recall@10": 0.6667,
+          "mrr": 0.6667,
+          "ndcg@10": 0.6667
+        }
+      }
+    },
+    "dense": {
+      "n": 132,
+      "recall@1": 0.7273,
+      "recall@5": 0.9735,
+      "recall@10": 0.9811,
+      "mrr": 0.888,
+      "ndcg@10": 0.9038,
+      "answerable_queries": 132,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 18,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.75,
+      "fp_count": 6,
+      "fn_count": 0,
+      "fp_rate": 0.25,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 44,
+          "recall@1": 0.8636,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9886,
+          "ndcg@10": 0.9786
+        },
+        "pa": {
+          "n": 44,
+          "recall@1": 0.6591,
+          "recall@5": 0.9773,
+          "recall@10": 0.9886,
+          "mrr": 0.8348,
+          "ndcg@10": 0.8705
+        },
+        "hi": {
+          "n": 44,
+          "recall@1": 0.6591,
+          "recall@5": 0.9432,
+          "recall@10": 0.9545,
+          "mrr": 0.8406,
+          "ndcg@10": 0.8623
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 0.7778,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.8556,
+          "ndcg@10": 0.8909
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.4167,
+          "recall@5": 0.9583,
+          "recall@10": 1.0,
+          "mrr": 0.8542,
+          "ndcg@10": 0.8648
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.6667,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.7678,
+          "ndcg@10": 0.8118
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.5,
+          "recall@5": 0.9444,
+          "recall@10": 0.9722,
+          "mrr": 1.0,
+          "ndcg@10": 0.9622
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.7917,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.8601,
+          "ndcg@10": 0.883
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 0.8333,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9167,
+          "ndcg@10": 0.9385
+        }
+      }
+    },
+    "hybrid": {
+      "n": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9553,
+      "ndcg@10": 0.958,
+      "answerable_queries": 132,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 18,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.75,
+      "fp_count": 6,
+      "fn_count": 0,
+      "fp_rate": 0.25,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 44,
+          "recall@1": 0.8864,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9917
+        },
+        "pa": {
+          "n": 44,
+          "recall@1": 0.8068,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9545,
+          "ndcg@10": 0.9644
+        },
+        "hi": {
+          "n": 44,
+          "recall@1": 0.7614,
+          "recall@5": 0.9432,
+          "recall@10": 0.9545,
+          "mrr": 0.9114,
+          "ndcg@10": 0.9181
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.5,
+          "recall@5": 0.9583,
+          "recall@10": 1.0,
+          "mrr": 0.9583,
+          "ndcg@10": 0.9478
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.8333,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.8981,
+          "ndcg@10": 0.9122
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9817
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.7917,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.877,
+          "ndcg@10": 0.8968
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    },
+    "hybrid_graph": {
+      "n": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9555,
+      "ndcg@10": 0.9592,
+      "answerable_queries": 132,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 18,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.75,
+      "fp_count": 6,
+      "fn_count": 0,
+      "fp_rate": 0.25,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 44,
+          "recall@1": 0.8864,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9921
+        },
+        "pa": {
+          "n": 44,
+          "recall@1": 0.8068,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9545,
+          "ndcg@10": 0.9656
+        },
+        "hi": {
+          "n": 44,
+          "recall@1": 0.7614,
+          "recall@5": 0.9432,
+          "recall@10": 0.9545,
+          "mrr": 0.9121,
+          "ndcg@10": 0.9198
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.5,
+          "recall@5": 0.9583,
+          "recall@10": 1.0,
+          "mrr": 0.9583,
+          "ndcg@10": 0.9462
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.8333,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.8993,
+          "ndcg@10": 0.9122
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9909
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.7917,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.877,
+          "ndcg@10": 0.8968
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    },
+    "hybrid_graph_candidate_sensitivity": {
+      "n": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9555,
+      "ndcg@10": 0.9592,
+      "answerable_queries": 132,
+      "citation_accuracy": 1.0,
+      "citation_accuracy_n": 18,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 0.75,
+      "fp_count": 6,
+      "fn_count": 0,
+      "fp_rate": 0.25,
+      "fn_rate": 0.0,
+      "by_language": {
+        "en": {
+          "n": 44,
+          "recall@1": 0.8864,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9921
+        },
+        "pa": {
+          "n": 44,
+          "recall@1": 0.8068,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 0.9545,
+          "ndcg@10": 0.9656
+        },
+        "hi": {
+          "n": 44,
+          "recall@1": 0.7614,
+          "recall@5": 0.9432,
+          "recall@10": 0.9545,
+          "mrr": 0.912,
+          "ndcg@10": 0.9198
+        }
+      },
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.5,
+          "recall@5": 0.9583,
+          "recall@10": 1.0,
+          "mrr": 0.9583,
+          "ndcg@10": 0.9462
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.8333,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.8993,
+          "ndcg@10": 0.9122
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 0.9909
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.7917,
+          "recall@5": 0.9583,
+          "recall@10": 0.9583,
+          "mrr": 0.8769,
+          "ndcg@10": 0.8968
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "recall@10": 1.0,
+          "mrr": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    }
+  },
+  "graph_counts": {
+    "total_edges": 30,
+    "by_status": {
+      "verified": 17,
+      "candidate": 13
+    },
+    "by_relation_family": {
+      "citation": 10,
+      "saving": 2,
+      "amendment": 7,
+      "repeal": 1,
+      "temporal": 5,
+      "hierarchy": 4,
+      "reuse_candidate": 1
+    },
+    "verified_by_family": {
+      "citation": 5,
+      "saving": 1,
+      "amendment": 5,
+      "temporal": 2,
+      "hierarchy": 4
+    },
+    "candidate_by_family": {
+      "repeal": 1,
+      "saving": 1,
+      "temporal": 3,
+      "reuse_candidate": 1,
+      "citation": 5,
+      "amendment": 2
+    },
+    "carried_sprint05": {
+      "total": 22,
+      "verified": 15,
+      "candidate": 7
+    },
+    "new_sprint06": {
+      "total": 8,
+      "verified": 2,
+      "candidate": 6
+    },
+    "rejected": 0
+  },
+  "runtime_s": 10.57,
+  "peak_rss_mb_parent": 37.4,
+  "per_query_eval_top5": {
+    "s06_eval_en_01": {
+      "sparse": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_comm_sched_2",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_bsa_170_1",
+        "auth_copy_52_q1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_bsa_170_1"
+      ]
+    },
+    "s06_eval_en_02": {
+      "sparse": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ]
+    },
+    "s06_eval_en_03": {
+      "sparse": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_punjab_notif_1928"
+      ],
+      "dense": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_tpa_53a",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_q2"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_q2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_q2"
+      ]
+    },
+    "s06_eval_en_04": {
+      "sparse": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_05": {
+      "sparse": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_en_06": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_lim_5",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_punjab_notif_1928",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_punjab_notif_1928",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_punjab_notif_1928",
+        "auth_bsa_63_1"
+      ]
+    },
+    "s06_eval_en_07": {
+      "sparse": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_copy_52_q1",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_en_08": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_bsa_63_1",
+        "auth_punjab_notif_1928"
+      ],
+      "dense": [
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1"
+      ]
+    },
+    "s06_eval_en_09": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1a"
+      ],
+      "dense": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_const_art21",
+        "auth_copy_52_r"
+      ],
+      "hybrid": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5",
+        "auth_bsa_63_1"
+      ]
+    },
+    "s06_eval_en_10": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1a",
+        "auth_lim_5_expl"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_lim_5"
+      ]
+    },
+    "s06_eval_en_11": {
+      "sparse": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_en_12": {
+      "sparse": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_copy_52_q2",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_en_13": {
+      "sparse": [
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl"
+      ],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_en_14": {
+      "sparse": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl"
+      ],
+      "dense": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl",
+        "auth_copy_52_r"
+      ],
+      "hybrid": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_en_15": {
+      "sparse": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_reg_49",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1"
+      ]
+    },
+    "s06_eval_en_16": {
+      "sparse": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_17": {
+      "sparse": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_reg_49"
+      ],
+      "dense": [
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_copy_52_q1",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_en_18": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "dense": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_19": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_const_art21",
+        "auth_reg_49"
+      ],
+      "dense": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_copy_52_q4",
+        "auth_const_art21",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_20": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_reg_49",
+        "auth_bsa_170_2",
+        "auth_bsa_63_4"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_q1",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_q1",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_q1",
+        "auth_lim_5"
+      ]
+    },
+    "s06_eval_en_21": {
+      "sparse": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_5"
+      ],
+      "dense": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_en_22": {
+      "sparse": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "dense": [
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_4",
+        "auth_reg_17_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_4",
+        "auth_reg_17_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_4",
+        "auth_reg_49",
+        "auth_reg_17_1"
+      ]
+    },
+    "s06_eval_en_23": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_comm_sched_2"
+      ]
+    },
+    "s06_eval_en_24": {
+      "sparse": [
+        "auth_reg_49_proviso",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_comm_sched_1",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_en_25": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_copy_52_r",
+        "auth_bsa_63_1",
+        "auth_reg_17_1a"
+      ],
+      "dense": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_punjab_notif_1928",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_punjab_notif_1928"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_punjab_notif_1928"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_en_26": {
+      "sparse": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_copy_52_r",
+        "auth_reg_17_1",
+        "auth_reg_17_1a"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q1"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q1"
+      ]
+    },
+    "s06_eval_en_27": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_r",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_r",
+        "auth_bsa_63_1",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_r",
+        "auth_bsa_63_1",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_r",
+        "auth_bsa_63_1",
+        "auth_comm_sched_2"
+      ]
+    },
+    "s06_eval_en_28": {
+      "sparse": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_en_29": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_1",
+        "auth_bsa_63_1"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ]
+    },
+    "s06_eval_en_30": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_en_31": {
+      "sparse": [
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ],
+      "dense": [
+        "auth_bsa_170_2",
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_cpc_148a_5",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_en_32": {
+      "sparse": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_reg_17_1a"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_33": {
+      "sparse": [
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "dense": [
+        "auth_punjab_notif_1928",
+        "auth_lim_5",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_reg_17_1a",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph": [
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_reg_17_1a",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_reg_17_1a",
+        "auth_comm_sched_2"
+      ]
+    },
+    "s06_eval_en_34": {
+      "sparse": [
+        "auth_bsa_63_4",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_reg_17_1a",
+        "auth_copy_52_q2"
+      ],
+      "dense": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_35": {
+      "sparse": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_en_36": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_copy_52_q2",
+        "auth_tpa_53a"
+      ],
+      "dense": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q2"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_en_37": {
+      "sparse": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2",
+        "auth_copy_52_r"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2",
+        "auth_copy_52_r"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2",
+        "auth_copy_52_r"
+      ]
+    },
+    "s06_eval_en_38": {
+      "sparse": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_39": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_cpc_148a_5"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_en_40": {
+      "sparse": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "dense": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_en_41": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q4"
+      ],
+      "dense": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1",
+        "auth_punjab_notif_1928",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1",
+        "auth_punjab_notif_1928",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1",
+        "auth_punjab_notif_1928",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_en_42": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_reg_49",
+        "auth_cpc_148a_5"
+      ],
+      "dense": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_en_43": {
+      "sparse": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_en_44": {
+      "sparse": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_bsa_63_1"
+      ],
+      "dense": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_bsa_63_1"
+      ]
+    },
+    "s06_eval_en_45": {
+      "sparse": [
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_comm_sched_1"
+      ]
+    },
+    "s06_eval_en_46": {
+      "sparse": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_r",
+        "auth_copy_52_q1"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_r",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_r",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_r",
+        "auth_comm_sched_2"
+      ]
+    },
+    "s06_eval_en_47": {
+      "sparse": [
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_bsa_63_4",
+        "auth_cpc_148a_5"
+      ],
+      "dense": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_copy_52_r"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_en_48": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_reg_49",
+        "auth_bsa_63_4",
+        "auth_cpc_148a_5"
+      ],
+      "dense": [
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_const_art21",
+        "auth_reg_17_1a"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1"
+      ]
+    },
+    "s06_eval_en_49": {
+      "sparse": [
+        "auth_cpc_148a_1",
+        "auth_bsa_63_4",
+        "auth_copy_52_q2",
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_comm_sched_2"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q2"
+      ]
+    },
+    "s06_eval_en_50": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_lim_5",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_lim_5",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_lim_5",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_en_51": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_q2",
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1"
+      ]
+    },
+    "s06_eval_en_52": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_const_art14",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_bsa_170_2",
+        "auth_const_art21"
+      ],
+      "hybrid": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_reg_17_1a",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_01": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_cpc_148a_5",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_pa_02": {
+      "sparse": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_1",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_1",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_pa_03": {
+      "sparse": [
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_lim_5_expl",
+        "auth_copy_52_q1"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_lim_5_expl",
+        "auth_copy_52_q1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_lim_5_expl",
+        "auth_copy_52_q1"
+      ]
+    },
+    "s06_eval_pa_04": {
+      "sparse": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_2",
+        "auth_lim_5"
+      ]
+    },
+    "s06_eval_pa_05": {
+      "sparse": [
+        "auth_const_art21",
+        "auth_const_art14"
+      ],
+      "dense": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_copy_52_q4"
+      ]
+    },
+    "s06_eval_pa_06": {
+      "sparse": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_pa_07": {
+      "sparse": [],
+      "dense": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_pa_08": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_bsa_170_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_const_art21"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_pa_09": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_const_art21",
+        "auth_bsa_63_4",
+        "auth_const_art14"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_const_art21",
+        "auth_bsa_63_1",
+        "auth_const_art14"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_const_art21",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_const_art21",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ]
+    },
+    "s06_eval_pa_10": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_const_art21",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_bsa_170_1"
+      ]
+    },
+    "s06_eval_pa_11": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_lim_5",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_12": {
+      "sparse": [],
+      "dense": [
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_copy_52_q2",
+        "auth_reg_49_proviso",
+        "auth_const_art21",
+        "auth_copy_52_r",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q2",
+        "auth_reg_49_proviso",
+        "auth_const_art21",
+        "auth_copy_52_r",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q2",
+        "auth_reg_49_proviso",
+        "auth_const_art21",
+        "auth_copy_52_r",
+        "auth_bsa_170_1"
+      ]
+    },
+    "s06_eval_pa_13": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928"
+      ],
+      "dense": [
+        "auth_const_art21",
+        "auth_lim_5_expl",
+        "auth_comm_sched_2",
+        "auth_const_art14",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_const_art21",
+        "auth_lim_5_expl",
+        "auth_const_art14"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_const_art21",
+        "auth_lim_5_expl",
+        "auth_const_art14"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_const_art21",
+        "auth_lim_5_expl",
+        "auth_const_art14"
+      ]
+    },
+    "s06_eval_pa_14": {
+      "sparse": [],
+      "dense": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_q1"
+      ],
+      "hybrid": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_1",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_1",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_1",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4"
+      ]
+    },
+    "s06_eval_pa_15": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_copy_52_r"
+      ],
+      "hybrid": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_16": {
+      "sparse": [
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_17": {
+      "sparse": [],
+      "dense": [
+        "auth_const_art21",
+        "auth_reg_49",
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_const_art14",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_const_art14",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_const_art14",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_18": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_pa_19": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_lim_5_expl",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_1",
+        "auth_tpa_53a",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_1",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_1",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ]
+    },
+    "s06_eval_pa_20": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_pa_21": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_reg_17_1",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_22": {
+      "sparse": [],
+      "dense": [
+        "auth_copy_52_q2",
+        "auth_bsa_63_1",
+        "auth_copy_52_r",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_copy_52_q2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_copy_52_q2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_copy_52_q2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_23": {
+      "sparse": [
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_punjab_notif_1928"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_reg_17_1a",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_reg_17_1a",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928",
+        "auth_reg_17_1a",
+        "auth_copy_52_q4"
+      ]
+    },
+    "s06_eval_pa_24": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_pa_25": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_49",
+        "auth_const_art21",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_pa_26": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_bsa_170_1",
+        "auth_lim_5",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_27": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a",
+        "auth_reg_49"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_pa_28": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_bsa_170_1",
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_pa_29": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_pa_30": {
+      "sparse": [
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_1"
+      ],
+      "dense": [
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_punjab_notif_1928",
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_comm_sched_1",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_punjab_notif_1928",
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_comm_sched_1",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_punjab_notif_1928",
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_comm_sched_1",
+        "auth_bsa_170_1"
+      ]
+    },
+    "s06_eval_pa_31": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_pa_32": {
+      "sparse": [],
+      "dense": [
+        "auth_cpc_148a_1",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_pa_33": {
+      "sparse": [
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_lim_5"
+      ]
+    },
+    "s06_eval_pa_34": {
+      "sparse": [],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_copy_52_q1",
+        "auth_lim_5",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_pa_35": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_bsa_170_2",
+        "auth_lim_5_expl",
+        "auth_comm_sched_2",
+        "auth_lim_5",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_pa_36": {
+      "sparse": [],
+      "dense": [
+        "auth_copy_52_q4",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_comm_sched_2",
+        "auth_copy_52_q2"
+      ],
+      "hybrid": [
+        "auth_copy_52_q4",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_2",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q4",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_2",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q4",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_2",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_37": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4",
+        "auth_reg_49",
+        "auth_comm_sched_2"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_1",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_1",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_63_1",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ]
+    },
+    "s06_eval_pa_38": {
+      "sparse": [],
+      "dense": [
+        "auth_const_art21",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_reg_49",
+        "auth_const_art14"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_pa_39": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_pa_40": {
+      "sparse": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_pa_41": {
+      "sparse": [
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_copy_52_q1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_copy_52_q1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_pa_42": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_copy_52_r",
+        "auth_copy_52_q2"
+      ],
+      "dense": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_copy_52_q4",
+        "auth_lim_5",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_copy_52_q4",
+        "auth_lim_5",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_copy_52_q4",
+        "auth_lim_5",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_pa_43": {
+      "sparse": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_pa_44": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_pa_45": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_1",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_comm_sched_2"
+      ]
+    },
+    "s06_eval_pa_46": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_bsa_63_4",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2",
+        "auth_punjab_notif_1928",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_copy_52_r",
+        "auth_punjab_notif_1928"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_copy_52_r",
+        "auth_punjab_notif_1928"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_copy_52_r",
+        "auth_punjab_notif_1928"
+      ]
+    },
+    "s06_eval_pa_47": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_copy_52_r"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_pa_48": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_const_art21"
+      ],
+      "dense": [
+        "auth_const_art21",
+        "auth_bsa_170_1",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_pa_49": {
+      "sparse": [],
+      "dense": [
+        "auth_punjab_notif_1928",
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_bsa_170_1"
+      ]
+    },
+    "s06_eval_pa_50": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_bsa_170_1",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_pa_51": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_1",
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_2"
+      ]
+    },
+    "s06_eval_pa_52": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_const_art21"
+      ],
+      "dense": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_r"
+      ],
+      "hybrid_graph": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_r"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_r"
+      ]
+    },
+    "s06_eval_hi_01": {
+      "sparse": [
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_copy_52_q4",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4",
+        "auth_copy_52_q1",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph": [
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_copy_52_r",
+        "auth_copy_52_q4",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1",
+        "auth_comm_sched_1"
+      ]
+    },
+    "s06_eval_hi_02": {
+      "sparse": [
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_170_1",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_1",
+        "auth_lim_5",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_hi_03": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_copy_52_r",
+        "auth_copy_52_q2"
+      ],
+      "dense": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_copy_52_q4"
+      ]
+    },
+    "s06_eval_hi_04": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_tpa_53a"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_05": {
+      "sparse": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_bsa_170_1",
+        "auth_bsa_63_4",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_bsa_63_4",
+        "auth_copy_52_r",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_copy_52_r",
+        "auth_bsa_63_4",
+        "auth_copy_52_q2"
+      ],
+      "hybrid_graph": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_copy_52_r",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_copy_52_r",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_hi_06": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_4"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_hi_07": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_bsa_63_4",
+        "auth_reg_17_1",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_lim_5_expl",
+        "auth_const_art21",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5_expl",
+        "auth_const_art21",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5_expl",
+        "auth_const_art21",
+        "auth_copy_52_q4",
+        "auth_copy_52_r",
+        "auth_bsa_170_1"
+      ]
+    },
+    "s06_eval_hi_08": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_const_art14",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_const_art14",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_const_art14",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_hi_09": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_punjab_notif_1928",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_punjab_notif_1928",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_punjab_notif_1928",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_hi_10": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_copy_52_q4"
+      ],
+      "hybrid": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_const_art21"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_const_art21"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_lim_5",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_hi_11": {
+      "sparse": [
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_hi_12": {
+      "sparse": [],
+      "dense": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_reg_49",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_hi_13": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_const_art21"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_14": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_170_2",
+        "auth_lim_5_expl",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_hi_15": {
+      "sparse": [],
+      "dense": [
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_lim_5"
+      ]
+    },
+    "s06_eval_hi_16": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_copy_52_r",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_17": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_170_2",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_copy_52_r",
+        "auth_lim_5_expl",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_copy_52_r",
+        "auth_lim_5_expl",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_copy_52_r",
+        "auth_cpc_148a_5",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_hi_18": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_comm_sched_1"
+      ]
+    },
+    "s06_eval_hi_19": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_20": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_lim_5",
+        "auth_bsa_170_2",
+        "auth_copy_52_q4",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_21": {
+      "sparse": [
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_punjab_notif_1928"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_hi_22": {
+      "sparse": [],
+      "dense": [
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_const_art14",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_const_art14",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1",
+        "auth_const_art14",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_hi_23": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_lim_5",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_lim_5",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_lim_5",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_lim_5",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_24": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_5"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_hi_25": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_bsa_170_1",
+        "auth_reg_17_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_26": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_bsa_170_2",
+        "auth_comm_sched_2"
+      ],
+      "hybrid": [
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_hi_27": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_punjab_notif_1928"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_bsa_170_1",
+        "auth_reg_17_1",
+        "auth_reg_17_1a"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_hi_28": {
+      "sparse": [
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4",
+        "auth_lim_5"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4",
+        "auth_lim_5"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_reg_49_proviso",
+        "auth_copy_52_q4",
+        "auth_lim_5"
+      ]
+    },
+    "s06_eval_hi_29": {
+      "sparse": [],
+      "dense": [
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_lim_5_expl"
+      ]
+    },
+    "s06_eval_hi_30": {
+      "sparse": [
+        "auth_comm_sched_2"
+      ],
+      "dense": [
+        "auth_comm_sched_2",
+        "auth_lim_5_expl",
+        "auth_comm_sched_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_2",
+        "auth_comm_sched_1",
+        "auth_lim_5_expl",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_31": {
+      "sparse": [],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_copy_52_q1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_hi_32": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a"
+      ],
+      "dense": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_lim_5",
+        "auth_reg_49",
+        "auth_copy_52_r"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_comm_sched_1"
+      ]
+    },
+    "s06_eval_hi_33": {
+      "sparse": [],
+      "dense": [
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_reg_49_proviso",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1"
+      ]
+    },
+    "s06_eval_hi_34": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_hi_35": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_49",
+        "auth_copy_52_q1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_hi_36": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_2",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_hi_37": {
+      "sparse": [],
+      "dense": [
+        "auth_copy_52_q1",
+        "auth_copy_52_q2",
+        "auth_copy_52_r",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_copy_52_q1",
+        "auth_copy_52_r",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_hi_38": {
+      "sparse": [
+        "auth_lim_5"
+      ],
+      "dense": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_lim_5",
+        "auth_lim_5_expl",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1"
+      ]
+    },
+    "s06_eval_hi_39": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_copy_52_r",
+        "auth_copy_52_q2"
+      ],
+      "dense": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_bsa_170_2",
+        "auth_lim_5",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_lim_5",
+        "auth_copy_52_q4",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_hi_40": {
+      "sparse": [
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_bsa_170_1",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_bsa_170_1",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_63_1",
+        "auth_bsa_63_4",
+        "auth_bsa_170_1",
+        "auth_copy_52_q4",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_41": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_2"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_42": {
+      "sparse": [
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_copy_52_q1"
+      ],
+      "hybrid": [
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_49",
+        "auth_tpa_53a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_hi_43": {
+      "sparse": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_1",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_cpc_148a_1",
+        "auth_copy_52_q4",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_cpc_148a_1",
+        "auth_copy_52_q4",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_cpc_148a_1",
+        "auth_copy_52_q4",
+        "auth_cpc_148a_5"
+      ]
+    },
+    "s06_eval_hi_44": {
+      "sparse": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_4",
+        "auth_bsa_63_1",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2"
+      ],
+      "hybrid": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_bsa_63_1",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_bsa_63_1",
+        "auth_bsa_63_4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1",
+        "auth_bsa_63_1",
+        "auth_bsa_63_4"
+      ]
+    },
+    "s06_eval_hi_45": {
+      "sparse": [],
+      "dense": [
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_5",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q4"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_lim_5_expl",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_copy_52_q4"
+      ]
+    },
+    "s06_eval_hi_46": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_1",
+        "auth_bsa_63_4",
+        "auth_copy_52_r"
+      ],
+      "dense": [
+        "auth_punjab_notif_1928",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_copy_52_r",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_copy_52_r",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_copy_52_r",
+        "auth_punjab_notif_1928",
+        "auth_bsa_170_1"
+      ]
+    },
+    "s06_eval_hi_47": {
+      "sparse": [
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_bsa_170_1"
+      ],
+      "dense": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_bsa_63_1"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_copy_52_r"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49",
+        "auth_reg_49_proviso"
+      ]
+    },
+    "s06_eval_hi_48": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_const_art21"
+      ],
+      "dense": [
+        "auth_const_art21",
+        "auth_reg_49_proviso",
+        "auth_reg_49",
+        "auth_reg_17_1",
+        "auth_copy_52_q1"
+      ],
+      "hybrid": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art21",
+        "auth_const_art14",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_hi_49": {
+      "sparse": [],
+      "dense": [
+        "auth_punjab_notif_1928",
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ],
+      "hybrid": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ]
+    },
+    "s06_eval_hi_50": {
+      "sparse": [],
+      "dense": [
+        "auth_reg_17_1a",
+        "auth_reg_49_proviso",
+        "auth_reg_17_1",
+        "auth_comm_sched_1",
+        "auth_lim_5"
+      ],
+      "hybrid": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_reg_49_proviso",
+        "auth_comm_sched_1",
+        "auth_reg_49"
+      ],
+      "hybrid_graph": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a",
+        "auth_reg_49_proviso",
+        "auth_reg_49"
+      ]
+    },
+    "s06_eval_hi_51": {
+      "sparse": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ],
+      "dense": [
+        "auth_cpc_148a_5",
+        "auth_bsa_170_1",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_comm_sched_1"
+      ],
+      "hybrid": [
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_comm_sched_1",
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2",
+        "auth_reg_17_1a"
+      ]
+    },
+    "s06_eval_hi_52": {
+      "sparse": [
+        "auth_const_art14",
+        "auth_const_art21"
+      ],
+      "dense": [
+        "auth_const_art14",
+        "auth_bsa_170_2",
+        "auth_const_art21",
+        "auth_reg_17_1a",
+        "auth_bsa_170_1"
+      ],
+      "hybrid": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_bsa_63_1"
+      ],
+      "hybrid_graph_candidate_sensitivity": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2",
+        "auth_bsa_170_1",
+        "auth_bsa_63_1"
+      ]
+    }
+  },
+  "caveats": [
+    "Small corpus (22 docs): recall@10/MRR inflated; not comparable to large-corpus retrieval.",
+    "Queries authored by the Sprint06 agent lane with templated category frames; human validation 0; gold labels author-constructed.",
+    "Pending/candidate register excerpts are secondary-corroborated wording, not official-primary; authenticity carried per doc.",
+    "Fabricated-citation rejection is a deterministic citation-existence guard, not a retrieval result.",
+    "Graph delta uses verified doc pairs only (3 pairs); most verified edges have no corpus anchor and cannot affect ranking."
+  ],
+  "graph_delta_vs_hybrid": {
+    "recall@1": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "mrr": 0.0002,
+    "ndcg@10": 0.0012,
+    "citation_accuracy": 0.0
+  },
+  "candidate_sensitivity_delta_vs_hybrid": {
+    "recall@1": 0.0,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "mrr": 0.0002,
+    "ndcg@10": 0.0012
+  },
+  "frozen162_sha256_after": {
+    "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+    "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+    "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+    "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+  },
+  "frozen162_unchanged": true
+}

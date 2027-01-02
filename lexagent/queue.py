@@ -127,49 +127,82 @@ class TaskQueue:
         max_retries: int = 2,
         timeout_seconds: int = 300,
         requires_approval: bool = False,
+        approval_action_type: str = "",
+        approval_reason: str = "",
     ) -> Dict[str, Any]:
-        if idempotency_key:
-            existing = self.db.query_one("SELECT * FROM tasks WHERE idempotency_key = ?", (idempotency_key,))
-            if existing:
-                return self._hydrate(existing)
         task_id = new_id("tsk")
         now = utc_now_iso()
         deps = list(depends_on or [])
         status = "awaiting_approval" if requires_approval else ("pending" if deps else "queued")
         approval_status = "pending" if requires_approval else "none"
-        self.db.execute(
-            "INSERT INTO tasks ("
-            "id, parent_id, goal, title, description, assigned_agent, status, priority, depends_on_json, "
-            "idempotency_key, input_json, checkpoint_json, result_json, error_message, attempts, max_retries, "
-            "timeout_seconds, requires_approval, approval_status, created_at, updated_at"
-            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', '{}', '', 0, ?, ?, ?, ?, ?, ?)",
-            (
-                task_id,
-                parent_id,
-                redact_secrets(goal),
-                redact_secrets(title)[:240],
-                redact_secrets(description)[:2000],
+        clean_title = redact_secrets(title)[:240]
+        clean_desc = redact_secrets(description)[:2000]
+        safe_input = input_data or {}
+        with self.db.transaction() as conn:
+            if idempotency_key:
+                existing = conn.execute("SELECT * FROM tasks WHERE idempotency_key = ?", (idempotency_key,)).fetchone()
+                if existing:
+                    return self._hydrate(dict(existing))
+            conn.execute(
+                "INSERT INTO tasks ("
+                "id, parent_id, goal, title, description, assigned_agent, status, priority, depends_on_json, "
+                "idempotency_key, input_json, checkpoint_json, result_json, error_message, attempts, max_retries, "
+                "timeout_seconds, requires_approval, approval_status, created_at, updated_at"
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', '{}', '', 0, ?, ?, ?, ?, ?, ?)",
+                (
+                    task_id,
+                    parent_id,
+                    redact_secrets(goal),
+                    clean_title,
+                    clean_desc,
+                    assigned_agent,
+                    status,
+                    priority,
+                    json.dumps(deps),
+                    idempotency_key,
+                    redact_secrets(json.dumps(safe_input, ensure_ascii=False)),
+                    max_retries,
+                    timeout_seconds,
+                    1 if requires_approval else 0,
+                    approval_status,
+                    now,
+                    now,
+                ),
+            )
+            if requires_approval:
+                aid = new_id("apr")
+                act_type = (approval_action_type or str(safe_input.get("kind") or "task_approval"))[:80]
+                rationale = redact_secrets(approval_reason or str(safe_input.get("approval_reason") or clean_desc or clean_title))[:1000]
+                conn.execute(
+                    "INSERT INTO approvals (id, task_id, action_type, title, rationale, payload_json, requested_by, status, created_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
+                    (
+                        aid,
+                        task_id,
+                        act_type,
+                        clean_title,
+                        rationale,
+                        redact_secrets(json.dumps(safe_input, ensure_ascii=False)),
+                        assigned_agent,
+                        now,
+                    ),
+                )
+                self.db.append_event_in_transaction(
+                    conn,
+                    assigned_agent,
+                    "approval_requested",
+                    f"Approval requested: {title}",
+                    {"approval_id": aid, "action_type": act_type},
+                    task_id,
+                )
+            self.db.append_event_in_transaction(
+                conn,
                 assigned_agent,
-                status,
-                priority,
-                json.dumps(deps),
-                idempotency_key,
-                redact_secrets(json.dumps(input_data or {}, ensure_ascii=False)),
-                max_retries,
-                timeout_seconds,
-                1 if requires_approval else 0,
-                approval_status,
-                now,
-                now,
-            ),
-        )
-        self.db.append_event(
-            assigned_agent,
-            "task_enqueued",
-            f"Task queued: {title}",
-            {"priority": priority, "depends_on": deps, "requires_approval": requires_approval},
-            task_id=task_id,
-        )
+                "task_enqueued",
+                f"Task queued: {title}",
+                {"priority": priority, "depends_on": deps, "requires_approval": requires_approval},
+                task_id,
+            )
         return self.get(task_id)  # type: ignore[return-value]
 
     def _hydrate(self, row: Dict[str, Any]) -> Dict[str, Any]:

@@ -1,0 +1,5150 @@
+{
+  "benchmark": "lexagent_sprint03_benchmark160",
+  "publication_allowed": false,
+  "human_review": "0/162",
+  "manifest": {
+    "benchmark": "lexagent_sprint03_benchmark160",
+    "frozen": true,
+    "eval_queries": 162,
+    "dev_queries": 36,
+    "corpus_docs": 94,
+    "per_language_eval": {
+      "en": 54,
+      "pa": 54,
+      "hi": 54
+    },
+    "per_category_eval": {
+      "exact_citation": 24,
+      "cross_lingual": 24,
+      "multi_hop": 24,
+      "negation_numeric": 30,
+      "fabricated_citation": 21,
+      "outdated": 21,
+      "conflicting": 18
+    },
+    "per_provenance_eval": {
+      "manuscript-topic": 59,
+      "ZIP-heldout": 35,
+      "synthetic-adversarial": 68
+    },
+    "corpus_labels": {
+      "real": 2,
+      "synthetic": 92
+    },
+    "human_review": "0/162",
+    "publication_allowed": false,
+    "sha256": {
+      "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+      "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+      "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+      "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+    },
+    "note": "Eval frozen by hash; thresholds calibrated on dev only; no tuning on eval."
+  },
+  "dense": {
+    "backend": "e5-small_onnx_int8_genuine",
+    "neural": true,
+    "model": "intfloat/multilingual-e5-small",
+    "quantized": "int8_qint8_avx512_vnni",
+    "dims": 384,
+    "batch_size": 1,
+    "threads": 2,
+    "load_s": 0.421,
+    "peak_rss_mb": 546.6,
+    "mean_latency_ms": 14.41,
+    "p95_latency_ms": 47.5
+  },
+  "thresholds_calibrated_on_dev": {
+    "sparse": 0.0,
+    "dense": 0.0,
+    "hybrid": 0.0,
+    "hybrid_graph": 0.0
+  },
+  "dev": {
+    "sparse": {
+      "recall@1": 0.1833,
+      "recall@5": 0.6667,
+      "recall@10": 0.6833,
+      "mrr": 0.4449,
+      "ndcg@10": 0.5068,
+      "citation_accuracy": 0.6667,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 30,
+      "recall@1_en": 0.15,
+      "mrr_en": 0.4833,
+      "recall@1_pa": 0.3,
+      "mrr_pa": 0.5367,
+      "recall@1_hi": 0.1,
+      "mrr_hi": 0.3146,
+      "recall@5_exact_citation": 1.0,
+      "recall@5_cross_lingual": 0.3333,
+      "recall@5_multi_hop": 0.5,
+      "recall@5_negation_numeric": 0.6667,
+      "recall@5_outdated": 0.8333
+    },
+    "dense": {
+      "recall@1": 0.4,
+      "recall@5": 0.6167,
+      "recall@10": 0.8333,
+      "mrr": 0.573,
+      "ndcg@10": 0.6285,
+      "citation_accuracy": 0.6667,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 30,
+      "recall@1_en": 0.6,
+      "mrr_en": 0.7869,
+      "recall@1_pa": 0.4,
+      "mrr_pa": 0.5228,
+      "recall@1_hi": 0.2,
+      "mrr_hi": 0.4093,
+      "recall@5_exact_citation": 0.8333,
+      "recall@5_cross_lingual": 0.5,
+      "recall@5_multi_hop": 0.4167,
+      "recall@5_negation_numeric": 0.8333,
+      "recall@5_outdated": 0.5
+    },
+    "hybrid": {
+      "recall@1": 0.5333,
+      "recall@5": 0.7,
+      "recall@10": 0.7167,
+      "mrr": 0.7116,
+      "ndcg@10": 0.6958,
+      "citation_accuracy": 1.0,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 30,
+      "recall@1_en": 0.7,
+      "mrr_en": 0.8026,
+      "recall@1_pa": 0.6,
+      "mrr_pa": 0.7872,
+      "recall@1_hi": 0.3,
+      "mrr_hi": 0.5451,
+      "recall@5_exact_citation": 1.0,
+      "recall@5_cross_lingual": 0.3333,
+      "recall@5_multi_hop": 0.5,
+      "recall@5_negation_numeric": 0.8333,
+      "recall@5_outdated": 0.8333
+    },
+    "hybrid_graph": {
+      "recall@1": 0.7333,
+      "recall@5": 0.8167,
+      "recall@10": 0.85,
+      "mrr": 0.869,
+      "ndcg@10": 0.8526,
+      "citation_accuracy": 0.8333,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 30,
+      "recall@1_en": 0.7,
+      "mrr_en": 0.8023,
+      "recall@1_pa": 0.9,
+      "mrr_pa": 1.0,
+      "recall@1_hi": 0.6,
+      "mrr_hi": 0.8048,
+      "recall@5_exact_citation": 1.0,
+      "recall@5_cross_lingual": 0.6667,
+      "recall@5_multi_hop": 0.5833,
+      "recall@5_negation_numeric": 0.8333,
+      "recall@5_outdated": 1.0
+    }
+  },
+  "eval": {
+    "sparse": {
+      "recall@1": 0.2305,
+      "recall@5": 0.6879,
+      "recall@10": 0.7128,
+      "mrr": 0.4716,
+      "ndcg@10": 0.5297,
+      "citation_accuracy": 0.375,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.3085,
+      "mrr_en": 0.539,
+      "recall@1_pa": 0.1383,
+      "mrr_pa": 0.328,
+      "recall@1_hi": 0.2447,
+      "mrr_hi": 0.5479,
+      "recall@5_exact_citation": 0.875,
+      "recall@5_cross_lingual": 0.375,
+      "recall@5_multi_hop": 0.5417,
+      "recall@5_negation_numeric": 0.7333,
+      "recall@5_outdated": 0.8571,
+      "recall@5_conflicting": 0.7778
+    },
+    "dense": {
+      "recall@1": 0.383,
+      "recall@5": 0.6915,
+      "recall@10": 0.773,
+      "mrr": 0.5727,
+      "ndcg@10": 0.6128,
+      "citation_accuracy": 0.625,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.617,
+      "mrr_en": 0.7759,
+      "recall@1_pa": 0.1277,
+      "mrr_pa": 0.3171,
+      "recall@1_hi": 0.4043,
+      "mrr_hi": 0.6252,
+      "recall@5_exact_citation": 0.9167,
+      "recall@5_cross_lingual": 0.5,
+      "recall@5_multi_hop": 0.4375,
+      "recall@5_negation_numeric": 0.7667,
+      "recall@5_outdated": 0.8571,
+      "recall@5_conflicting": 0.6667
+    },
+    "hybrid": {
+      "recall@1": 0.5816,
+      "recall@5": 0.7234,
+      "recall@10": 0.7411,
+      "mrr": 0.7345,
+      "ndcg@10": 0.7241,
+      "citation_accuracy": 1.0,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.7234,
+      "mrr_en": 0.8213,
+      "recall@1_pa": 0.3617,
+      "mrr_pa": 0.5538,
+      "recall@1_hi": 0.6596,
+      "mrr_hi": 0.8284,
+      "recall@5_exact_citation": 1.0,
+      "recall@5_cross_lingual": 0.375,
+      "recall@5_multi_hop": 0.5833,
+      "recall@5_negation_numeric": 0.7667,
+      "recall@5_outdated": 0.8571,
+      "recall@5_conflicting": 0.7778
+    },
+    "hybrid_graph": {
+      "recall@1": 0.7801,
+      "recall@5": 0.8298,
+      "recall@10": 0.8369,
+      "mrr": 0.8797,
+      "ndcg@10": 0.8595,
+      "citation_accuracy": 1.0,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.7447,
+      "mrr_en": 0.8318,
+      "recall@1_pa": 0.7021,
+      "mrr_pa": 0.8178,
+      "recall@1_hi": 0.8936,
+      "mrr_hi": 0.9894,
+      "recall@5_exact_citation": 1.0,
+      "recall@5_cross_lingual": 0.5417,
+      "recall@5_multi_hop": 0.5833,
+      "recall@5_negation_numeric": 0.9,
+      "recall@5_outdated": 1.0,
+      "recall@5_conflicting": 1.0
+    }
+  },
+  "runtime_s": 10.22,
+  "peak_rss_mb_parent": 37.7,
+  "per_query_eval_top5": {
+    "eval_en_01": {
+      "sparse": [
+        "fx_res_judicata",
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "zip_cpc_o7r11",
+        "syn_caveat"
+      ],
+      "dense": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "fx_res_judicata",
+        "paonly_res_judicata2",
+        "conf_arbitration"
+      ],
+      "hybrid": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "fx_res_judicata",
+        "syn_plaint_rejection",
+        "syn_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "fx_res_judicata",
+        "syn_plaint_rejection",
+        "old_res_judicata2",
+        "syn_arbitration"
+      ]
+    },
+    "eval_en_02": {
+      "sparse": [
+        "conf_revision",
+        "old_revision",
+        "syn_revision",
+        "zip_cpc_o7r11",
+        "fx_fir_preliminary_enquiry"
+      ],
+      "dense": [
+        "syn_revision",
+        "conf_revision",
+        "old_revision",
+        "conf_review",
+        "old_review"
+      ],
+      "hybrid": [
+        "syn_revision",
+        "old_revision",
+        "conf_revision",
+        "syn_review",
+        "old_review"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "syn_review",
+        "old_revision",
+        "conf_revision",
+        "hionly_revision"
+      ]
+    },
+    "eval_en_03": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "syn_birth_registration"
+      ],
+      "dense": [
+        "syn_registration",
+        "conf_registration",
+        "old_registration",
+        "syn_stamp_duty",
+        "syn_cheating"
+      ],
+      "hybrid": [
+        "syn_registration",
+        "old_registration",
+        "conf_registration",
+        "syn_birth_registration",
+        "syn_cheating"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_birth_registration",
+        "syn_execution",
+        "old_registration",
+        "syn_cheating"
+      ]
+    },
+    "eval_en_04": {
+      "sparse": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "zip_cpc_o7r11",
+        "fx_fir_preliminary_enquiry",
+        "hionly_revision"
+      ],
+      "dense": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_cheating",
+        "conf_registration",
+        "syn_registration"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_cheating",
+        "syn_plaint_rejection",
+        "syn_consumer"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "syn_cheating",
+        "syn_plaint_rejection",
+        "syn_registration",
+        "conf_stamp_duty"
+      ]
+    },
+    "eval_en_05": {
+      "sparse": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "zip_cpc_o7r11",
+        "fx_fir_preliminary_enquiry",
+        "syn_anticipatory_bail"
+      ],
+      "dense": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "fx_judgment_bail",
+        "syn_plaint_rejection"
+      ],
+      "hybrid": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "syn_ndps_bail",
+        "fx_judgment_bail"
+      ],
+      "hybrid_graph": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "syn_ndps_bail",
+        "fx_judgment_bail"
+      ]
+    },
+    "eval_en_06": {
+      "sparse": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_fir_preliminary_enquiry",
+        "zip_cpc_o7r11",
+        "fx_const_art21"
+      ],
+      "dense": [
+        "syn_murder",
+        "fx_fir_preliminary_enquiry",
+        "syn_fir",
+        "syn_anticipatory_bail",
+        "zip_bns_103"
+      ],
+      "hybrid": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_fir_preliminary_enquiry",
+        "paonly_arbitration",
+        "paonly_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_fir_preliminary_enquiry",
+        "paonly_arbitration",
+        "paonly_appeal_limitation"
+      ]
+    },
+    "eval_en_07": {
+      "sparse": [
+        "syn_equality",
+        "fx_const_art14",
+        "fx_fir_preliminary_enquiry",
+        "zip_cpc_o7r11",
+        "zip_art_21"
+      ],
+      "dense": [
+        "syn_equality",
+        "conf_review",
+        "syn_cheating",
+        "syn_plaint_rejection",
+        "syn_liberty"
+      ],
+      "hybrid": [
+        "syn_equality",
+        "syn_cheating",
+        "syn_plaint_rejection",
+        "syn_succession",
+        "conf_revision"
+      ],
+      "hybrid_graph": [
+        "syn_equality",
+        "syn_cheating",
+        "syn_plaint_rejection",
+        "syn_revision",
+        "syn_succession"
+      ]
+    },
+    "eval_en_08": {
+      "sparse": [
+        "old_injunction",
+        "syn_injunction",
+        "zip_cpc_o7r11",
+        "fx_fir_preliminary_enquiry",
+        "syn_cheating"
+      ],
+      "dense": [
+        "syn_injunction",
+        "old_injunction",
+        "syn_arbitration",
+        "syn_consumer",
+        "conf_arbitration"
+      ],
+      "hybrid": [
+        "syn_injunction",
+        "old_injunction",
+        "syn_consumer",
+        "syn_plaint_rejection",
+        "syn_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "syn_consumer",
+        "syn_plaint_rejection",
+        "old_injunction",
+        "syn_arbitration"
+      ]
+    },
+    "eval_en_09": {
+      "sparse": [
+        "syn_caveat",
+        "old_caveat",
+        "zip_cpc_o7r11",
+        "fx_near_surety_bond",
+        "fx_fir_preliminary_enquiry"
+      ],
+      "dense": [
+        "syn_caveat",
+        "old_caveat",
+        "syn_arbitration",
+        "syn_review",
+        "syn_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_caveat",
+        "old_caveat",
+        "syn_arbitration",
+        "syn_res_judicata2",
+        "zip_cpc_o7r11"
+      ],
+      "hybrid_graph": [
+        "syn_caveat",
+        "syn_arbitration",
+        "syn_res_judicata2",
+        "old_caveat",
+        "zip_cpc_o7r11"
+      ]
+    },
+    "eval_en_10": {
+      "sparse": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "old_plaint_rejection",
+        "fx_judgment_cheque",
+        "conf_court_fees"
+      ],
+      "dense": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "old_plaint_rejection",
+        "syn_res_judicata2",
+        "conf_review"
+      ],
+      "hybrid": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "old_plaint_rejection",
+        "syn_court_fees",
+        "conf_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "syn_court_fees",
+        "syn_appeal_limitation",
+        "old_plaint_rejection"
+      ]
+    },
+    "eval_en_11": {
+      "sparse": [
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "syn_appeal_limitation",
+        "fx_limitation_appeal",
+        "syn_plaint_rejection"
+      ],
+      "dense": [
+        "syn_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "fx_limitation_appeal",
+        "syn_consumer"
+      ],
+      "hybrid": [
+        "syn_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "fx_limitation_appeal",
+        "syn_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "syn_appeal_limitation",
+        "fx_limitation_appeal",
+        "conf_appeal_limitation",
+        "syn_plaint_rejection",
+        "old_appeal_limitation"
+      ]
+    },
+    "eval_en_12": {
+      "sparse": [
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "fx_judgment_bail",
+        "zip_bns_358"
+      ],
+      "dense": [
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "hionly_maintenance",
+        "syn_divorce"
+      ],
+      "hybrid": [
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_consumer",
+        "syn_review"
+      ],
+      "hybrid_graph": [
+        "syn_maintenance",
+        "syn_consumer",
+        "conf_maintenance",
+        "syn_review",
+        "old_maintenance"
+      ]
+    },
+    "eval_en_13": {
+      "sparse": [
+        "syn_caveat",
+        "old_caveat",
+        "zip_cpc_o7r11",
+        "fx_near_surety_bond",
+        "fx_fir_preliminary_enquiry"
+      ],
+      "dense": [
+        "syn_caveat",
+        "old_caveat",
+        "syn_arbitration",
+        "syn_review",
+        "syn_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_caveat",
+        "old_caveat",
+        "syn_arbitration",
+        "syn_res_judicata2",
+        "zip_cpc_o7r11"
+      ],
+      "hybrid_graph": [
+        "syn_caveat",
+        "syn_arbitration",
+        "syn_res_judicata2",
+        "old_caveat",
+        "zip_cpc_o7r11"
+      ]
+    },
+    "eval_en_14": {
+      "sparse": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "old_plaint_rejection",
+        "fx_judgment_cheque",
+        "conf_court_fees"
+      ],
+      "dense": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "old_plaint_rejection",
+        "syn_res_judicata2",
+        "conf_review"
+      ],
+      "hybrid": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "old_plaint_rejection",
+        "syn_court_fees",
+        "conf_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "syn_court_fees",
+        "syn_appeal_limitation",
+        "old_plaint_rejection"
+      ]
+    },
+    "eval_en_15": {
+      "sparse": [
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "syn_appeal_limitation",
+        "fx_limitation_appeal",
+        "syn_plaint_rejection"
+      ],
+      "dense": [
+        "syn_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "fx_limitation_appeal",
+        "syn_consumer"
+      ],
+      "hybrid": [
+        "syn_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "fx_limitation_appeal",
+        "syn_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "syn_appeal_limitation",
+        "fx_limitation_appeal",
+        "conf_appeal_limitation",
+        "syn_plaint_rejection",
+        "old_appeal_limitation"
+      ]
+    },
+    "eval_en_16": {
+      "sparse": [
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "fx_judgment_bail",
+        "zip_bns_358"
+      ],
+      "dense": [
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "hionly_maintenance",
+        "syn_divorce"
+      ],
+      "hybrid": [
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_consumer",
+        "syn_review"
+      ],
+      "hybrid_graph": [
+        "syn_maintenance",
+        "syn_consumer",
+        "conf_maintenance",
+        "syn_review",
+        "old_maintenance"
+      ]
+    },
+    "eval_en_17": {
+      "sparse": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "fx_judgment_cheque",
+        "zip_ni_138",
+        "fx_limitation_specific_performance"
+      ],
+      "dense": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "fx_judgment_cheque",
+        "zip_ni_138",
+        "conf_court_fees"
+      ],
+      "hybrid": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "fx_judgment_cheque",
+        "zip_ni_138",
+        "syn_execution"
+      ],
+      "hybrid_graph": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "fx_judgment_cheque",
+        "zip_ni_138",
+        "syn_execution"
+      ]
+    },
+    "eval_en_18": {
+      "sparse": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "zip_academy_bail_checklist",
+        "zip_sample_sc_cb_overrule",
+        "zip_sample_sc_base"
+      ],
+      "dense": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "zip_bnss_482",
+        "fx_bail_general",
+        "fx_res_judicata"
+      ],
+      "hybrid": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "fx_judgment_bail"
+      ],
+      "hybrid_graph": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "fx_judgment_bail"
+      ]
+    },
+    "eval_en_19": {
+      "sparse": [
+        "syn_divorce",
+        "fx_judgment_cheque",
+        "fx_res_judicata",
+        "zip_bsa_170",
+        "fx_bail_general"
+      ],
+      "dense": [
+        "syn_divorce",
+        "paonly_res_judicata2",
+        "syn_execution",
+        "syn_res_judicata2",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_divorce",
+        "fx_res_judicata",
+        "syn_execution",
+        "syn_res_judicata2",
+        "fx_bail_general"
+      ],
+      "hybrid_graph": [
+        "syn_divorce",
+        "fx_res_judicata",
+        "syn_execution",
+        "syn_res_judicata2",
+        "fx_bail_general"
+      ]
+    },
+    "eval_en_20": {
+      "sparse": [
+        "fx_res_judicata",
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "fx_judgment_cheque",
+        "fx_limitation_specific_performance"
+      ],
+      "dense": [
+        "syn_res_judicata2",
+        "fx_res_judicata",
+        "old_res_judicata2",
+        "paonly_res_judicata2",
+        "old_injunction"
+      ],
+      "hybrid": [
+        "syn_res_judicata2",
+        "fx_res_judicata",
+        "old_res_judicata2",
+        "syn_caveat",
+        "syn_anticipatory_bail"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "fx_res_judicata",
+        "syn_caveat",
+        "syn_anticipatory_bail",
+        "old_res_judicata2"
+      ]
+    },
+    "eval_en_21": {
+      "sparse": [
+        "conf_revision",
+        "old_revision",
+        "syn_revision",
+        "fx_judgment_cheque",
+        "syn_review"
+      ],
+      "dense": [
+        "syn_revision",
+        "old_revision",
+        "conf_revision",
+        "paonly_res_judicata2",
+        "conf_review"
+      ],
+      "hybrid": [
+        "syn_revision",
+        "old_revision",
+        "conf_revision",
+        "syn_review",
+        "syn_mutation"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "syn_review",
+        "old_revision",
+        "syn_mutation",
+        "conf_revision"
+      ]
+    },
+    "eval_en_22": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "fx_judgment_cheque",
+        "syn_birth_registration"
+      ],
+      "dense": [
+        "syn_registration",
+        "old_registration",
+        "conf_registration",
+        "syn_execution",
+        "paonly_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_registration",
+        "old_registration",
+        "conf_registration",
+        "syn_birth_registration",
+        "syn_execution"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_birth_registration",
+        "syn_execution",
+        "old_registration",
+        "conf_registration"
+      ]
+    },
+    "eval_en_23": {
+      "sparse": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "zip_cpc_o7r11",
+        "fx_judgment_cheque",
+        "fx_res_judicata"
+      ],
+      "dense": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_injunction",
+        "old_injunction",
+        "paonly_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_court_fees",
+        "syn_consumer",
+        "syn_cheating"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "syn_court_fees",
+        "syn_consumer",
+        "conf_stamp_duty",
+        "syn_cheating"
+      ]
+    },
+    "eval_en_24": {
+      "sparse": [
+        "fx_bail_general",
+        "syn_regular_bail",
+        "fx_judgment_cheque",
+        "fx_res_judicata",
+        "syn_anticipatory_bail"
+      ],
+      "dense": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2",
+        "fx_judgment_bail"
+      ],
+      "hybrid": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "syn_ndps_bail",
+        "fx_judgment_bail"
+      ],
+      "hybrid_graph": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "syn_ndps_bail",
+        "fx_judgment_bail"
+      ]
+    },
+    "eval_en_25": {
+      "sparse": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60",
+        "zip_cpc_o7r11"
+      ],
+      "dense": [
+        "syn_stamp_duty",
+        "syn_registration",
+        "conf_stamp_duty",
+        "syn_injunction",
+        "old_registration"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "fx_cheque_notice",
+        "fx_near_notice_60",
+        "syn_consumer"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "fx_cheque_notice",
+        "fx_near_notice_60",
+        "conf_stamp_duty",
+        "syn_consumer"
+      ]
+    },
+    "eval_en_26": {
+      "sparse": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60",
+        "fx_near_surety_bond"
+      ],
+      "dense": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "syn_injunction",
+        "syn_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "fx_limitation_appeal",
+        "syn_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "syn_anticipatory_bail",
+        "fx_limitation_appeal",
+        "syn_appeal_limitation"
+      ]
+    },
+    "eval_en_27": {
+      "sparse": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60",
+        "fx_fir_preliminary_enquiry"
+      ],
+      "dense": [
+        "syn_murder",
+        "fx_fir_preliminary_enquiry",
+        "syn_injunction",
+        "syn_divorce",
+        "syn_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_fir_preliminary_enquiry",
+        "syn_caveat",
+        "syn_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_fir_preliminary_enquiry",
+        "syn_caveat",
+        "syn_appeal_limitation"
+      ]
+    },
+    "eval_en_28": {
+      "sparse": [
+        "syn_equality",
+        "fx_const_art14",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60",
+        "fx_near_tax_equality"
+      ],
+      "dense": [
+        "syn_equality",
+        "syn_review",
+        "syn_maintenance",
+        "syn_injunction",
+        "syn_specific_performance"
+      ],
+      "hybrid": [
+        "syn_equality",
+        "fx_const_art14",
+        "syn_caveat",
+        "syn_review",
+        "fx_fir_preliminary_enquiry"
+      ],
+      "hybrid_graph": [
+        "syn_equality",
+        "fx_const_art14",
+        "syn_caveat",
+        "syn_review",
+        "fx_fir_preliminary_enquiry"
+      ]
+    },
+    "eval_en_29": {
+      "sparse": [
+        "syn_injunction",
+        "old_injunction",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60",
+        "fx_cheque_notice"
+      ],
+      "dense": [
+        "syn_injunction",
+        "old_injunction",
+        "fx_fir_preliminary_enquiry",
+        "syn_revision",
+        "syn_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_injunction",
+        "old_injunction",
+        "syn_review",
+        "fx_fir_preliminary_enquiry",
+        "syn_revision"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "syn_review",
+        "fx_fir_preliminary_enquiry",
+        "old_injunction",
+        "syn_revision"
+      ]
+    },
+    "eval_en_30": {
+      "sparse": [
+        "syn_execution",
+        "old_execution",
+        "fx_limitation_specific_performance",
+        "fx_limitation_appeal",
+        "fx_near_notice_60"
+      ],
+      "dense": [
+        "syn_execution",
+        "old_execution",
+        "fx_limitation_appeal",
+        "syn_registration",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "syn_execution",
+        "old_execution",
+        "fx_limitation_appeal",
+        "fx_near_notice_60",
+        "syn_registration"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "fx_limitation_appeal",
+        "fx_near_notice_60",
+        "old_execution",
+        "syn_registration"
+      ]
+    },
+    "eval_en_31": {
+      "sparse": [
+        "syn_arbitration",
+        "old_arbitration",
+        "conf_arbitration",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60"
+      ],
+      "dense": [
+        "syn_arbitration",
+        "old_arbitration",
+        "conf_arbitration",
+        "syn_revision",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "syn_arbitration",
+        "old_arbitration",
+        "conf_arbitration",
+        "syn_caveat",
+        "syn_revision"
+      ],
+      "hybrid_graph": [
+        "syn_arbitration",
+        "syn_caveat",
+        "old_arbitration",
+        "syn_revision",
+        "conf_arbitration"
+      ]
+    },
+    "eval_en_32": {
+      "sparse": [
+        "syn_birth_registration",
+        "conf_birth_registration",
+        "fx_near_surety_bond",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60"
+      ],
+      "dense": [
+        "syn_birth_registration",
+        "conf_birth_registration",
+        "syn_registration",
+        "old_registration",
+        "syn_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_birth_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "fx_limitation_appeal",
+        "syn_caveat"
+      ],
+      "hybrid_graph": [
+        "syn_birth_registration",
+        "syn_registration",
+        "fx_limitation_appeal",
+        "syn_caveat",
+        "conf_birth_registration"
+      ]
+    },
+    "eval_en_33": {
+      "sparse": [
+        "syn_rent_eviction",
+        "conf_rent_eviction",
+        "fx_limitation_specific_performance",
+        "fx_near_notice_60",
+        "fx_near_surety_bond"
+      ],
+      "dense": [
+        "syn_rent_eviction",
+        "conf_rent_eviction",
+        "syn_execution",
+        "syn_registration",
+        "syn_maintenance"
+      ],
+      "hybrid": [
+        "syn_rent_eviction",
+        "conf_rent_eviction",
+        "syn_consumer",
+        "fx_near_notice_60",
+        "syn_review"
+      ],
+      "hybrid_graph": [
+        "syn_rent_eviction",
+        "syn_consumer",
+        "fx_near_notice_60",
+        "conf_rent_eviction",
+        "syn_review"
+      ]
+    },
+    "eval_en_34": {
+      "sparse": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "zip_ni_138",
+        "fx_judgment_cheque",
+        "fx_limitation_specific_performance"
+      ],
+      "dense": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "zip_ni_138",
+        "fx_judgment_cheque",
+        "fx_near_notice_60"
+      ],
+      "hybrid": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "zip_ni_138",
+        "fx_judgment_cheque",
+        "fx_near_notice_60"
+      ],
+      "hybrid_graph": [
+        "syn_cheque",
+        "fx_cheque_notice",
+        "zip_ni_138",
+        "fx_judgment_cheque",
+        "fx_near_notice_60"
+      ]
+    },
+    "eval_en_35": {
+      "sparse": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "fx_judgment_bail",
+        "zip_cpc_o7r11",
+        "fx_judgment_cheque"
+      ],
+      "dense": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "old_injunction",
+        "syn_injunction",
+        "syn_rent_eviction"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_injunction",
+        "syn_consumer",
+        "syn_registration"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "syn_injunction",
+        "syn_consumer",
+        "conf_stamp_duty",
+        "syn_registration"
+      ]
+    },
+    "eval_en_36": {
+      "sparse": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "fx_judgment_bail",
+        "fx_judgment_cheque",
+        "syn_execution"
+      ],
+      "dense": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "fx_judgment_bail",
+        "syn_anticipatory_bail",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "fx_judgment_bail",
+        "syn_anticipatory_bail",
+        "syn_execution"
+      ],
+      "hybrid_graph": [
+        "syn_regular_bail",
+        "fx_bail_general",
+        "fx_judgment_bail",
+        "syn_anticipatory_bail",
+        "syn_execution"
+      ]
+    },
+    "eval_en_37": {
+      "sparse": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_judgment_bail",
+        "fx_judgment_cheque",
+        "syn_execution"
+      ],
+      "dense": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_bail_punjabi",
+        "paonly_res_judicata2",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_judgment_bail",
+        "syn_execution",
+        "syn_injunction"
+      ],
+      "hybrid_graph": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_judgment_bail",
+        "syn_execution",
+        "syn_injunction"
+      ]
+    },
+    "eval_en_38": {
+      "sparse": [
+        "syn_equality",
+        "fx_const_art14",
+        "fx_judgment_bail",
+        "fx_judgment_cheque",
+        "syn_caveat"
+      ],
+      "dense": [
+        "syn_equality",
+        "syn_res_judicata2",
+        "fx_bail_punjabi",
+        "paonly_res_judicata2",
+        "syn_regular_bail"
+      ],
+      "hybrid": [
+        "syn_equality",
+        "syn_execution",
+        "syn_injunction",
+        "fx_judgment_bail",
+        "syn_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_equality",
+        "syn_execution",
+        "syn_injunction",
+        "fx_judgment_bail",
+        "syn_res_judicata2"
+      ]
+    },
+    "eval_en_39": {
+      "sparse": [
+        "syn_injunction",
+        "old_injunction",
+        "fx_judgment_bail",
+        "fx_judgment_cheque",
+        "syn_execution"
+      ],
+      "dense": [
+        "syn_injunction",
+        "old_injunction",
+        "hionly_injunction",
+        "fx_bail_punjabi",
+        "syn_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_injunction",
+        "old_injunction",
+        "fx_judgment_bail",
+        "syn_execution",
+        "fx_judgment_cheque"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "fx_judgment_bail",
+        "syn_execution",
+        "old_injunction",
+        "fx_judgment_cheque"
+      ]
+    },
+    "eval_en_40": {
+      "sparse": [
+        "syn_execution",
+        "old_execution",
+        "fx_judgment_bail",
+        "fx_judgment_cheque",
+        "syn_registration"
+      ],
+      "dense": [
+        "syn_execution",
+        "old_execution",
+        "syn_res_judicata2",
+        "paonly_res_judicata2",
+        "old_injunction"
+      ],
+      "hybrid": [
+        "syn_execution",
+        "old_execution",
+        "syn_cheating",
+        "syn_registration",
+        "syn_injunction"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "syn_cheating",
+        "syn_registration",
+        "old_execution",
+        "syn_injunction"
+      ]
+    },
+    "eval_en_41": {
+      "sparse": [
+        "conf_arbitration",
+        "syn_arbitration",
+        "old_arbitration",
+        "fx_judgment_bail",
+        "fx_judgment_cheque"
+      ],
+      "dense": [
+        "syn_arbitration",
+        "conf_arbitration",
+        "old_arbitration",
+        "syn_res_judicata2",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "syn_arbitration",
+        "conf_arbitration",
+        "old_arbitration",
+        "syn_execution",
+        "fx_judgment_bail"
+      ],
+      "hybrid_graph": [
+        "syn_arbitration",
+        "syn_execution",
+        "conf_arbitration",
+        "fx_judgment_bail",
+        "old_arbitration"
+      ]
+    },
+    "eval_en_42": {
+      "sparse": [
+        "old_caveat",
+        "syn_caveat",
+        "old_arbitration",
+        "old_res_judicata2",
+        "zip_cpc_o7r11"
+      ],
+      "dense": [
+        "syn_caveat",
+        "old_caveat",
+        "zip_bsa_170",
+        "zip_sample_hc_other_dist",
+        "old_arbitration"
+      ],
+      "hybrid": [
+        "syn_caveat",
+        "old_caveat",
+        "old_arbitration",
+        "old_res_judicata2",
+        "old_execution"
+      ],
+      "hybrid_graph": [
+        "syn_caveat",
+        "syn_res_judicata2",
+        "syn_execution",
+        "syn_review",
+        "old_caveat"
+      ]
+    },
+    "eval_en_43": {
+      "sparse": [
+        "old_injunction",
+        "syn_injunction",
+        "old_registration",
+        "old_appeal_limitation",
+        "old_execution"
+      ],
+      "dense": [
+        "syn_injunction",
+        "old_injunction",
+        "zip_bns_358",
+        "zip_bsa_170",
+        "zip_sample_hc_punjab_follow"
+      ],
+      "hybrid": [
+        "syn_injunction",
+        "old_injunction",
+        "old_arbitration",
+        "old_res_judicata2",
+        "old_revision"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "syn_arbitration",
+        "syn_res_judicata2",
+        "syn_revision",
+        "zip_sample_sc_cb_overrule"
+      ]
+    },
+    "eval_en_44": {
+      "sparse": [
+        "old_specific_performance",
+        "syn_specific_performance",
+        "fx_limitation_specific_performance",
+        "old_registration",
+        "old_appeal_limitation"
+      ],
+      "dense": [
+        "syn_specific_performance",
+        "old_specific_performance",
+        "fx_limitation_specific_performance",
+        "zip_bsa_170",
+        "zip_sample_sc_base"
+      ],
+      "hybrid": [
+        "syn_specific_performance",
+        "old_specific_performance",
+        "fx_limitation_specific_performance",
+        "old_arbitration",
+        "old_registration"
+      ],
+      "hybrid_graph": [
+        "syn_specific_performance",
+        "syn_arbitration",
+        "fx_limitation_specific_performance",
+        "syn_registration",
+        "syn_execution"
+      ]
+    },
+    "eval_en_45": {
+      "sparse": [
+        "old_res_judicata2",
+        "fx_res_judicata",
+        "syn_res_judicata2",
+        "old_caveat",
+        "old_registration"
+      ],
+      "dense": [
+        "syn_res_judicata2",
+        "fx_res_judicata",
+        "old_res_judicata2",
+        "paonly_res_judicata2",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "fx_res_judicata",
+        "old_execution",
+        "old_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "syn_execution",
+        "fx_res_judicata",
+        "syn_arbitration",
+        "syn_review"
+      ]
+    },
+    "eval_en_46": {
+      "sparse": [
+        "old_plaint_rejection",
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "old_appeal_limitation",
+        "fx_judgment_cheque"
+      ],
+      "dense": [
+        "syn_plaint_rejection",
+        "old_plaint_rejection",
+        "zip_cpc_o7r11",
+        "conf_review",
+        "conf_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_plaint_rejection",
+        "old_plaint_rejection",
+        "zip_cpc_o7r11",
+        "fx_judgment_cheque",
+        "old_execution"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "zip_cpc_o7r11",
+        "syn_execution",
+        "fx_judgment_cheque",
+        "syn_appeal_limitation"
+      ]
+    },
+    "eval_en_47": {
+      "sparse": [
+        "old_execution",
+        "syn_execution",
+        "old_registration",
+        "old_appeal_limitation",
+        "old_specific_performance"
+      ],
+      "dense": [
+        "syn_execution",
+        "old_execution",
+        "old_res_judicata2",
+        "old_registration",
+        "zip_bsa_170"
+      ],
+      "hybrid": [
+        "syn_execution",
+        "old_execution",
+        "old_registration",
+        "old_res_judicata2",
+        "syn_cheating"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "syn_res_judicata2",
+        "syn_arbitration",
+        "old_execution",
+        "syn_cheating"
+      ]
+    },
+    "eval_en_48": {
+      "sparse": [
+        "old_appeal_limitation",
+        "conf_appeal_limitation",
+        "syn_appeal_limitation",
+        "fx_limitation_appeal",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "syn_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "fx_limitation_appeal",
+        "zip_bnss_531_2"
+      ],
+      "hybrid": [
+        "syn_appeal_limitation",
+        "old_appeal_limitation",
+        "conf_appeal_limitation",
+        "fx_limitation_appeal",
+        "old_execution"
+      ],
+      "hybrid_graph": [
+        "syn_appeal_limitation",
+        "syn_execution",
+        "fx_limitation_appeal",
+        "syn_injunction",
+        "old_appeal_limitation"
+      ]
+    },
+    "eval_en_49": {
+      "sparse": [
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "syn_appeal_limitation",
+        "fx_limitation_appeal",
+        "conf_registration"
+      ],
+      "dense": [
+        "conf_appeal_limitation",
+        "syn_appeal_limitation",
+        "old_appeal_limitation",
+        "conf_review",
+        "conf_birth_registration"
+      ],
+      "hybrid": [
+        "syn_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "fx_limitation_appeal",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_appeal_limitation",
+        "syn_review",
+        "fx_limitation_appeal",
+        "syn_birth_registration",
+        "conf_appeal_limitation"
+      ]
+    },
+    "eval_en_50": {
+      "sparse": [
+        "conf_revision",
+        "old_revision",
+        "syn_revision",
+        "conf_review",
+        "conf_stamp_duty"
+      ],
+      "dense": [
+        "conf_revision",
+        "conf_review",
+        "syn_revision",
+        "old_revision",
+        "conf_arbitration"
+      ],
+      "hybrid": [
+        "conf_revision",
+        "syn_revision",
+        "old_revision",
+        "conf_review",
+        "conf_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "syn_review",
+        "syn_arbitration",
+        "conf_revision",
+        "syn_stamp_duty"
+      ]
+    },
+    "eval_en_51": {
+      "sparse": [
+        "conf_review",
+        "syn_review",
+        "old_review",
+        "conf_revision",
+        "conf_mutation"
+      ],
+      "dense": [
+        "conf_review",
+        "old_review",
+        "conf_revision",
+        "syn_review",
+        "zip_sample_hc_other_dist"
+      ],
+      "hybrid": [
+        "syn_review",
+        "conf_review",
+        "old_review",
+        "conf_revision",
+        "conf_mutation"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "syn_revision",
+        "syn_mutation",
+        "syn_arbitration",
+        "conf_review"
+      ]
+    },
+    "eval_en_52": {
+      "sparse": [
+        "conf_arbitration",
+        "old_arbitration",
+        "syn_arbitration",
+        "conf_revision",
+        "conf_stamp_duty"
+      ],
+      "dense": [
+        "conf_arbitration",
+        "syn_arbitration",
+        "old_arbitration",
+        "conf_review",
+        "conf_revision"
+      ],
+      "hybrid": [
+        "syn_arbitration",
+        "conf_arbitration",
+        "old_arbitration",
+        "conf_revision",
+        "conf_stamp_duty"
+      ],
+      "hybrid_graph": [
+        "syn_arbitration",
+        "syn_revision",
+        "syn_stamp_duty",
+        "syn_birth_registration",
+        "conf_arbitration"
+      ]
+    },
+    "eval_en_53": {
+      "sparse": [
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "conf_revision",
+        "conf_stamp_duty"
+      ],
+      "dense": [
+        "conf_maintenance",
+        "syn_maintenance",
+        "old_maintenance",
+        "conf_rent_eviction",
+        "conf_review"
+      ],
+      "hybrid": [
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "conf_revision",
+        "conf_rent_eviction"
+      ],
+      "hybrid_graph": [
+        "syn_maintenance",
+        "syn_revision",
+        "syn_rent_eviction",
+        "syn_stamp_duty",
+        "conf_maintenance"
+      ]
+    },
+    "eval_en_54": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "conf_appeal_limitation"
+      ],
+      "dense": [
+        "conf_registration",
+        "syn_registration",
+        "old_registration",
+        "conf_birth_registration",
+        "conf_stamp_duty"
+      ],
+      "hybrid": [
+        "syn_registration",
+        "conf_registration",
+        "old_registration",
+        "conf_birth_registration",
+        "conf_mutation"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_mutation",
+        "syn_stamp_duty",
+        "conf_registration",
+        "syn_birth_registration"
+      ]
+    },
+    "eval_pa_01": {
+      "sparse": [
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "fx_bail_punjabi",
+        "paonly_caveat"
+      ],
+      "dense": [
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "hionly_maintenance",
+        "old_review"
+      ],
+      "hybrid": [
+        "syn_maintenance",
+        "old_maintenance",
+        "conf_maintenance",
+        "paonly_caveat",
+        "hionly_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_maintenance",
+        "paonly_caveat",
+        "syn_injunction",
+        "old_maintenance",
+        "hionly_maintenance"
+      ]
+    },
+    "eval_pa_02": {
+      "sparse": [
+        "conf_court_fees",
+        "syn_court_fees",
+        "paonly_caveat",
+        "fx_bail_punjabi",
+        "conf_consumer"
+      ],
+      "dense": [
+        "conf_court_fees",
+        "syn_court_fees",
+        "old_execution",
+        "old_review",
+        "old_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_court_fees",
+        "conf_court_fees",
+        "paonly_caveat",
+        "old_plaint_rejection",
+        "paonly_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_court_fees",
+        "syn_plaint_rejection",
+        "paonly_caveat",
+        "conf_court_fees",
+        "paonly_appeal_limitation"
+      ]
+    },
+    "eval_pa_03": {
+      "sparse": [
+        "syn_anticipatory_bail",
+        "fx_bail_punjabi",
+        "paonly_caveat",
+        "zip_bnss_482",
+        "paonly_appeal_limitation"
+      ],
+      "dense": [
+        "syn_anticipatory_bail",
+        "syn_regular_bail",
+        "old_revision",
+        "zip_bnss_482",
+        "old_review"
+      ],
+      "hybrid": [
+        "syn_anticipatory_bail",
+        "zip_bnss_482",
+        "syn_regular_bail",
+        "paonly_caveat",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_anticipatory_bail",
+        "zip_bnss_482",
+        "syn_regular_bail",
+        "paonly_caveat",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_pa_04": {
+      "sparse": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "paonly_caveat",
+        "fx_bail_punjabi",
+        "conf_review"
+      ],
+      "dense": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "conf_review",
+        "hionly_revision",
+        "old_review"
+      ],
+      "hybrid": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "paonly_caveat",
+        "conf_review",
+        "old_review"
+      ],
+      "hybrid_graph": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "syn_review",
+        "paonly_caveat",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_pa_05": {
+      "sparse": [
+        "syn_liberty",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "fx_bail_punjabi",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "syn_liberty",
+        "old_execution",
+        "syn_execution",
+        "old_review",
+        "old_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_liberty",
+        "paonly_caveat",
+        "paonly_res_judicata2",
+        "old_plaint_rejection",
+        "paonly_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_liberty",
+        "paonly_caveat",
+        "syn_plaint_rejection",
+        "paonly_res_judicata2",
+        "paonly_arbitration"
+      ]
+    },
+    "eval_pa_06": {
+      "sparse": [
+        "paonly_caveat",
+        "old_caveat",
+        "fx_bail_punjabi",
+        "fx_cheque_punjabi",
+        "zip_bnss_531_2"
+      ],
+      "dense": [
+        "paonly_caveat",
+        "old_caveat",
+        "paonly_res_judicata2",
+        "old_review",
+        "syn_caveat"
+      ],
+      "hybrid": [
+        "syn_caveat",
+        "paonly_caveat",
+        "old_caveat",
+        "paonly_res_judicata2",
+        "paonly_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_caveat",
+        "paonly_caveat",
+        "paonly_res_judicata2",
+        "paonly_arbitration",
+        "old_caveat"
+      ]
+    },
+    "eval_pa_07": {
+      "sparse": [
+        "old_plaint_rejection",
+        "paonly_caveat",
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2"
+      ],
+      "dense": [
+        "old_plaint_rejection",
+        "hionly_plaint_rejection",
+        "old_review",
+        "conf_appeal_limitation",
+        "old_injunction"
+      ],
+      "hybrid": [
+        "syn_plaint_rejection",
+        "old_plaint_rejection",
+        "syn_liberty",
+        "paonly_caveat",
+        "hionly_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "syn_liberty",
+        "paonly_caveat",
+        "syn_appeal_limitation",
+        "old_plaint_rejection"
+      ]
+    },
+    "eval_pa_08": {
+      "sparse": [
+        "conf_review",
+        "old_review",
+        "fx_bail_punjabi",
+        "paonly_caveat",
+        "fx_cheque_punjabi"
+      ],
+      "dense": [
+        "conf_review",
+        "old_review",
+        "conf_revision",
+        "old_revision",
+        "paonly_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_review",
+        "old_review",
+        "conf_review",
+        "paonly_caveat",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "paonly_caveat",
+        "old_review",
+        "paonly_res_judicata2",
+        "conf_review"
+      ]
+    },
+    "eval_pa_09": {
+      "sparse": [
+        "old_plaint_rejection",
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "paonly_caveat"
+      ],
+      "dense": [
+        "fx_const_art21",
+        "hionly_plaint_rejection",
+        "syn_plaint_rejection",
+        "conf_mutation",
+        "conf_registration"
+      ],
+      "hybrid": [
+        "old_plaint_rejection",
+        "syn_liberty",
+        "paonly_caveat",
+        "syn_court_fees",
+        "conf_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "syn_liberty",
+        "syn_court_fees",
+        "paonly_caveat",
+        "syn_appeal_limitation"
+      ]
+    },
+    "eval_pa_10": {
+      "sparse": [
+        "conf_review",
+        "old_review",
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2"
+      ],
+      "dense": [
+        "conf_review",
+        "hionly_revision",
+        "old_review",
+        "paonly_res_judicata2",
+        "conf_revision"
+      ],
+      "hybrid": [
+        "conf_review",
+        "old_review",
+        "paonly_res_judicata2",
+        "paonly_appeal_limitation",
+        "paonly_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "paonly_res_judicata2",
+        "conf_review",
+        "paonly_appeal_limitation",
+        "old_review"
+      ]
+    },
+    "eval_pa_11": {
+      "sparse": [
+        "conf_mutation",
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "paonly_caveat"
+      ],
+      "dense": [
+        "conf_mutation",
+        "hionly_revision",
+        "hionly_injunction",
+        "paonly_res_judicata2",
+        "conf_registration"
+      ],
+      "hybrid": [
+        "conf_mutation",
+        "paonly_res_judicata2",
+        "paonly_arbitration",
+        "paonly_caveat",
+        "paonly_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_mutation",
+        "paonly_res_judicata2",
+        "paonly_arbitration",
+        "conf_mutation",
+        "paonly_caveat"
+      ]
+    },
+    "eval_pa_12": {
+      "sparse": [
+        "conf_consumer",
+        "paonly_caveat",
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2"
+      ],
+      "dense": [
+        "conf_consumer",
+        "hionly_maintenance",
+        "syn_consumer",
+        "conf_registration",
+        "hionly_revision"
+      ],
+      "hybrid": [
+        "conf_consumer",
+        "paonly_arbitration",
+        "fx_cheque_punjabi",
+        "paonly_caveat",
+        "paonly_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_consumer",
+        "paonly_arbitration",
+        "fx_cheque_punjabi",
+        "conf_consumer",
+        "paonly_caveat"
+      ]
+    },
+    "eval_pa_13": {
+      "sparse": [
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "old_injunction"
+      ],
+      "dense": [
+        "hionly_injunction",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "paonly_appeal_limitation",
+        "hionly_revision"
+      ],
+      "hybrid": [
+        "paonly_res_judicata2",
+        "paonly_appeal_limitation",
+        "paonly_caveat",
+        "paonly_arbitration",
+        "syn_injunction"
+      ],
+      "hybrid_graph": [
+        "paonly_res_judicata2",
+        "paonly_appeal_limitation",
+        "paonly_caveat",
+        "syn_injunction",
+        "paonly_arbitration"
+      ]
+    },
+    "eval_pa_14": {
+      "sparse": [
+        "zip_bns_318",
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "paonly_caveat"
+      ],
+      "dense": [
+        "zip_bns_318",
+        "hionly_maintenance",
+        "conf_review",
+        "hionly_revision",
+        "conf_mutation"
+      ],
+      "hybrid": [
+        "zip_bns_318",
+        "paonly_appeal_limitation",
+        "paonly_res_judicata2",
+        "paonly_arbitration",
+        "paonly_caveat"
+      ],
+      "hybrid_graph": [
+        "zip_bns_318",
+        "paonly_appeal_limitation",
+        "paonly_res_judicata2",
+        "paonly_arbitration",
+        "syn_registration"
+      ]
+    },
+    "eval_pa_15": {
+      "sparse": [
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "zip_bsa_63"
+      ],
+      "dense": [
+        "hionly_revision",
+        "hionly_maintenance",
+        "hionly_injunction",
+        "zip_bsa_63",
+        "paonly_arbitration"
+      ],
+      "hybrid": [
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "zip_bsa_63",
+        "paonly_caveat",
+        "paonly_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "zip_bsa_63",
+        "paonly_caveat",
+        "paonly_appeal_limitation"
+      ]
+    },
+    "eval_pa_16": {
+      "sparse": [
+        "old_specific_performance",
+        "syn_specific_performance",
+        "paonly_appeal_limitation",
+        "paonly_arbitration",
+        "paonly_res_judicata2"
+      ],
+      "dense": [
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "hionly_injunction",
+        "paonly_appeal_limitation",
+        "paonly_caveat"
+      ],
+      "hybrid": [
+        "syn_specific_performance",
+        "old_specific_performance",
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "paonly_appeal_limitation"
+      ],
+      "hybrid_graph": [
+        "syn_specific_performance",
+        "paonly_arbitration",
+        "paonly_res_judicata2",
+        "old_specific_performance",
+        "paonly_appeal_limitation"
+      ]
+    },
+    "eval_pa_17": {
+      "sparse": [
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "syn_succession",
+        "paonly_caveat",
+        "syn_equality"
+      ],
+      "dense": [
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "old_review",
+        "conf_review",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_succession",
+        "paonly_caveat",
+        "syn_equality",
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_succession",
+        "paonly_caveat",
+        "syn_equality",
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_pa_18": {
+      "sparse": [
+        "old_specific_performance",
+        "syn_specific_performance",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "paonly_caveat"
+      ],
+      "dense": [
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "conf_review",
+        "paonly_arbitration",
+        "hionly_injunction"
+      ],
+      "hybrid": [
+        "syn_specific_performance",
+        "old_specific_performance",
+        "paonly_caveat",
+        "paonly_res_judicata2",
+        "fx_bail_punjabi"
+      ],
+      "hybrid_graph": [
+        "syn_specific_performance",
+        "paonly_caveat",
+        "paonly_res_judicata2",
+        "old_specific_performance",
+        "fx_bail_punjabi"
+      ]
+    },
+    "eval_pa_19": {
+      "sparse": [
+        "paonly_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "syn_appeal_limitation",
+        "fx_cheque_punjabi"
+      ],
+      "dense": [
+        "paonly_appeal_limitation",
+        "paonly_res_judicata2",
+        "conf_appeal_limitation",
+        "paonly_caveat",
+        "old_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_appeal_limitation",
+        "paonly_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_appeal_limitation",
+        "paonly_caveat"
+      ],
+      "hybrid_graph": [
+        "syn_appeal_limitation",
+        "paonly_appeal_limitation",
+        "paonly_caveat",
+        "conf_appeal_limitation",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_pa_20": {
+      "sparse": [
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi"
+      ],
+      "dense": [
+        "conf_maintenance",
+        "hionly_maintenance",
+        "old_maintenance",
+        "paonly_res_judicata2",
+        "syn_maintenance"
+      ],
+      "hybrid": [
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "fx_bail_punjabi",
+        "paonly_caveat"
+      ],
+      "hybrid_graph": [
+        "syn_maintenance",
+        "fx_bail_punjabi",
+        "conf_maintenance",
+        "paonly_caveat",
+        "old_maintenance"
+      ]
+    },
+    "eval_pa_21": {
+      "sparse": [
+        "conf_court_fees",
+        "syn_court_fees",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "paonly_caveat"
+      ],
+      "dense": [
+        "paonly_res_judicata2",
+        "conf_court_fees",
+        "paonly_caveat",
+        "syn_court_fees",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_court_fees",
+        "conf_court_fees",
+        "paonly_caveat",
+        "fx_bail_punjabi",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_court_fees",
+        "paonly_caveat",
+        "fx_bail_punjabi",
+        "conf_court_fees",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_pa_22": {
+      "sparse": [
+        "syn_anticipatory_bail",
+        "fx_bail_punjabi",
+        "fx_cheque_punjabi",
+        "zip_bnss_482",
+        "paonly_caveat"
+      ],
+      "dense": [
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "conf_review",
+        "old_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_anticipatory_bail",
+        "paonly_caveat",
+        "fx_bail_punjabi",
+        "syn_regular_bail",
+        "zip_bnss_482"
+      ],
+      "hybrid_graph": [
+        "syn_anticipatory_bail",
+        "paonly_caveat",
+        "fx_bail_punjabi",
+        "syn_regular_bail",
+        "zip_bnss_482"
+      ]
+    },
+    "eval_pa_23": {
+      "sparse": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "conf_review"
+      ],
+      "dense": [
+        "syn_electronic_evidence",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "conf_review",
+        "old_review"
+      ],
+      "hybrid": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "paonly_caveat",
+        "old_review",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "syn_review",
+        "paonly_caveat",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_pa_24": {
+      "sparse": [
+        "syn_liberty",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "old_plaint_rejection",
+        "paonly_res_judicata2"
+      ],
+      "dense": [
+        "paonly_res_judicata2",
+        "syn_liberty",
+        "paonly_caveat",
+        "old_execution",
+        "old_review"
+      ],
+      "hybrid": [
+        "syn_liberty",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "syn_res_judicata2",
+        "old_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "syn_liberty",
+        "paonly_res_judicata2",
+        "syn_res_judicata2",
+        "paonly_caveat",
+        "syn_plaint_rejection"
+      ]
+    },
+    "eval_pa_25": {
+      "sparse": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "fx_cheque_punjabi",
+        "conf_review",
+        "old_review"
+      ],
+      "dense": [
+        "syn_electronic_evidence",
+        "old_review",
+        "syn_revision",
+        "syn_birth_registration",
+        "syn_specific_performance"
+      ],
+      "hybrid": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "fx_cheque_punjabi",
+        "old_review",
+        "syn_specific_performance"
+      ],
+      "hybrid_graph": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "syn_review",
+        "fx_cheque_punjabi",
+        "syn_specific_performance"
+      ]
+    },
+    "eval_pa_26": {
+      "sparse": [
+        "syn_liberty",
+        "fx_cheque_punjabi",
+        "old_plaint_rejection",
+        "paonly_res_judicata2",
+        "zip_bns_318"
+      ],
+      "dense": [
+        "syn_execution",
+        "old_execution",
+        "syn_injunction",
+        "syn_birth_registration",
+        "old_review"
+      ],
+      "hybrid": [
+        "syn_liberty",
+        "fx_cheque_punjabi",
+        "old_plaint_rejection",
+        "old_review",
+        "zip_ni_138"
+      ],
+      "hybrid_graph": [
+        "syn_liberty",
+        "syn_plaint_rejection",
+        "fx_cheque_punjabi",
+        "syn_review",
+        "syn_specific_performance"
+      ]
+    },
+    "eval_pa_27": {
+      "sparse": [
+        "paonly_caveat",
+        "old_caveat",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "zip_bnss_531_2"
+      ],
+      "dense": [
+        "old_caveat",
+        "syn_caveat",
+        "fx_cheque_punjabi",
+        "old_review",
+        "paonly_caveat"
+      ],
+      "hybrid": [
+        "paonly_caveat",
+        "old_caveat",
+        "fx_cheque_punjabi",
+        "zip_ni_138",
+        "zip_bnss_531_2"
+      ],
+      "hybrid_graph": [
+        "paonly_caveat",
+        "fx_cheque_punjabi",
+        "zip_ni_138",
+        "syn_caveat",
+        "old_caveat"
+      ]
+    },
+    "eval_pa_28": {
+      "sparse": [
+        "old_plaint_rejection",
+        "fx_cheque_punjabi",
+        "zip_bns_318",
+        "syn_liberty",
+        "paonly_appeal_limitation"
+      ],
+      "dense": [
+        "old_plaint_rejection",
+        "syn_birth_registration",
+        "syn_revision",
+        "old_review",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "old_plaint_rejection",
+        "fx_cheque_punjabi",
+        "zip_ni_138",
+        "syn_appeal_limitation",
+        "old_review"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "fx_cheque_punjabi",
+        "syn_appeal_limitation",
+        "zip_ni_138",
+        "syn_review"
+      ]
+    },
+    "eval_pa_29": {
+      "sparse": [
+        "conf_review",
+        "old_review",
+        "fx_cheque_punjabi",
+        "zip_bns_318",
+        "fx_bail_punjabi"
+      ],
+      "dense": [
+        "old_review",
+        "syn_revision",
+        "fx_cheque_punjabi",
+        "old_revision",
+        "syn_review"
+      ],
+      "hybrid": [
+        "old_review",
+        "fx_cheque_punjabi",
+        "conf_review",
+        "zip_ni_138",
+        "syn_revision"
+      ],
+      "hybrid_graph": [
+        "fx_cheque_punjabi",
+        "syn_revision",
+        "old_review",
+        "zip_ni_138",
+        "syn_review"
+      ]
+    },
+    "eval_pa_30": {
+      "sparse": [
+        "conf_mutation",
+        "fx_cheque_punjabi",
+        "zip_bns_318",
+        "fx_bail_punjabi",
+        "conf_review"
+      ],
+      "dense": [
+        "syn_registration",
+        "syn_birth_registration",
+        "syn_revision",
+        "old_registration",
+        "old_review"
+      ],
+      "hybrid": [
+        "fx_cheque_punjabi",
+        "old_review",
+        "zip_ni_138",
+        "conf_mutation",
+        "syn_specific_performance"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "fx_cheque_punjabi",
+        "syn_mutation",
+        "zip_ni_138",
+        "syn_specific_performance"
+      ]
+    },
+    "eval_pa_31": {
+      "sparse": [
+        "conf_consumer",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "paonly_caveat",
+        "zip_bns_318"
+      ],
+      "dense": [
+        "syn_consumer",
+        "fx_cheque_punjabi",
+        "fx_near_notice_60",
+        "fx_cheque_notice",
+        "old_review"
+      ],
+      "hybrid": [
+        "fx_cheque_punjabi",
+        "conf_consumer",
+        "syn_consumer",
+        "zip_ni_138",
+        "old_review"
+      ],
+      "hybrid_graph": [
+        "fx_cheque_punjabi",
+        "syn_consumer",
+        "syn_review",
+        "zip_ni_138",
+        "conf_consumer"
+      ]
+    },
+    "eval_pa_32": {
+      "sparse": [
+        "fx_cheque_punjabi",
+        "zip_bns_318",
+        "fx_bail_punjabi",
+        "old_plaint_rejection",
+        "zip_ni_138"
+      ],
+      "dense": [
+        "fx_fir_preliminary_enquiry",
+        "syn_fir",
+        "fx_fir_173",
+        "old_review",
+        "fx_cheque_punjabi"
+      ],
+      "hybrid": [
+        "fx_cheque_punjabi",
+        "syn_injunction",
+        "zip_ni_138",
+        "old_review",
+        "old_injunction"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "fx_cheque_punjabi",
+        "syn_review",
+        "zip_ni_138",
+        "syn_specific_performance"
+      ]
+    },
+    "eval_pa_33": {
+      "sparse": [
+        "zip_bns_318",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "old_plaint_rejection",
+        "zip_ni_138"
+      ],
+      "dense": [
+        "syn_revision",
+        "fx_cheque_notice",
+        "fx_cheque_punjabi",
+        "zip_ni_138",
+        "syn_execution"
+      ],
+      "hybrid": [
+        "zip_bns_318",
+        "fx_cheque_punjabi",
+        "zip_ni_138",
+        "syn_execution",
+        "syn_registration"
+      ],
+      "hybrid_graph": [
+        "zip_bns_318",
+        "fx_cheque_punjabi",
+        "syn_execution",
+        "zip_ni_138",
+        "syn_review"
+      ]
+    },
+    "eval_pa_34": {
+      "sparse": [
+        "fx_cheque_punjabi",
+        "zip_ni_138",
+        "zip_bns_318",
+        "fx_bail_punjabi",
+        "zip_bsa_63"
+      ],
+      "dense": [
+        "old_review",
+        "fx_cheque_punjabi",
+        "syn_revision",
+        "syn_cheque",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "fx_cheque_punjabi",
+        "zip_ni_138",
+        "old_review",
+        "syn_specific_performance",
+        "old_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "fx_cheque_punjabi",
+        "syn_review",
+        "zip_ni_138",
+        "syn_specific_performance",
+        "syn_plaint_rejection"
+      ]
+    },
+    "eval_pa_35": {
+      "sparse": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "fx_bail_punjabi",
+        "conf_review",
+        "old_review"
+      ],
+      "dense": [
+        "syn_electronic_evidence",
+        "zip_bsa_170",
+        "conf_review",
+        "syn_ndps_bail",
+        "syn_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "fx_bail_punjabi",
+        "conf_review",
+        "syn_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_electronic_evidence",
+        "zip_bsa_63",
+        "syn_review",
+        "fx_bail_punjabi",
+        "syn_res_judicata2"
+      ]
+    },
+    "eval_pa_36": {
+      "sparse": [
+        "syn_liberty",
+        "fx_bail_punjabi",
+        "paonly_res_judicata2",
+        "old_plaint_rejection",
+        "old_res_judicata2"
+      ],
+      "dense": [
+        "syn_liberty",
+        "syn_execution",
+        "syn_res_judicata2",
+        "syn_injunction",
+        "fx_judgment_bail"
+      ],
+      "hybrid": [
+        "syn_liberty",
+        "syn_res_judicata2",
+        "fx_judgment_bail",
+        "syn_execution",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "syn_liberty",
+        "syn_execution",
+        "fx_judgment_bail",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_pa_37": {
+      "sparse": [
+        "paonly_caveat",
+        "old_caveat",
+        "fx_bail_punjabi",
+        "zip_bnss_531_2",
+        "fx_cheque_punjabi"
+      ],
+      "dense": [
+        "paonly_caveat",
+        "old_caveat",
+        "zip_bsa_170",
+        "zip_bns_358",
+        "zip_bnss_482"
+      ],
+      "hybrid": [
+        "paonly_caveat",
+        "old_caveat",
+        "zip_bnss_531_2",
+        "fx_bail_punjabi",
+        "fx_judgment_cheque"
+      ],
+      "hybrid_graph": [
+        "syn_caveat",
+        "paonly_caveat",
+        "zip_bnss_531_2",
+        "fx_bail_punjabi",
+        "old_caveat"
+      ]
+    },
+    "eval_pa_38": {
+      "sparse": [
+        "old_plaint_rejection",
+        "fx_bail_punjabi",
+        "paonly_caveat",
+        "paonly_res_judicata2",
+        "syn_liberty"
+      ],
+      "dense": [
+        "syn_plaint_rejection",
+        "syn_res_judicata2",
+        "syn_arbitration",
+        "syn_stamp_duty",
+        "fx_const_art21"
+      ],
+      "hybrid": [
+        "old_plaint_rejection",
+        "syn_liberty",
+        "syn_res_judicata2",
+        "fx_bail_punjabi",
+        "syn_anticipatory_bail"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "syn_liberty",
+        "syn_res_judicata2",
+        "old_plaint_rejection",
+        "fx_bail_punjabi"
+      ]
+    },
+    "eval_pa_39": {
+      "sparse": [
+        "conf_review",
+        "old_review",
+        "fx_bail_punjabi",
+        "syn_electronic_evidence",
+        "fx_judgment_cheque"
+      ],
+      "dense": [
+        "conf_review",
+        "old_review",
+        "syn_res_judicata2",
+        "conf_revision",
+        "hionly_revision"
+      ],
+      "hybrid": [
+        "old_review",
+        "conf_review",
+        "fx_bail_punjabi",
+        "fx_judgment_cheque",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "fx_bail_punjabi",
+        "old_review",
+        "fx_judgment_cheque",
+        "conf_review"
+      ]
+    },
+    "eval_pa_40": {
+      "sparse": [
+        "conf_mutation",
+        "fx_bail_punjabi",
+        "conf_review",
+        "old_review",
+        "fx_cheque_punjabi"
+      ],
+      "dense": [
+        "conf_mutation",
+        "syn_res_judicata2",
+        "zip_bsa_170",
+        "syn_ndps_bail",
+        "syn_fir"
+      ],
+      "hybrid": [
+        "conf_mutation",
+        "fx_judgment_cheque",
+        "fx_bail_punjabi",
+        "syn_res_judicata2",
+        "syn_anticipatory_bail"
+      ],
+      "hybrid_graph": [
+        "syn_mutation",
+        "fx_judgment_cheque",
+        "fx_bail_punjabi",
+        "conf_mutation",
+        "syn_res_judicata2"
+      ]
+    },
+    "eval_pa_41": {
+      "sparse": [
+        "conf_consumer",
+        "fx_bail_punjabi",
+        "fx_cheque_punjabi",
+        "fx_judgment_cheque",
+        "fx_judgment_bail"
+      ],
+      "dense": [
+        "conf_consumer",
+        "syn_consumer",
+        "conf_registration",
+        "conf_rent_eviction",
+        "fx_cheque_punjabi"
+      ],
+      "hybrid": [
+        "conf_consumer",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "fx_judgment_cheque",
+        "fx_judgment_bail"
+      ],
+      "hybrid_graph": [
+        "syn_consumer",
+        "fx_cheque_punjabi",
+        "fx_bail_punjabi",
+        "conf_consumer",
+        "fx_judgment_cheque"
+      ]
+    },
+    "eval_pa_42": {
+      "sparse": [
+        "old_injunction",
+        "syn_injunction",
+        "old_plaint_rejection",
+        "old_review",
+        "fx_bail_punjabi"
+      ],
+      "dense": [
+        "old_injunction",
+        "zip_bsa_170",
+        "old_review",
+        "syn_injunction",
+        "old_arbitration"
+      ],
+      "hybrid": [
+        "old_injunction",
+        "syn_injunction",
+        "old_review",
+        "old_arbitration",
+        "old_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "syn_review",
+        "syn_arbitration",
+        "syn_maintenance",
+        "old_injunction"
+      ]
+    },
+    "eval_pa_43": {
+      "sparse": [
+        "old_specific_performance",
+        "syn_specific_performance",
+        "fx_bail_punjabi",
+        "fx_cheque_punjabi",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "zip_bsa_170",
+        "old_specific_performance",
+        "old_review",
+        "old_arbitration",
+        "syn_specific_performance"
+      ],
+      "hybrid": [
+        "old_specific_performance",
+        "syn_specific_performance",
+        "old_review",
+        "fx_cheque_punjabi",
+        "old_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_specific_performance",
+        "syn_review",
+        "syn_arbitration",
+        "old_specific_performance",
+        "fx_cheque_punjabi"
+      ]
+    },
+    "eval_pa_44": {
+      "sparse": [
+        "paonly_res_judicata2",
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "old_plaint_rejection",
+        "old_review"
+      ],
+      "dense": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "zip_bsa_170",
+        "paonly_res_judicata2",
+        "old_execution"
+      ],
+      "hybrid": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "paonly_res_judicata2",
+        "old_execution",
+        "old_review"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "syn_execution",
+        "paonly_res_judicata2",
+        "syn_review",
+        "old_res_judicata2"
+      ]
+    },
+    "eval_pa_45": {
+      "sparse": [
+        "old_plaint_rejection",
+        "old_review",
+        "old_appeal_limitation",
+        "syn_liberty",
+        "old_revision"
+      ],
+      "dense": [
+        "zip_bsa_170",
+        "old_plaint_rejection",
+        "old_review",
+        "old_arbitration",
+        "old_revision"
+      ],
+      "hybrid": [
+        "old_plaint_rejection",
+        "old_review",
+        "old_arbitration",
+        "old_revision",
+        "old_registration"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "syn_review",
+        "syn_arbitration",
+        "syn_revision",
+        "syn_registration"
+      ]
+    },
+    "eval_pa_46": {
+      "sparse": [
+        "old_execution",
+        "syn_execution",
+        "old_plaint_rejection",
+        "old_review",
+        "old_registration"
+      ],
+      "dense": [
+        "old_execution",
+        "zip_bsa_170",
+        "old_review",
+        "zip_bnss_531_2",
+        "syn_execution"
+      ],
+      "hybrid": [
+        "old_execution",
+        "syn_execution",
+        "old_review",
+        "old_registration",
+        "fx_cheque_punjabi"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "syn_review",
+        "syn_registration",
+        "old_execution",
+        "syn_res_judicata2"
+      ]
+    },
+    "eval_pa_47": {
+      "sparse": [
+        "paonly_appeal_limitation",
+        "old_appeal_limitation",
+        "conf_appeal_limitation",
+        "syn_appeal_limitation",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "old_appeal_limitation",
+        "old_review",
+        "zip_bsa_170",
+        "syn_appeal_limitation",
+        "zip_bnss_531_2"
+      ],
+      "hybrid": [
+        "old_appeal_limitation",
+        "syn_appeal_limitation",
+        "paonly_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_review"
+      ],
+      "hybrid_graph": [
+        "syn_appeal_limitation",
+        "paonly_appeal_limitation",
+        "syn_review",
+        "old_appeal_limitation",
+        "syn_plaint_rejection"
+      ]
+    },
+    "eval_pa_48": {
+      "sparse": [
+        "old_revision",
+        "conf_revision",
+        "syn_revision",
+        "old_review",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "old_revision",
+        "old_review",
+        "conf_revision",
+        "conf_review",
+        "syn_revision"
+      ],
+      "hybrid": [
+        "old_revision",
+        "syn_revision",
+        "conf_revision",
+        "old_review",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "syn_review",
+        "old_revision",
+        "syn_arbitration",
+        "syn_plaint_rejection"
+      ]
+    },
+    "eval_pa_49": {
+      "sparse": [
+        "conf_revision",
+        "old_revision",
+        "syn_revision",
+        "conf_review",
+        "fx_bail_punjabi"
+      ],
+      "dense": [
+        "conf_revision",
+        "conf_review",
+        "conf_mutation",
+        "conf_arbitration",
+        "conf_court_fees"
+      ],
+      "hybrid": [
+        "conf_revision",
+        "old_revision",
+        "syn_revision",
+        "conf_review",
+        "conf_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "syn_review",
+        "syn_arbitration",
+        "conf_revision",
+        "old_revision"
+      ]
+    },
+    "eval_pa_50": {
+      "sparse": [
+        "conf_review",
+        "old_review",
+        "fx_bail_punjabi",
+        "fx_cheque_punjabi",
+        "conf_revision"
+      ],
+      "dense": [
+        "conf_review",
+        "conf_revision",
+        "old_review",
+        "syn_res_judicata2",
+        "conf_mutation"
+      ],
+      "hybrid": [
+        "conf_review",
+        "old_review",
+        "conf_revision",
+        "conf_mutation",
+        "old_revision"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "syn_mutation",
+        "conf_review",
+        "old_review",
+        "conf_revision"
+      ]
+    },
+    "eval_pa_51": {
+      "sparse": [
+        "conf_arbitration",
+        "paonly_arbitration",
+        "old_arbitration",
+        "syn_arbitration",
+        "fx_bail_punjabi"
+      ],
+      "dense": [
+        "conf_arbitration",
+        "syn_arbitration",
+        "old_arbitration",
+        "paonly_arbitration",
+        "conf_mutation"
+      ],
+      "hybrid": [
+        "syn_arbitration",
+        "conf_arbitration",
+        "paonly_arbitration",
+        "old_arbitration",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_arbitration",
+        "paonly_arbitration",
+        "syn_review",
+        "syn_revision",
+        "conf_arbitration"
+      ]
+    },
+    "eval_pa_52": {
+      "sparse": [
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "fx_bail_punjabi",
+        "conf_review"
+      ],
+      "dense": [
+        "conf_maintenance",
+        "syn_maintenance",
+        "conf_review",
+        "hionly_maintenance",
+        "old_maintenance"
+      ],
+      "hybrid": [
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "fx_bail_punjabi",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_maintenance",
+        "syn_review",
+        "fx_bail_punjabi",
+        "conf_maintenance",
+        "syn_birth_registration"
+      ]
+    },
+    "eval_pa_53": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "fx_bail_punjabi"
+      ],
+      "dense": [
+        "conf_registration",
+        "conf_mutation",
+        "conf_review",
+        "conf_court_fees",
+        "conf_birth_registration"
+      ],
+      "hybrid": [
+        "conf_registration",
+        "syn_registration",
+        "old_registration",
+        "conf_birth_registration",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_birth_registration",
+        "syn_review",
+        "conf_registration",
+        "syn_mutation"
+      ]
+    },
+    "eval_pa_54": {
+      "sparse": [
+        "conf_mutation",
+        "conf_review",
+        "fx_bail_punjabi",
+        "old_review",
+        "fx_cheque_punjabi"
+      ],
+      "dense": [
+        "conf_mutation",
+        "conf_review",
+        "conf_court_fees",
+        "conf_registration",
+        "syn_anticipatory_bail"
+      ],
+      "hybrid": [
+        "conf_mutation",
+        "conf_review",
+        "fx_bail_punjabi",
+        "syn_anticipatory_bail",
+        "conf_revision"
+      ],
+      "hybrid_graph": [
+        "syn_mutation",
+        "syn_review",
+        "fx_bail_punjabi",
+        "syn_revision",
+        "conf_mutation"
+      ]
+    },
+    "eval_hi_01": {
+      "sparse": [
+        "conf_rent_eviction",
+        "syn_rent_eviction",
+        "conf_consumer",
+        "old_caveat",
+        "syn_equality"
+      ],
+      "dense": [
+        "conf_rent_eviction",
+        "syn_rent_eviction",
+        "hionly_maintenance",
+        "old_execution",
+        "old_maintenance"
+      ],
+      "hybrid": [
+        "syn_rent_eviction",
+        "conf_rent_eviction",
+        "hionly_maintenance",
+        "hionly_revision",
+        "conf_consumer"
+      ],
+      "hybrid_graph": [
+        "syn_rent_eviction",
+        "hionly_maintenance",
+        "syn_consumer",
+        "hionly_revision",
+        "conf_rent_eviction"
+      ]
+    },
+    "eval_hi_02": {
+      "sparse": [
+        "syn_cheque",
+        "zip_ni_138",
+        "old_caveat",
+        "conf_consumer",
+        "syn_equality"
+      ],
+      "dense": [
+        "syn_cheque",
+        "zip_ni_138",
+        "old_plaint_rejection",
+        "old_review",
+        "old_caveat"
+      ],
+      "hybrid": [
+        "syn_cheque",
+        "zip_ni_138",
+        "old_caveat",
+        "hionly_revision",
+        "fx_judgment_cheque"
+      ],
+      "hybrid_graph": [
+        "syn_cheque",
+        "syn_caveat",
+        "zip_ni_138",
+        "hionly_revision",
+        "syn_consumer"
+      ]
+    },
+    "eval_hi_03": {
+      "sparse": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "conf_consumer",
+        "old_caveat",
+        "syn_equality"
+      ],
+      "dense": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "old_execution",
+        "old_plaint_rejection",
+        "hionly_revision"
+      ],
+      "hybrid": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "syn_anticipatory_bail",
+        "zip_bns_318",
+        "syn_regular_bail"
+      ],
+      "hybrid_graph": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "syn_anticipatory_bail",
+        "zip_bns_318",
+        "syn_regular_bail"
+      ]
+    },
+    "eval_hi_04": {
+      "sparse": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "conf_consumer",
+        "old_caveat",
+        "syn_equality"
+      ],
+      "dense": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "conf_maintenance",
+        "conf_rent_eviction",
+        "old_maintenance"
+      ],
+      "hybrid": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_divorce",
+        "syn_maintenance",
+        "hionly_maintenance",
+        "syn_consumer",
+        "conf_maintenance"
+      ]
+    },
+    "eval_hi_05": {
+      "sparse": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "old_caveat",
+        "conf_consumer",
+        "hionly_plaint_rejection"
+      ],
+      "dense": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "paonly_res_judicata2",
+        "old_execution",
+        "conf_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "hionly_plaint_rejection",
+        "old_plaint_rejection",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "syn_plaint_rejection",
+        "hionly_plaint_rejection",
+        "syn_caveat",
+        "old_res_judicata2"
+      ]
+    },
+    "eval_hi_06": {
+      "sparse": [
+        "hionly_revision",
+        "conf_revision",
+        "old_revision",
+        "syn_revision",
+        "conf_consumer"
+      ],
+      "dense": [
+        "hionly_revision",
+        "conf_revision",
+        "old_revision",
+        "conf_review",
+        "syn_revision"
+      ],
+      "hybrid": [
+        "syn_revision",
+        "hionly_revision",
+        "old_revision",
+        "conf_revision",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "hionly_revision",
+        "syn_review",
+        "syn_consumer",
+        "old_revision"
+      ]
+    },
+    "eval_hi_07": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "syn_birth_registration"
+      ],
+      "dense": [
+        "old_registration",
+        "conf_registration",
+        "syn_registration",
+        "hionly_plaint_rejection",
+        "old_plaint_rejection"
+      ],
+      "hybrid": [
+        "syn_registration",
+        "old_registration",
+        "conf_registration",
+        "syn_birth_registration",
+        "conf_birth_registration"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_birth_registration",
+        "syn_execution",
+        "old_registration",
+        "conf_registration"
+      ]
+    },
+    "eval_hi_08": {
+      "sparse": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "conf_consumer",
+        "old_caveat",
+        "conf_court_fees"
+      ],
+      "dense": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "old_injunction",
+        "syn_injunction",
+        "old_plaint_rejection"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_court_fees",
+        "hionly_plaint_rejection",
+        "hionly_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "syn_court_fees",
+        "hionly_plaint_rejection",
+        "syn_consumer",
+        "conf_stamp_duty"
+      ]
+    },
+    "eval_hi_09": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "hionly_revision",
+        "hionly_injunction"
+      ],
+      "dense": [
+        "conf_registration",
+        "hionly_revision",
+        "hionly_plaint_rejection",
+        "syn_registration",
+        "hionly_maintenance"
+      ],
+      "hybrid": [
+        "syn_registration",
+        "conf_registration",
+        "old_registration",
+        "hionly_revision",
+        "hionly_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "hionly_revision",
+        "conf_registration",
+        "hionly_plaint_rejection",
+        "old_registration"
+      ]
+    },
+    "eval_hi_10": {
+      "sparse": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance"
+      ],
+      "dense": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "hionly_injunction",
+        "hionly_maintenance",
+        "syn_court_fees"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "hionly_injunction",
+        "hionly_maintenance",
+        "hionly_revision"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "hionly_injunction",
+        "hionly_maintenance",
+        "conf_stamp_duty",
+        "hionly_revision"
+      ]
+    },
+    "eval_hi_11": {
+      "sparse": [
+        "syn_regular_bail",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance",
+        "hionly_plaint_rejection"
+      ],
+      "dense": [
+        "syn_regular_bail",
+        "hionly_injunction",
+        "hionly_revision",
+        "syn_anticipatory_bail",
+        "conf_appeal_limitation"
+      ],
+      "hybrid": [
+        "syn_regular_bail",
+        "hionly_injunction",
+        "hionly_revision",
+        "syn_anticipatory_bail",
+        "hionly_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_regular_bail",
+        "hionly_injunction",
+        "hionly_revision",
+        "syn_anticipatory_bail",
+        "hionly_maintenance"
+      ]
+    },
+    "eval_hi_12": {
+      "sparse": [
+        "syn_murder",
+        "zip_bns_103",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance"
+      ],
+      "dense": [
+        "syn_murder",
+        "zip_bns_103",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance"
+      ],
+      "hybrid": [
+        "syn_murder",
+        "zip_bns_103",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_murder",
+        "zip_bns_103",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance"
+      ]
+    },
+    "eval_hi_13": {
+      "sparse": [
+        "syn_equality",
+        "hionly_plaint_rejection",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance"
+      ],
+      "dense": [
+        "syn_equality",
+        "hionly_injunction",
+        "hionly_revision",
+        "hionly_maintenance",
+        "hionly_plaint_rejection"
+      ],
+      "hybrid": [
+        "syn_equality",
+        "hionly_plaint_rejection",
+        "hionly_injunction",
+        "hionly_revision",
+        "hionly_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_equality",
+        "hionly_plaint_rejection",
+        "hionly_injunction",
+        "hionly_revision",
+        "hionly_maintenance"
+      ]
+    },
+    "eval_hi_14": {
+      "sparse": [
+        "hionly_injunction",
+        "old_injunction",
+        "syn_injunction",
+        "hionly_revision",
+        "hionly_maintenance"
+      ],
+      "dense": [
+        "hionly_injunction",
+        "syn_injunction",
+        "old_injunction",
+        "paonly_res_judicata2",
+        "conf_appeal_limitation"
+      ],
+      "hybrid": [
+        "hionly_injunction",
+        "syn_injunction",
+        "old_injunction",
+        "hionly_revision",
+        "hionly_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "hionly_injunction",
+        "hionly_revision",
+        "hionly_maintenance",
+        "old_injunction"
+      ]
+    },
+    "eval_hi_15": {
+      "sparse": [
+        "old_execution",
+        "syn_execution",
+        "hionly_revision",
+        "hionly_injunction",
+        "hionly_maintenance"
+      ],
+      "dense": [
+        "syn_execution",
+        "old_execution",
+        "hionly_revision",
+        "zip_bns_318",
+        "conf_registration"
+      ],
+      "hybrid": [
+        "syn_execution",
+        "old_execution",
+        "hionly_revision",
+        "zip_bns_318",
+        "hionly_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "hionly_revision",
+        "zip_bns_318",
+        "old_execution",
+        "hionly_maintenance"
+      ]
+    },
+    "eval_hi_16": {
+      "sparse": [
+        "conf_arbitration",
+        "old_arbitration",
+        "syn_arbitration",
+        "hionly_revision",
+        "hionly_injunction"
+      ],
+      "dense": [
+        "syn_arbitration",
+        "hionly_injunction",
+        "conf_arbitration",
+        "old_arbitration",
+        "paonly_arbitration"
+      ],
+      "hybrid": [
+        "syn_arbitration",
+        "old_arbitration",
+        "conf_arbitration",
+        "hionly_injunction",
+        "hionly_revision"
+      ],
+      "hybrid_graph": [
+        "syn_arbitration",
+        "hionly_injunction",
+        "old_arbitration",
+        "hionly_revision",
+        "conf_arbitration"
+      ]
+    },
+    "eval_hi_17": {
+      "sparse": [
+        "old_execution",
+        "syn_execution",
+        "zip_bns_318",
+        "conf_court_fees",
+        "old_caveat"
+      ],
+      "dense": [
+        "old_execution",
+        "syn_execution",
+        "paonly_res_judicata2",
+        "conf_rent_eviction",
+        "conf_review"
+      ],
+      "hybrid": [
+        "syn_execution",
+        "old_execution",
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2",
+        "hionly_revision"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2",
+        "old_execution",
+        "hionly_revision"
+      ]
+    },
+    "eval_hi_18": {
+      "sparse": [
+        "conf_arbitration",
+        "old_arbitration",
+        "syn_arbitration",
+        "old_caveat",
+        "conf_court_fees"
+      ],
+      "dense": [
+        "conf_arbitration",
+        "old_arbitration",
+        "syn_arbitration",
+        "hionly_injunction",
+        "paonly_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_arbitration",
+        "old_arbitration",
+        "conf_arbitration",
+        "syn_anticipatory_bail",
+        "hionly_injunction"
+      ],
+      "hybrid_graph": [
+        "syn_arbitration",
+        "syn_anticipatory_bail",
+        "old_arbitration",
+        "hionly_injunction",
+        "conf_arbitration"
+      ]
+    },
+    "eval_hi_19": {
+      "sparse": [
+        "conf_birth_registration",
+        "syn_birth_registration",
+        "old_caveat",
+        "conf_registration",
+        "old_registration"
+      ],
+      "dense": [
+        "conf_birth_registration",
+        "syn_birth_registration",
+        "paonly_res_judicata2",
+        "paonly_caveat",
+        "hionly_injunction"
+      ],
+      "hybrid": [
+        "syn_birth_registration",
+        "conf_birth_registration",
+        "old_registration",
+        "syn_registration",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_birth_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "paonly_res_judicata2",
+        "old_registration"
+      ]
+    },
+    "eval_hi_20": {
+      "sparse": [
+        "conf_rent_eviction",
+        "syn_rent_eviction",
+        "conf_court_fees",
+        "old_caveat",
+        "syn_anticipatory_bail"
+      ],
+      "dense": [
+        "conf_rent_eviction",
+        "syn_rent_eviction",
+        "old_execution",
+        "hionly_injunction",
+        "paonly_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_rent_eviction",
+        "conf_rent_eviction",
+        "syn_anticipatory_bail",
+        "hionly_injunction",
+        "paonly_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_rent_eviction",
+        "syn_anticipatory_bail",
+        "hionly_injunction",
+        "conf_rent_eviction",
+        "paonly_res_judicata2"
+      ]
+    },
+    "eval_hi_21": {
+      "sparse": [
+        "syn_cheque",
+        "zip_ni_138",
+        "old_caveat",
+        "conf_court_fees",
+        "syn_anticipatory_bail"
+      ],
+      "dense": [
+        "syn_cheque",
+        "paonly_caveat",
+        "zip_ni_138",
+        "hionly_injunction",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_cheque",
+        "zip_ni_138",
+        "syn_anticipatory_bail",
+        "fx_judgment_cheque",
+        "hionly_injunction"
+      ],
+      "hybrid_graph": [
+        "syn_cheque",
+        "zip_ni_138",
+        "syn_anticipatory_bail",
+        "fx_judgment_cheque",
+        "hionly_injunction"
+      ]
+    },
+    "eval_hi_22": {
+      "sparse": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "syn_anticipatory_bail",
+        "conf_court_fees",
+        "old_caveat"
+      ],
+      "dense": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "paonly_res_judicata2",
+        "hionly_injunction",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "syn_anticipatory_bail",
+        "zip_bnss_482",
+        "hionly_injunction"
+      ],
+      "hybrid_graph": [
+        "syn_ndps_bail",
+        "zip_ndps_37",
+        "syn_anticipatory_bail",
+        "zip_bnss_482",
+        "hionly_injunction"
+      ]
+    },
+    "eval_hi_23": {
+      "sparse": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "conf_court_fees",
+        "old_caveat",
+        "syn_anticipatory_bail"
+      ],
+      "dense": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "conf_rent_eviction",
+        "paonly_res_judicata2",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2",
+        "conf_maintenance"
+      ],
+      "hybrid_graph": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "syn_anticipatory_bail",
+        "paonly_res_judicata2",
+        "hionly_injunction"
+      ]
+    },
+    "eval_hi_24": {
+      "sparse": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "conf_court_fees",
+        "old_caveat",
+        "syn_court_fees"
+      ],
+      "dense": [
+        "syn_res_judicata2",
+        "paonly_res_judicata2",
+        "old_res_judicata2",
+        "old_execution",
+        "old_injunction"
+      ],
+      "hybrid": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "paonly_res_judicata2",
+        "syn_anticipatory_bail",
+        "hionly_injunction"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "paonly_res_judicata2",
+        "syn_anticipatory_bail",
+        "old_res_judicata2",
+        "hionly_injunction"
+      ]
+    },
+    "eval_hi_25": {
+      "sparse": [
+        "syn_divorce",
+        "zip_bns_318",
+        "zip_bnss_531_2",
+        "hionly_plaint_rejection",
+        "hionly_maintenance"
+      ],
+      "dense": [
+        "syn_divorce",
+        "syn_maintenance",
+        "old_maintenance",
+        "hionly_maintenance",
+        "syn_execution"
+      ],
+      "hybrid": [
+        "syn_divorce",
+        "zip_bnss_531_2",
+        "hionly_maintenance",
+        "syn_maintenance",
+        "zip_bns_318"
+      ],
+      "hybrid_graph": [
+        "syn_divorce",
+        "zip_bnss_531_2",
+        "syn_maintenance",
+        "hionly_maintenance",
+        "zip_bns_318"
+      ]
+    },
+    "eval_hi_26": {
+      "sparse": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "hionly_plaint_rejection",
+        "zip_bns_318",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "old_res_judicata2",
+        "old_execution",
+        "old_plaint_rejection",
+        "old_appeal_limitation",
+        "old_arbitration"
+      ],
+      "hybrid": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "zip_bnss_531_2",
+        "old_plaint_rejection",
+        "zip_ni_138"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "syn_plaint_rejection",
+        "zip_bnss_531_2",
+        "syn_caveat",
+        "old_res_judicata2"
+      ]
+    },
+    "eval_hi_27": {
+      "sparse": [
+        "hionly_revision",
+        "syn_revision",
+        "conf_revision",
+        "old_revision",
+        "zip_bns_318"
+      ],
+      "dense": [
+        "syn_revision",
+        "old_revision",
+        "old_review",
+        "syn_injunction",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_revision",
+        "hionly_revision",
+        "old_revision",
+        "zip_ni_138",
+        "conf_revision"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "hionly_revision",
+        "zip_ni_138",
+        "syn_review",
+        "old_revision"
+      ]
+    },
+    "eval_hi_28": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "zip_bns_318",
+        "hionly_plaint_rejection"
+      ],
+      "dense": [
+        "syn_registration",
+        "old_registration",
+        "syn_execution",
+        "old_execution",
+        "syn_birth_registration"
+      ],
+      "hybrid": [
+        "syn_registration",
+        "old_registration",
+        "conf_registration",
+        "syn_birth_registration",
+        "zip_bnss_531_2"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_birth_registration",
+        "old_registration",
+        "zip_bnss_531_2",
+        "syn_execution"
+      ]
+    },
+    "eval_hi_29": {
+      "sparse": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "zip_bns_318",
+        "hionly_plaint_rejection",
+        "zip_bnss_531_2"
+      ],
+      "dense": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_injunction",
+        "zip_ni_138",
+        "syn_registration"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "zip_ni_138",
+        "zip_bnss_531_2",
+        "syn_specific_performance"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "zip_ni_138",
+        "syn_specific_performance",
+        "zip_bnss_531_2",
+        "conf_stamp_duty"
+      ]
+    },
+    "eval_hi_30": {
+      "sparse": [
+        "syn_regular_bail",
+        "zip_bns_318",
+        "hionly_plaint_rejection",
+        "zip_bnss_531_2",
+        "zip_ni_138"
+      ],
+      "dense": [
+        "syn_appeal_limitation",
+        "old_appeal_limitation",
+        "syn_injunction",
+        "old_injunction",
+        "syn_revision"
+      ],
+      "hybrid": [
+        "syn_regular_bail",
+        "zip_bnss_531_2",
+        "syn_anticipatory_bail",
+        "zip_bnss_482",
+        "zip_ni_138"
+      ],
+      "hybrid_graph": [
+        "syn_regular_bail",
+        "zip_bnss_531_2",
+        "syn_anticipatory_bail",
+        "zip_bnss_482",
+        "syn_plaint_rejection"
+      ]
+    },
+    "eval_hi_31": {
+      "sparse": [
+        "syn_murder",
+        "zip_bns_103",
+        "zip_bns_318",
+        "hionly_plaint_rejection",
+        "zip_bnss_531_2"
+      ],
+      "dense": [
+        "syn_murder",
+        "zip_bns_103",
+        "syn_execution",
+        "zip_bnss_531_2",
+        "old_execution"
+      ],
+      "hybrid": [
+        "syn_murder",
+        "zip_bns_103",
+        "zip_bnss_531_2",
+        "zip_ni_138",
+        "zip_bns_318"
+      ],
+      "hybrid_graph": [
+        "syn_murder",
+        "zip_bns_103",
+        "zip_bnss_531_2",
+        "zip_ni_138",
+        "syn_plaint_rejection"
+      ]
+    },
+    "eval_hi_32": {
+      "sparse": [
+        "syn_equality",
+        "hionly_plaint_rejection",
+        "zip_bns_318",
+        "old_plaint_rejection",
+        "zip_bnss_531_2"
+      ],
+      "dense": [
+        "syn_equality",
+        "old_injunction",
+        "syn_injunction",
+        "syn_maintenance",
+        "syn_specific_performance"
+      ],
+      "hybrid": [
+        "syn_equality",
+        "zip_bnss_531_2",
+        "syn_specific_performance",
+        "zip_bns_318",
+        "old_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "syn_equality",
+        "syn_specific_performance",
+        "zip_bnss_531_2",
+        "syn_plaint_rejection",
+        "zip_bns_318"
+      ]
+    },
+    "eval_hi_33": {
+      "sparse": [
+        "hionly_injunction",
+        "syn_injunction",
+        "old_injunction",
+        "zip_bns_318",
+        "hionly_plaint_rejection"
+      ],
+      "dense": [
+        "syn_injunction",
+        "old_injunction",
+        "old_arbitration",
+        "syn_maintenance",
+        "fx_cheque_punjabi"
+      ],
+      "hybrid": [
+        "syn_injunction",
+        "hionly_injunction",
+        "old_injunction",
+        "zip_ni_138",
+        "fx_cheque_punjabi"
+      ],
+      "hybrid_graph": [
+        "syn_injunction",
+        "hionly_injunction",
+        "zip_ni_138",
+        "fx_cheque_punjabi",
+        "old_injunction"
+      ]
+    },
+    "eval_hi_34": {
+      "sparse": [
+        "old_execution",
+        "syn_execution",
+        "zip_bns_318",
+        "hionly_plaint_rejection",
+        "zip_bnss_531_2"
+      ],
+      "dense": [
+        "syn_execution",
+        "old_execution",
+        "zip_ni_138",
+        "fx_cheque_notice",
+        "fx_near_notice_60"
+      ],
+      "hybrid": [
+        "syn_execution",
+        "old_execution",
+        "zip_ni_138",
+        "zip_bns_318",
+        "zip_bnss_531_2"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "zip_ni_138",
+        "zip_bns_318",
+        "syn_registration",
+        "old_execution"
+      ]
+    },
+    "eval_hi_35": {
+      "sparse": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "fx_judgment_cheque",
+        "fx_judgment_bail",
+        "conf_consumer"
+      ],
+      "dense": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "old_execution",
+        "conf_rent_eviction",
+        "conf_maintenance"
+      ],
+      "hybrid": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "syn_anticipatory_bail",
+        "syn_maintenance",
+        "syn_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_divorce",
+        "hionly_maintenance",
+        "syn_maintenance",
+        "syn_anticipatory_bail",
+        "syn_res_judicata2"
+      ]
+    },
+    "eval_hi_36": {
+      "sparse": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "hionly_plaint_rejection",
+        "conf_court_fees",
+        "old_caveat"
+      ],
+      "dense": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "paonly_res_judicata2",
+        "old_execution",
+        "old_injunction"
+      ],
+      "hybrid": [
+        "syn_res_judicata2",
+        "old_res_judicata2",
+        "fx_judgment_bail",
+        "fx_judgment_cheque",
+        "hionly_plaint_rejection"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "fx_judgment_bail",
+        "fx_judgment_cheque",
+        "old_res_judicata2",
+        "hionly_plaint_rejection"
+      ]
+    },
+    "eval_hi_37": {
+      "sparse": [
+        "hionly_revision",
+        "conf_revision",
+        "old_revision",
+        "syn_revision",
+        "conf_review"
+      ],
+      "dense": [
+        "hionly_revision",
+        "conf_revision",
+        "syn_revision",
+        "conf_review",
+        "old_revision"
+      ],
+      "hybrid": [
+        "hionly_revision",
+        "syn_revision",
+        "conf_revision",
+        "old_revision",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_revision",
+        "hionly_revision",
+        "syn_review",
+        "conf_revision",
+        "old_revision"
+      ]
+    },
+    "eval_hi_38": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "syn_birth_registration"
+      ],
+      "dense": [
+        "conf_registration",
+        "syn_registration",
+        "old_registration",
+        "old_execution",
+        "syn_execution"
+      ],
+      "hybrid": [
+        "syn_registration",
+        "conf_registration",
+        "old_registration",
+        "syn_res_judicata2",
+        "hionly_revision"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_res_judicata2",
+        "syn_execution",
+        "conf_registration",
+        "hionly_revision"
+      ]
+    },
+    "eval_hi_39": {
+      "sparse": [
+        "conf_stamp_duty",
+        "syn_stamp_duty",
+        "conf_court_fees",
+        "syn_court_fees",
+        "fx_judgment_cheque"
+      ],
+      "dense": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "fx_bail_punjabi",
+        "syn_injunction",
+        "syn_court_fees"
+      ],
+      "hybrid": [
+        "syn_stamp_duty",
+        "conf_stamp_duty",
+        "syn_court_fees",
+        "conf_court_fees",
+        "fx_judgment_bail"
+      ],
+      "hybrid_graph": [
+        "syn_stamp_duty",
+        "syn_court_fees",
+        "conf_stamp_duty",
+        "fx_judgment_bail",
+        "hionly_injunction"
+      ]
+    },
+    "eval_hi_40": {
+      "sparse": [
+        "syn_regular_bail",
+        "syn_anticipatory_bail",
+        "fx_judgment_cheque",
+        "fx_judgment_bail",
+        "conf_consumer"
+      ],
+      "dense": [
+        "syn_anticipatory_bail",
+        "syn_regular_bail",
+        "fx_judgment_bail",
+        "syn_res_judicata2",
+        "syn_injunction"
+      ],
+      "hybrid": [
+        "syn_regular_bail",
+        "syn_anticipatory_bail",
+        "fx_judgment_bail",
+        "syn_res_judicata2",
+        "zip_bnss_482"
+      ],
+      "hybrid_graph": [
+        "syn_regular_bail",
+        "syn_anticipatory_bail",
+        "syn_res_judicata2",
+        "fx_judgment_bail",
+        "zip_bnss_482"
+      ]
+    },
+    "eval_hi_41": {
+      "sparse": [
+        "syn_murder",
+        "zip_bns_103",
+        "fx_judgment_cheque",
+        "fx_judgment_bail",
+        "conf_consumer"
+      ],
+      "dense": [
+        "syn_murder",
+        "zip_bns_103",
+        "conf_rent_eviction",
+        "fx_bail_punjabi",
+        "syn_res_judicata2"
+      ],
+      "hybrid": [
+        "syn_murder",
+        "zip_bns_103",
+        "syn_res_judicata2",
+        "hionly_revision",
+        "syn_anticipatory_bail"
+      ],
+      "hybrid_graph": [
+        "syn_murder",
+        "syn_res_judicata2",
+        "zip_bns_103",
+        "hionly_revision",
+        "syn_anticipatory_bail"
+      ]
+    },
+    "eval_hi_42": {
+      "sparse": [
+        "old_specific_performance",
+        "syn_specific_performance",
+        "hionly_plaint_rejection",
+        "hionly_maintenance",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "old_specific_performance",
+        "zip_bsa_170",
+        "syn_specific_performance",
+        "zip_bnss_531_2",
+        "old_maintenance"
+      ],
+      "hybrid": [
+        "old_specific_performance",
+        "syn_specific_performance",
+        "old_maintenance",
+        "old_plaint_rejection",
+        "old_review"
+      ],
+      "hybrid_graph": [
+        "syn_specific_performance",
+        "syn_maintenance",
+        "syn_plaint_rejection",
+        "syn_review",
+        "old_specific_performance"
+      ]
+    },
+    "eval_hi_43": {
+      "sparse": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "hionly_plaint_rejection",
+        "old_plaint_rejection",
+        "old_review"
+      ],
+      "dense": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "zip_bnss_531_2",
+        "old_arbitration",
+        "old_execution"
+      ],
+      "hybrid": [
+        "old_res_judicata2",
+        "syn_res_judicata2",
+        "old_plaint_rejection",
+        "old_review",
+        "old_arbitration"
+      ],
+      "hybrid_graph": [
+        "syn_res_judicata2",
+        "syn_plaint_rejection",
+        "syn_review",
+        "syn_arbitration",
+        "old_res_judicata2"
+      ]
+    },
+    "eval_hi_44": {
+      "sparse": [
+        "hionly_plaint_rejection",
+        "old_plaint_rejection",
+        "old_review",
+        "old_res_judicata2",
+        "old_caveat"
+      ],
+      "dense": [
+        "old_plaint_rejection",
+        "hionly_plaint_rejection",
+        "old_revision",
+        "old_review",
+        "old_arbitration"
+      ],
+      "hybrid": [
+        "hionly_plaint_rejection",
+        "old_plaint_rejection",
+        "old_review",
+        "old_revision",
+        "old_res_judicata2"
+      ],
+      "hybrid_graph": [
+        "syn_plaint_rejection",
+        "hionly_plaint_rejection",
+        "syn_review",
+        "syn_revision",
+        "syn_res_judicata2"
+      ]
+    },
+    "eval_hi_45": {
+      "sparse": [
+        "old_execution",
+        "syn_execution",
+        "hionly_plaint_rejection",
+        "old_plaint_rejection",
+        "old_registration"
+      ],
+      "dense": [
+        "old_execution",
+        "syn_execution",
+        "old_registration",
+        "old_review",
+        "zip_bns_318"
+      ],
+      "hybrid": [
+        "old_execution",
+        "syn_execution",
+        "old_registration",
+        "old_review",
+        "old_revision"
+      ],
+      "hybrid_graph": [
+        "syn_execution",
+        "syn_registration",
+        "syn_review",
+        "syn_revision",
+        "old_execution"
+      ]
+    },
+    "eval_hi_46": {
+      "sparse": [
+        "old_appeal_limitation",
+        "conf_appeal_limitation",
+        "syn_appeal_limitation",
+        "hionly_plaint_rejection",
+        "old_plaint_rejection"
+      ],
+      "dense": [
+        "old_appeal_limitation",
+        "conf_appeal_limitation",
+        "zip_bnss_531_2",
+        "syn_appeal_limitation",
+        "zip_bsa_170"
+      ],
+      "hybrid": [
+        "old_appeal_limitation",
+        "syn_appeal_limitation",
+        "conf_appeal_limitation",
+        "old_plaint_rejection",
+        "zip_bnss_531_2"
+      ],
+      "hybrid_graph": [
+        "syn_appeal_limitation",
+        "syn_plaint_rejection",
+        "old_appeal_limitation",
+        "syn_review",
+        "zip_bnss_531_2"
+      ]
+    },
+    "eval_hi_47": {
+      "sparse": [
+        "hionly_revision",
+        "old_revision",
+        "conf_revision",
+        "syn_revision",
+        "old_review"
+      ],
+      "dense": [
+        "old_revision",
+        "old_review",
+        "hionly_revision",
+        "syn_revision",
+        "conf_revision"
+      ],
+      "hybrid": [
+        "hionly_revision",
+        "old_revision",
+        "syn_revision",
+        "old_review",
+        "conf_revision"
+      ],
+      "hybrid_graph": [
+        "hionly_revision",
+        "syn_revision",
+        "syn_review",
+        "syn_plaint_rejection",
+        "old_revision"
+      ]
+    },
+    "eval_hi_48": {
+      "sparse": [
+        "old_review",
+        "conf_review",
+        "hionly_plaint_rejection",
+        "old_plaint_rejection",
+        "hionly_revision"
+      ],
+      "dense": [
+        "old_review",
+        "conf_review",
+        "old_revision",
+        "syn_revision",
+        "conf_revision"
+      ],
+      "hybrid": [
+        "old_review",
+        "conf_review",
+        "old_revision",
+        "old_plaint_rejection",
+        "old_registration"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "syn_plaint_rejection",
+        "syn_registration",
+        "old_review",
+        "syn_arbitration"
+      ]
+    },
+    "eval_hi_49": {
+      "sparse": [
+        "conf_review",
+        "old_review",
+        "conf_mutation",
+        "conf_revision",
+        "hionly_revision"
+      ],
+      "dense": [
+        "conf_review",
+        "conf_revision",
+        "old_review",
+        "hionly_revision",
+        "old_revision"
+      ],
+      "hybrid": [
+        "conf_review",
+        "old_review",
+        "hionly_revision",
+        "conf_revision",
+        "conf_mutation"
+      ],
+      "hybrid_graph": [
+        "syn_review",
+        "hionly_revision",
+        "syn_mutation",
+        "conf_review",
+        "old_review"
+      ]
+    },
+    "eval_hi_50": {
+      "sparse": [
+        "conf_arbitration",
+        "old_arbitration",
+        "syn_arbitration",
+        "conf_review",
+        "old_caveat"
+      ],
+      "dense": [
+        "conf_arbitration",
+        "syn_arbitration",
+        "old_arbitration",
+        "conf_rent_eviction",
+        "conf_court_fees"
+      ],
+      "hybrid": [
+        "syn_arbitration",
+        "conf_arbitration",
+        "old_arbitration",
+        "conf_review",
+        "conf_rent_eviction"
+      ],
+      "hybrid_graph": [
+        "syn_arbitration",
+        "syn_review",
+        "syn_rent_eviction",
+        "syn_revision",
+        "conf_arbitration"
+      ]
+    },
+    "eval_hi_51": {
+      "sparse": [
+        "hionly_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "syn_maintenance",
+        "conf_review"
+      ],
+      "dense": [
+        "hionly_maintenance",
+        "conf_maintenance",
+        "syn_maintenance",
+        "old_maintenance",
+        "conf_rent_eviction"
+      ],
+      "hybrid": [
+        "hionly_maintenance",
+        "syn_maintenance",
+        "conf_maintenance",
+        "old_maintenance",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_maintenance",
+        "hionly_maintenance",
+        "syn_review",
+        "syn_rent_eviction",
+        "conf_maintenance"
+      ]
+    },
+    "eval_hi_52": {
+      "sparse": [
+        "conf_registration",
+        "old_registration",
+        "syn_registration",
+        "conf_birth_registration",
+        "conf_review"
+      ],
+      "dense": [
+        "conf_registration",
+        "conf_rent_eviction",
+        "conf_mutation",
+        "old_registration",
+        "syn_registration"
+      ],
+      "hybrid": [
+        "conf_registration",
+        "syn_registration",
+        "old_registration",
+        "conf_birth_registration",
+        "conf_review"
+      ],
+      "hybrid_graph": [
+        "syn_registration",
+        "syn_review",
+        "conf_registration",
+        "syn_rent_eviction",
+        "old_registration"
+      ]
+    },
+    "eval_hi_53": {
+      "sparse": [
+        "conf_mutation",
+        "conf_review",
+        "old_review",
+        "conf_revision",
+        "conf_stamp_duty"
+      ],
+      "dense": [
+        "conf_mutation",
+        "conf_registration",
+        "conf_rent_eviction",
+        "conf_revision",
+        "conf_review"
+      ],
+      "hybrid": [
+        "conf_mutation",
+        "conf_review",
+        "conf_revision",
+        "conf_registration",
+        "conf_rent_eviction"
+      ],
+      "hybrid_graph": [
+        "syn_mutation",
+        "syn_review",
+        "syn_revision",
+        "syn_registration",
+        "syn_rent_eviction"
+      ]
+    },
+    "eval_hi_54": {
+      "sparse": [
+        "conf_birth_registration",
+        "syn_birth_registration",
+        "conf_registration",
+        "old_registration",
+        "conf_review"
+      ],
+      "dense": [
+        "conf_birth_registration",
+        "syn_birth_registration",
+        "conf_registration",
+        "zip_bnss_482",
+        "fx_bail_punjabi"
+      ],
+      "hybrid": [
+        "syn_birth_registration",
+        "conf_birth_registration",
+        "conf_registration",
+        "old_registration",
+        "old_caveat"
+      ],
+      "hybrid_graph": [
+        "syn_birth_registration",
+        "syn_caveat",
+        "syn_registration",
+        "conf_birth_registration",
+        "syn_arbitration"
+      ]
+    }
+  },
+  "graph_delta_vs_hybrid": {
+    "recall@1": 0.1985,
+    "recall@5": 0.1064,
+    "recall@10": 0.0958,
+    "mrr": 0.1452,
+    "ndcg@10": 0.1354
+  }
+}

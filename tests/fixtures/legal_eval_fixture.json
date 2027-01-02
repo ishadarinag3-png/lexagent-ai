@@ -1,0 +1,415 @@
+{
+  "claims": [
+    {
+      "claim": "The payee shall give notice in writing to the drawer demanding payment within 30 days of receiving information of cheque dishonour from the bank.",
+      "expected": "supported",
+      "id": "c01",
+      "kind": "numeric_supported"
+    },
+    {
+      "claim": "No person shall be deprived of his life or personal liberty except according to procedure established by law.",
+      "expected": "supported",
+      "id": "c02",
+      "kind": "constitutional_text"
+    },
+    {
+      "claim": "Bail is the rule and jail is the exception, and prolonged pre-trial custody without speedy trial violates personal liberty.",
+      "expected": "supported",
+      "id": "c03",
+      "kind": "judgment_paraphrase"
+    },
+    {
+      "claim": "An appeal to the High Court shall be filed within 90 days from the date of the decree.",
+      "expected": "supported",
+      "id": "c04",
+      "kind": "numeric_supported"
+    },
+    {
+      "claim": "Information relating to a cognizable offence given to an officer in charge of a police station shall be recorded in writing and a copy given free of cost to the informant.",
+      "expected": "supported",
+      "id": "c05",
+      "kind": "statutory_paraphrase"
+    },
+    {
+      "claim": "The payee shall give notice in writing to the drawer demanding payment within 60 days of receiving information of cheque dishonour from the bank.",
+      "expected": "not_supported",
+      "id": "c06",
+      "kind": "numeric_contradiction"
+    },
+    {
+      "claim": "Res judicata means a court shall not bar a subsequent suit between the same parties where the matter was heard and finally decided in a former suit.",
+      "expected": "not_supported",
+      "id": "c07",
+      "kind": "negation_flip"
+    },
+    {
+      "claim": "In 2098 INSC 7777 the court held that bail must always be granted in cheque dishonour cases.",
+      "expected": "not_supported",
+      "id": "c08",
+      "kind": "fabricated_citation"
+    },
+    {
+      "claim": "Trademark registration renewal fee shall be paid within six months before expiry of the registration.",
+      "expected": "not_supported",
+      "id": "c09",
+      "kind": "unsupported_topic"
+    },
+    {
+      "claim": "An appeal to the High Court shall be filed within 30 days from the date of the decree.",
+      "expected": "not_supported",
+      "id": "c10",
+      "kind": "numeric_contradiction"
+    },
+    {
+      "claim": "A court shall not release an accused person on bail after considering the gravity of the accusation and the likelihood of fleeing from justice.",
+      "expected": "not_supported",
+      "id": "c11",
+      "kind": "negation_flip"
+    }
+  ],
+  "documents": [
+    {
+      "chunks": [
+        {
+          "chunk_key": "const_art14",
+          "section_ref": "Article 14",
+          "text": "The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India."
+        },
+        {
+          "chunk_key": "const_art21",
+          "section_ref": "Article 21",
+          "text": "No person shall be deprived of his life or personal liberty except according to procedure established by law."
+        }
+      ],
+      "citation": "",
+      "doc_kind": "statute",
+      "effective_date": "1950-01-26",
+      "hierarchy_rank": 100,
+      "key": "constitution_of_india",
+      "source_code": "Constitution of India (public legal text)",
+      "title": "Constitution of India (public legal text)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "fir_173",
+          "section_ref": "Section 173",
+          "text": "[SYNTHETIC] Information relating to a cognizable offence given to an officer in charge of a police station shall be recorded in writing, read over to the informant, signed by the informant, and a copy shall be given free of cost to the informant. Where information is given by electronic communication, it shall be taken on record after the informant signs it within three days."
+        },
+        {
+          "chunk_key": "fir_preliminary_enquiry",
+          "section_ref": "Section 174",
+          "text": "[SYNTHETIC] A preliminary enquiry into information about a cognizable offence punishable with imprisonment of three years or more but less than seven years shall be completed within fourteen days, and the officer shall record reasons in writing before proceeding with investigation."
+        }
+      ],
+      "citation": "",
+      "doc_kind": "statute",
+      "effective_date": "2024-07-01",
+      "hierarchy_rank": 80,
+      "key": "synthetic_criminal_procedure",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic criminal procedure code paraphrase (not real law)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "cheque_notice",
+          "section_ref": "Section 138",
+          "text": "[SYNTHETIC] Where a cheque is returned unpaid for insufficiency of funds, the payee shall give notice in writing to the drawer demanding payment within 30 days of receiving information of dishonour from the bank, and the drawer shall make payment within 15 days of receipt of the notice. A complaint for cheque dishonour shall be filed within one month after the cause of action arises."
+        },
+        {
+          "chunk_key": "cheque_punjabi",
+          "section_ref": "Section 138 Punjabi synthetic",
+          "text": "[SYNTHETIC] ਜੇਕਰ ਚੈੱਕ ਬੈਂਕ ਵੱਲੋਂ ਅਦਾਇਗੀ ਤੋਂ ਬਿਨਾਂ ਵਾਪਸ ਆ ਜਾਵੇ ਤਾਂ ਲੈਣਦਾਰ ਨੂੰ ਚੈੱਕ ਵਾਪਸੀ ਦੀ ਜਾਣਕਾਰੀ ਮਿਲਣ ਤੋਂ 30 ਦਿਨਾਂ ਦੇ ਅੰਦਰ ਨੋਟਿਸ ਦੇਣਾ ਚਾਹੀਦਾ ਹੈ ਅਤੇ ਸ਼ਿਕਾਇਤ ਇੱਕ ਮਹੀਨੇ ਦੇ ਅੰਦਰ ਦਰਜ ਕਰਨੀ ਚਾਹੀਦੀ ਹੈ।"
+        }
+      ],
+      "citation": "",
+      "doc_kind": "statute",
+      "effective_date": "2024-07-01",
+      "hierarchy_rank": 80,
+      "key": "synthetic_cheque_dishonour",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic cheque dishonour paraphrase (not real law)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "bail_general",
+          "section_ref": "Section 483",
+          "text": "[SYNTHETIC] A court may release an accused person on bail after considering the nature and gravity of the accusation, the antecedents of the applicant, the likelihood of fleeing from justice, and whether the accusation appears to have been made to injure or humiliate the applicant by arrest."
+        },
+        {
+          "chunk_key": "bail_punjabi",
+          "section_ref": "Section 483 Punjabi synthetic",
+          "text": "[SYNTHETIC] ਅਦਾਲਤ ਦੋਸ਼ੀ ਵਿਅਕਤੀ ਨੂੰ ਜ਼ਮਾਨਤ ਉੱਤੇ ਰਿਹਾ ਕਰ ਸਕਦੀ ਹੈ ਜੇਕਰ ਉਸ ਦੇ ਫਰਾਰ ਹੋਣ ਦੀ ਸੰਭਾਵਨਾ ਘੱਟ ਹੋਵੇ, ਦੋਸ਼ ਦੀ ਗੰਭੀਰਤਾ ਘੱਟ ਹੋਵੇ ਅਤੇ ਉਹ ਮੁਕੱਦਮੇ ਵਿੱਚ ਹਾਜ਼ਰ ਹੋਣ ਦਾ ਭਰੋਸਾ ਦੇਵੇ।"
+        }
+      ],
+      "citation": "",
+      "doc_kind": "statute",
+      "effective_date": "2024-07-01",
+      "hierarchy_rank": 80,
+      "key": "synthetic_bail_provisions",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic bail provisions paraphrase (not real law)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "res_judicata",
+          "section_ref": "Section 11",
+          "text": "[SYNTHETIC] Res judicata: a court shall bar a subsequent suit between the same parties litigating under the same title where the matter directly and substantially in issue was heard and finally decided by a competent court in a former suit."
+        }
+      ],
+      "citation": "",
+      "doc_kind": "statute",
+      "effective_date": "2024-07-01",
+      "hierarchy_rank": 80,
+      "key": "synthetic_civil_procedure",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic civil procedure paraphrase (not real law)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "limitation_appeal",
+          "section_ref": "Section 5",
+          "text": "[SYNTHETIC] An appeal to the High Court shall be filed within 90 days from the date of the decree, and the appellate court may condone delay in filing the appeal for sufficient cause shown by the appellant."
+        },
+        {
+          "chunk_key": "limitation_specific_performance",
+          "section_ref": "Article 54 synthetic",
+          "text": "[SYNTHETIC] A suit for specific performance of a contract shall be filed within three years from the date fixed for performance of the contract, and time begins to run when the plaintiff has notice that performance is refused."
+        }
+      ],
+      "citation": "",
+      "doc_kind": "statute",
+      "effective_date": "2024-07-01",
+      "hierarchy_rank": 80,
+      "key": "synthetic_limitation",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic limitation paraphrase (not real law)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "judgment_bail",
+          "section_ref": "Paragraph 12",
+          "text": "[SYNTHETIC] The synthetic court held that bail is the rule and jail is the exception, and that prolonged pre-trial custody without speedy trial violates personal liberty, so the accused was released on bail with conditions to appear before the trial court on every date of hearing."
+        }
+      ],
+      "citation": "2099 INSC 9001 (SYNTHETIC)",
+      "doc_kind": "judgment",
+      "effective_date": "2025-01-15",
+      "hierarchy_rank": 90,
+      "key": "synthetic_judgment_bail",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic judgment on bail and personal liberty (fictional)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "judgment_cheque",
+          "section_ref": "Paragraph 8",
+          "text": "[SYNTHETIC] The synthetic court held that a complaint for cheque dishonour filed after one month from the cause of action is barred, and the statutory notice demanding payment must be sent within 30 days of receiving dishonour information from the bank."
+        }
+      ],
+      "citation": "2099 INSC 9002 (SYNTHETIC)",
+      "doc_kind": "judgment",
+      "effective_date": "2025-02-15",
+      "hierarchy_rank": 90,
+      "key": "synthetic_judgment_cheque",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic judgment on cheque dishonour complaint (fictional)"
+    },
+    {
+      "chunks": [
+        {
+          "chunk_key": "near_notice_60",
+          "section_ref": "Section 42",
+          "text": "[SYNTHETIC] Where a warehouse receipt is dishonoured by the warehouseman, the holder shall give notice in writing demanding delivery of stored goods within 60 days, provided that this notice rule shall not apply to perishable goods stored for export."
+        },
+        {
+          "chunk_key": "near_surety_bond",
+          "section_ref": "Section 43",
+          "text": "[SYNTHETIC] A surety bond for a customs warehouse shall not be forfeited without notice to the surety and an opportunity of hearing, and the forfeiture order shall be passed within 45 days of the hearing."
+        },
+        {
+          "chunk_key": "near_tax_equality",
+          "section_ref": "Section 44",
+          "text": "[SYNTHETIC] Equality of municipal tax rates means the synthetic municipality shall charge the same rate of property tax to similar buildings within the municipal territory, and a taxpayer may appeal the assessment within 21 days."
+        }
+      ],
+      "citation": "",
+      "doc_kind": "statute",
+      "effective_date": "2024-07-01",
+      "hierarchy_rank": 70,
+      "key": "synthetic_near_match_instruments",
+      "source_code": "synthetic_fixture",
+      "title": "[SYNTHETIC] Synthetic near-match instruments paraphrase (not real law)"
+    }
+  ],
+  "metadata": {
+    "licence_note": "Synthetic fixture text authored for this repository's tests; Constitution of India Articles 14 and 21 are public legal text. No proprietary database content, no live API data, no neural embedding model output.",
+    "name": "lexagent-hybrid-rag-eval-fixture",
+    "provenance": "Hand-authored synthetic evaluation fixture for LexAgent Sprint 01. Every document except the Constitution of India Articles 14 and 21 chunks is an invented paraphrase labelled [SYNTHETIC] in its title and chunk text; it is not real law and must never be cited as law. The two Constitution chunks reproduce only the short exact public legal text of Articles 14 and 21, source labelled 'Constitution of India (public legal text)'. Judgment citations 2099 INSC 9001 / 9002 are obviously fictional future citations, labelled (SYNTHETIC). Synthetic documents carry placeholder past effective_dates so the verifier's default as-of date can retrieve them; the dates assert nothing about real law.",
+    "publication_allowed": false,
+    "synthetic": true,
+    "version": "1.0.0"
+  },
+  "queries": [
+    {
+      "expected_chunk_keys": [
+        "judgment_bail"
+      ],
+      "id": "q01",
+      "kind": "exact_citation",
+      "language": "en",
+      "query": "2099 INSC 9001"
+    },
+    {
+      "expected_chunk_keys": [
+        "judgment_cheque"
+      ],
+      "id": "q02",
+      "kind": "exact_citation",
+      "language": "en",
+      "query": "2099 INSC 9002"
+    },
+    {
+      "expected_chunk_keys": [
+        "fir_173"
+      ],
+      "id": "q03",
+      "kind": "statutory",
+      "language": "en",
+      "query": "Section 173 information cognizable offence police station informant copy free of cost"
+    },
+    {
+      "expected_chunk_keys": [
+        "const_art21"
+      ],
+      "id": "q04",
+      "kind": "statutory",
+      "language": "en",
+      "query": "Article 21 personal liberty procedure established by law"
+    },
+    {
+      "expected_chunk_keys": [
+        "const_art14"
+      ],
+      "id": "q05",
+      "kind": "semantic",
+      "language": "en",
+      "query": "equality before the law equal protection of the laws"
+    },
+    {
+      "expected_chunk_keys": [
+        "cheque_notice"
+      ],
+      "id": "q06",
+      "kind": "semantic",
+      "language": "en",
+      "query": "cheque returned unpaid insufficiency of funds payee notice drawer demanding payment"
+    },
+    {
+      "expected_chunk_keys": [
+        "cheque_notice",
+        "judgment_cheque"
+      ],
+      "id": "q07",
+      "kind": "numeric",
+      "language": "en",
+      "query": "notice demanding payment within 30 days of cheque dishonour information"
+    },
+    {
+      "expected_chunk_keys": [
+        "near_notice_60"
+      ],
+      "id": "q08",
+      "kind": "near_match",
+      "language": "en",
+      "query": "warehouse receipt notice within 60 days perishable goods stored for export"
+    },
+    {
+      "expected_chunk_keys": [
+        "cheque_notice"
+      ],
+      "id": "q09",
+      "kind": "near_match",
+      "language": "en",
+      "query": "cheque dishonour notice 30 days payee drawer bank not warehouse receipt"
+    },
+    {
+      "expected_chunk_keys": [
+        "bail_punjabi"
+      ],
+      "id": "q10",
+      "kind": "punjabi",
+      "language": "pa",
+      "query": "ਜ਼ਮਾਨਤ ਰਿਹਾਈ ਫਰਾਰ ਹੋਣ ਦੀ ਸੰਭਾਵਨਾ"
+    },
+    {
+      "expected_chunk_keys": [
+        "cheque_punjabi"
+      ],
+      "id": "q11",
+      "kind": "punjabi",
+      "language": "pa",
+      "query": "ਚੈੱਕ ਵਾਪਸ ਨੋਟਿਸ ਦਿਨਾਂ ਅੰਦਰ ਸ਼ਿਕਾਇਤ"
+    },
+    {
+      "expected_chunk_keys": [
+        "near_notice_60"
+      ],
+      "id": "q12",
+      "kind": "negation",
+      "language": "en",
+      "query": "which notice rule shall not apply to perishable goods"
+    },
+    {
+      "expected_chunk_keys": [
+        "res_judicata"
+      ],
+      "id": "q13",
+      "kind": "semantic",
+      "language": "en",
+      "query": "res judicata subsequent suit same parties heard and finally decided former suit"
+    },
+    {
+      "expected_chunk_keys": [
+        "limitation_appeal"
+      ],
+      "id": "q14",
+      "kind": "numeric",
+      "language": "en",
+      "query": "appeal to the High Court filed within 90 days from date of decree condone delay"
+    },
+    {
+      "expected_chunk_keys": [
+        "bail_general"
+      ],
+      "id": "q15",
+      "kind": "semantic",
+      "language": "en",
+      "query": "bail nature gravity of accusation antecedents likelihood of fleeing from justice humiliate applicant"
+    },
+    {
+      "expected_chunk_keys": [
+        "judgment_bail"
+      ],
+      "id": "q16",
+      "kind": "semantic",
+      "language": "en",
+      "query": "prolonged pre-trial custody without speedy trial violates personal liberty bail is the rule jail exception"
+    },
+    {
+      "expected_chunk_keys": [
+        "res_judicata"
+      ],
+      "id": "q17",
+      "kind": "statutory",
+      "language": "en",
+      "query": "Section 11 CPC subsequent suit same parties same title competent court"
+    }
+  ]
+}

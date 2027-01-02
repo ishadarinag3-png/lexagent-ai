@@ -187,6 +187,7 @@ export const LexAPI = {
       method: 'POST',
     }),
   persistenceStatus: () => apiRequest('/api/system/persistence-status'),
+  controlCentreReadiness: () => apiRequest('/api/control-centre/readiness'),
 };
 
 export async function detectRuntimeVersion() {

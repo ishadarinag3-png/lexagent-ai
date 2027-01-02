@@ -1,0 +1,137 @@
+{
+ "built_at_utc": "2027-01-02T04:53:09.622151+00:00",
+ "corpus": "corpus v-next 32 docs (22 Sprint06 authentic + 10 Sprint08 destination, read-only)",
+ "expected_behavior": {
+  "abstain": 45,
+  "answer": 45
+ },
+ "gate0_status": "OPEN",
+ "human_validation": "0/90",
+ "languages": {
+  "en": 30,
+  "hi": 30,
+  "pa": 30
+ },
+ "level_a_count": 0,
+ "n": 90,
+ "propositions": 30,
+ "publication_allowed": false,
+ "question_families": 30,
+ "retired_dev_note": "old dev sets preserved unchanged as frozen historical benchmarks; retired for tuning due to near-twins (audit P1-1); this set is the sole Sprint10 tuning set",
+ "separation": {
+  "against": {
+   "data/benchmark160/dev_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.3784,
+    "max_pair": [
+     "s10_dev_pa_30",
+     "dev_pa_02"
+    ],
+    "mean_of_max_jaccard": 0.2267,
+    "prior_n": 36
+   },
+   "data/benchmark160/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.45,
+    "max_pair": [
+     "s10_dev_hi_14",
+     "eval_hi_53"
+    ],
+    "mean_of_max_jaccard": 0.2561,
+    "prior_n": 162
+   },
+   "data/benchmark_auth_sprint06/dev_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5,
+    "max_pair": [
+     "s10_dev_hi_02",
+     "s06_dev_hi_02"
+    ],
+    "mean_of_max_jaccard": 0.2545,
+    "prior_n": 36
+   },
+   "data/benchmark_auth_sprint06/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5676,
+    "max_pair": [
+     "s10_dev_hi_01",
+     "s06_eval_hi_29"
+    ],
+    "mean_of_max_jaccard": 0.3029,
+    "prior_n": 156
+   },
+   "data/challenge_sprint08/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 2,
+    "ge_0_85": 0,
+    "max_jaccard": 0.6111,
+    "max_pair": [
+     "s10_dev_pa_02",
+     "s08_ch_pa_03"
+    ],
+    "mean_of_max_jaccard": 0.3513,
+    "prior_n": 156
+   },
+   "data/fp_challenge_sprint07/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5333,
+    "max_pair": [
+     "s10_dev_pa_10",
+     "s07_ch_pa_23"
+    ],
+    "mean_of_max_jaccard": 0.3041,
+    "prior_n": 72
+   },
+   "data/sprint09_challenge/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5946,
+    "max_pair": [
+     "s10_dev_hi_24",
+     "s09_ch_hi_52"
+    ],
+    "mean_of_max_jaccard": 0.3861,
+    "prior_n": 162
+   }
+  },
+  "exact_overlap_total": 0,
+  "grounding_source_ids": [
+   "G0-DOC-001",
+   "G0-DOC-002",
+   "G0-DOC-003",
+   "G0-DOC-004",
+   "G0-DOC-006",
+   "G0-DOC-007",
+   "G0-DOC-010",
+   "S08-EGAZETTE-RBD12-2026",
+   "S08-LEGISLATIVE-CONST",
+   "S08-PHHC-JURISDICTION"
+  ],
+  "overall_max_jaccard": 0.6111,
+  "prior_sets_have_proposition_or_family_fields": true,
+  "proposition_ids_unique": 30,
+  "publication_allowed": false,
+  "question_families_unique": 30,
+  "source_separation": "partial: finite 32-doc corpus shared with prior sets; separation is by proposition_id + question_family + scenario wording (Jaccard audit), not by source"
+ },
+ "sha256": {
+  "dev_queries.jsonl": "685459b617281ecf9d00d68fb2b35dd74529bc908f1113dc1ee2e57b8658dc08"
+ },
+ "split": "dev",
+ "sprint": 10,
+ "supersedes_for_tuning": [
+  "data/benchmark160/dev_queries.jsonl",
+  "data/benchmark_auth_sprint06/dev_queries.jsonl"
+ ]
+}

@@ -1,0 +1,216 @@
+{
+  "caveats": [
+    "Destination docs overlap source docs by design (CPC quoted text inside Schedule docs; PHHC Art.227 statement vs Art.227(1); RBD amendment instruction vs substituted text) - near-duplicate ranking effects are reported, not hidden.",
+    "Frozen abstention gold is now stale for Art.141 and RBD topics (text now in corpus v-next) but benchmark is frozen/unchanged per task; abstention queries have empty relevance and do not enter answerable metrics. No relabelling.",
+    "No destination doc is Level A; counsel/Gate0 terms review pending for every source; publication_allowed=false."
+  ],
+  "corpus_docs_vnext": 32,
+  "corpus_version": "v-next-sprint08",
+  "date": "2027-01-02",
+  "destination_corpus_sha256": "3cead3fd66731dfdc1ee50b488d80b50f827d097e8ad44bd1b25c9d92c795ad3",
+  "destination_docs": [
+    {
+      "anchor": "Art.141",
+      "authenticity_status": "official-primary-byte-hash-matched",
+      "capture_method": "single curl fetch 2027-01-02 (robots Allow:/ per Sprint04 BH-003), pdftotext layout, whitespace normalised; byte sha256 matches Sprint04 BH-001",
+      "citation": "Constitution Article 141",
+      "id": "dest_const_art141",
+      "needed_by_edges": [
+        "G0-GRAPH-010"
+      ],
+      "publisher": "Legislative Department, Ministry of Law and Justice",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": 3389876,
+      "source_byte_sha256": "c2e0f5f7a670d362038190d6792a688a37c25b3918b62f924cb7fe7444ae2608",
+      "source_id": "S08-LEGISLATIVE-CONST",
+      "terms_position": "Legislative Dept terms silent on reuse (Sprint04 capture); silence is not permission; counsel pending",
+      "text_sha256": "722f12518595ecb1b7b6e08ee4b65d7c6d457e83595bc1fa95a021c870d74ba9",
+      "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf"
+    },
+    {
+      "anchor": "Art.227(1)",
+      "authenticity_status": "official-primary-byte-hash-matched",
+      "capture_method": "same single fetch as dest_const_art141; whitespace normalised, square brackets as in official edition",
+      "citation": "Constitution Article 227(1)",
+      "id": "dest_const_art227_1",
+      "needed_by_edges": [
+        "G0-GRAPH-011",
+        "G0-GRAPH-039"
+      ],
+      "publisher": "Legislative Department, Ministry of Law and Justice",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": 3389876,
+      "source_byte_sha256": "c2e0f5f7a670d362038190d6792a688a37c25b3918b62f924cb7fe7444ae2608",
+      "source_id": "S08-LEGISLATIVE-CONST",
+      "terms_position": "Legislative Dept terms silent on reuse; silence is not permission; counsel pending",
+      "text_sha256": "893ca3c81ce65310b1932c26a8d075f0dbeb1a724ec8ce45f58300aedcd3fd8c",
+      "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf"
+    },
+    {
+      "anchor": "Art.227(4)",
+      "authenticity_status": "official-primary-byte-hash-matched",
+      "capture_method": "same single fetch as dest_const_art141; whitespace normalised",
+      "citation": "Constitution Article 227(4)",
+      "id": "dest_const_art227_4",
+      "needed_by_edges": [
+        "G0-GRAPH-016"
+      ],
+      "publisher": "Legislative Department, Ministry of Law and Justice",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": 3389876,
+      "source_byte_sha256": "c2e0f5f7a670d362038190d6792a688a37c25b3918b62f924cb7fe7444ae2608",
+      "source_id": "S08-LEGISLATIVE-CONST",
+      "terms_position": "Legislative Dept terms silent on reuse; silence is not permission; counsel pending",
+      "text_sha256": "6874815914cfe052996db41562b1d5d34ae60cccdac02f27fc27803b68fd22d7",
+      "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf"
+    },
+    {
+      "anchor": "jurisdiction page, Article 227 paragraph",
+      "authenticity_status": "official-page-text",
+      "capture_method": "browser.open page text, page crawled 2026-12-15, read 2027-01-02; verbatim incl. page wording 'the such courts'; no byte hash (PHHC curl blocked Sprint04 BH-007/010, not retried)",
+      "citation": "P&H High Court superintendence Article 227",
+      "id": "dest_phhc_art227",
+      "needed_by_edges": [
+        "G0-GRAPH-011"
+      ],
+      "publisher": "High Court of Punjab and Haryana at Chandigarh",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": null,
+      "source_byte_sha256": null,
+      "source_id": "S08-PHHC-JURISDICTION",
+      "terms_position": "P&H HC disclaimer silent on reuse of Court content (Sprint04); silence is not permission; counsel pending",
+      "text_sha256": "236f6aa0a8f7e16528114061571faf904fde0b78b4c21e81214380e1c10c736d",
+      "url": "https://highcourtchd.gov.in/index.php/sub_pages/special_commercial_court/sub_pages/top_menu/about/events_files/kurspeech.htm?mod=jurisdication"
+    },
+    {
+      "anchor": "jurisdiction page, Subordinate Civil Courts paragraph",
+      "authenticity_status": "official-page-text",
+      "capture_method": "browser.open page text, page crawled 2026-12-15, read 2027-01-02; statement about the Act, NOT the Act text; no byte hash",
+      "citation": "Punjab subordinate civil courts jurisdiction",
+      "id": "dest_phhc_subordinate_civil",
+      "needed_by_edges": [
+        "G0-GRAPH-012",
+        "G0-GRAPH-040"
+      ],
+      "publisher": "High Court of Punjab and Haryana at Chandigarh",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": null,
+      "source_byte_sha256": null,
+      "source_id": "S08-PHHC-JURISDICTION",
+      "terms_position": "P&H HC disclaimer silent on reuse; silence is not permission; counsel pending",
+      "text_sha256": "f24aad641520d70313435371dc4834a54ae9785ea25458d64f7b4fbf8bb3495e",
+      "url": "https://highcourtchd.gov.in/index.php/sub_pages/special_commercial_court/sub_pages/top_menu/about/events_files/kurspeech.htm?mod=jurisdication"
+    },
+    {
+      "anchor": "Act 12 of 2026 s.2",
+      "authenticity_status": "official-gazette-page-text-byte-blocked",
+      "capture_method": "browser.open official Gazette PDF text (crawled 2027-01-01), read 2027-01-02; single curl byte fetch 2027-01-02 blocked HTTP 000 exit 52 empty reply, 0 bytes - no byte hash claimed",
+      "citation": "RBD Amendment Act 12 of 2026 s.2",
+      "id": "dest_rbd_amdt12_s2",
+      "needed_by_edges": [
+        "G0-GRAPH-007"
+      ],
+      "publisher": "Gazette of India Extraordinary Part II s.1 No.27, 6-8-2026, CG-DL-E-06082026-275249",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": null,
+      "source_byte_sha256": null,
+      "source_id": "S08-EGAZETTE-RBD12-2026",
+      "terms_position": "e-Gazette mixed public-domain wording vs Controller copyright claim (Sprint04); no licence asserted; counsel pending",
+      "text_sha256": "f1e6fd65145651d77f3f3a2fa74a62ace8d3ab0de8fb854327ac5d609610b2d5",
+      "url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf"
+    },
+    {
+      "anchor": "substituted s.13(3) + Explanation (marginal '46 of 2023' omitted, labelled)",
+      "authenticity_status": "official-gazette-page-text-byte-blocked",
+      "capture_method": "browser.open official Gazette PDF text (crawled 2027-01-01), read 2027-01-02; whitespace normalised; byte fetch blocked exit 52 - no byte hash claimed",
+      "citation": "RBD Act s.13(3) 2026",
+      "id": "dest_rbd_13_3_2026",
+      "needed_by_edges": [
+        "G0-GRAPH-007",
+        "G0-GRAPH-015"
+      ],
+      "publisher": "Gazette of India Extraordinary Part II s.1 No.27, 6-8-2026, CG-DL-E-06082026-275249",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": null,
+      "source_byte_sha256": null,
+      "source_id": "S08-EGAZETTE-RBD12-2026",
+      "terms_position": "e-Gazette mixed position; no licence asserted; counsel pending",
+      "text_sha256": "5cab8293a630d5e605f1ca5e3bbb26f4a705f301fc5aa445c13c6912410b8697",
+      "url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf"
+    },
+    {
+      "anchor": "substituted s.13(3A)",
+      "authenticity_status": "official-gazette-page-text-byte-blocked",
+      "capture_method": "browser.open official Gazette PDF text (crawled 2027-01-01), read 2027-01-02; whitespace normalised; byte fetch blocked exit 52 - no byte hash claimed",
+      "citation": "RBD Act s.13(3A) 2026",
+      "id": "dest_rbd_13_3a_2026",
+      "needed_by_edges": [
+        "G0-GRAPH-007"
+      ],
+      "publisher": "Gazette of India Extraordinary Part II s.1 No.27, 6-8-2026, CG-DL-E-06082026-275249",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": null,
+      "source_byte_sha256": null,
+      "source_id": "S08-EGAZETTE-RBD12-2026",
+      "terms_position": "e-Gazette mixed position; no licence asserted; counsel pending",
+      "text_sha256": "f06a74dc6c512e69c60ddb4e270c98773012bd22dfd562ff601e9d4332cfc120",
+      "url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf"
+    },
+    {
+      "anchor": "Commercial Courts Schedule para 1 quoted proviso",
+      "authenticity_status": "official-primary-register-excerpt",
+      "capture_method": "exact substring of Gate0 register G0-DOC-010 excerpt (sha256 re-verified in code); India Code NOT fetched this sprint (automated access prohibited)",
+      "citation": "CPC s.26(2) proviso commercial",
+      "id": "dest_cpc_26_2_proviso_commercial",
+      "needed_by_edges": [
+        "G0-GRAPH-024",
+        "G0-GRAPH-009",
+        "G0-GRAPH-018"
+      ],
+      "publisher": "India Code, Legislative Department (register excerpt already captured; no new India Code fetch)",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": null,
+      "source_byte_sha256": null,
+      "source_id": "G0-DOC-010",
+      "terms_position": "India Code restrictive terms; no new fetch; candidate s.52 basis pending counsel (register position unchanged)",
+      "text_sha256": "00fb156d79f70de58a6992d93fa24dc8aa84caea58b029820a4ab5bd099f2523",
+      "url": "https://indiacode.gov.in/server/api/core/bitstreams/25c6761c-2d3c-4d0b-babf-53577c072a1a/content"
+    },
+    {
+      "anchor": "Commercial Courts Schedule para 2 quoted substituted s.35(1) (abridged in register with ellipses, labelled)",
+      "authenticity_status": "official-primary-register-excerpt",
+      "capture_method": "exact substring of Gate0 register G0-DOC-010 excerpt; ellipses are in the register excerpt - full s.35 NOT obtained; India Code NOT fetched",
+      "citation": "CPC s.35 commercial costs",
+      "id": "dest_cpc_35_commercial",
+      "needed_by_edges": [
+        "G0-GRAPH-019",
+        "G0-GRAPH-009"
+      ],
+      "publisher": "India Code, Legislative Department (register excerpt already captured; no new India Code fetch)",
+      "retrieval_date": "2027-01-02",
+      "source_byte_count": null,
+      "source_byte_sha256": null,
+      "source_id": "G0-DOC-010",
+      "terms_position": "India Code restrictive terms; no new fetch; counsel pending",
+      "text_sha256": "30f35c43752586ccf8cba2470affabd7554bc4e5ed2bb007606d3ac3bfff39f9",
+      "url": "https://indiacode.gov.in/server/api/core/bitstreams/25c6761c-2d3c-4d0b-babf-53577c072a1a/content"
+    }
+  ],
+  "destination_docs_count": 10,
+  "frozen_sprint06": {
+    "corpus_docs": 22,
+    "dev_queries": 36,
+    "eval_queries": 156,
+    "sha256": {
+      "corpus.jsonl": "5adb2640190733cb6921143ee6c0013422263211aa0281e437738f40c7913bf1",
+      "dev_queries.jsonl": "59044025d54d26e91d0500a51aca1b1e64c6e973ab80a55e8c601255bbbd2cb2",
+      "eval_queries.jsonl": "410c8a7a6fd07ff497b29556152adabaee8ae11a28aa55127ac5a7966d07340f",
+      "graph_sprint06.json": "db57fc9bf961785e1fc1d16b97573a93367ef350e65a9e27412029ab69408bbd"
+    }
+  },
+  "gate0_status": "OPEN",
+  "human_validation": "0/156",
+  "label": "Sprint06 frozen 22 + Sprint08 destination 10 = 32; frozen benchmark queries/gold unchanged, destination docs are non-gold corpus additions",
+  "level_a_count": 0,
+  "publication_allowed": false
+}

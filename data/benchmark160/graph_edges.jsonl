@@ -1,0 +1,56 @@
+{"evidence_chunk_id": "syn_caveat", "from_ref": "[SYN-S03-CAVEAT]", "relation": "cites", "to_ref": "[SYN-S03-INJUNCTION]"}
+{"evidence_chunk_id": "syn_caveat", "from_ref": "[SYN-S03-CAVEAT]", "relation": "supersedes", "to_ref": "[SYN-S03-CAVEAT-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_injunction", "from_ref": "[SYN-S03-INJUNCTION]", "relation": "cites", "to_ref": "[SYN-S03-SPECPERF]"}
+{"evidence_chunk_id": "syn_injunction", "from_ref": "[SYN-S03-INJUNCTION]", "relation": "supersedes", "to_ref": "[SYN-S03-INJUNCTION-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_specific_performance", "from_ref": "[SYN-S03-SPECPERF]", "relation": "cites", "to_ref": "[SYN-S03-RESJUD]"}
+{"evidence_chunk_id": "syn_specific_performance", "from_ref": "[SYN-S03-SPECPERF]", "relation": "supersedes", "to_ref": "[SYN-S03-SPECPERF-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_res_judicata2", "from_ref": "[SYN-S03-RESJUD]", "relation": "cites", "to_ref": "[SYN-S03-PLAINT]"}
+{"evidence_chunk_id": "syn_res_judicata2", "from_ref": "[SYN-S03-RESJUD]", "relation": "supersedes", "to_ref": "[SYN-S03-RESJUD-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_plaint_rejection", "from_ref": "[SYN-S03-PLAINT]", "relation": "cites", "to_ref": "[SYN-S03-EXECUTION]"}
+{"evidence_chunk_id": "syn_plaint_rejection", "from_ref": "[SYN-S03-PLAINT]", "relation": "supersedes", "to_ref": "[SYN-S03-PLAINT-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_execution", "from_ref": "[SYN-S03-EXECUTION]", "relation": "cites", "to_ref": "[SYN-S03-APPEAL]"}
+{"evidence_chunk_id": "syn_execution", "from_ref": "[SYN-S03-EXECUTION]", "relation": "supersedes", "to_ref": "[SYN-S03-EXECUTION-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_appeal_limitation", "from_ref": "[SYN-S03-APPEAL]", "relation": "cites", "to_ref": "[SYN-S03-REVISION]"}
+{"evidence_chunk_id": "syn_appeal_limitation", "from_ref": "[SYN-S03-APPEAL]", "relation": "supersedes", "to_ref": "[SYN-S03-APPEAL-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_appeal_limitation", "from_ref": "[SYN-S03-APPEAL]", "relation": "overrules", "to_ref": "[SYN-S03-APPEAL-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_revision", "from_ref": "[SYN-S03-REVISION]", "relation": "cites", "to_ref": "[SYN-S03-REVIEW]"}
+{"evidence_chunk_id": "syn_revision", "from_ref": "[SYN-S03-REVISION]", "relation": "supersedes", "to_ref": "[SYN-S03-REVISION-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_revision", "from_ref": "[SYN-S03-REVISION]", "relation": "overrules", "to_ref": "[SYN-S03-REVISION-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_review", "from_ref": "[SYN-S03-REVIEW]", "relation": "cites", "to_ref": "[SYN-S03-ARBITRATION]"}
+{"evidence_chunk_id": "syn_review", "from_ref": "[SYN-S03-REVIEW]", "relation": "supersedes", "to_ref": "[SYN-S03-REVIEW-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_review", "from_ref": "[SYN-S03-REVIEW]", "relation": "overrules", "to_ref": "[SYN-S03-REVIEW-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_arbitration", "from_ref": "[SYN-S03-ARBITRATION]", "relation": "cites", "to_ref": "[SYN-S03-MAINTENANCE]"}
+{"evidence_chunk_id": "syn_arbitration", "from_ref": "[SYN-S03-ARBITRATION]", "relation": "supersedes", "to_ref": "[SYN-S03-ARBITRATION-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_arbitration", "from_ref": "[SYN-S03-ARBITRATION]", "relation": "overrules", "to_ref": "[SYN-S03-ARBITRATION-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_maintenance", "from_ref": "[SYN-S03-MAINTENANCE]", "relation": "cites", "to_ref": "[SYN-S03-REGISTRATION]"}
+{"evidence_chunk_id": "syn_maintenance", "from_ref": "[SYN-S03-MAINTENANCE]", "relation": "supersedes", "to_ref": "[SYN-S03-MAINTENANCE-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_maintenance", "from_ref": "[SYN-S03-MAINTENANCE]", "relation": "overrules", "to_ref": "[SYN-S03-MAINTENANCE-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_registration", "from_ref": "[SYN-S03-REGISTRATION]", "relation": "cites", "to_ref": "[SYN-S03-MUTATION]"}
+{"evidence_chunk_id": "syn_registration", "from_ref": "[SYN-S03-REGISTRATION]", "relation": "supersedes", "to_ref": "[SYN-S03-REGISTRATION-OLD]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_registration", "from_ref": "[SYN-S03-REGISTRATION]", "relation": "overrules", "to_ref": "[SYN-S03-REGISTRATION-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_mutation", "from_ref": "[SYN-S03-MUTATION]", "relation": "cites", "to_ref": "[SYN-S03-BIRTHREG]"}
+{"evidence_chunk_id": "syn_mutation", "from_ref": "[SYN-S03-MUTATION]", "relation": "overrules", "to_ref": "[SYN-S03-MUTATION-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_birth_registration", "from_ref": "[SYN-S03-BIRTHREG]", "relation": "cites", "to_ref": "[SYN-S03-COURTFEE]"}
+{"evidence_chunk_id": "syn_birth_registration", "from_ref": "[SYN-S03-BIRTHREG]", "relation": "overrules", "to_ref": "[SYN-S03-BIRTHREG-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_court_fees", "from_ref": "[SYN-S03-COURTFEE]", "relation": "cites", "to_ref": "[SYN-S03-STAMP]"}
+{"evidence_chunk_id": "syn_court_fees", "from_ref": "[SYN-S03-COURTFEE]", "relation": "overrules", "to_ref": "[SYN-S03-COURTFEE-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_stamp_duty", "from_ref": "[SYN-S03-STAMP]", "relation": "cites", "to_ref": "[SYN-S03-CONSUMER]"}
+{"evidence_chunk_id": "syn_stamp_duty", "from_ref": "[SYN-S03-STAMP]", "relation": "overrules", "to_ref": "[SYN-S03-STAMP-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_consumer", "from_ref": "[SYN-S03-CONSUMER]", "relation": "cites", "to_ref": "[SYN-S03-RENT]"}
+{"evidence_chunk_id": "syn_consumer", "from_ref": "[SYN-S03-CONSUMER]", "relation": "overrules", "to_ref": "[SYN-S03-CONSUMER-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_rent_eviction", "from_ref": "[SYN-S03-RENT]", "relation": "cites", "to_ref": "[SYN-S03-ANTIBAIL]"}
+{"evidence_chunk_id": "syn_rent_eviction", "from_ref": "[SYN-S03-RENT]", "relation": "overrules", "to_ref": "[SYN-S03-RENT-CONF]", "valid_from": "2024-07-01"}
+{"evidence_chunk_id": "syn_anticipatory_bail", "from_ref": "[SYN-S03-ANTIBAIL]", "relation": "cites", "to_ref": "[SYN-S03-BAIL]"}
+{"evidence_chunk_id": "syn_regular_bail", "from_ref": "[SYN-S03-BAIL]", "relation": "cites", "to_ref": "[SYN-S03-FIR]"}
+{"evidence_chunk_id": "syn_fir", "from_ref": "[SYN-S03-FIR]", "relation": "cites", "to_ref": "[SYN-S03-CHEQUE]"}
+{"evidence_chunk_id": "syn_cheque", "from_ref": "[SYN-S03-CHEQUE]", "relation": "cites", "to_ref": "[SYN-S03-ELEC]"}
+{"evidence_chunk_id": "syn_electronic_evidence", "from_ref": "[SYN-S03-ELEC]", "relation": "cites", "to_ref": "[SYN-S03-MURDER]"}
+{"evidence_chunk_id": "syn_murder", "from_ref": "[SYN-S03-MURDER]", "relation": "cites", "to_ref": "[SYN-S03-CHEATING]"}
+{"evidence_chunk_id": "syn_cheating", "from_ref": "[SYN-S03-CHEATING]", "relation": "cites", "to_ref": "[SYN-S03-NDPS]"}
+{"evidence_chunk_id": "syn_ndps_bail", "from_ref": "[SYN-S03-NDPS]", "relation": "cites", "to_ref": "[SYN-S03-LIBERTY]"}
+{"evidence_chunk_id": "syn_liberty", "from_ref": "[SYN-S03-LIBERTY]", "relation": "cites", "to_ref": "[SYN-S03-EQUALITY]"}
+{"evidence_chunk_id": "syn_equality", "from_ref": "[SYN-S03-EQUALITY]", "relation": "cites", "to_ref": "[SYN-S03-SUCCESSION]"}
+{"evidence_chunk_id": "syn_succession", "from_ref": "[SYN-S03-SUCCESSION]", "relation": "cites", "to_ref": "[SYN-S03-DIVORCE]"}
+{"evidence_chunk_id": "syn_divorce", "from_ref": "[SYN-S03-DIVORCE]", "relation": "cites", "to_ref": "[SYN-S03-CAVEAT]"}
+{"evidence_chunk_id": "zip_sample_sc_cb_overrule", "from_ref": "[SAMPLE-SC-CB-OVERRULE-02]", "relation": "overrules", "to_ref": "[SAMPLE-SC-BASE-01]", "valid_from": "2025-06-01"}
+{"evidence_chunk_id": "zip_sample_hc_punjab_follow", "from_ref": "[SAMPLE-HC-PUNJAB-FOLLOW-03]", "relation": "follows", "to_ref": "[SAMPLE-SC-BASE-01]"}

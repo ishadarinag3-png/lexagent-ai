@@ -1,0 +1,2843 @@
+{
+ "sprint": "04",
+ "lane": "B",
+ "date": "2027-01-02",
+ "repo_branch": "feat/agentic-hybrid-graphrag-integration",
+ "head": "4cf4d76",
+ "total": 100,
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "level_a_count": 0,
+ "tier_definitions": {
+  "primary-located": "Official primary document/anchor located this sprint via search/open or Gate0 register (India Code/Gazette/SCI/P&H/Punjab Govt); excerpt-level only, NOT Level A and NOT human sign-off. BSA section text was read in official MHA/NCRB reproduction while the cited primary entry is the India Code act record in Gate0 register.",
+  "ledger-only": "Manuscript source-ledger evidence only; ledger-evidenced is NOT independently verified.",
+  "not-located": "No primary or ledger evidence located this sprint; abstain."
+ },
+ "counts": {
+  "classification": {
+   "supported": 13,
+   "partially-supported": 61,
+   "awaiting-human-review": 23,
+   "contradicted": 1,
+   "outdated": 2
+  },
+  "evidence_tier": {
+   "primary-located": 79,
+   "ledger-only": 11,
+   "not-located": 10
+  },
+  "draft_corrections": 10
+ },
+ "records": [
+  {
+   "claim_id": "P100-CH65-01",
+   "chapter": 65,
+   "language": "en",
+   "verbatim": "S02 Gazette tick closed: eGazette Part II Sec 1 No. 61, 21-12-2025, CG-DL-E-21122025-268699, p.6; assent/effective 20-12-2025 (GCA s.5(1)).",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "Assent 20-12-2025; Gazette No.61 21-12-2025; s.3/Second Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "assent 20th December 2025; No.61, 21 December 2025, CG-DL-E-21122025-268699",
+     "hash_or_excerpt_hash_scope": "sha256:455974caf86d28f02bf555e6d42386df64446aa4d2a6f2324d8a08839f478ed9 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S02'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S02: verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated",
+     "hash_or_excerpt_hash_scope": "sha256:84072dabfdab18dfdaaa6c593e29572a3bd2f1b96a35ec7e1fcb741992c8fe70 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Gazette identity, assent and publication dates match ledger S02; GCA s.5(1) commencement-on-assent reasoning is ledger-recorded, direct Gazette PDF not returned by search this sprint, so not Level A.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-02",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "Probate & Testamentary Proceedings (ਵਸੀਅਤ/ਪ੍ਰੋਬੇਟ ਮਾਮਲੇ): ਵਸੀਅਤ ਦੀ ਪ੍ਰੋਬੇਟ (Probate) ਜਾਂ Letters of Administration ਦਾ ਵਿਰੋਧ ਕਰਨ ਲਈ CPC ਦੀ ਧਾਰਾ 148A ਨਹੀਂ, ਸਗੋਂ Indian Succession Act, 1925 (ਵਿਸ਼ੇਸ਼ ਤੌਰ 'ਤੇ ਧਾਰਾ 284 ਦਾ ਪ੍ਰੋਬੇਟ ਕੈਵੀਅਟ ਢਾਂਚਾ) ਲਾਗੂ ਹੁੰਦਾ ਹੈ [S07]। (ਧਿਆਨ ਰਹੇ: Act No. 37 of 2025 ਨੇ Indian Succession Act ਦੀ ਧਾਰਾ 213 ਹਟਾਈ ਹੈ, ਪਰ ਪ੍ਰੋਬੇਟ ਕੈਵੀਅਟ ਦਾ ਵੱਖਰਾ ਕਾਨੂੰਨੀ ਢਾਂਚਾ CPC ਧਾਰਾ 148A ਤੋਂ ਭਿੰਨ ਹੀ ਰਹਿੰਦਾ ਹੈ [S02]।)",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Indian Succession Act, 1925 (Act 39 of 1925)",
+     "publisher": "India Code, Legislative Department",
+     "url": "https://www.indiacode.nic.in/indiacode/handle/123456789/2385?view_type=browse",
+     "anchor": "s.284 probate caveat; s.213 omitted by Act 37/2025",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "ISA Act 39 of 1925; s.213 omission in Act 37/2025 Second Schedule (secondary reproduction)",
+     "hash_or_excerpt_hash_scope": "sha256:77d1fb35514dc789e4b5a05e38a612b92165d4c035acdefbba7255c2d0d242ac (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "Second Schedule: ISA s.213 omitted",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "omission of section 213, Indian Succession Act",
+     "hash_or_excerpt_hash_scope": "sha256:70f7bfb75db3a9ec215cac20c9fcc2a72f2a030cee90f329a775abdf8a7496c0 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S02', 'S07'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S02: verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated; S07: text verified via official Patna HC C.Misc.887/2019 dt10-04-2025 quoting s284(1)-(4); direct India Code PDF rechecked 2026-12-29 10:57 - handle metadata only, bitstream redirects home, direct PDF tick still owed Rechecke",
+     "hash_or_excerpt_hash_scope": "sha256:b84aa3d74ef523609b6ff7da78f077eb25c2c5e5669891ed6348c2e198f06ef1 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.284 framework and s.213 omission anchors located; absolute '148A does not apply' forum proposition and s.284 text remain ledger-only (Patna HC quote in ledger), awaiting human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-03",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਕੈਵੀਅਟ ਦਾਇਰ ਕਰਨਾ (Lodging): ਤੁਸੀਂ ਧਾਰਾ 148A(1) ਅਧੀਨ ਇੱਕ ਸੰਖੇਪ ਕੈਵੀਅਟ ਪਟੀਸ਼ਨ, ਵਕਾਲਤਨਾਮਾ (Vakalatnama) ਅਤੇ ਹਲਫ਼ੀਆ ਬਿਆਨ (affidavit—ਸਥਾਨਕ ਨਿਯਮਾਂ ਅਨੁਸਾਰ) ਲਗਾ ਕੇ ਅਦਾਲਤ ਦੀ ਕੈਵੀਅਟ ਰਜਿਸਟਰੀ (filing counter) ਵਿੱਚ ਦਰਜ ਕਰਵਾਉਂਦੇ ਹੋ [S01]।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(1)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Section 148A. Right to lodge a caveat.",
+     "hash_or_excerpt_hash_scope": "sha256:753d6d48719f4e5c98cca7b5a497873f347e1daa1172da2d26fbf74abde0151d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S01'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202",
+     "hash_or_excerpt_hash_scope": "sha256:040da024c81ec5b75dc6be244db1d4cdff936f393c35e205e2152ffe8040bb66 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): attribute vakalatnama/affidavit/filing-counter requirements to local rules/practice, not to CPC s.148A(1) itself, which only confers the right to lodge a caveat.",
+   "rationale": "s.148A(1) anchor located on India Code and ledger S01 records body read; procedural accompaniments are not in s.148A(1) text as ledger-described.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-04",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "90 ਦਿਨਾਂ ਦੀ ਸਖ਼ਤ ਸਮਾਂ-ਸੀਮਾ (Strict 90-Day Lifespan): ਜੇ ਕੈਵੀਅਟ ਦਾਇਰ ਕਰਨ ਦੀ ਤਰੀਕ ਤੋਂ 90 ਦਿਨਾਂ ਦੇ ਅੰਦਰ-ਅੰਦਰ ਸੰਭਾਵਿਤ ਅਰਜ਼ੀ ਦਾਇਰ ਨਹੀਂ ਹੁੰਦੀ, ਤਾਂ ਕੈਵੀਅਟ ਆਪਣੇ ਆਪ ਸਮਾਪਤ (lapse) ਹੋ ਜਾਂਦੀ ਹੈ [S01]। ਧਾਰਾ 148A ਵਿੱਚ ਪੁਰਾਣੀ ਕੈਵੀਅਟ ਦੀ ਮਿਆਦ ਵਧਾਉਣ (extension) ਦੀ ਕੋਈ ਵਿਵਸਥਾ ਨਹੀਂ; ਖ਼ਤਰਾ ਬਰਕਰਾਰ ਰਹਿਣ 'ਤੇ ਨਵੀਂ (fresh) ਕੈਵੀਅਟ ਦਾਇਰ ਕਰਨੀ ਪੈਂਦੀ ਹੈ।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(5)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "caveat shall not remain in force after expiry of ninety days from date on which it was lodged (Gate0 G0-DOC-001 excerpt)",
+     "hash_or_excerpt_hash_scope": "sha256:4d0c8164428db7b36c5c9753f2ec842fa090b897b85f09ad8a1fd3a6293920e0 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S01'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202",
+     "hash_or_excerpt_hash_scope": "sha256:040da024c81ec5b75dc6be244db1d4cdff936f393c35e205e2152ffe8040bb66 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "90 days from lodging, lapse and no extension provision in s.148A(1)-(5) per ledger S01 body read; fresh caveat is practice inference, flagged for human sign-off, not Level A.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-05",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਜੇ ਤਾਮੀਲ ਸਹੀ ਢੰਗ ਨਾਲ ਹੋ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਸੰਭਾਵਿਤ ਬਿਨੈਕਾਰ ਨੂੰ ਕੈਵੀਅਟ ਦੀ ਕਾਨੂੰਨੀ ਜਾਣਕਾਰੀ ਮਿਲ ਜਾਂਦੀ ਹੈ ਅਤੇ ਉਸ ਉੱਤੇ ਧਾਰਾ 148A(4) ਦੀ ਜ਼ਿੰਮੇਵਾਰੀ ਲਾਗੂ ਹੋ ਜਾਂਦੀ ਹੈ [S01]। ਨਾਲ ਹੀ, General Clauses Act, 1897 ਦੀ ਸੋਧੀ ਹੋਈ ਧਾਰਾ 27 (\"speed post with registration\") ਅਧੀਨ ਸਹੀ ਪਤੇ 'ਤੇ ਪ੍ਰੀ-ਪੇਡ ਡਾਕ ਭੇਜਣ ਦੀ ਕਾਨੂੰਨੀ ਧਾਰਨਾ (presumption of due service) ਵੀ ਮਜ਼ਬੂਤ ਹੁੰਦੀ ਹੈ [S02][S08]।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(4)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "applicant to furnish copies at caveator's expense (ledger S01)",
+     "hash_or_excerpt_hash_scope": "sha256:ef263744b95702872927ef56ab57f56c649ef8b869619f3c3ea79d38a3c18a6c (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "Second Schedule: GCA s.27 'speed post with registration'; CPC s.148A(2) '+ proof of delivery'",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "In section 27, for 'registered post', 'speed post with registration' substituted",
+     "hash_or_excerpt_hash_scope": "sha256:ce0547fb3094fd427f42f6e4441da8bc14de4c5168e05c8a8dc8fe0baa22f787 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S01', 'S02', 'S08'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202; S02: verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated; S08: partially verified: s27 amendment 'speed post with registration' (distinct from CPC s148A(2) +proof of delivery, compiled checked no conflation 2026-12-29) via Gazette S02 Act37/2025; direct updated consolidated GCA PDF ",
+     "hash_or_excerpt_hash_scope": "sha256:74a72c26759d26c66d75674df316d264037acc622541208771722670ee9e72f0 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Amendment wording located; presumption-of-due-service strength and s.148A(4) trigger on service are interpretive, ledger S08 only partially verified.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-06",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "Consequence (ਕਾਨੂੰਨੀ ਨਤੀਜਾ): 90 ਦਿਨਾਂ ਤੋਂ ਬਾਅਦ (ਜੇ ਕੋਈ ਅਰਜ਼ੀ 90 ਦਿਨਾਂ ਵਿੱਚ ਨਹੀਂ ਲੱਗੀ) ਅਦਾਲਤ ਦੀ ਧਾਰਾ 148A(3) ਅਧੀਨ ਨੋਟਿਸ ਦੇਣ ਦੀ ਕਾਨੂੰਨੀ ਪਾਬੰਦੀ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀ ਹੈ। ਜੇ ਵਿਰੋਧੀ ਧਿਰ 91ਵੇਂ ਦਿਨ ਦਾਅਵਾ ਅਤੇ ਸਟੇਅ ਅਰਜ਼ੀ ਦਾਇਰ ਕਰਦੀ ਹੈ, ਤਾਂ ਅਦਾਲਤ Order XXXIX Rule 3 ਦੇ ਅਪਵਾਦ (reasons recorded for urgency) ਅਧੀਨ ex parte ਹੁਕਮ ਪਾਸ ਕਰ ਸਕਦੀ ਹੈ।",
+   "classification": "partially-supported",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries [] (none)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "no ledger entry",
+     "hash_or_excerpt_hash_scope": "sha256:26404203a2571061aca15854f476616c556553fc4f87df66a87da585a663934d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.148A(3)/(5) lapse logic follows ledger S01, but Order XXXIX Rule 3 ex parte exception text was not independently located on a listed primary source this sprint; abstain on that limb.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-07",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "Valuation, Court Fees & Costs: ਕੈਵੀਅਟ ਕੋਈ ਦਾਅਵਾ ਨਹੀਂ, ਇਸ ਲਈ ਇਸ ਉੱਤੇ ਕੋਈ ad valorem ਸੂਟ ਵੈਲਿਊਏਸ਼ਨ ਨਹੀਂ ਹੁੰਦੀ। Court-Fees Act, 1870 (ਪੰਜਾਬ ਸੋਧ/ਅਨੁਸੂਚੀ) ਅਧੀਨ ਕੈਵੀਅਟ ਪਟੀਸ਼ਨ ਅਤੇ ਵਕਾਲਤਨਾਮੇ ਉੱਤੇ ਲੱਗਣ ਵਾਲੀ ਸਟੀਕ ਕੋਰਟ-ਫ਼ੀਸ ਰਕਮ ਅਤੇ e-Stamp/ਕੋਰਟ-ਫ਼ੀਸ ਟਿਕਟ ਦੀ ਤਾਜ਼ਾ ਦਰ ਲਈ ਸਥਾਨਕ ਪੁਸ਼ਟੀ ਲੋੜੀਂਦੀ ਹੈ [S09]। ਧਾਰਾ 148A(4) ਅਨੁਸਾਰ ਬਿਨੈਕਾਰ ਵੱਲੋਂ ਦਿੱਤੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਅਰਜ਼ੀ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਦੀਆਂ ਨਕਲਾਂ ਦਾ ਵਾਜਬ ਖਰਚਾ ਕੈਵੀਏਟਰ ਨੇ ਦੇਣਾ ਹੁੰਦਾ ਹੈ [S01]।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries ['S01', 'S09'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202; S09: partially verified 2026-12-29 12:42 IST: Commercial Courts Act 2015 Schedule verified India Code https://indiacode.gov.in/act/14782d77-dfa1-494f-a277-ac0006c05b7f/sections full PDF 27pp paras1-4 (ss26,35,35A, Orders V,VI",
+     "hash_or_excerpt_hash_scope": "sha256:1f25cb423825dded5d77cddd44853e31257264e1c91cc04f509b1fd13ae14bcd (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Known-flagged Punjab caveat court-fee amount/schedule not located; claim itself correctly requires local confirmation. No fee figure may be inserted without Punjab schedule primary source.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-08",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਜੇ ਨਹੀਂ (FIR/ਫ਼ੌਜਦਾਰੀ, Article 226 Writ [S01], Supreme Court SLP [S06], Probate [S07], ਜਾਂ Punjab Revenue Court [S12]) → STOP: s. 148A CPC ਨਾ ਲਗਾਓ; ਸਬੰਧਤ ਵਿਸ਼ੇਸ਼ ਨਿਯਮ/ਫ਼ੋਰਮ (ਜਿਵੇਂ Writ Rules, SC Rules 2013, ISA s. 284, ਜਾਂ RCMS) ਵਰਤੋ।",
+   "classification": "partially-supported",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries ['S01', 'S06', 'S07', 'S12'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202; S06: verified 2026-12-29 official SCI Gazette PDF G.S.R.368(E): Order XV r2 lodging/notice/copies; Order XXI r9 SLP ex parte unless caveat, notice to caveator; r14(1) oppose leave/interim. Compiled corrected (was citing only ; S07: text verified via official Patna HC C.Misc.887/2019 dt10-04-2025 quoting s284(1)-(4); direct India Code PDF rechecked 2026-12-29 10:57 - handle metadata only, bitstream redirects home, direct PDF tick still owed Rechecke; S12: located",
+     "hash_or_excerpt_hash_scope": "sha256:33d2c21296107361b820144bac9f740888117e7b4735c5829990a1431db4d5f9 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Forum-routing proposition is practice guidance; ledger entries are mixed verified/partial and source-id mapping in the claim is inaccurate for Article 226; correction abstained until Constitution/P&H Writ Rules primary text is located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-09",
+   "chapter": 65,
+   "language": "en",
+   "verbatim": "Verified Citations: [2011] 8 SCR 829; (2011) 6 SCC 321 [J01].",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries ['J01'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "J01: verified in Muse prep from official SCI PDF",
+     "hash_or_excerpt_hash_scope": "sha256:80c7e27c47b5ce4b870a509b4c3791409e80b11d11bdd5519d3f78245b9e09b5 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Citation pair is ledger-verified from official SCI PDF in manuscript prep, but the judgment PDF was not independently located this sprint; ledger-evidenced is not independent verification.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-10",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਧਾਰਾ 148A(5) ਦੇ ਸਪੱਸ਼ਟ ਪਾਠ ਅਨੁਸਾਰ, 90 ਦਿਨ ਕੈਵੀਅਟ ਦਾਇਰ ਹੋਣ ਦੀ ਮਿਤੀ (date on which it was lodged) ਤੋਂ ਗਿਣੇ ਜਾਂਦੇ ਹਨ—ਡਾਕ ਭੇਜਣ ਜਾਂ ਡਿਲੀਵਰੀ ਦੀ ਮਿਤੀ ਤੋਂ ਨਹੀਂ [S01]।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(5)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "caveat shall not remain in force after expiry of ninety days from date on which it was lodged (Gate0 G0-DOC-001 excerpt)",
+     "hash_or_excerpt_hash_scope": "sha256:4d0c8164428db7b36c5c9753f2ec842fa090b897b85f09ad8a1fd3a6293920e0 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S01'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202",
+     "hash_or_excerpt_hash_scope": "sha256:040da024c81ec5b75dc6be244db1d4cdff936f393c35e205e2152ffe8040bb66 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "90 days from lodging, lapse and no extension provision in s.148A(1)-(5) per ledger S01 body read; fresh caveat is practice inference, flagged for human sign-off, not Level A.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-11",
+   "chapter": 65,
+   "language": "en",
+   "verbatim": "3. That the subject immovable property is situated within Tehsil and District Sangrur, falling within the territorial jurisdiction of this Hon'ble Court under Section 16 CPC.",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Specimen fact/jurisdiction assertion (Sangrur property) cannot be verified from statute alone; CPC s.16 anchor not independently located this sprint. Human/factual review required.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-12",
+   "chapter": 65,
+   "language": "en",
+   "verbatim": "5. That in mandatory compliance with Section 148A(2) CPC (as amended by Act No. 37 of 2025, w.e.f. 20.12.2025), the Caveator has served / is serving notice of this Caveat along with a copy hereof upon the Expected Applicant by Speed Post with Registration and Proof of Delivery (POD). Copy of the postal booking receipt is annexed herewith as Annexure C-1.",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "Second Schedule CPC s.148A(2) substitution, w.e.f. assent 20-12-2025",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "for 'registered post, acknowledgement due', 'speed post with registration and proof of delivery' substituted in s.148A(2)",
+     "hash_or_excerpt_hash_scope": "sha256:8f7d23614a39454cad5f2345bf0b1825578bb27af8bf953a13130caad8eba785 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(2)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Section 148A. Right to lodge a caveat.",
+     "hash_or_excerpt_hash_scope": "sha256:753d6d48719f4e5c98cca7b5a497873f347e1daa1172da2d26fbf74abde0151d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Substituted service wording and 20-12-2025 effect match Gazette/ledger; specimen service facts (receipt annexure) remain unverified facts, not law.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-13",
+   "chapter": 65,
+   "language": "en",
+   "verbatim": "6. That the Caveator undertakes to appear before this Hon'ble Court upon receipt of notice under Section 148A(3) CPC and to bear the reasonable expense of copies of the application and supporting documents to be furnished forthwith by the Expected Applicant under Section 148A(4) CPC.",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(3)-(4)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "court notice to caveator; applicant furnishes copies forthwith at caveator's expense (ledger S01 body read)",
+     "hash_or_excerpt_hash_scope": "sha256:f352c6744a468cc29cefe1122971cc631757e584ca16aac2d34945839be3acd1 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory duties match s.148A(3)-(4) as ledger-recorded from India Code consolidated text; undertaking wording is specimen drafting for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-14",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "**ਪੰਜਾਬੀ ਵਿਆਖਿਆ — ਤਾਮੀਲ ਦਾ ਸਬੂਤ (2026-12-29):** ਧਾਰਾ 148A(2) ਅਨੁਸਾਰ ਕੈਵੀਏਟਰ ਨੇ ਅੰਦਾਜ਼ਨ ਬਿਨੈਕਾਰ ਨੂੰ ਨੋਟਿਸ ਭੇਜਣਾ ਹੈ; 20-12-2025 ਤੋਂ ਸ਼ਬਦ ਹਨ “speed post with registration and proof of delivery” — ਪੁਰਾਣਾ “registered post, acknowledgement due” ਹੁਣ ਨਹੀਂ ਚੱਲਦਾ। ਇਸ ਨਮੂਨੇ ਵਿੱਚ ਡਾਕ ਰਸੀਦ, ਟਰੈਕਿੰਗ ਅਤੇ ਡਿਲਿਵਰੀ ਸਬੂਤ ਸਾਂਭਣ ਦਾ ਰਿਕਾਰਡ ਹੈ। ਤਾਮੀਲ ਦਾ ਸਬੂਤ ਹੀ ਬਾਅਦ ਵਿੱਚ ਧਾਰਾ 148A(4) ਅਧੀਨ ਨਕਲਾਂ ਮੰਗਣ ਦਾ ਆਧਾਰ ਬਣਦਾ ਹੈ, ਇਸ ਲਈ ਰਸੀਦ ਗੁਆਉਣਾ ਗੰਭੀਰ ਗ਼ਲਤੀ ਹੈ।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "Second Schedule CPC s.148A(2) substitution, w.e.f. assent 20-12-2025",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "for 'registered post, acknowledgement due', 'speed post with registration and proof of delivery' substituted in s.148A(2)",
+     "hash_or_excerpt_hash_scope": "sha256:8f7d23614a39454cad5f2345bf0b1825578bb27af8bf953a13130caad8eba785 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(2)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Section 148A. Right to lodge a caveat.",
+     "hash_or_excerpt_hash_scope": "sha256:753d6d48719f4e5c98cca7b5a497873f347e1daa1172da2d26fbf74abde0151d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Substituted service wording and 20-12-2025 effect match Gazette/ledger; specimen service facts (receipt annexure) remain unverified facts, not law.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-15",
+   "chapter": 65,
+   "language": "en",
+   "verbatim": "Under Section 148A(4) CPC, should you file any application, you are legally bound to forthwith furnish to the Caveator/undersigned Counsel (at the Caveator's expense) a complete copy of the application and all supporting papers/documents.",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(3)-(4)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "court notice to caveator; applicant furnishes copies forthwith at caveator's expense (ledger S01 body read)",
+     "hash_or_excerpt_hash_scope": "sha256:f352c6744a468cc29cefe1122971cc631757e584ca16aac2d34945839be3acd1 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory duties match s.148A(3)-(4) as ledger-recorded from India Code consolidated text; undertaking wording is specimen drafting for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-16",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਗ਼ਲਤ ਅਦਾਲਤ ਜਾਂ ਗ਼ੈਰ-CPC ਫ਼ੋਰਮ ਵਿੱਚ ਦਾਇਰੀ: ਸੁਨਾਮ ਦੀ ਜ਼ਮੀਨ ਲਈ ਸੰਗਰੂਰ ਵਿੱਚ ਕੈਵੀਅਟ ਪਾਉਣੀ [S10], ਜਾਂ Article 226 ਰਿੱਟ [S01] / ਰੈਵੇਨਿਊ ਅਦਾਲਤ [S12] / ਪ੍ਰੋਬੇਟ [J03] ਲਈ s. 148A CPC ਵਰਤਣਾ। Mitigation: ਦਾਇਰੀ ਤੋਂ ਪਹਿਲਾਂ ਧਾਰਾ 15–20 CPC, s. 141 Explanation ਅਤੇ ਤਹਿਸੀਲ-ਹੱਦਬੰਦੀ ਤਸਦੀਕ ਕਰੋ।",
+   "classification": "partially-supported",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries ['J03', 'S01', 'S10', 'S12'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "J03: verified for propositions taught 2026-12-29 13:12 IST: official SCI PDF https://api.sci.gov.in/jonew/judis/31027.pdf CA2277/2008 ex SLP2089/2007 Sinha/Bedi JJ 31-03-2008; para26 Schedule V form, para56 self-contained Cod; S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202; S10: official portal located; S12: located",
+     "hash_or_excerpt_hash_scope": "sha256:26adbc702ea2ff4893b6feec31b256565cf5b2a84480abb7ec3336378ea54a0e (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Wrong-forum examples mix CPC ss.15-20/141 Explanation, Article 226, revenue and probate routes; only part is ledger-verified, local Sunam/Sangrur filing position not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-17",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਅੰਤਰਿਮ ਪ੍ਰਭਾਵ (Section 4 Savings): Act No. 37 of 2025 ਦੀ ਧਾਰਾ 4 ਸਪੱਸ਼ਟ ਕਰਦੀ ਹੈ ਕਿ 20 ਦਸੰਬਰ 2025 ਤੋਂ ਪਹਿਲਾਂ ਪੁਰਾਣੇ ਕਾਨੂੰਨੀ ਤਰੀਕੇ (RPAD) ਰਾਹੀਂ ਵੈਧ ਢੰਗ ਨਾਲ ਭੇਜੀਆਂ ਗਈਆਂ ਕੈਵੀਅਟਾਂ ਦੀ ਵੈਧਤਾ ਪ੍ਰਭਾਵਿਤ ਨਹੀਂ ਹੋਵੇਗੀ [S02][S03]।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "s.4 Savings (general)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "repeal shall not affect anything already done/suffered or right/obligation/liability acquired/accrued (secondary reproduction of Gazette text)",
+     "hash_or_excerpt_hash_scope": "sha256:4c7c08ecf176ea46f21264577e533d37b701a4cf752a513dea3b7ee05b12279b (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S02', 'S03'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S02: verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated; S03: official release only, not legal authority; aligned to compiled ID 2026-12-29",
+     "hash_or_excerpt_hash_scope": "sha256:b91d6823c9cf86ff46721bfca23b8820f0a48bffa7d3639c017f2ed52aea8eb8 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): state s.4 as a general savings clause; do not present it as an express validation of every pre-20-12-2025 RPAD caveat service without case-specific human review.",
+   "rationale": "s.4 is general savings language; the specific RPAD-caveat validity conclusion is an inference beyond the located text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-18",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਸਿਵਲ ਇੰਜੰਕਸ਼ਨ ਖ਼ਤਰੇ ਲਈ ਗ਼ਲਤ ਅਦਾਲਤ: ਜ਼ਮੀਨ ਸਬ-ਡਿਵੀਜ਼ਨ ਸੁਨਾਮ ਵਿੱਚ ਸਥਿਤ ਹੈ। ਧਾਰਾ 16 CPC ਅਨੁਸਾਰ ਅਚੱਲ ਜਾਇਦਾਦ ਦਾ ਦਾਅਵਾ Taluka Court, Sunam ਵਿੱਚ ਲੱਗੇਗਾ, ਜੋ ਸੰਗਰੂਰ HQ ਤੋਂ ਵੱਖਰੀ ਅਦਾਲਤੀ ਸਥਾਪਨਾ ਹੈ [S01][S10]। ਸੰਗਰੂਰ HQ ਵਿੱਚ ਲੱਗੀ ਕੈਵੀਅਟ ਸੁਨਾਮ ਅਦਾਲਤ ਦੇ CIS ਕੈਵੀਅਟ ਰਜਿਸਟਰ ਵਿੱਚ ਨਹੀਂ ਦਿਖੇਗੀ ਅਤੇ ਸੁਨਾਮ ਦੇ ਜੱਜ ਨੂੰ ਪਾਬੰਦ ਨਹੀਂ ਕਰੇਗੀ।",
+   "classification": "partially-supported",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries ['S01', 'S10'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202; S10: official portal located",
+     "hash_or_excerpt_hash_scope": "sha256:7f7a1505512e062a80979bff2bc4f7c0315aabae3214945234b2618962dde87e (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "CPC s.16 immovable-property forum principle is ledger-supported, but 'Taluka Court, Sunam' establishment/CIS-register consequence was not located on Punjab Govt/P&H primary source this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-19",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "ਮਾਡਲ ਉੱਤਰ: Repealing and Amending Act, 2025 (Act No. 37 of 2025) ਰਾਹੀਂ ਸੋਧੀ ਧਾਰਾ 148A(2) ਅਨੁਸਾਰ \"speed post with registration and proof of delivery\" ਲਾਜ਼ਮੀ ਹੈ—ਪੁਰਾਣਾ RPAD ਹੁਣ ਮੌਜੂਦਾ ਪਾਠ ਨਹੀਂ ਰਿਹਾ [S01][S02]।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "Second Schedule CPC s.148A(2) substitution, w.e.f. assent 20-12-2025",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "for 'registered post, acknowledgement due', 'speed post with registration and proof of delivery' substituted in s.148A(2)",
+     "hash_or_excerpt_hash_scope": "sha256:8f7d23614a39454cad5f2345bf0b1825578bb27af8bf953a13130caad8eba785 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Code of Civil Procedure, 1908 (Act 5 of 1908)",
+     "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+     "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+     "anchor": "s.148A(2)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Section 148A. Right to lodge a caveat.",
+     "hash_or_excerpt_hash_scope": "sha256:753d6d48719f4e5c98cca7b5a497873f347e1daa1172da2d26fbf74abde0151d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S01', 'S02'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202; S02: verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated",
+     "hash_or_excerpt_hash_scope": "sha256:13c08caaedd23dc8e5c1fcc0b13127b5fee5320374661abedea37b3de3e3dcfa (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Substituted service wording and 20-12-2025 effect match Gazette/ledger; specimen service facts (receipt annexure) remain unverified facts, not law.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH65-20",
+   "chapter": 65,
+   "language": "pa",
+   "verbatim": "Commercial Courts Act, 2015 Schedule 2026-12-29 India Code ਤੋਂ ਪ੍ਰਮਾਣਿਤ (s.148A ਸੋਧਿਆ/ਸੀਮਤ ਨਹੀਂ; s.12A urgent interim relief ਅਪਵਾਦ); Punjab Courts Act, 1918 (ss. 25, 39) ਅਜੇ ਅਧਿਕਾਰਤ ਪਾਠ ਨਹੀਂ ਮਿਲਿਆ — ਮਾਲੀ ਅਧਿਕਾਰ ਖੇਤਰ ਸਥਾਨਕ ਪੁਸ਼ਟੀ [S09]।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Commercial Courts Act, 2015 (Act 4 of 2016), Schedule",
+     "publisher": "India Code (Gate0 G0-DOC-010, official-primary excerpt)",
+     "url": "https://indiacode.gov.in/server/api/core/bitstreams/25c6761c-2d3c-4d0b-babf-53577c072a1a/content",
+     "anchor": "Schedule paras 1-2 (CPC amendments); s.148A not in Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Schedule para 1 CPC s.26 proviso; para 2 CPC s.35 substitution (Gate0 excerpt)",
+     "hash_or_excerpt_hash_scope": "sha256:e659e237b4ec6b459fb896c5afb176f8fb2f7b8d11f452cea4ccb6f663b345a9 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S09'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S09: partially verified 2026-12-29 12:42 IST: Commercial Courts Act 2015 Schedule verified India Code https://indiacode.gov.in/act/14782d77-dfa1-494f-a277-ac0006c05b7f/sections full PDF 27pp paras1-4 (ss26,35,35A, Orders V,VI",
+     "hash_or_excerpt_hash_scope": "sha256:004f9e431f14085c309d4439c8a25f39833984a9486105c4681a0bb84311352a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Commercial Courts Schedule anchor located via Gate0 official-primary excerpt and ledger; Punjab Courts Act ss.25/39 and pecuniary jurisdiction expressly remain not located in the claim itself.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-01",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "1\tVineeta Sharma v. Rakesh Sharma & Ors.\t(2020) 9 SCC 1; ਫ਼ੈਸਲਾ ਮਿਤੀ 11-08-2020; ਪੈਰਾ 137 (137.1, 137.2)\tSCI ਅਧਿਕਾਰਤ PDF ਤਸਦੀਕਸ਼ੁਦਾ (api.sci.gov.in)।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Vineeta Sharma v. Rakesh Sharma, (2020) 9 SCC 1, para 137 (quoted in SCI order 05-09-2023, CA 5633/2023)",
+     "publisher": "Supreme Court of India",
+     "url": "https://api.sci.gov.in/supremecourt/2018/32601/32601_2018_13_25_46734_Order_05-Sep-2023.pdf",
+     "anchor": "para 137.1-137.2",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "137.1 daughter coparcener same manner as son; 137.2 rights claimable from 9-9-2025",
+     "hash_or_excerpt_hash_scope": "sha256:733fc07a5854ceab8da00a1f9f4c6dac609e792b2fab21a6a1085e6995dad69b (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "SCI order quotes Vineeta Sharma (2020) 9 SCC 1 para 137.1-137.2; judgment date 11-08-2020 corroborated in SCI record of proceedings search result. Original judgment PDF not opened; not Level A.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-02",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "The Hindu Succession Act, 1956 (Act No. 30 of 1956, ਜਿਵੇਂ Hindu Succession (Amendment) Act, 2005 — Act No. 39 of 2005 — ਦੁਆਰਾ ਸੋਧਿਆ ਗਿਆ): ਹਿੰਦੂ, ਸਿੱਖ, ਜੈਨ ਅਤੇ ਬੋਧੀਆਂ ਲਈ ਕੋਪਾਰਸਨਰੀ ਵਿੱਚ ਧੀ ਦਾ ਜਨਮ-ਅਧਿਕਾਰ (s. 6), ਪੁਰਸ਼ ਉੱਤਰਾਧਿਕਾਰ (ss. 8–13 ਤੇ Schedule), ਇਸਤਰੀ ਦੀ ਪੂਰਨ ਮਲਕੀਅਤ (s. 14), ਇਸਤਰੀ ਉੱਤਰਾਧਿਕਾਰ ਅਤੇ ਸਰੋਤ-ਅਧਾਰਿਤ ਵਾਪਸੀ (ss. 15–16), ਅਯੋਗਤਾਵਾਂ (ss. 25–28), ਅਤੇ ਵਸੀਅਤ ਕਰਨ ਦਾ ਅਧਿਕਾਰ (s. 30)।",
+   "classification": "partially-supported",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Hindu Succession Act, 1956 (Act 30 of 1956), as amended by Act 39 of 2005",
+     "publisher": "India Code, Legislative Department (act listing located; section text via manuscript ledger S03, tick still owed)",
+     "url": null,
+     "anchor": "ss.6, 8-16, 25-28, 30",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Hindu Succession Act 30 of 1956, enactment 17-06-1956 (India Code listing)",
+     "hash_or_excerpt_hash_scope": "sha256:60663e55f12176c95d4412eaeae5ff3a8a7c84aeaeb439328ab5aff4823ae4b7 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Act identity/number located on India Code listing; section-by-section summary and 2005 amendment mapping remain ledger/manuscript assertions, section text tick owed.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-03",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਹਿੰਦੂ/ਸਿੱਖ/ਜੈਨ/ਬੋਧੀ (ISA s. 57 read with Schedule III) ਅਤੇ ਈਸਾਈ/ਪਾਰਸੀ ਆਮ ਵਸੀਅਤਾਂ (unprivileged Wills; ਫ਼ੌਜੀਆਂ/ਹਵਾਈ-ਸੈਨਿਕਾਂ/ਮਲਾਹਾਂ ਦੀਆਂ ਵਿਸ਼ੇਸ਼ ਹਾਲਾਤਾਂ ਵਾਲੀਆਂ privileged Wills ss. 65–66 ਨੂੰ ਛੱਡ ਕੇ) ਦੇ ਨਿਸ਼ਪਾਦਨ ਲਈ ਧਾਰਾ 63 ਦੀਆਂ ਤਿੰਨੋਂ ਸ਼ਰਤਾਂ (a), (b), (c) ਲਾਜ਼ਮੀ (mandatory) ਹਨ:",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Indian Succession Act, 1925 (Act 39 of 1925)",
+     "publisher": "India Code, Legislative Department",
+     "url": "https://www.indiacode.nic.in/indiacode/handle/123456789/2385?view_type=browse",
+     "anchor": "s.57/Schedule III; s.63(a)-(c); ss.65-66 privileged wills",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Indian Succession Act 39 of 1925 (India Code act entry)",
+     "hash_or_excerpt_hash_scope": "sha256:19c9ee496a2aefb02635d95e1815777852015be6224479f10f8778e7da5a63e9 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "ISA identity and s.63 anchor located; applicability matrix (Hindu/Sikh/Jain/Buddhist/Christian/Parsi, privileged-will exceptions) is ledger-partial and needs human review. Specimen non-compliance facts in -11 are unverified.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-04",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "(ਨੋਟ: ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਜਾਂ ਜਮ੍ਹਾਂ ਸਬੰਧੀ ਪੰਜਾਬ ਰਾਜ ਦੀਆਂ ਮੌਜੂਦਾ ਫ਼ੀਸ-ਦਰਾਂ ਅਤੇ ਸਥਾਨਕ ਫ਼ਾਰਮ ਅਧਿਕਾਰਤ ਸਰੋਤ ਸੂਚੀ ਵਿੱਚ not located ਹਨ; ਵਰਤੋਂ ਤੋਂ ਪਹਿਲਾਂ ਪੰਜਾਬ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਵਿਭਾਗ ਦੀ ਤਾਜ਼ਾ ਨੋਟੀਫ਼ਿਕੇਸ਼ਨ ਵੇਖੀ ਜਾਵੇ।)",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Punjab registration/court-fee rates and forms expressly not located in claim; no Punjab Govt primary schedule located this sprint. Abstain; do not insert figures.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-05",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਦੇਰੀ ਨਾਲ ਰਜਿਸਟ੍ਰੇਸ਼ਨ (s. 13, 2026 ਸੋਧ ਤੋਂ ਬਾਅਦ — Muse correction 2026-12-31, ਅਧਿਕਾਰਤ e-Gazette 275249.pdf ਅਤੇ ਲਾਗੂ-ਮਿਤੀ S.O.5081(E) 276259.pdf): (i) ਇੱਕ ਸਾਲ ਤੋਂ ਵੱਧ ਪਰ ਦੋ ਸਾਲਾਂ ਦੇ ਅੰਦਰ ਦੇਰੀ ਹੋਵੇ ਤਾਂ ਇੰਦਰਾਜ ਸਿਰਫ਼ District Magistrate, Sub-Divisional Magistrate, ਜਾਂ District Magistrate ਵੱਲੋਂ ਅਧਿਕਾਰਤ Executive Magistrate (BNSS, 2023 ਦੀ s.14(1) ਅਧੀਨ ਨਿਯੁਕਤ) ਦੇ ਹੁਕਮ ਨਾਲ ਹੁੰਦਾ ਹੈ — s.13(3); (ii) ਦੋ ਸਾਲਾਂ ਤੋਂ ਵੱਧ ਦੇਰੀ ਹੋਵੇ ਤਾਂ ਇੰਦਰਾਜ ਸਿਰਫ਼ Judicial Magistrate of the first class ਦੇ ਹੁਕਮ ਨਾਲ ਹੁੰਦਾ ਹੈ — s.13(3A)। ਦੋਵਾਂ ਹਾਲਤਾਂ ਵਿੱਚ ਜਨਮ/ਮੌਤ ਦੀ ਸ਼ੁੱਧਤਾ ਦੀ ਤਸਦੀਕ ਅਤੇ ਨਿਰਧਾਰਤ ਫ਼ੀਸ (prescribed fee) ਲਾਜ਼ਮੀ ਹੈ, ਅਤੇ ਹੁਕਮ ਦੇਣ ਵਾਲੇ ਅਧਿਕਾਰੀ ਦਾ ਅਧਿਕਾਰ-ਖੇਤਰ ਉਹੀ ਇਲਾਕਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ਜਿੱਥੇ ਜਨਮ/ਮੌਤ ਹੋਈ। ਪੰਜਾਬ ਵਿੱਚ ਨਿਰਧਾਰਤ ਫ਼ੀਸ-ਰਕਮ ਅਤੇ ਫ਼ਾਰਮ ਅਜੇ not located ਹਨ — ਅੰਦਾਜ਼ੇ ਨਾਲ ਨਾ ਲਿਖੋ।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Registration of Births and Deaths (Amendment) Act, 2026 (Act 12 of 2026), Gazette Extraordinary Part II Sec.1 No.27, 06-08-2026, CG-DL-E-06082026-275249",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf",
+     "anchor": "s.2 substituting RBD Act s.13(3)/(3A); Explanation BNSS s.14(1)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "after one year but within two years: District/Sub-Divisional/authorised Executive Magistrate; after two years: Judicial Magistrate first class; verification and prescribed fee",
+     "hash_or_excerpt_hash_scope": "sha256:4863b7028fd254dec084a5dbc61de81f9f6c49c267374aacc655af127662338f (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Gazette text matches the 1-2 year / >2 year ladder, jurisdiction, verification and prescribed-fee elements exactly. Punjab fee amount/form remain not located as claim states; commencement S.O.5081(E) is Gate0-candidate, not re-located this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-06",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਬੇਔਲਾਦ ਇਸਤਰੀ ਦੀ ਜ਼ਮੀਨ 'ਤੇ [S03] ਧਾਰਾ 15(2) ਦੀ ਜਾਂਚ ਭੁੱਲਣਾ: ਮ੍ਰਿਤਕ ਔਰਤ ਨੂੰ ਜ਼ਮੀਨ ਪੇਕੇ ਤੋਂ ਵਿਰਾਸਤ ਵਿੱਚ ਮਿਲੀ (s. 15(2)(a) — [J06]), ਸਹੁਰੇ/ਪਤੀ ਤੋਂ ਵਿਰਾਸਤ ਵਿੱਚ ਮਿਲੀ (s. 15(2)(b)), ਜਾਂ ਉਸ ਨੇ ਖ਼ੁਦ ਖ਼ਰੀਦੀ/ਵਸੀਅਤ ਰਾਹੀਂ ਪ੍ਰਾਪਤ ਕੀਤੀ (s. 15(1)) — ਇਸ ਇੱਕ ਤੱਥ ਨਾਲ ਪੂਰੇ ਵਾਰਿਸ ਬਦਲ ਜਾਂਦੇ ਹਨ।",
+   "classification": "partially-supported",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Hindu Succession Act, 1956 (Act 30 of 1956), as amended by Act 39 of 2005",
+     "publisher": "India Code, Legislative Department (act listing located; section text via manuscript ledger S03, tick still owed)",
+     "url": null,
+     "anchor": "ss.6, 8, 14, 15(2)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "HSA 30 of 1956 (India Code listing)",
+     "hash_or_excerpt_hash_scope": "sha256:4326223f97daed571ae2741e301464ef5fcb927b9b396422550dc9548e4e088c (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries [] (none)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "no ledger entry",
+     "hash_or_excerpt_hash_scope": "sha256:26404203a2571061aca15854f476616c556553fc4f87df66a87da585a663934d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "HSA source-of-property framework is ledger-partial (S03/J06 partially-verified); Bhagat Ram pinpoint not independently located on SCI this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-07",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਜਾਇਦਾਦ ਦੀ ਕਿਸਮ ਪਰਖੋ: ਸਵੈ-ਅਰਜਿਤ/ਵੱਖਰੀ ([S03] s. 8) ਬਨਾਮ ਅਣ-ਵੰਡੀ ਕੋਪਾਰਸਨਰੀ ([S03] s. 6, [J01]) ਬਨਾਮ ਇਸਤਰੀ ਦੀ ਜਾਇਦਾਦ ([S03] s. 14(1)/(2) [J05] ਅਤੇ s. 15(2) ਸਰੋਤ-ਜਾਲ [J06])।",
+   "classification": "partially-supported",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Hindu Succession Act, 1956 (Act 30 of 1956), as amended by Act 39 of 2005",
+     "publisher": "India Code, Legislative Department (act listing located; section text via manuscript ledger S03, tick still owed)",
+     "url": null,
+     "anchor": "ss.6, 8, 14, 15(2)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "HSA 30 of 1956 (India Code listing)",
+     "hash_or_excerpt_hash_scope": "sha256:4326223f97daed571ae2741e301464ef5fcb927b9b396422550dc9548e4e088c (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries [] (none)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "no ledger entry",
+     "hash_or_excerpt_hash_scope": "sha256:26404203a2571061aca15854f476616c556553fc4f87df66a87da585a663934d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "HSA source-of-property framework is ledger-partial (S03/J06 partially-verified); Bhagat Ram pinpoint not independently located on SCI this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-08",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਜੇਕਰ ਵਸੀਅਤ ਰਜਿਸਟਰਡ ਹੈ, ਤਾਂ Book No. 3 ([S06] ss. 40–41) ਦੀ ਤਸਦੀਕਸ਼ੁਦਾ ਨਕਲ (ਪਿੱਠ-ਇੰਦਰਾਜ ਸਮੇਤ); ਜੇਕਰ ਜਮ੍ਹਾਂ ਕਰਵਾਈ ਸੀ, ਤਾਂ Book No. 5 / s. 45 ([S06] ss. 42–46) ਦੀ ਕਾਰਵਾਈ ਦਾ ਰਿਕਾਰਡ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Registration Act, 1908 (Act 16 of 1908)",
+     "publisher": "India Code, Legislative Department",
+     "url": "https://indiacode.gov.in/server/api/core/bitstreams/70b9faf3-dbba-408c-801e-997163f6f266/content",
+     "anchor": "ss.40-41 registration of wills; ss.42-46 deposit, s.43 Book No.5, s.45 post-death opening",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Registration Act 16 of 1908 (India Code PDF, Gate0 G0-DOC-002)",
+     "hash_or_excerpt_hash_scope": "sha256:800dca3f254a0429ff8e4322bbba17dfe852d3ff2d13080fc9d04e88b63797d2 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S06'] (civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S06: partially-verified",
+     "hash_or_excerpt_hash_scope": "sha256:01ea20d021a6d22d66f606186557ed0542b31517ece601ad650b7214c3cac502 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Book 3/Book 5 route anchors located in Act structure; certified-copy contents/endorsement detail and Punjab practice remain ledger-partial (S06).",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-09",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਰਜਿਸਟਰਡ ਵਸੀਅਤ 'ਤੇ [S05] ਧਾਰਾ 67 ਦਾ Proviso ਲਾਗੂ ਨਹੀਂ: [S05] ਧਾਰਾ 67 ਦੇ Proviso ਵਿੱਚ ਸਪੱਸ਼ਟ ਸ਼ਬਦ \"not being a will\" ਦਰਜ ਹਨ। ਇਸ ਲਈ ਰਜਿਸਟਰਡ ਵਸੀਅਤ ([S06] s. 18(e), ss. 40–41) ਨੂੰ ਵੀ ਤਸਦੀਕਕਾਰੀ ਗਵਾਹ ਬੁਲਾਏ ਬਿਨਾਂ ਸਾਬਤ ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ। ਲਿਖਾਰੀ (scribe) ਜਾਂ ਸਬ-ਰਜਿਸਟਰਾਰ ਨੂੰ ਤਦ ਤੱਕ ਤਸਦੀਕਕਾਰੀ ਗਵਾਹ ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ ਜਦੋਂ ਤੱਕ ਇਹ ਸਾਬਤ ਨਾ ਹੋਵੇ ਕਿ ਉਨ੍ਹਾਂ ਨੇ ਵਸੀਅਤ 'ਤੇ ਤਸਦੀਕ ਕਰਨ ਦੇ ਇਰਾਦੇ (animus attestandi) ਨਾਲ ਦਸਤਖ਼ਤ ਕੀਤੇ ਸਨ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.67 proviso 'not being a will'",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "67 proviso registered document not being a will",
+     "hash_or_excerpt_hash_scope": "sha256:537eee43275c49f248ada5a044605cd83718d7917020bafd813d0254161734fa (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Registration Act, 1908 (Act 16 of 1908)",
+     "publisher": "India Code, Legislative Department",
+     "url": "https://indiacode.gov.in/server/api/core/bitstreams/70b9faf3-dbba-408c-801e-997163f6f266/content",
+     "anchor": "s.18(e); ss.40-41",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "wills may be registered",
+     "hash_or_excerpt_hash_scope": "sha256:3d609ba40608a184b066c11a1c2b9606be13866e32198749c523fff97e95fd0e (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S05', 'S06'] (civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S05: verified-official-ncrb; S06: partially-verified",
+     "hash_or_excerpt_hash_scope": "sha256:d3edf573cdc08b8a0d155e37f247893196c97aeed1ecc2c319c54d254caae8bc (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Core registered-will proposition supported by BSA s.67 proviso; animus attestandi limb is case-law/practice not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-10",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਇਹ Currency Rule ([S02]) ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ: ਇਹ [S01] ਧਾਰਾ 213 ਨੂੰ ਮੌਜੂਦਾ ਰੋਕ ਵਜੋਂ ਨਹੀਂ ਪਲੀਡ ਕਰਦਾ (ਕਿਉਂਕਿ s. 213 ਮਿਤੀ 20-12-2025 ਤੋਂ omit ਹੋ ਚੁੱਕੀ ਹੈ), ਅਤੇ ਨਾਲ ਹੀ ਇਹ ਸਪੱਸ਼ਟ ਰੱਖਦਾ ਹੈ ਕਿ ਪ੍ਰੋਬੇਟ ਖ਼ਤਮ ਨਾ ਹੋਣ ਦੇ ਬਾਵਜੂਦ ਪ੍ਰਤੀਵਾਦੀ ਵੱਲੋਂ ਵਿਵਾਦਿਤ ਵਸੀਅਤ ਨੂੰ ਅਦਾਲਤ ਵਿੱਚ [S05] ss. 67–70 ਅਧੀਨ ਸਾਬਤ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "ISA s.213 omitted w.e.f. 20-12-2025",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "omission of section 213",
+     "hash_or_excerpt_hash_scope": "sha256:ce6b04b6f4e0f8d5cb3e38f6de9264161fea9bb4afe3f1e9c78c75443c25b987 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.67-70",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "attesting-witness proof ss.67-70",
+     "hash_or_excerpt_hash_scope": "sha256:6674d05952efaa524808afeefea15f92149008bbf645804ed080eb298f276973 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['S01', 'S02', 'S05'] (civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: partially-verified; S02: verified-official-gazette; S05: verified-official-ncrb",
+     "hash_or_excerpt_hash_scope": "sha256:7faa176ba255159913b7c56cb81c111bd35df9d394838215eba300d15eab45e3 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.213 omission and continuing BSA proof burden anchors located; 'optional probate' characterisation and suspicious-circumstances case law (J02-J04) remain ledger-partial/human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-11",
+   "chapter": 75,
+   "language": "en",
+   "verbatim": "   (c) Non-Compliance with Mandatory Execution and Attestation (Section 63,\n       Indian Succession Act, 1925): The alleged Will was neither validly\n       executed by the deceased nor duly attested by two or more independent\n       witnesses in accordance with Section 63(a)–(c) of the Indian Succession\n       Act, 1925.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Indian Succession Act, 1925 (Act 39 of 1925)",
+     "publisher": "India Code, Legislative Department",
+     "url": "https://www.indiacode.nic.in/indiacode/handle/123456789/2385?view_type=browse",
+     "anchor": "s.57/Schedule III; s.63(a)-(c); ss.65-66 privileged wills",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Indian Succession Act 39 of 1925 (India Code act entry)",
+     "hash_or_excerpt_hash_scope": "sha256:19c9ee496a2aefb02635d95e1815777852015be6224479f10f8778e7da5a63e9 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "ISA identity and s.63 anchor located; applicability matrix (Hindu/Sikh/Jain/Buddhist/Christian/Parsi, privileged-will exceptions) is ledger-partial and needs human review. Specimen non-compliance facts in -11 are unverified.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-12",
+   "chapter": 75,
+   "language": "en",
+   "verbatim": "5. That mere registration of the alleged Will under the Registration Act, 1908\n   (which is optional under Section 18(e) thereof) neither dispenses with strict\n   statutory proof nor establishes genuineness. Under Section 67 of the\n   Bharatiya Sakshya Adhiniyam, 2023 (BSA), the registered-document proviso\n   expressly excludes Wills (\"not being a will\"), and the Defendant remains\n   strictly bound to prove due execution and attestation in accordance with\n   Sections 67 to 70 BSA read with Section 63 of the Indian Succession Act,\n   1925. [Note for clarity: While Section 213 of the Indian Succession Act,\n   1925 stands omitted w.e.f. 20-12-2025 by Act No. 37 of 2025 and probate is\n   not pleaded as a mandatory bar, optional probate has not been obtained and\n   the Defendant cannot bypass strict trial proof of the disputed Will.]",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "ISA s.213 omitted w.e.f. 20-12-2025",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "omission of section 213",
+     "hash_or_excerpt_hash_scope": "sha256:ce6b04b6f4e0f8d5cb3e38f6de9264161fea9bb4afe3f1e9c78c75443c25b987 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.67-70",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "attesting-witness proof ss.67-70",
+     "hash_or_excerpt_hash_scope": "sha256:6674d05952efaa524808afeefea15f92149008bbf645804ed080eb298f276973 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.213 omission and continuing BSA proof burden anchors located; 'optional probate' characterisation and suspicious-circumstances case law (J02-J04) remain ledger-partial/human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-13",
+   "chapter": 75,
+   "language": "en",
+   "verbatim": "6. That Mutation No. [XXXX] sanctioned by the Revenue Officer neither creates\n   nor extinguishes title in favour of the Defendant, being purely fiscal in\n   nature. A Revenue Officer has no jurisdiction to adjudicate upon the\n   validity of a disputed Will. Any entry in the Jamabandi/Record-of-Rights\n   flowing from such illegal mutation carries at best a rebuttable presumption\n   under Section 44 of the Punjab Land-Revenue Act, 1887, and the Plaintiffs,\n   being aggrieved persons, are entitled to maintain the present declaratory\n   suit before this Hon'ble Civil Court under Section 45 of the Punjab\n   Land-Revenue Act, 1887.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Punjab Land-Revenue Act, 1887 (Act 17 of 1887)",
+     "publisher": "India Code",
+     "url": "https://www.indiacode.nic.in/show-data?abv=null&statehandle=null&actid=AC_CEN_18_43_00005_188717_1667972973751&orderno=44&orgactid=AC_CEN_18_43_00005_188717_1667972973751",
+     "anchor": "s.44 presumption; s.45 declaratory suit (arrangement of sections)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.44 entry presumed true until contrary proved; s.45 suit for declaratory decree by person aggrieved by entry",
+     "hash_or_excerpt_hash_scope": "sha256:9f5fefdc10dfb7a958fb144cee1748978a587e81b90c5e71d6f48baa93850d6b (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "ss.44-45 anchors located on India Code; mutation/title and revenue-officer jurisdiction propositions are case-law assertions not independently located; specimen facts unverified.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-14",
+   "chapter": 75,
+   "language": "en",
+   "verbatim": "10. That the valuation of the suit for purposes of Court Fee and jurisdiction is\n    assessed as per applicable Punjab Court Fees and Suits Valuation provisions\n    [EXACT PUNJAB COURT FEE & VALUATION SCHEDULE: not located — verify locally\n    at District Court Sangrur filing counter before affixing Court Fee].",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Punjab registration/court-fee rates and forms expressly not located in claim; no Punjab Govt primary schedule located this sprint. Abstain; do not insert figures.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-15",
+   "chapter": 75,
+   "language": "en",
+   "verbatim": "       A Will is required by law (Section 63 of the Indian Succession Act,\n       1925) to be attested by two or more witnesses. Under Section 67 BSA,\n       such document cannot be used as evidence until at least one attesting\n       witness has been called for proving its execution, if an attesting\n       witness is alive, subject to the process of the Court, and capable of\n       giving evidence. The Proviso to Section 67 BSA dispensing with calling\n       an attesting witness for registered documents explicitly carves out Wills\n       by the words \"not being a will\". Consequently, neither registration\n       under Section 18(e) / Sections 40–41 of the Registration Act, 1908 nor\n       testimony of the Registration Clerk proves due execution or attestation\n       of the alleged Will.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.67 proviso 'not being a will'",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "67 proviso registered document not being a will",
+     "hash_or_excerpt_hash_scope": "sha256:537eee43275c49f248ada5a044605cd83718d7917020bafd813d0254161734fa (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Registration Act, 1908 (Act 16 of 1908)",
+     "publisher": "India Code, Legislative Department",
+     "url": "https://indiacode.gov.in/server/api/core/bitstreams/70b9faf3-dbba-408c-801e-997163f6f266/content",
+     "anchor": "s.18(e); ss.40-41",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "wills may be registered",
+     "hash_or_excerpt_hash_scope": "sha256:3d609ba40608a184b066c11a1c2b9606be13866e32198749c523fff97e95fd0e (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Core registered-will proposition supported by BSA s.67 proviso; animus attestandi limb is case-law/practice not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-16",
+   "chapter": 75,
+   "language": "en",
+   "verbatim": "   (b) Section 70 BSA Cannot Be Invoked While Second Attesting Witness Is Alive:\n       As settled by the Hon'ble Supreme Court in Janki Narayan Bhoir v.\n       Narayan Namdeo Kadam (Civil Appeal No. 11194 of 1995, decided\n       17-12-2002), Section 70 BSA (corresponding to former Section 71 of the\n       Indian Evidence Act, 1872) is an enabling exception and not a shortcut\n       to bypass mandatory compliance with Section 67 BSA and Section 63(c) of\n       the Indian Succession Act, 1925. When one attesting witness denies\n       execution or fails to prove attestation of the second witness, the\n       propounder is legally bound to summon and examine the other available\n       living attesting witness ([Witness W2]). Without exhausting [Witness W2],\n       the Defendant cannot resort to \"other evidence\" such as a Scribe (who\n       did not sign with animus attestandi) under Section 70 BSA.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.67, 70",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "70: if attesting witness denies/does not recollect, execution may be proved by other evidence",
+     "hash_or_excerpt_hash_scope": "sha256:cb30eac27a83a26836250f35c04d2874d3a8430b02d03c2f503569ab04b23880 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "BSA s.70 text located; Janki Narayan Bhoir pinpoint (second living witness must be exhausted) is ledger-verified in manuscript but judgment not independently located on SCI this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-17",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਅੰਤਰ-ਧਾਰਮਿਕ Special Marriage Act ਵਿਆਹ ([S09] s. 21) 'ਤੇ HSA ਲਾਗੂ ਕਰ ਦੇਣਾ; ਮੁਸਲਿਮ ਖੇਤੀਬਾੜੀ ਜ਼ਮੀਨ 'ਤੇ Shariat Act s. 2 carve-out / Punjab Laws Act s. 5 ਦੀ ਜਾਂਚ ਨਾ ਕਰਨੀ; ਜਾਂ ਵਿਦੇਸ਼ ਵਸਦੇ ਪੰਜਾਬੀ NRI ਦੀ ਪੰਜਾਬ ਵਿਚਲੀ ਅਚੱਲ ਜ਼ਮੀਨ 'ਤੇ ਵਿਦੇਸ਼ੀ ਵਸੀਅਤ-ਕਾਨੂੰਨ ਮੰਨ ਲੈਣਾ ([S01] s. 5 ਅਨੁਸਾਰ ਭਾਰਤੀ lex situs ਲਾਗੂ ਹੁੰਦਾ ਹੈ)।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries ['S02', 'S03'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S02: verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated; S03: official release only, not legal authority; aligned to compiled ID 2026-12-29",
+     "hash_or_excerpt_hash_scope": "sha256:b91d6823c9cf86ff46721bfca23b8820f0a48bffa7d3639c017f2ed52aea8eb8 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Special Marriage Act s.21, Shariat Act s.2/Punjab Laws Act s.5 and ISA s.5 lex situs matrix is ledger-partial only; no primary text located this sprint. Abstain.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-18",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਵਸੀਅਤ-ਸਬੂਤ ਦਾ ਬੋਝ ਕਾਇਮ ([S01] s. 63, [S05] ss. 67–70): ਧਾਰਾ 213 ਹਟਣ ਨਾਲ ਵਿਵਾਦਿਤ ਵਸੀਅਤ ਆਪਣੇ-ਆਪ ਸਾਬਤ ਨਹੀਂ ਹੁੰਦੀ; ਪ੍ਰੋਪਾਊਂਡਰ ਨੂੰ ਟ੍ਰਾਇਲ ਵਿੱਚ ਉਸੇ ਸਖ਼ਤੀ ਨਾਲ ਗਵਾਹ ਪੇਸ਼ ਕਰਕੇ ਸ਼ੱਕੀ ਹਾਲਾਤ ਦੂਰ ਕਰਨੇ ਪੈਂਦੇ ਹਨ ([J02], [J03], [J04])।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette of India Extraordinary Part II Sec.1 No.61, 21-12-2025, CG-DL-E-21122025-268699",
+     "publisher": "e-Gazette of India (direct PDF not returned by search this sprint; identity/anchors from manuscript ledger S02 and Gazette text reproduced in secondary source, labelled non-authoritative)",
+     "url": null,
+     "anchor": "ISA s.213 omitted w.e.f. 20-12-2025",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "omission of section 213",
+     "hash_or_excerpt_hash_scope": "sha256:ce6b04b6f4e0f8d5cb3e38f6de9264161fea9bb4afe3f1e9c78c75443c25b987 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.67-70",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "attesting-witness proof ss.67-70",
+     "hash_or_excerpt_hash_scope": "sha256:6674d05952efaa524808afeefea15f92149008bbf645804ed080eb298f276973 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['J02', 'J03', 'J04', 'S01', 'S05'] (civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "J02: partially-verified; J03: verified-original-official-pdf; J04: verified-original-official-pdf; S01: partially-verified; S05: verified-official-ncrb",
+     "hash_or_excerpt_hash_scope": "sha256:5f9a4bff124cd1b9f0aefd5b979b8b16d79214d9edf363da8076b577068d10b9 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.213 omission and continuing BSA proof burden anchors located; 'optional probate' characterisation and suspicious-circumstances case law (J02-J04) remain ledger-partial/human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-19",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "ਹਰਪ੍ਰੀਤ ਕੌਰ ਦੋਵਾਂ ਜਾਇਦਾਦਾਂ ਦੀ [S03] ਧਾਰਾ 14(1) ਅਧੀਨ ਪੂਰਨ ਮਾਲਕ ਸੀ, ਇਸ ਲਈ ਉਹ [S01] ਧਾਰਾ 59 (Explanation 1) ਅਧੀਨ ਦੋਵਾਂ ਜਾਇਦਾਦਾਂ ਦੀ ਵਸੀਅਤ ਕਰਨ ਦੇ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸਮਰੱਥ ਸੀ। ਜੇਕਰ R ਸਿਵਲ ਅਦਾਲਤ ਵਿੱਚ [S01] ਧਾਰਾ 63 ਅਤੇ [S05] ਧਾਰਾ 67 ਅਧੀਨ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਤਸਦੀਕਕਾਰੀ ਗਵਾਹ ਰਾਹੀਂ ([J03]) ਵਸੀਅਤ ਸਾਬਤ ਕਰ ਦੇਵੇ ਅਤੇ ਸਾਰੇ ਸ਼ੱਕੀ ਹਾਲਾਤ ([J02], [J04]) ਦੂਰ ਕਰ ਦੇਵੇ, ਤਾਂ ਦੋਵੇਂ ਜਾਇਦਾਦਾਂ R ਨੂੰ ਮਿਲਣਗੀਆਂ।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "ledger-only",
+   "sources": [
+    {
+     "identity": "Manuscript source ledger entries ['S01', 'S02'] (civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "S01: verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-202; S02: verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated",
+     "hash_or_excerpt_hash_scope": "sha256:13c08caaedd23dc8e5c1fcc0b13127b5fee5320374661abedea37b3de3e3dcfa (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Hypothetical outcome depends on facts, HSA s.14(1)/ISA s.59 capacity and proof at trial; ledger-partial only. Human review required, no correction drafted.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH75-20",
+   "chapter": 75,
+   "language": "pa",
+   "verbatim": "[S05] (BSA, 2023) ss. 67–70 Proof Check: ਸਪੱਸ਼ਟ ਤੌਰ 'ਤੇ ਪੱਕਾ ਕੀਤਾ ਗਿਆ ਹੈ ਕਿ ਧਾਰਾ 67 ਦਾ ਰਜਿਸਟਰਡ-ਦਸਤਾਵੇਜ਼ Proviso ਵਸੀਅਤ ਨੂੰ ਬਾਹਰ (\"not being a will\") ਰੱਖਦਾ ਹੈ, ਰਜਿਸਟਰਡ ਵਸੀਅਤ ਆਪਣੇ-ਆਪ ਸਾਬਤ ਨਹੀਂ ਹੁੰਦੀ, s. 68 ਵਿੱਚ ਦੋਹਰੀ ਸ਼ਰਤ ਲਾਜ਼ਮੀ ਹੈ, s. 69 ਵਸੀਅਤਕਾਰ 'ਤੇ ਲਾਗੂ ਨਹੀਂ ਹੁੰਦੀ, ਅਤੇ ਜਿਊਂਦੇ ਦੂਜੇ ਗਵਾਹ ਨੂੰ ਛੱਡ ਕੇ s. 70 ਨਹੀਂ ਵਰਤੀ ਜਾ ਸਕਦੀ ([J03])।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.67 proviso 'not being a will'; ss.68-70",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "67 proviso: not necessary to call attesting witness for registered document, not being a will, unless specifically denied; 68 no attesting witness found; 69 admission; 70 denial/non-recollection",
+     "hash_or_excerpt_hash_scope": "sha256:366ea25cab7be499f4f240983d634aefc137ccafcf47c5e9beb18499fca1d182 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Registration Act, 1908 (Act 16 of 1908)",
+     "publisher": "India Code, Legislative Department",
+     "url": "https://indiacode.gov.in/server/api/core/bitstreams/70b9faf3-dbba-408c-801e-997163f6f266/content",
+     "anchor": "s.18(e) wills optional; ss.40-41",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "wills may be registered (s.18(e))",
+     "hash_or_excerpt_hash_scope": "sha256:202909f96c9149817dda9f354a5886bd81991e15e0aa7ca151576459c12fe0d8 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Manuscript source ledger entries ['J03', 'S05'] (civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json)",
+     "publisher": "Manuscript ledger (not independently verified; ledger-evidenced != independently verified)",
+     "url": null,
+     "anchor": "ledger status as recorded in claims.jsonl",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "J03: verified-original-official-pdf; S05: verified-official-ncrb",
+     "hash_or_excerpt_hash_scope": "sha256:a5ce03895e8112705461ac0e7a013ced7f74652d96ab5e2b68734ea8c13f75c9 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "ledger-only"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction for P100-CH75-20 only (human review required): clarify s.69 BSA (admission of execution by party) and s.68 (no attesting witness found) instead of the compressed 's.68 double condition / s.69 not applicable to testator' wording.",
+   "rationale": "Core registered-will proposition is supported by BSA s.67 proviso text; scribe/sub-registrar animus attestandi and -20's compressed ss.68-69 summary are case-law/practice propositions not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-01",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਪ੍ਰਮਾਣਿਤ ਨਕਲਾਂ, s.9 ਅਰਜ਼ੀਆਂ, ਜਾਂ ਨਿਰੀਖਣ ਲਈ ਨਿਰਧਾਰਤ ਅਦਾਲਤੀ ਫ਼ੀਸਾਂ, ਬੈਂਕ ਚਾਰਜਿਜ਼, ਅਧਿਕਾਰਤ ਅਰਜ਼ੀ ਫਾਰਮ, ਜਾਂ ਵੱਖਰੇ ਦੰਡ/ਜੁਰਮਾਨੇ (penalties) — ਨਹੀਂ ਮਿਲਿਆ (not located)।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Court/bank fees, forms and penalties expressly not located; Bankers' Books Act 2026 Gazette text located this sprint contains no fee schedule for these items. Abstain.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-02",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "\"ਉਸੇ ਹੱਦ ਤੱਕ ਜਿੱਥੋਂ ਤੱਕ ਮੂਲ ਐਂਟਰੀ ਪ੍ਰਵਾਨਯੋਗ ਹੈ\": ਜੇਕਰ ਮੂਲ ਐਂਟਰੀ ਖ਼ੁਦ ਹੀ BSA, 2023 ਦੇ s.3 ਅਧੀਨ ਅਪ੍ਰਸੰਗਿਕ (irrelevant) ਹੈ, ਜਾਂ BSA s.28 ਅਧੀਨ ਕਿਸੇ ਵਿਅਕਤੀ ਉੱਤੇ ਇਕੱਲੀ ਦੇਣਦਾਰੀ (liability) ਥੋਪਣ ਲਈ ਨਾਕਾਫ਼ੀ ਹੈ, ਤਾਂ s.5 ਅਧੀਨ ਪ੍ਰਮਾਣਿਤ ਨਕਲ ਬਣਨ ਨਾਲ ਉਸ ਨੂੰ ਕੋਈ ਵਾਧੂ ਸਬੂਤੀ ਸ਼ਕਤੀ ਨਹੀਂ ਮਿਲ ਜਾਂਦੀ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.5 prima facie evidence, 'but not further or otherwise'",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "certified copy received as prima facie evidence to same extent as original entry, but not further or otherwise",
+     "hash_or_excerpt_hash_scope": "sha256:241f497166178390dd50bd47678522877b3a7705b695932fe4d7a848e5389f72 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.3 relevancy; s.28 entries in books of account",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "evidence of facts in issue/relevant facts (s.3); s.28 anchor via manuscript",
+     "hash_or_excerpt_hash_scope": "sha256:61d69fc8c1012368ad5c79d4314a635b9d70c5167a60bc2132d790b4f6fd51fd (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.5 limit located in Gazette; BSA s.28 liability proposition and Chandradhar Goswami/V.C. Shukla pinpoints not independently located on SCI this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-03",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਬੈਂਕਰਜ਼ ਬੁੱਕਸ ਦੇ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ ਲਈ ਵਿਸ਼ੇਸ਼ ਰਸਤਾ: ਜਿੱਥੇ ਦਸਤਾਵੇਜ਼ s.2(1)(b) ਅਧੀਨ ਬੈਂਕਰਜ਼ ਬੁੱਕ ਦਾ ਇਲੈਕਟ੍ਰਾਨਿਕ/ਡਿਜੀਟਲ ਰਿਕਾਰਡ ਹੈ, ਉੱਥੇ ਉਸ ਦੀ ਪ੍ਰਵਾਨਯੋਗਤਾ, ਵੈਧਤਾ ਅਤੇ ਲਾਗੂ ਹੋਣ ਯੋਗਤਾ ਲਈ Act 15 of 2026 ਦੀਆਂ ਧਾਰਾਵਾਂ s.2(1)(c)(ii), s.3(2)–(3), s.5, s.6, s.7 ਅਤੇ Second Schedule ਮੁੱਖ ਵਿਧਾਨਕ ਢਾਂਚਾ ਹਨ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "ss.1(2), 2(1)(b)-(c)(ii), 3(2)-(3), 5-7, Second Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "electronic/digital bankers' books; certified copy with s.3(2) certificate; s.3(3) branch/office head or duly authorised officer, name and designation",
+     "hash_or_excerpt_hash_scope": "sha256:3c83e1c2f94fef8e888cf9093f5d71dd8e8925306b9d51a1d62910906293b400 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory framework matches Gazette text. Commencement 01-10-2026 in -13 rests on notification S.O.5041(E) located only in secondary sources this sprint, not the Gazette notification itself; customer BSA s.63 certificate point in -20 is inference for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-04",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "s.3 ਸਰਟੀਫਿਕੇਟ ਦਾ ਪੂਰੀ ਤਰ੍ਹਾਂ ਗਾਇਬ ਹੋਣਾ: ਸਿਰਫ਼ ਬ੍ਰਾਂਚ ਦੀ ਰਬੜ-ਸਟੈਂਪ (\"Certified True Copy\" / \"Attested\") ਲਗਾ ਦੇਣਾ, ਜੋ s.3(1) ਜਾਂ s.3(2) ਅਤੇ First/Second Schedule ਦੀ ਸ਼ਰਤ ਬਿਲਕੁਲ ਪੂਰੀ ਨਹੀਂ ਕਰਦਾ।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.3(1)-(3), First/Second Schedules",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "certificate statements, date, signature/authentication, full name and official designation required",
+     "hash_or_excerpt_hash_scope": "sha256:d0f00c8254e15e02206f40c84168c38da1bbf13b1fdef7e21b413a445172eb0a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Rubber-stamp-only copy does not meet s.3 certificate requirements as located in Gazette text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-05",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਬੈਂਕ ਆਪਣੀ ਸਟੇਟਮੈਂਟ s.2(1)(c) ਅਤੇ s.3 (First ਜਾਂ Second Schedule) ਅਧੀਨ ਪ੍ਰਮਾਣਿਤ ਨਕਲ ਵਜੋਂ ਦਾਇਰ ਕਰ ਸਕਦਾ ਹੈ ਤਾਂ ਜੋ s.5 ਦਾ prima facie ਲਾਭ ਮਿਲੇ, ਪਰ BSA, 2023 s.28 ਅਨੁਸਾਰ ਦੇਣਦਾਰੀ ਸਿੱਧ ਕਰਨ ਲਈ ਉਸ ਨੂੰ ਪੁਸ਼ਟੀਕਾਰੀ ਵਾਊਚਰ, ਕਰਜ਼ਾ ਦਸਤਾਵੇਜ਼ ਅਤੇ ਗਵਾਹੀ ਵੀ ਪੇਸ਼ ਕਰਨੀ ਪੈਂਦੀ ਹੈ (Part A §5.1–§5.3)।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.5 prima facie evidence, 'but not further or otherwise'",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "certified copy received as prima facie evidence to same extent as original entry, but not further or otherwise",
+     "hash_or_excerpt_hash_scope": "sha256:241f497166178390dd50bd47678522877b3a7705b695932fe4d7a848e5389f72 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.3 relevancy; s.28 entries in books of account",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "evidence of facts in issue/relevant facts (s.3); s.28 anchor via manuscript",
+     "hash_or_excerpt_hash_scope": "sha256:61d69fc8c1012368ad5c79d4314a635b9d70c5167a60bc2132d790b4f6fd51fd (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.5 limit located in Gazette; BSA s.28 liability proposition and Chandradhar Goswami/V.C. Shukla pinpoints not independently located on SCI this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-06",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਧਾਰਾ s.8 ਬੈਂਕ ਅਧਿਕਾਰੀ ਨੂੰ ਸੰਮਨ (special cause ਸਮੇਤ): ਇਹ ਆਖ਼ਰੀ ਅਤੇ ਅਪਵਾਦੀ ਰਸਤਾ ਹੈ ਜਿੱਥੇ ਬੈਂਕ ਧਿਰ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਵਰਤੋਂ ਸਿਰਫ਼ ਉਦੋਂ ਕਰੋ ਜਦੋਂ s.8(a)–(c) ਦਾ ਕੋਈ ਠੋਸ ਆਧਾਰ ਮੌਜੂਦ ਹੋਵੇ — ਅਰਥਾਤ ਐਂਟਰੀ ਦੀ ਸ਼ੁੱਧਤਾ/ਅਸਲੀਅਤ ਸ਼ੱਕੀ ਹੋਵੇ, ਰਿਕਾਰਡ-ਰੱਖਣ ਦੀ ਨਿਯਮਤਤਾ ਵਿੱਚ ਵਿਘਨ ਪਿਆ ਹੋਵੇ, ਜਾਂ ਬੈਂਕ ਨੇ s.9 ਦੇ ਹੁਕਮ ਦੀ ਪਾਲਣਾ ਨਾ ਕੀਤੀ ਹੋਵੇ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.8(1)-(2)(a)-(c)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "special cause: (a) accuracy/genuineness doubtful; (b) regularity interrupted; (c) non-compliance with s.9 order",
+     "hash_or_excerpt_hash_scope": "sha256:09b616edeedac60fcd8f0c80da784e070e7d9bb23e28b899217b8af3856f0989 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): cite special-cause grounds as s.8(2)(a)-(c), not s.8(a)-(c).",
+   "rationale": "Grounds match Gazette s.8(2); claim's pinpoint omits sub-section (2) and 'last/exceptional route' is practice guidance.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-07",
+   "chapter": 76,
+   "language": "en",
+   "verbatim": "Bipin Shantilal Panchal v. State of Gujarat & Anr., (2001) 3 SCC 1",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Bipin Shantilal Panchal (2001) 3 SCC 1 not located on SCI primary source this sprint; citation alone, no proposition extracted. Abstain.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-08",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਕੇਵਲ \"Bank Stamp\" ਨੂੰ ਸਰਟੀਫਿਕੇਟ ਸਮਝਣਾ: ਸਟੇਟਮੈਂਟ ਦੇ ਹੇਠਾਂ ਬ੍ਰਾਂਚ ਦੀ ਗੋਲ ਮੋਹਰ ਅਤੇ ਅਸਪਸ਼ਟ ਦਸਤਖ਼ਤ ਲਗਵਾ ਲੈਣਾ, ਪਰ s.3(2)/s.7 ਦੇ ਲਾਜ਼ਮੀ ਬਿਆਨ, ਮਿਤੀ, ਅਧਿਕਾਰੀ ਦਾ ਨਾਮ ਅਤੇ ਅਹੁਦਾ (s.3(3)) ਛੱਡ ਦੇਣਾ।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.3(1)-(3), First/Second Schedules",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "certificate statements, date, signature/authentication, full name and official designation required",
+     "hash_or_excerpt_hash_scope": "sha256:d0f00c8254e15e02206f40c84168c38da1bbf13b1fdef7e21b413a445172eb0a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Rubber-stamp-only copy does not meet s.3 certificate requirements as located in Gazette text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-09",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "Act 15 of 2026 s.8 (ਅਤੇ ਲੋੜ ਅਨੁਸਾਰ s.9) + BNSS s.94 ਅਧੀਨ ਲਿਖਤੀ ਅਰਜ਼ੀ, ਜਿਸ ਵਿੱਚ ਟਾਈਮ-ਸਟੈਂਪ ਵਿਰੋਧਾਭਾਸ, ਗਾਇਬ ਰੀਵਰਸਲ ਅਤੇ CBS ਵਿਘਨ ਦੇ ਠੋਸ ਤੱਥ ਦਰਜ ਹੋਣ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "ss.8-9",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.8 special cause; s.9 inspection/copy order",
+     "hash_or_excerpt_hash_scope": "sha256:d43c8eabcfa955e4aff98aeee497bd2757347529a3929d40bccf5d3344dba719 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Bankers' Books ss.8-9 anchors located; BNSS s.94 anchor and specimen factual grounds not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-10",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "s.8 ਲਈ special cause ਦੇ ਠੋਸ ਤੱਥ: ਜੇਕਰ ਅਧਿਕਾਰੀ ਨੂੰ ਬੁਲਾਉਣਾ ਹੈ, ਤਾਂ s.8(a) (ਸ਼ੱਕੀ ਸ਼ੁੱਧਤਾ/ਅਸਲੀਅਤ), s.8(b) (ਰਿਕਾਰਡ-ਰੱਖਣ ਵਿੱਚ ਵਿਘਨ), ਜਾਂ s.8(c) (s.9 ਹੁਕਮ ਦੀ ਅਣ-ਪਾਲਣਾ) ਵਿੱਚੋਂ ਲਾਗੂ ਆਧਾਰ ਦਾ ਸਪਸ਼ਟ ਵੇਰਵਾ ਅਤੇ ਸਹਾਇਕ ਹਲਫ਼ਨਾਮਾ ਨੱਥੀ ਕਰੋ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.8(1)-(2)(a)-(c)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "special cause: (a) accuracy/genuineness doubtful; (b) regularity interrupted; (c) non-compliance with s.9 order",
+     "hash_or_excerpt_hash_scope": "sha256:09b616edeedac60fcd8f0c80da784e070e7d9bb23e28b899217b8af3856f0989 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): cite special-cause grounds as s.8(2)(a)-(c), not s.8(a)-(c).",
+   "rationale": "Grounds match Gazette s.8(2); claim's pinpoint omits sub-section (2) and 'last/exceptional route' is practice guidance.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-11",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਸੀਮਾਵਾਂ / Act 15 of 2026 ਬਾਰੇ ਕੀ ਤੈਅ ਨਹੀਂ ਕਰਦਾ: ਇਹ ਫ਼ੈਸਲੇ 1872 ਐਕਟ ਦੀ ਧਾਰਾ s.65B ਅਧੀਨ ਹਨ। ਇਹ ਗੈਰ-ਬੈਂਕਰਜ਼-ਬੁੱਕ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡਾਂ (ਜਿਵੇਂ SMS/ਈਮੇਲ/ਸਕ੍ਰੀਨਸ਼ਾਟ) ਲਈ BSA, 2023 s.63 + Schedule (HASH value) ਦੇ ਸੰਦਰਭ ਵਿੱਚ ਮਾਰਗਦਰਸ਼ਕ ਹਨ, ਪਰ ਇਹ ਤੈਅ ਨਹੀਂ ਕਰਦੇ ਕਿ Act 15 of 2026 s.6 (non-obstante), s.7 ਅਤੇ Second Schedule ਸਰਟੀਫਿਕੇਟ ਦੀ ਦੇਰੀ ਨਾਲ ਪੇਸ਼ਕਾਰੀ ਜਾਂ ਅਣਹੋਂਦ ਉੱਤੇ ਅਦਾਲਤਾਂ ਬਿਲਕੁਲ ਉਹੀ ਨਿਯਮ ਲਾਗੂ ਕਰਨਗੀਆਂ ਜਾਂ ਨਹੀਂ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "ss.6-7, Second Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.6 non-obstante admissibility subject to s.7 conditions",
+     "hash_or_excerpt_hash_scope": "sha256:725e2e2e588566ea3ae7996cb40bf95c17edf0d91862dad40cb4a20be6d47dc6 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Open-question framing is appropriately cautious; IEA s.65B/BSA s.63 case-law transition proposition not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-12",
+   "chapter": 76,
+   "language": "en",
+   "verbatim": "3. [Relevance under BSA, 2023 s.3 & Limited Period — Not a Fishing Inquiry]",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.3",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "evidence of facts in issue and relevant facts",
+     "hash_or_excerpt_hash_scope": "sha256:ab87ad19fae12be98a0864798053debfc9338ae7812ce0e57e9f7aae813d4282 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.8",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "special cause order",
+     "hash_or_excerpt_hash_scope": "sha256:11baceb6763f44082f07f253c3e5749259b77655c04e04a7b49e18f084309ea6 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Specimen headings only; no complete proposition to verify. Human drafting review required.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-13",
+   "chapter": 76,
+   "language": "en",
+   "verbatim": "That because the Bank maintains its records in electronic/digital form within Section 2(1)(b) of the Bankers' Books Evidence Act, 2026 (in force w.e.f. 01-10-2026), a certified copy within Section 2(1)(c)(ii) accompanied by a complete certificate under Section 3(2) (Second Schedule), satisfying Sections 3(3) and 7, is necessary for fair adjudication.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "ss.1(2), 2(1)(b)-(c)(ii), 3(2)-(3), 5-7, Second Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "electronic/digital bankers' books; certified copy with s.3(2) certificate; s.3(3) branch/office head or duly authorised officer, name and designation",
+     "hash_or_excerpt_hash_scope": "sha256:3c83e1c2f94fef8e888cf9093f5d71dd8e8925306b9d51a1d62910906293b400 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory framework matches Gazette text. Commencement 01-10-2026 in -13 rests on notification S.O.5041(E) located only in secondary sources this sprint, not the Gazette notification itself; customer BSA s.63 certificate point in -20 is inference for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-14",
+   "chapter": 76,
+   "language": "en",
+   "verbatim": "6. [Alternative Ground — Special Cause under Section 8, ONLY IF APPLICABLE]",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.3",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "evidence of facts in issue and relevant facts",
+     "hash_or_excerpt_hash_scope": "sha256:ab87ad19fae12be98a0864798053debfc9338ae7812ce0e57e9f7aae813d4282 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.8",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "special cause order",
+     "hash_or_excerpt_hash_scope": "sha256:11baceb6763f44082f07f253c3e5749259b77655c04e04a7b49e18f084309ea6 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Specimen headings only; no complete proposition to verify. Human drafting review required.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-15",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਪੈਰਾ 5 (2026 Act ਪ੍ਰਮਾਣੀਕਰਨ): ਬੈਂਕ ਨੂੰ ਸਾਫ਼ ਨਿਰਦੇਸ਼ ਦਿਵਾਉਣ ਲਈ s.2(1)(c)(ii), s.3(2) (Second Schedule), s.3(3) ਅਤੇ s.7 ਦਾ ਹਵਾਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਤਾਂ ਜੋ ਬੈਂਕ ਸਾਧਾਰਨ ਸਟੈਂਪ ਵਾਲਾ ਪ੍ਰਿੰਟਆਊਟ ਜਾਂ ਪੁਰਾਣਾ 1891 ਫਾਰਮੈਟ ਨਾ ਭੇਜ ਦੇਵੇ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "ss.1(2), 2(1)(b)-(c)(ii), 3(2)-(3), 5-7, Second Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "electronic/digital bankers' books; certified copy with s.3(2) certificate; s.3(3) branch/office head or duly authorised officer, name and designation",
+     "hash_or_excerpt_hash_scope": "sha256:3c83e1c2f94fef8e888cf9093f5d71dd8e8925306b9d51a1d62910906293b400 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory framework matches Gazette text. Commencement 01-10-2026 in -13 rests on notification S.O.5041(E) located only in secondary sources this sprint, not the Gazette notification itself; customer BSA s.63 certificate point in -20 is inference for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-16",
+   "chapter": 76,
+   "language": "en",
+   "verbatim": "[Court Fee / Official Form Number: NOT LOCATED — verify locally before filing]",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Court/bank fees, forms and penalties expressly not located; Bankers' Books Act 2026 Gazette text located this sprint contains no fee schedule for these items. Abstain.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-17",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਵਿਆਖਿਆ: s.9(2) ਅਨੁਸਾਰ s.8 ਜਾਂ s.9 ਅਧੀਨ ਹੁਕਮ ਪਾਲਣਾ ਤੋਂ ਘੱਟੋ-ਘੱਟ ਤਿੰਨ ਸਾਫ਼ ਦਿਨ (three clear days) (ਵਿਸ਼ੇਸ਼ ਛੁੱਟੀਆਂ ਛੱਡ ਕੇ) ਪਹਿਲਾਂ ਤਾਮੀਲ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ (Part A §4.2; Part B §6.4)।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.9(2)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "served three clear days (exclusive of bank holidays) before compliance, unless Court otherwise directs",
+     "hash_or_excerpt_hash_scope": "sha256:0ac22cf29315937870e2bb5ca77a65cd3d26bb4a7769bd4f4c5107cee2aced28 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): 'three clear days (exclusive of bank holidays), unless the Court otherwise directs' — not 'special holidays' and not unqualifiedly mandatory.",
+   "rationale": "Located Gazette text differs on holiday type and contains a court-direction exception omitted by the claim.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-18",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "s.9 ਨਿਰੀਖਣ (s.9(2) ਤਿੰਨ ਸਾਫ਼ ਦਿਨ, s.9(3) ਬੈਂਕ ਪੇਸ਼ਕਸ਼/ਇਤਰਾਜ਼, s.9(4) ਲਾਗੂ-ਕਰਨ ਸ਼ਕਤੀਆਂ; s.9(1) ਪਾਠ not located), s.8 ਅਧਿਕਾਰੀ ਸੁਰੱਖਿਆ ਅਤੇ special cause (a)–(c), ਅਤੇ s.10(2) ਖਰਚਿਆਂ ਦੀ ਵਸੂਲੀ (Part A §4.1–§4.4; Part B §6.4)।",
+   "classification": "contradicted",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "ss.8, 9(1)-(3), 10(2)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.9 has sub-sections (1)-(3) only; s.9(1) inspection/copy order located; s.10(2) costs enforced as if bank were party",
+     "hash_or_excerpt_hash_scope": "sha256:f6893f4faaebb913719558fdfb50e94599e8ff8091dc4448455661bdda17437a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): delete 's.9(4) enforcement powers' and 's.9(1) not located'; cite s.9(1) inspection, s.9(2) three clear days (bank holidays, unless Court otherwise directs), s.9(3) show-cause, s.10 costs.",
+   "rationale": "Gazette text contradicts s.9(4) existence and the s.9(1) not-located statement; remainder largely matches.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-19",
+   "chapter": 76,
+   "language": "en",
+   "verbatim": "BSA, 2023 s.28 (\"not alone be sufficient evidence to charge any person with liability\") ਅਤੇ Chandradhar Goswami (1967 AIR 816) + CBI v. V.C. Shukla (02/03/1998) ਦਾ ਸਿਧਾਂਤ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "s.5 prima facie evidence, 'but not further or otherwise'",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "certified copy received as prima facie evidence to same extent as original entry, but not further or otherwise",
+     "hash_or_excerpt_hash_scope": "sha256:241f497166178390dd50bd47678522877b3a7705b695932fe4d7a848e5389f72 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    },
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.3 relevancy; s.28 entries in books of account",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "evidence of facts in issue/relevant facts (s.3); s.28 anchor via manuscript",
+     "hash_or_excerpt_hash_scope": "sha256:61d69fc8c1012368ad5c79d4314a635b9d70c5167a60bc2132d790b4f6fd51fd (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.5 limit located in Gazette; BSA s.28 liability proposition and Chandradhar Goswami/V.C. Shukla pinpoints not independently located on SCI this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH76-20",
+   "chapter": 76,
+   "language": "pa",
+   "verbatim": "ਉਮੀਦ ਕੀਤੇ ਉੱਤਰ-ਨੁਕਤੇ: ਨਹੀਂ। s.2(1)(c)(ii) ਅਤੇ s.3(2)–(3) ਅਨੁਸਾਰ \"certified copy\" ਲਈ ਬੈਂਕ ਦੇ Branch Head, Office Head ਜਾਂ duly authorised officer ਦਾ Second Schedule ਸਰਟੀਫਿਕੇਟ ਲਾਜ਼ਮੀ ਹੈ। ਗਾਹਕ ਦਾ ਆਪਣਾ BSA s.63 ਸਰਟੀਫਿਕੇਟ ਉਸ ਨੂੰ Act 15 of 2026 s.5 ਦਾ prima facie ਲਾਭ ਨਹੀਂ ਦੇ ਸਕਦਾ (Part A §2.5)।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bankers' Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II Sec.1 No.30, 13-08-2026, CG-DL-E-13082026-275446",
+     "publisher": "e-Gazette of India",
+     "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+     "anchor": "ss.1(2), 2(1)(b)-(c)(ii), 3(2)-(3), 5-7, Second Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "electronic/digital bankers' books; certified copy with s.3(2) certificate; s.3(3) branch/office head or duly authorised officer, name and designation",
+     "hash_or_excerpt_hash_scope": "sha256:3c83e1c2f94fef8e888cf9093f5d71dd8e8925306b9d51a1d62910906293b400 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory framework matches Gazette text. Commencement 01-10-2026 in -13 rests on notification S.O.5041(E) located only in secondary sources this sprint, not the Gazette notification itself; customer BSA s.63 certificate point in -20 is inference for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-01",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਅਜਿਹੇ computer output ਨੂੰ ਆਪਣੇ ਆਪ s.57 ਦਾ primary evidence ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ; ਇਸ ਦੀ ਗ੍ਰਹਿਣਯੋਗਤਾ BSA s.61, s.62 ਅਤੇ s.63 ਦੀਆਂ ਸਖ਼ਤ ਸ਼ਰਤਾਂ (ਸਮੇਤ Schedule ਦੇ Part A + Part B certificate) 'ਤੇ ਨਿਰਭਰ ਕਰਦੀ ਹੈ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 61-63, 63(4), Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "61 subject to s.63; 62 contents proved per s.63; 63(4) certificate at each instance of submission",
+     "hash_or_excerpt_hash_scope": "sha256:87a4dafd79fbbf61c6c279853a3e38c054e90553ff114d1e379b0366705a66ef (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Core ss.61-63 framework located; s.57 Explanations 4-7 make some electronic records primary evidence, so 'computer output' classification is fact-specific and 'fatal defects' in -13 is specimen advocacy.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-02",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਵਿਧਾਨਕ ਖ਼ਾਲੀ ਥਾਂ ਅਤੇ Practice guidance: BSA s.63 ਅਤੇ The Schedule ਦੇ ਪਾਠ ਵਿੱਚ ਇਹ ਸਪੱਸ਼ਟ ਪਰਿਭਾਸ਼ਾ ਨਹੀਂ ਦਿੱਤੀ ਗਈ ਕਿ Part B ਉੱਤੇ ਦਸਤਖ਼ਤ ਕਰਨ ਵਾਲਾ expert ਕੇਵਲ IT Act s.79A ਅਧੀਨ ਅਧਿਸੂਚਿਤ Examiner of Electronic Evidence ਹੀ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ਜਾਂ ਕੋਈ ਹੋਰ ਕੰਪਿਊਟਰ/ਸਾਈਬਰ ਫੋਰੈਂਸਿਕ ਯੋਗਤਾ ਵਾਲਾ ਤਕਨੀਕੀ ਮਾਹਿਰ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.63(4) 'an expert'; Schedule Part B 'filled by the Expert'",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "certificate signed by person in charge and an expert; Part B expert",
+     "hash_or_excerpt_hash_scope": "sha256:6a763186b16c45bc890052232c7739e190ae179540e040da107655b197acb9b0 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Textual gap identified is real on located text, but whether IT Act s.79A examiner is required is an open interpretive question; no correction without human/court authority.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-03",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "[Statutory requirement — BSA s.170(2)] ਪਹਿਲਾਂ ਲਾਗੂ ਕਾਨੂੰਨ ਤੈਅ ਕਰੋ: ਚੈੱਕ ਕਰੋ ਕਿ ਕਾਰਵਾਈ 01-07-2024 ਤੋਂ ਤੁਰੰਤ ਪਹਿਲਾਂ ਲੰਬਿਤ ਸੀ (IEA s.65B) ਜਾਂ 01-07-2024 ਨੂੰ/ਬਾਅਦ ਸ਼ੁਰੂ ਹੋਈ (BSA s.57 / s.63)।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.170 repeal and savings; s.63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "170(1) IEA repealed (savings text follows); BSA commencement 01-07-2024 per ledger/notification not re-located",
+     "hash_or_excerpt_hash_scope": "sha256:2f0f41bc5e93ddf3eecc4159bf11fe487f68518eace182dbf3f92c8d46140e0d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Transition direction matches manuscript/ledger, but s.170(2) full savings text and commencement notification were not independently read on a listed primary source this sprint; pending-proceeding edge cases need human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-04",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "Transition rule (BSA s.170(2)): 01-07-2024 ਤੋਂ ਤੁਰੰਤ ਪਹਿਲਾਂ ਲੰਬਿਤ (pending) ਅਰਜ਼ੀ, ਟ੍ਰਾਇਲ, ਜਾਂਚ, ਤਫ਼ਤੀਸ਼, ਕਾਰਵਾਈ ਜਾਂ ਅਪੀਲ ਵਿੱਚ ਹੀ IEA, 1872 s.65B ਲਾਗੂ ਰਹੇਗਾ; 01-07-2024 ਨੂੰ ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਸ਼ੁਰੂ ਹੋਈ ਕਿਸੇ ਵੀ ਕਾਰਵਾਈ ਵਿੱਚ — ਭਾਵੇਂ ਡਿਜੀਟਲ ਰਿਕਾਰਡ ਜਾਂ ਘਟਨਾ 01-07-2024 ਤੋਂ ਪਹਿਲਾਂ ਦੀ ਹੋਵੇ — BSA, 2023 ਹੀ ਲਾਗੂ ਹੋਵੇਗਾ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.170 repeal and savings; s.63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "170(1) IEA repealed (savings text follows); BSA commencement 01-07-2024 per ledger/notification not re-located",
+     "hash_or_excerpt_hash_scope": "sha256:2f0f41bc5e93ddf3eecc4159bf11fe487f68518eace182dbf3f92c8d46140e0d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Transition direction matches manuscript/ledger, but s.170(2) full savings text and commencement notification were not independently read on a listed primary source this sprint; pending-proceeding edge cases need human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-05",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਇਸ ਲਈ ਇਸ ਅਧਿਆਇ ਵਿੱਚ ਕੋਈ ਵੀ ਸਥਾਨਕ ਫਾਰਮ ਨੰਬਰ, ਸਥਾਨਕ ਨਿਯਮ, ਜਾਂ ਫ਼ੀਸ ਆਪਣੇ ਵੱਲੋਂ ਦਰਜ ਨਹੀਂ ਕੀਤੀ ਗਈ; ਜਿੱਥੇ ਵਿਧਾਨਕ ਪਾਠ ਖ਼ਾਮੋਸ਼ ਹੈ, ਉੱਥੇ ਸਪੱਸ਼ਟ ਤੌਰ 'ਤੇ Practice guidance ਲਿਖਿਆ ਗਿਆ ਹੈ।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Local form/rule/fee absence statement; no Punjab primary schedule located. Transparency statement retained, abstain on figures.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-06",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਫ਼ੌਜਦਾਰੀ ਤਫ਼ਤੀਸ਼ ਵਿੱਚ ਮੋਬਾਈਲ / DVR / ਸਰਵਰ / CDR (01-07-2024 ਨੂੰ/ਬਾਅਦ)\tMagistrate / Sessions; BSA, 2023 + BNSS, 2023\tਅਸਲ ਡਿਵਾਈਸ: s.57; Pen drive/printout/CDR: s.63\tBNSS s.94 (ਹੁਕਮ/ਸੰਮਨ), s.96 (ਵਾਰੰਟ), s.105 (audio-video ਜ਼ਬਤੀ), s.106, s.193(3)(i)(i) (custody sequence), s.230 (ਨਕਲਾਂ)\tBNSS s.105 ਰਿਕਾਰਡਿੰਗ ਬਿਨਾਂ ਦੇਰੀ ਮੈਜਿਸਟ੍ਰੇਟ ਨੂੰ ਭੇਜਣਾ ਅਤੇ s.63(4) Part A + Part B + hash ਲਾਜ਼ਮੀ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 63(4)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "primary evidence; certificate Part A/Part B and hash in Schedule",
+     "hash_or_excerpt_hash_scope": "sha256:803b7ca393aedf5c9413a5f7df6e81c40c2a2c9b4e11f8e96128618c4b377664 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "BSA anchors located; BNSS ss.94/96/105/106/193/230/329/348 and Punjab s.176(3) notification not independently located on listed primary sources; '193(3)(i)(i)' duplication flagged for human review, no correction drafted without BNSS primary text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-07",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "IEA s.65B ਦੀ ਹੱਦ ਨਾ ਟੱਪੋ: BSA s.170(2) ਅਨੁਸਾਰ IEA s.65B ਕੇਵਲ 01-07-2024 ਤੋਂ ਤੁਰੰਤ ਪਹਿਲਾਂ ਲੰਬਿਤ ਅਰਜ਼ੀ, ਟ੍ਰਾਇਲ, ਜਾਂਚ, ਤਫ਼ਤੀਸ਼, ਕਾਰਵਾਈ ਜਾਂ ਅਪੀਲ ਤੱਕ ਹੀ ਸੀਮਤ ਹੈ। 01-07-2024 ਨੂੰ ਜਾਂ ਬਾਅਦ ਸ਼ੁਰੂ ਹੋਏ ਮਾਮਲੇ ਵਿੱਚ — ਭਾਵੇਂ ਰਿਕਾਰਡ/ਘਟਨਾ ਪੁਰਾਣੀ ਹੋਵੇ — BSA, 2023 ਹੀ ਲਾਗੂ ਕਰੋ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.170 repeal and savings; s.63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "170(1) IEA repealed (savings text follows); BSA commencement 01-07-2024 per ledger/notification not re-located",
+     "hash_or_excerpt_hash_scope": "sha256:2f0f41bc5e93ddf3eecc4159bf11fe487f68518eace182dbf3f92c8d46140e0d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Transition direction matches manuscript/ledger, but s.170(2) full savings text and commencement notification were not independently read on a listed primary source this sprint; pending-proceeding edge cases need human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-08",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਚਾਰ-ਪੜਾਵੀ ਨਿਆਂਇਕ ਕਸੌਟੀ (Statutory principles — BSA s.2(1)(c), (i), (j), s.57, s.61–63, s.39(2), s.168): ਅੰਤਿਮ ਬਹਿਸ ਸਮੇਂ ਅਦਾਲਤ ਨੂੰ electronic evidence ਦਾ ਮੁਲਾਂਕਣ ਹੇਠਲੇ ਚਾਰ ਵੱਖ-ਵੱਖ ਪੱਧਰਾਂ 'ਤੇ ਕਰਨ ਲਈ ਸਹਾਇਤਾ ਦਿੱਤੀ ਜਾਣੀ ਚਾਹੀਦੀ ਹੈ:",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.2(1)(c),(h)-(l), 57, 61-63, 141",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "proved/disproved/not proved/may/shall presume definitions; s.141 judge decides admissibility",
+     "hash_or_excerpt_hash_scope": "sha256:e9400f9d8e60f8a42292fbb54439c6d57bd4c2936cf9f50c7f5406176fcb2ef3 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Definitions and s.141 anchor located; ss.39(2)/168 and four-stage test are synthesis/practice guidance, not statutory text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-09",
+   "chapter": 77,
+   "language": "en",
+   "verbatim": "5. That the applicant is neither the owner nor in lawful control of the source device, server, or computer resource housing the said records and therefore cannot independently extract the records or execute the statutory certification under Section 63 of the BSA.",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.63 certificate; s.57 primary evidence",
+     "hash_or_excerpt_hash_scope": "sha256:fe91ac9e991e98fd179f1073991cacc94809e571385a5985bee858c7fbd30856 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Specimen factual/custody assertions and BNSS ss.105/193 duties cannot be verified from BSA text alone; human/factual review required.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-10",
+   "chapter": 77,
+   "language": "en",
+   "verbatim": "6. That any computer output of the said electronic records (whether printed on paper, or stored/copied in optical, magnetic, or semiconductor memory) is admissible only upon strict compliance with Section 63 of the BSA and The Schedule thereto. Specifically, for each submission / at each instance where an electronic record is submitted for admission, the custodian must furnish:",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 61-63, 63(4), Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "61 subject to s.63; 62 contents proved per s.63; 63(4) certificate at each instance of submission",
+     "hash_or_excerpt_hash_scope": "sha256:87a4dafd79fbbf61c6c279853a3e38c054e90553ff114d1e379b0366705a66ef (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Core ss.61-63 framework located; s.57 Explanations 4-7 make some electronic records primary evidence, so 'computer output' classification is fact-specific and 'fatal defects' in -13 is specimen advocacy.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-11",
+   "chapter": 77,
+   "language": "en",
+   "verbatim": "7. That to maintain integrity and prevent subsequent dispute, it is also necessary that the custodian maintain a written record of extraction and custody (and, in criminal proceedings, comply with Sections 105 and 193(3)(i)(i) of the BNSS where applicable) and supply a readable / playable clone copy of the produced electronic output bearing the identical hash value for the record of this Hon'ble Court and for the parties.",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.63 certificate; s.57 primary evidence",
+     "hash_or_excerpt_hash_scope": "sha256:fe91ac9e991e98fd179f1073991cacc94809e571385a5985bee858c7fbd30856 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Specimen factual/custody assertions and BNSS ss.105/193 duties cannot be verified from BSA text alone; human/factual review required.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-12",
+   "chapter": 77,
+   "language": "en",
+   "verbatim": "(b) Summon / direct [NAME OF OPPOSITE PARTY / THIRD-PARTY CUSTODIAN] to produce the said electronic records (either the original source/primary record under Section 57 BSA, where feasible, or a readable/playable computer output on appropriate media) before this Hon'ble Court on or before [DATE];",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.63 certificate; s.57 primary evidence",
+     "hash_or_excerpt_hash_scope": "sha256:fe91ac9e991e98fd179f1073991cacc94809e571385a5985bee858c7fbd30856 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Specimen factual/custody assertions and BNSS ss.105/193 duties cannot be verified from BSA text alone; human/factual review required.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-13",
+   "chapter": 77,
+   "language": "en",
+   "verbatim": "4. That the tendered items are \"computer outputs\" governed strictly by Sections 61, 62, and 63 of the BSA, and suffer from fatal statutory defects under Section 63(4) and The Schedule thereto, namely:",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 61-63, 63(4), Schedule",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "61 subject to s.63; 62 contents proved per s.63; 63(4) certificate at each instance of submission",
+     "hash_or_excerpt_hash_scope": "sha256:87a4dafd79fbbf61c6c279853a3e38c054e90553ff114d1e379b0366705a66ef (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Core ss.61-63 framework located; s.57 Explanations 4-7 make some electronic records primary evidence, so 'computer output' classification is fact-specific and 'fatal defects' in -13 is specimen advocacy.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-14",
+   "chapter": 77,
+   "language": "en",
+   "verbatim": "8. That the present objections are raised promptly and bona fide to assist this Hon'ble Court in deciding admissibility under Section 141 of the BSA [AND ORDER XIII RULES 3 & 6 CPC IN CIVIL PROCEEDINGS] and to prevent inadmissible and unverified digital material from prejudicing the fair trial of the case.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.141",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Judge shall admit evidence if relevant, not otherwise",
+     "hash_or_excerpt_hash_scope": "sha256:559c009b37fec11f3e4fef7c7d1cc13cbc18c2dd15a537f935289c58b511dd4d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.141 objection route located; Order XIII Rules 3/6 CPC, hash/custody cross-examination and forensic-demand strategy are practice guidance not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-15",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਵਿਧਾਨਕ ਆਧਾਰ: ਸਿਵਲ ਵਿੱਚ CPC Order XI, Order XVI Rules 1, 6 & 7, Order XXXIX Rule 7 (Practice guidance: ਨਾਲ s.151); ਫ਼ੌਜਦਾਰੀ ਵਿੱਚ BNSS s.94; ਸਾਂਝੇ ਤੌਰ 'ਤੇ BSA s.63 ਅਤੇ s.165।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.39(2), 63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.39(2) examiner opinion anchor via manuscript; s.63 certificate",
+     "hash_or_excerpt_hash_scope": "sha256:d540bcf28f8854d6c18fee0628562a5fd509b39a55e08fbed95a56a8be0abddc (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "BSA s.63 anchor located; CPC Orders XI/XVI/XXVI Rule 10A/XXXIX Rule 7, s.151, BNSS ss.94/329/348 and IT Act s.79A texts not independently located this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-16",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਵਿਧਾਨਕ ਆਧਾਰ: BSA s.39(2) + IT Act, 2000 s.79A; ਸਿਵਲ ਵਿੱਚ CPC Order XXVI Rule 10A; ਫ਼ੌਜਦਾਰੀ ਵਿੱਚ BNSS s.329 / s.348।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.39(2), 63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.39(2) examiner opinion anchor via manuscript; s.63 certificate",
+     "hash_or_excerpt_hash_scope": "sha256:d540bcf28f8854d6c18fee0628562a5fd509b39a55e08fbed95a56a8be0abddc (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "BSA s.63 anchor located; CPC Orders XI/XVI/XXVI Rule 10A/XXXIX Rule 7, s.151, BNSS ss.94/329/348 and IT Act s.79A texts not independently located this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-17",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਵਿਧਾਨਕ / ਅਮਲੀ ਮਹੱਤਵ: BSA s.61–63 ਅਤੇ s.141 ਕੇਵਲ ਦਾਖ਼ਲੇ ਦੀ ਸ਼ਰਤ ਹਨ; ਤੱਥ ਦਾ proved, disproved ਜਾਂ not proved ਹੋਣਾ (BSA s.2(1)(j), (c), (i)) ਅਤੇ s.168 ਪ੍ਰੋਵੀਜ਼ੋ ਅਧੀਨ duly proved ਹੋਣਾ ਸੁਤੰਤਰ ਸਬੂਤ ਅਤੇ ਜਿਰ੍ਹਾ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.2(1)(c),(h)-(l), 57, 61-63, 141",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "proved/disproved/not proved/may/shall presume definitions; s.141 judge decides admissibility",
+     "hash_or_excerpt_hash_scope": "sha256:e9400f9d8e60f8a42292fbb54439c6d57bd4c2936cf9f50c7f5406176fcb2ef3 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Definitions and s.141 anchor located; ss.39(2)/168 and four-stage test are synthesis/practice guidance, not statutory text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-18",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਫ਼ੌਜਦਾਰੀ ਰਸਤੇ: BNSS s.94, s.96, s.105 (audio-video seizure), s.106, s.193(3)(i)(i) (sequence of custody), s.230 (ਇਲੈਕਟ੍ਰਾਨਿਕ ਨਕਲਾਂ), s.329, s.348 (s.176(3) ਪੰਜਾਬ ਅਧਿਸੂਚਨਾ: not located)।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.57, 63(4)",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "primary evidence; certificate Part A/Part B and hash in Schedule",
+     "hash_or_excerpt_hash_scope": "sha256:803b7ca393aedf5c9413a5f7df6e81c40c2a2c9b4e11f8e96128618c4b377664 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "BSA anchors located; BNSS ss.94/96/105/106/193/230/329/348 and Punjab s.176(3) notification not independently located on listed primary sources; '193(3)(i)(i)' duplication flagged for human review, no correction drafted without BNSS primary text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-19",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "ਮੁੱਦਾ 4 (ਬਚਾਅ ਰਣਨੀਤੀ — Practice guidance): ਟੈਂਡਰ ਸਮੇਂ ਹੀ ਲਿਖਤੀ ਇਤਰਾਜ਼ (BSA s.141) ਦਰਜ ਕਰਕੇ exclusion ਮੰਗੋ; ਜਿਰ੍ਹਾ ਵਿੱਚ hash mismatch, original DVR ਦੀ ਸਥਿਤੀ, DVR timestamp accuracy ਅਤੇ ਮਾਲਖ਼ਾਨਾ ਕਸਟਡੀ 'ਤੇ ਸਵਾਲ ਕਰੋ; ਅਤੇ ਜੇ ਅਦਾਲਤ ਫਿਰ ਵੀ ਮੂਲ DVR/ਕਲੋਨ ਵਿਚਾਰਦੀ ਹੈ, ਤਾਂ without prejudice ਬਦਲਵੇਂ ਰੂਪ ਵਿੱਚ BSA s.39(2) / IT Act s.79A / BNSS s.329 ਅਧੀਨ ਫੋਰੈਂਸਿਕ ਜਾਂਚ ਦੀ ਮੰਗ ਕਰੋ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.141",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "Judge shall admit evidence if relevant, not otherwise",
+     "hash_or_excerpt_hash_scope": "sha256:559c009b37fec11f3e4fef7c7d1cc13cbc18c2dd15a537f935289c58b511dd4d (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "s.141 objection route located; Order XIII Rules 3/6 CPC, hash/custody cross-examination and forensic-demand strategy are practice guidance not independently located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH77-20",
+   "chapter": 77,
+   "language": "pa",
+   "verbatim": "BSA s.39(2) (IT Act s.79A ਅਧੀਨ ਅਧਿਸੂਚਿਤ Examiner of Electronic Evidence) ਦੀ ਰਾਏ ਇੱਕ relevant fact (substantive technical opinion) ਹੈ, ਜੋ ਛੇੜਛਾੜ (tampering), ਡਿਲੀਟ ਡੇਟਾ ਦੀ ਰਿਕਵਰੀ, voice/video manipulation ਜਾਂ metadata ਵਿਸ਼ਲੇਸ਼ਣ ਵਰਗੇ ਗੰਭੀਰ ਤਕਨੀਕੀ ਵਿਵਾਦਾਂ ਦੇ ਹੱਲ ਲਈ (ਸਿਵਲ ਵਿੱਚ CPC Order XXVI Rule 10A; ਫ਼ੌਜਦਾਰੀ ਵਿੱਚ BNSS s.329/s.348) ਵਰਤੀ ਜਾਂਦੀ ਹੈ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.39(2), 63",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "s.39(2) examiner opinion anchor via manuscript; s.63 certificate",
+     "hash_or_excerpt_hash_scope": "sha256:d540bcf28f8854d6c18fee0628562a5fd509b39a55e08fbed95a56a8be0abddc (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "BSA s.63 anchor located; CPC Orders XI/XVI/XXVI Rule 10A/XXXIX Rule 7, s.151, BNSS ss.94/329/348 and IT Act s.79A texts not independently located this sprint.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-01",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਪੰਜਾਬ ਜ਼ਿਲ੍ਹਾ ਅਦਾਲਤਾਂ ਦੀਆਂ ਨਕਲ ਫੀਸਾਂ (copying fees), ਅਰਜ਼ੀ ਫਾਰਮ ਨੰਬਰ (prescribed forms) ਅਤੇ ਨਕਲ ਦੇਣ ਦੀਆਂ ਸਮਾਂ-ਸੀਮਾਵਾਂ (timelines): not located।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Punjab copying fees/forms/timelines expressly not located; no Punjab Govt/P&H primary schedule located this sprint. Abstain.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-02",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "Section 60(e) BSA: ਜਦੋਂ ਅਸਲ ਦਸਤਾਵੇਜ਼ Section 74 ਦੇ ਅਰਥਾਂ ਵਿੱਚ ਜਨਤਕ ਦਸਤਾਵੇਜ਼ ਹੋਵੇ, ਤਾਂ ਸਹਾਇਕ ਸਬੂਤ ਦਿੱਤਾ ਜਾ ਸਕਦਾ ਹੈ, ਪਰ Section 60 ਦਾ ਲਾਜ਼ਮੀ ਨਿਯਮ ਇਹ ਹੈ ਕਿ ਅਜਿਹੇ ਮਾਮਲੇ ਵਿੱਚ ਦਸਤਾਵੇਜ਼ ਦੀ ਪ੍ਰਮਾਣਿਤ ਨਕਲ — ਅਤੇ ਹੋਰ ਕਿਸੇ ਵੀ ਕਿਸਮ ਦਾ ਸਹਾਇਕ ਸਬੂਤ ਨਹੀਂ — ਮੰਨਣਯੋਗ ਹੈ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.60(e), 74-78, 80-81",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "60 Explanation (iii): clause (e)/(f) certified copy, no other secondary evidence; 75 certified copies; 76 proof by certified copies; 78(1) proviso substantially in form",
+     "hash_or_excerpt_hash_scope": "sha256:6151cd3fd9336b69ce4f26ab0a2c74f8f1b75321ba24ca6b325cbef08eca4e2f (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Certified-copy-only rule located; -09's Gazette/proper-custody route and -13's 'original production essential' specimen prayer go beyond ss.60/76 text and need human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-03",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਕੋਈ ਵੀ ਧਾਰਨਾ ਨਿਰਣਾਇਕ (conclusive proof) ਨਹੀਂ ਹੈ: Section 2(1)(b) ਦੇ ਉਲਟ, Sections 78–93 ਦੀਆਂ ਸਾਰੀਆਂ ਧਾਰਨਾਵਾਂ Section 2(1)(l) ਜਾਂ Section 2(1)(h) ਅਧੀਨ ਖੰਡਨਯੋਗ ਹਨ; ਵਿਰੋਧੀ ਧਿਰ ਉਲਟ ਸਬੂਤ ਦੇ ਕੇ ਉਹਨਾਂ ਨੂੰ ਗ਼ਲਤ ਸਾਬਤ ਕਰ ਸਕਦੀ ਹੈ,।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.2(1)(b),(h),(l), 78-93",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "may presume unless disproved/call proof; shall presume unless disproved; conclusive proof bars disproof",
+     "hash_or_excerpt_hash_scope": "sha256:f95a62d06ad15ecea5ccea4485e1c97c6bcfc0ba994a1a2b5ac0ae86f88e039c (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): qualify ss.78-93 — most are shall/may-presume and rebuttable, but s.86(2)(b) creates no presumption for non-secure records/signatures and s.90 bars presumption as to sender; none located is expressed as conclusive proof.",
+   "rationale": "General rebuttability direction is supported, but 'all presumptions' overstates ss.86/90 qualifications located in text.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-04",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਅਦਾਲਤੀ ਫੈਸਲੇ (Case Law) ਅਤੇ ਹੋਰ ਐਕਟ ਸ਼ਾਮਲ ਨਹੀਂ: ਸੁਪਰੀਮ ਕੋਰਟ/ਹਾਈ ਕੋਰਟ ਦੇ ਨਿਆਂਇਕ ਫੈਸਲੇ (not located), ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਐਕਟ, ਪੰਜਾਬ ਲੈਂਡ ਰੈਵੇਨਿਊ ਐਕਟ, RTI ਐਕਟ, CPC ਅਤੇ BNSS ਅਧੀਨ ਵਿਸਤ੍ਰਿਤ ਪ੍ਰਕਿਰਿਆਤਮਕ ਪ੍ਰਬੰਧ, ਅਤੇ Section 77(a), (c), (d), (f) ਦੇ ਉਹ ਅੰਤਲੇ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਅੰਸ਼ ਜੋ ਪ੍ਰਾਪਤ ਅਧਿਕਾਰਤ ਅੰਸ਼ਾਂ ਵਿੱਚ ਪੂਰੇ ਨਹੀਂ ਮਿਲੇ (not located), ਭਾਗ A ਦੇ ਘੇਰੇ ਤੋਂ ਬਾਹਰ ਰੱਖੇ ਗਏ ਹਨ।",
+   "classification": "outdated",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.60(b),(g), 63(4), 74, 77(a)-(f), 88(2), Schedule Part B",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "77(a)-(f) modes of proof; 88(2) Political Agent deemed representative; Schedule Part B expert certificate with hash",
+     "hash_or_excerpt_hash_scope": "sha256:a7eab09779ec05c1b8c055d0db1dfbecb07b848c0b1cda34c97a89abb3f76360 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): update not-located inventory — BSA ss.60, 77, 88(2) and Schedule Part B text located this sprint; retain not-located only for case law and other Acts' detailed procedure until separately sourced.",
+   "rationale": "Not-located statements were manuscript-time inventory; primary BSA text now located contradicts continued 'not located' status for those provisions. Case-law limb remains not located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-05",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਵਿਰੋਧੀ ਧਿਰ ਦੇ ਦਸਤਾਵੇਜ਼ 'ਤੇ ਇਤਰਾਜ਼ ਨੂੰ ਤਿੰਨ ਵੱਖ-ਵੱਖ ਪਰਤਾਂ ਵਿੱਚ ਵੰਡੋ: (i) ਮੰਨਣਯੋਗਤਾ (admissibility) (ਜਿਵੇਂ Section 60(e) ਅਧੀਨ ਸਾਦੀ ਫੋਟੋਕਾਪੀ, ਜਾਂ Section 63(4)(c) ਸਰਟੀਫਿਕੇਟ ਦੀ ਗੈਰ-ਹਾਜ਼ਰੀ), (ii) ਸਬੂਤ ਦਾ ਢੰਗ (mode of proof) (ਜਿਵੇਂ Section 75 ਦਾ ਨੁਕਸ, Section 67 ਅਧੀਨ ਗਵਾਹ ਨਾ ਬੁਲਾਉਣਾ, ਜਾਂ Section 82 ਅਧੀਨ ਮੁਕੱਦਮੇ ਵਾਲੇ ਨਕਸ਼ੇ ਦੀ ਸ਼ੁੱਧਤਾ ਨਾ ਸਾਬਤ ਕਰਨਾ), ਅਤੇ (iii) ਸਬੂਤ-ਭਾਰ/ਸੱਚਾਈ (probative weight / truth of contents)।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.60(e), 63(4), 67, 75, 78(1), 82",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "82 maps/plans for a cause must be proved accurate; 67 proviso specifically denied",
+     "hash_or_excerpt_hash_scope": "sha256:455d548a6422555ad6390bc69871aadc73d615f628eacdeadcf4cca12c269cf4 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Three-layer objection structure is practice synthesis; statutory anchors located, hypothetical outcomes fact-dependent.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-06",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਇਤਰਾਜ਼ / ਖੰਡਨ (Objection / Rebuttal): ਪ੍ਰਤੀਵਾਦੀ 'B' ਤਿੰਨ ਸਪੱਸ਼ਟ ਇਤਰਾਜ਼ ਉਠਾਉਂਦਾ ਹੈ: (i) ਡਿਕਰੀ ਦੀ ਫੋਟੋਕਾਪੀ Section 60(e) ਅਧੀਨ ਮੰਨਣਯੋਗ ਹੀ ਨਹੀਂ; (ii) ਵਿਕਰੀ-ਨਾਮੇ ਦੀ ਨਕਲ Section 75 ਅਤੇ Proviso to Section 78(1) ਦੀਆਂ ਲਾਜ਼ਮੀ ਸ਼ਰਤਾਂ ਪੂਰੀਆਂ ਨਹੀਂ ਕਰਦੀ, ਅਤੇ ਸਪੱਸ਼ਟ ਇਨਕਾਰ (specific denial) ਕਾਰਨ Section 67 Proviso ਦੀ ਛੋਟ ਵੀ ਨਹੀਂ ਮਿਲਦੀ; (iii) ਸਾਈਟ-ਪਲਾਨ ਮੁਕੱਦਮੇ ਲਈ ਬਣਿਆ ਹੋਣ ਕਾਰਨ Section 82 ਅਧੀਨ ਬਿਨਾਂ ਗਵਾਹ ਸਹੀ ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.60(e), 63(4), 67, 75, 78(1), 82",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "82 maps/plans for a cause must be proved accurate; 67 proviso specifically denied",
+     "hash_or_excerpt_hash_scope": "sha256:455d548a6422555ad6390bc69871aadc73d615f628eacdeadcf4cca12c269cf4 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Three-layer objection structure is practice synthesis; statutory anchors located, hypothetical outcomes fact-dependent.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-07",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਈ-ਮੇਲ ਪ੍ਰਿੰਟਆਊਟ: Section 63 ਦੀ ਮੁੱਢਲੀ ਮੰਨਣਯੋਗਤਾ ਤੋਂ ਬਿਨਾਂ Section 90 (may presume electronic messages) ਦਾ ਸਵਾਲ ਹੀ ਨਹੀਂ ਉੱਠਦਾ; ਅਤੇ ਸੁਰੱਖਿਅਤ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ/ਦਸਤਖ਼ਤ ਨਾ ਹੋਣ ਕਾਰਨ Section 86(2)(b) ਅਧੀਨ ਵੀ ਕੋਈ ਧਾਰਨਾ ਨਹੀਂ।",
+   "classification": "supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.63, 86(2)(b), 90",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "86(2)(b) no presumption except secure record/signature; 90 may presume message correspondence, shall not presume sender",
+     "hash_or_excerpt_hash_scope": "sha256:f820c717b886748937df929d15057b3936399c5892d19d448866831727a6757a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Located text supports both qualifications; s.63 admissibility-first sequencing is reasoned practice, human sign-off still required.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-08",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "BSA, 2023 ਦੇ ਕੁਝ ਖਾਸ ਅੰਤਲੇ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਵਾਕੰਸ਼ ਜੋ ਪ੍ਰਾਪਤ ਅਧਿਕਾਰਤ ਅੰਸ਼ਾਂ ਵਿੱਚ ਪੂਰੇ ਨਹੀਂ ਆਏ: Section 77(b), (c), (d), (e), (f) ਦੇ ਅੰਤਲੇ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਹਿੱਸੇ, Section 60(b) ਅਤੇ (g) ਦਾ ਪੂਰਾ ਪਾਠ, Section 88(2) ਦਾ ਪੂਰਾ ਪਾਠ, ਅਤੇ Section 63(4) ਦੇ Schedule Part B ਦਾ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਪਾਠ: not located।",
+   "classification": "outdated",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.60(b),(g), 63(4), 74, 77(a)-(f), 88(2), Schedule Part B",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "77(a)-(f) modes of proof; 88(2) Political Agent deemed representative; Schedule Part B expert certificate with hash",
+     "hash_or_excerpt_hash_scope": "sha256:a7eab09779ec05c1b8c055d0db1dfbecb07b848c0b1cda34c97a89abb3f76360 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": "Draft correction (human review required): update not-located inventory — BSA ss.60, 77, 88(2) and Schedule Part B text located this sprint; retain not-located only for case law and other Acts' detailed procedure until separately sourced.",
+   "rationale": "Not-located statements were manuscript-time inventory; primary BSA text now located contradicts continued 'not located' status for those provisions. Case-law limb remains not located.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-09",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਗ਼ਲਤੀ 2 — ਜਨਤਕ ਦਸਤਾਵੇਜ਼ ਨੂੰ ਕਿਸੇ ਵੀ ਸਬੂਤ ਤੋਂ ਮੁਕਤ ਸਮਝਣਾ: ਜਨਤਕ ਦਸਤਾਵੇਜ਼ (Section 74(1)) ਨੂੰ ਬਿਨਾਂ ਸਹੀ ਪ੍ਰਮਾਣਨ ਦੇ ਅਦਾਲਤ ਵਿੱਚ ਨਹੀਂ ਮੰਨਿਆ ਜਾਂਦਾ। Section 60(e) ਅਧੀਨ ਸਿਰਫ਼ Section 75 ਮੁਤਾਬਕ ਮੁਕੰਮਲ ਪ੍ਰਮਾਣਿਤ ਨਕਲ (ਜਾਂ Section 77(a)–(f) ਵਾਲਾ ਨਿਰਧਾਰਤ ਤਰੀਕਾ, ਜਾਂ Sections 80–81 ਵਾਲਾ proper custody ਗਜ਼ਟ) ਹੀ ਮੰਨਣਯੋਗ ਹੈ। ਜੇ Proviso to Section 78(1) ਦੀਆਂ ਫਾਰਮੈਟ ਸ਼ਰਤਾਂ ਅਧੂਰੀਆਂ ਹੋਣ, ਤਾਂ ਅਦਾਲਤ shall presume ਨਹੀਂ ਲਵੇਗੀ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.60(e), 74-78, 80-81",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "60 Explanation (iii): clause (e)/(f) certified copy, no other secondary evidence; 75 certified copies; 76 proof by certified copies; 78(1) proviso substantially in form",
+     "hash_or_excerpt_hash_scope": "sha256:6151cd3fd9336b69ce4f26ab0a2c74f8f1b75321ba24ca6b325cbef08eca4e2f (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Certified-copy-only rule located; -09's Gazette/proper-custody route and -13's 'original production essential' specimen prayer go beyond ss.60/76 text and need human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-10",
+   "chapter": 78,
+   "language": "en",
+   "verbatim": "2. That to prove [Material Fact in Issue], the Applicant relies upon the public record described as [Exact Description of Record, Register/File Reference, Date/Year], which is a public document within the meaning of Section 74(1) of the Bharatiya Sakshya Adhiniyam, 2023 (BSA).",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.74(1), 75 and Explanation, 78(1) proviso",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "74(1) public documents; 75 custody/certified copy; Explanation deemed custody",
+     "hash_or_excerpt_hash_scope": "sha256:270a3db96a8ff41fe388a1b86e0fdd077ab9e5dc59d2289b512de561f184370a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory anchors located; specimen record/custodian/ground facts are placeholders requiring human/factual completion.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-11",
+   "chapter": 78,
+   "language": "en",
+   "verbatim": "3. That the said public record is in the official custody of [Designation and Office Address of Public Officer / Legal Keeper, District/State], who is the lawful custodian within the meaning of Section 75 BSA (read with its Explanation).",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.74(1), 75 and Explanation, 78(1) proviso",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "74(1) public documents; 75 custody/certified copy; Explanation deemed custody",
+     "hash_or_excerpt_hash_scope": "sha256:270a3db96a8ff41fe388a1b86e0fdd077ab9e5dc59d2289b512de561f184370a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory anchors located; specimen record/custodian/ground facts are placeholders requiring human/factual completion.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-12",
+   "chapter": 78,
+   "language": "en",
+   "verbatim": "4. That [State specific ground: e.g., the Applicant applied for a certified copy on [Date] but the certified copy issued omits mandatory particulars under Section 75 BSA / the original public record is necessary to verify disputed entries / the custodian is required to produce the duly certified copy conforming to Section 75 and Proviso to Section 78(1) BSA].",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.74(1), 75 and Explanation, 78(1) proviso",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "74(1) public documents; 75 custody/certified copy; Explanation deemed custody",
+     "hash_or_excerpt_hash_scope": "sha256:270a3db96a8ff41fe388a1b86e0fdd077ab9e5dc59d2289b512de561f184370a (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Statutory anchors located; specimen record/custodian/ground facts are placeholders requiring human/factual completion.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-13",
+   "chapter": 78,
+   "language": "en",
+   "verbatim": "5. That under Section 60(e) and Section 76 BSA, no secondary evidence other than a proper certified copy is admissible for a public document, and production of the original public record (with a compliant certified copy for retention on the judicial file) is essential for just decision of the suit.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.60(e), 74-78, 80-81",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "60 Explanation (iii): clause (e)/(f) certified copy, no other secondary evidence; 75 certified copies; 76 proof by certified copies; 78(1) proviso substantially in form",
+     "hash_or_excerpt_hash_scope": "sha256:6151cd3fd9336b69ce4f26ab0a2c74f8f1b75321ba24ca6b325cbef08eca4e2f (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Certified-copy-only rule located; -09's Gazette/proper-custody route and -13's 'original production essential' specimen prayer go beyond ss.60/76 text and need human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-14",
+   "chapter": 78,
+   "language": "en",
+   "verbatim": "6. That the Applicant undertakes to deposit the applicable legal fees, process charges, and witness/custodian expenses as directed by this Hon'ble Court [specific Punjab fee/form schedules: not located].",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "Punjab copying fees/forms/timelines expressly not located; no Punjab Govt/P&H primary schedule located this sprint. Abstain.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-15",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਮਕਸਦ (Purpose): ਇਹ ਲਿਖਤੀ ਇਤਰਾਜ਼ (Written Objections) ਤਦ ਦਾਇਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ ਜਦੋਂ ਵਿਰੋਧੀ ਧਿਰ ਕਿਸੇ ਨਿੱਜੀ ਦਸਤਾਵੇਜ਼ (Section 74(2)) — ਜਾਂ ਉਸ ਦੀ ਫੋਟੋਕਾਪੀ/ਅਣ-ਸਾਬਤ ਨਕਲ — ਨੂੰ ਬਿਨਾਂ ਮੁੱਢਲੇ ਸਬੂਤ (Section 59), ਬਿਨਾਂ Section 60 / 64 ਦੀ ਨੀਂਹ, ਜਾਂ ਬਿਨਾਂ Sections 65–73 ਅਧੀਨ ਦਸਤਖ਼ਤ/ਨਿਸ਼ਪਾਦਨ/ਤਸਦੀਕੀ ਗਵਾਹ ਦੇ ਪੇਸ਼ ਕਰਕੇ ਸਬੂਤ ਵਜੋਂ ਸ਼ਾਮਲ ਕਰਵਾਉਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰਦੀ ਹੈ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.59-60, 65, 67-68, 74(2), 75-76, 80, 92",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "59 primary evidence; 65 signature/handwriting; 67 attesting witness; 68 no attesting witness found; 92 thirty-year document may presume",
+     "hash_or_excerpt_hash_scope": "sha256:73ca9a9a556dc306d2b2193852be8df2859e02d98041232f0fca55a45c74c6ef (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Route anchors largely located; s.92/Explanation-to-s.80 proper-custody linkage and objection timing are synthesis for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-16",
+   "chapter": 78,
+   "language": "en",
+   "verbatim": "2. That the said document does not fall under Section 74(1) BSA and is strictly a private document under Section 74(2) BSA. It carries no statutory presumption of genuineness or execution under Sections 78–84 BSA.",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.74(1)(a)(i)-(iii),(b), 74(2), ss.78-84",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "74(1)(a) sovereign/official bodies/public officers; 74(1)(b) public records of private documents; 74(2) all other documents private",
+     "hash_or_excerpt_hash_scope": "sha256:99b130b603faae6983abc26f462aac53324e230aa891394a98b45ca21c1beaf8 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Classification text located; specimen document classification and 'no presumption under ss.78-84' conclusion are fact-dependent (e.g. s.84 PoA, s.82 maps may still arise).",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-17",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਪੈਰਾ 2 (Section 74(2) ਵਰਗੀਕਰਨ): ਸਪੱਸ਼ਟ ਕਰਦਾ ਹੈ ਕਿ ਦਸਤਾਵੇਜ਼ Section 74(1) ਵਿੱਚ ਨਹੀਂ ਆਉਂਦਾ ਸਗੋਂ Section 74(2) ਅਧੀਨ ਨਿੱਜੀ ਦਸਤਾਵੇਜ਼ ਹੈ, ਇਸ ਲਈ ਇਸ 'ਤੇ Sections 78–84 ਦੀਆਂ ਜਨਤਕ/ਅਧਿਕਾਰਤ ਧਾਰਨਾਵਾਂ ਲਾਗੂ ਨਹੀਂ ਹੁੰਦੀਆਂ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.74(1)(a)(i)-(iii),(b), 74(2), ss.78-84",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "74(1)(a) sovereign/official bodies/public officers; 74(1)(b) public records of private documents; 74(2) all other documents private",
+     "hash_or_excerpt_hash_scope": "sha256:99b130b603faae6983abc26f462aac53324e230aa891394a98b45ca21c1beaf8 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Classification text located; specimen document classification and 'no presumption under ss.78-84' conclusion are fact-dependent (e.g. s.84 PoA, s.82 maps may still arise).",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-18",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "Section 74(1)(a)(i)–(iii) ਅਤੇ Section 74(1)(b) (State or Union territory) ਦੀਆਂ ਸਹੀ ਸ਼੍ਰੇਣੀਆਂ + Section 74(2) ਦੀ ਬਾਕੀ-ਆਧਾਰਿਤ (residuary) ਪਰਿਭਾਸ਼ਾ।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "s.74(1)(a)(i)-(iii),(b), 74(2), ss.78-84",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "74(1)(a) sovereign/official bodies/public officers; 74(1)(b) public records of private documents; 74(2) all other documents private",
+     "hash_or_excerpt_hash_scope": "sha256:99b130b603faae6983abc26f462aac53324e230aa891394a98b45ca21c1beaf8 (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Classification text located; specimen document classification and 'no presumption under ss.78-84' conclusion are fact-dependent (e.g. s.84 PoA, s.82 maps may still arise).",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-19",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "ਸਹੀ ਰਸਤਾ (Route): (a) Sections 60(e), 75, 76 (ਮੁਕੰਮਲ ਪ੍ਰਮਾਣਿਤ ਨਕਲ — ਸਹੀ); (b) ਅਸਲ (Section 59) + Section 92 ਲਈ proper custody (Explanation to Section 80) ਸਾਬਤ ਕਰਨੀ ਲਾਜ਼ਮੀ, ਨਹੀਂ ਤਾਂ Section 65 ਅਧੀਨ ਆਮ ਸਬੂਤ; (c) Section 67 BSA ਅਧੀਨ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਤਸਦੀਕੀ ਗਵਾਹ ਲਾਜ਼ਮੀ (ਜੇ ਉਪਲਬਧ ਨਾ ਹੋਵੇ ਤਾਂ Section 68)।",
+   "classification": "partially-supported",
+   "evidence_tier": "primary-located",
+   "sources": [
+    {
+     "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023)",
+     "publisher": "India Code, Legislative Department (act entry in Gate0 register G0-DOC-004; section text read in official MHA/NCRB Sankalan reproduction, not counted as listed primary publisher)",
+     "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+     "anchor": "ss.59-60, 65, 67-68, 74(2), 75-76, 80, 92",
+     "retrieval_date": "2027-01-02",
+     "excerpt": "59 primary evidence; 65 signature/handwriting; 67 attesting witness; 68 no attesting witness found; 92 thirty-year document may presume",
+     "hash_or_excerpt_hash_scope": "sha256:73ca9a9a556dc306d2b2193852be8df2859e02d98041232f0fca55a45c74c6ef (hash of stored excerpt text only, not official document bytes)",
+     "authority": "primary"
+    }
+   ],
+   "draft_correction_or_null": null,
+   "rationale": "Route anchors largely located; s.92/Explanation-to-s.80 proper-custody linkage and objection timing are synthesis for human review.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  },
+  {
+   "claim_id": "P100-CH78-20",
+   "chapter": 78,
+   "language": "pa",
+   "verbatim": "1\tਸੁਪਰੀਮ ਕੋਰਟ ਅਤੇ ਪੰਜਾਬ ਤੇ ਹਰਿਆਣਾ ਹਾਈ ਕੋਰਟ ਦੇ ਕੇਸ-ਲਾਅ / ਸਾਈਟੇਸ਼ਨਾਂ (ਜਿਵੇਂ Section 74(1)(b) ਰਜਿਸਟਰਡ ਡੀਡ, Section 75 ਨੁਕਸ, Section 82 ਨਕਸ਼ੇ, Section 84 PoA, Section 63 ਇਲੈਕਟ੍ਰਾਨਿਕ ਸਬੂਤ, Section 141 ਇਤਰਾਜ਼ਾਂ 'ਤੇ ਫੈਸਲੇ)\tnot located\tਸੁਪਰੀਮ ਕੋਰਟ ਆਫ਼ ਇੰਡੀਆ (sci.gov.in / e-SCR) ਅਤੇ ਪੰਜਾਬ ਤੇ ਹਰਿਆਣਾ ਹਾਈ ਕੋਰਟ (highcourtchd.gov.in) ਦੇ ਅਧਿਕਾਰਤ ਰਿਪੋਰਟਡ ਫੈਸਲੇ।",
+   "classification": "awaiting-human-review",
+   "evidence_tier": "not-located",
+   "sources": [],
+   "draft_correction_or_null": null,
+   "rationale": "SCI/P&H case-law row expressly not located; no judgment located this sprint. Abstain, do not invent citations.",
+   "publication_allowed": false,
+   "level_a": false,
+   "gate0_status": "OPEN",
+   "human_review_required": true
+  }
+ ]
+}

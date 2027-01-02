@@ -1,0 +1,713 @@
+{
+ "sprint": "03",
+ "total": 100,
+ "counts": {
+  "supported_by_existing_source_ledger_not_independently_reverified_sprint03": 8,
+  "abstain_partial_ledger_only": 14,
+  "abstain_no_primary_evidence_yet": 76,
+  "abstain_primary_evidence_pending": 2
+ },
+ "note": "No claim independently verified to Level A in Sprint03; Gate 0 open, counsel pending. Ledger-evidenced != independently reverified. Draft corrections only after primary evidence + human sign-off.",
+ "records": [
+  {
+   "claim_id": "P100-CH65-01",
+   "chapter": 65,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-02",
+   "chapter": 65,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-03",
+   "chapter": 65,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-04",
+   "chapter": 65,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-05",
+   "chapter": 65,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-06",
+   "chapter": 65,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-07",
+   "chapter": 65,
+   "adjudication": "abstain_primary_evidence_pending",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-08",
+   "chapter": 65,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-09",
+   "chapter": 65,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-10",
+   "chapter": 65,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-11",
+   "chapter": 65,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-12",
+   "chapter": 65,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-13",
+   "chapter": 65,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-14",
+   "chapter": 65,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-15",
+   "chapter": 65,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-16",
+   "chapter": 65,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-17",
+   "chapter": 65,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-18",
+   "chapter": 65,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-19",
+   "chapter": 65,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH65-20",
+   "chapter": 65,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-01",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-02",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-03",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-04",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-05",
+   "chapter": 75,
+   "adjudication": "abstain_primary_evidence_pending",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-06",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-07",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-08",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-09",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-10",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-11",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-12",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-13",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-14",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-15",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-16",
+   "chapter": 75,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-17",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-18",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-19",
+   "chapter": 75,
+   "adjudication": "abstain_partial_ledger_only",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH75-20",
+   "chapter": 75,
+   "adjudication": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-01",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-02",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-03",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-04",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-05",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-06",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-07",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-08",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-09",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-10",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-11",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-12",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-13",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-14",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-15",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-16",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-17",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-18",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-19",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH76-20",
+   "chapter": 76,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-01",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-02",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-03",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-04",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-05",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-06",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-07",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-08",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-09",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-10",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-11",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-12",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-13",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-14",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-15",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-16",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-17",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-18",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-19",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH77-20",
+   "chapter": 77,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-01",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-02",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-03",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-04",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-05",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-06",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-07",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-08",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-09",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-10",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-11",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-12",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-13",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-14",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-15",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-16",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-17",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-18",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-19",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P100-CH78-20",
+   "chapter": 78,
+   "adjudication": "abstain_no_primary_evidence_yet",
+   "draft_correction": null,
+   "publication_allowed": false
+  }
+ ]
+}

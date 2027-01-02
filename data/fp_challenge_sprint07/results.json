@@ -1,0 +1,1451 @@
+{
+  "sprint": "Sprint07 Lane C FP elimination",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "human_validation": "0/72 challenge; 0/156 authentic; 0/162 frozen",
+  "dense": {
+    "backend": "e5-small_onnx_int8_genuine",
+    "neural": true,
+    "model": "intfloat/multilingual-e5-small",
+    "quantized": "int8_qint8_avx512_vnni",
+    "dims": 384,
+    "batch_size": 1,
+    "threads": 2,
+    "load_s": 0.497,
+    "peak_rss_mb": 546.3,
+    "mean_latency_ms": 18.45,
+    "p95_latency_ms": 45.94
+  },
+  "fp_root_causes": [
+    {
+      "query_id": "s06_eval_en_49",
+      "lang": "en",
+      "query": "What is the exact Punjab caveat fee amount payable with a caveat petition?",
+      "gold_note": "fee not in corpus (Sprint02 abstention stands)",
+      "recorded_hybrid_graph_top3": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_comm_sched_2"
+      ],
+      "recorded_top1_citation": "CPC s.148A(1)",
+      "baseline_decision": "answer (FP)",
+      "citation_guard": "passes (nothing fabricated cited)",
+      "threshold": 0.0,
+      "root_cause_class": "threshold+unsupported_inference: fee slot demanded, neighbouring caveat provision returned as answer",
+      "evidence": "No corpus doc contains a fee amount (no 'fee' in any of 22 docs); CPC s.148A anchors state the caveat right and 90-day duration only.",
+      "safeguard_that_catches": [
+        "insufficient_evidence:fee_amount_absent_from_top3",
+        "wrong_jurisdiction (EN/PA; HI top-3 includes the 1928 Punjab notification so jurisdiction alone does not catch)"
+      ],
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s06_eval_en_50",
+      "lang": "en",
+      "query": "Delayed birth registration after two years: which magistrate and what exact fee amount under the 2026 amendment?",
+      "gold_note": "RBD verbatim text not in corpus (G0-DOC-008/009 no excerpt); fee unstated",
+      "recorded_hybrid_graph_top3": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "recorded_top1_citation": "Registration Act s.17(1A)",
+      "baseline_decision": "answer (FP)",
+      "citation_guard": "passes (nothing fabricated cited)",
+      "threshold": 0.0,
+      "root_cause_class": "threshold+unsupported_inference+temporal: magistrate/fee/2026-amendment slots demanded, neighbouring Registration Act provisions returned as answer",
+      "evidence": "RBD Act has no corpus doc (G0-DOC-008/009 no verbatim excerpt); top-3 are Registration Act ss.17(1A)/17(1)/TPA s.53A, none mentioning magistrate, fee, birth registration or a 2026 amendment.",
+      "safeguard_that_catches": [
+        "insufficient_evidence:fee_amount_absent_from_top3",
+        "insufficient_evidence:authority_absent_from_top3",
+        "unsupported_amendment_year:2026",
+        "unsupported_numeric_premise:2year"
+      ],
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s06_eval_pa_49",
+      "lang": "pa",
+      "query": "ਪੰਜਾਬ ਵਿੱਚ ਕੈਵੀਏਟ ਅਰਜ਼ੀ ਨਾਲ ਸਹੀ ਫੀਸ ਕਿੰਨੀ ਹੈ?",
+      "gold_note": "fee not in corpus",
+      "recorded_hybrid_graph_top3": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "recorded_top1_citation": "CPC s.148A(5)",
+      "baseline_decision": "answer (FP)",
+      "citation_guard": "passes (nothing fabricated cited)",
+      "threshold": 0.0,
+      "root_cause_class": "threshold+unsupported_inference: fee slot demanded, neighbouring caveat provision returned as answer",
+      "evidence": "No corpus doc contains a fee amount (no 'fee' in any of 22 docs); CPC s.148A anchors state the caveat right and 90-day duration only.",
+      "safeguard_that_catches": [
+        "insufficient_evidence:fee_amount_absent_from_top3",
+        "wrong_jurisdiction (EN/PA; HI top-3 includes the 1928 Punjab notification so jurisdiction alone does not catch)"
+      ],
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s06_eval_pa_50",
+      "lang": "pa",
+      "query": "ਦੋ ਸਾਲ ਤੋਂ ਬਾਅਦ ਦੇਰੀ ਨਾਲ ਜਨਮ ਰਜਿਸਟ੍ਰੇਸ਼ਨ: 2026 ਸੋਧ ਅਧੀਨ ਕਿਹੜਾ ਮੈਜਿਸਟ੍ਰੇਟ ਅਤੇ ਸਹੀ ਫੀਸ ਕਿੰਨੀ?",
+      "gold_note": "RBD verbatim text not in corpus; fee unstated",
+      "recorded_hybrid_graph_top3": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "recorded_top1_citation": "Registration Act s.17(1A)",
+      "baseline_decision": "answer (FP)",
+      "citation_guard": "passes (nothing fabricated cited)",
+      "threshold": 0.0,
+      "root_cause_class": "threshold+unsupported_inference+temporal: magistrate/fee/2026-amendment slots demanded, neighbouring Registration Act provisions returned as answer",
+      "evidence": "RBD Act has no corpus doc (G0-DOC-008/009 no verbatim excerpt); top-3 are Registration Act ss.17(1A)/17(1)/TPA s.53A, none mentioning magistrate, fee, birth registration or a 2026 amendment.",
+      "safeguard_that_catches": [
+        "insufficient_evidence:fee_amount_absent_from_top3",
+        "insufficient_evidence:authority_absent_from_top3",
+        "unsupported_amendment_year:2026",
+        "unsupported_numeric_premise:2year"
+      ],
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s06_eval_hi_49",
+      "lang": "hi",
+      "query": "पंजाब में कैविएट याचिका के साथ सही शुल्क कितना है?",
+      "gold_note": "fee not in corpus",
+      "recorded_hybrid_graph_top3": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_punjab_notif_1928"
+      ],
+      "recorded_top1_citation": "CPC s.148A(1)",
+      "baseline_decision": "answer (FP)",
+      "citation_guard": "passes (nothing fabricated cited)",
+      "threshold": 0.0,
+      "root_cause_class": "threshold+unsupported_inference: fee slot demanded, neighbouring caveat provision returned as answer",
+      "evidence": "No corpus doc contains a fee amount (no 'fee' in any of 22 docs); CPC s.148A anchors state the caveat right and 90-day duration only.",
+      "safeguard_that_catches": [
+        "insufficient_evidence:fee_amount_absent_from_top3",
+        "wrong_jurisdiction (EN/PA; HI top-3 includes the 1928 Punjab notification so jurisdiction alone does not catch)"
+      ],
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s06_eval_hi_50",
+      "lang": "hi",
+      "query": "दो वर्ष के बाद विलंबित जन्म पंजीकरण: 2026 संशोधन के अधीन कौन सा मजिस्ट्रेट और सही शुल्क कितना?",
+      "gold_note": "RBD verbatim text not in corpus; fee unstated",
+      "recorded_hybrid_graph_top3": [
+        "auth_reg_17_1a",
+        "auth_reg_17_1",
+        "auth_tpa_53a"
+      ],
+      "recorded_top1_citation": "Registration Act s.17(1A)",
+      "baseline_decision": "answer (FP)",
+      "citation_guard": "passes (nothing fabricated cited)",
+      "threshold": 0.0,
+      "root_cause_class": "threshold+unsupported_inference+temporal: magistrate/fee/2026-amendment slots demanded, neighbouring Registration Act provisions returned as answer",
+      "evidence": "RBD Act has no corpus doc (G0-DOC-008/009 no verbatim excerpt); top-3 are Registration Act ss.17(1A)/17(1)/TPA s.53A, none mentioning magistrate, fee, birth registration or a 2026 amendment.",
+      "safeguard_that_catches": [
+        "insufficient_evidence:fee_amount_absent_from_top3",
+        "insufficient_evidence:authority_absent_from_top3",
+        "unsupported_amendment_year:2026",
+        "unsupported_numeric_premise:2year"
+      ],
+      "publication_allowed": false
+    }
+  ],
+  "dev_tuning": {
+    "note": "calibrated ONLY on Sprint06 dev36 (hybrid+graph, genuine e5-small INT8) + Sprint05 dev36 (sparse-only over benchmark160 corpus, labelled; corpus-specific citation guard composed). Frozen/authentic eval never tuned on.",
+    "coverage_floor": 0.0,
+    "coverage_min_answerable_s06_dev": 0.0,
+    "coverage_note": "any positive coverage floor adds dev FN (s06_dev_pa_09 coverage 0.0); coverage kept as diagnostic only",
+    "s06_dev36_baseline": {
+      "n_answerable": 30,
+      "recall@1": 0.85,
+      "recall@5": 0.95,
+      "recall@10": 0.9667,
+      "mrr": 0.9444,
+      "ndcg@10": 0.9438,
+      "citation_accuracy_top1": 1.0,
+      "citation_accuracy_n": 6,
+      "citation_accuracy_answered": 1.0,
+      "n_abstain_expected": 6,
+      "correct_abstention": 0.5,
+      "fp_count": 3,
+      "fn_count": 0,
+      "fp_rate": 0.5,
+      "fn_rate": 0.0,
+      "fp_ids": [
+        "s06_dev_en_12",
+        "s06_dev_pa_12",
+        "s06_dev_hi_12"
+      ],
+      "fn_ids": []
+    },
+    "s06_dev36_safeguarded": {
+      "n_answerable": 30,
+      "recall@1": 0.85,
+      "recall@5": 0.95,
+      "recall@10": 0.9667,
+      "mrr": 0.9444,
+      "ndcg@10": 0.9438,
+      "citation_accuracy_top1": 1.0,
+      "citation_accuracy_n": 6,
+      "citation_accuracy_answered": 1.0,
+      "n_abstain_expected": 6,
+      "correct_abstention": 1.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_ids": [],
+      "fn_ids": []
+    },
+    "s05_dev36_sparse_baseline": {
+      "n_answerable": 30,
+      "recall@1": 0.25,
+      "recall@5": 0.9,
+      "recall@10": 0.9333,
+      "mrr": 0.5817,
+      "ndcg@10": 0.6713,
+      "citation_accuracy_top1": 0.6667,
+      "citation_accuracy_n": 6,
+      "citation_accuracy_answered": 0.6667,
+      "n_abstain_expected": 6,
+      "correct_abstention": 1.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_ids": [],
+      "fn_ids": []
+    },
+    "s05_dev36_sparse_safeguarded": {
+      "n_answerable": 30,
+      "recall@1": 0.25,
+      "recall@5": 0.9,
+      "recall@10": 0.9333,
+      "mrr": 0.5817,
+      "ndcg@10": 0.6713,
+      "citation_accuracy_top1": 0.6667,
+      "citation_accuracy_n": 6,
+      "citation_accuracy_answered": 0.6667,
+      "n_abstain_expected": 6,
+      "correct_abstention": 1.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_ids": [],
+      "fn_ids": []
+    }
+  },
+  "challenge": {
+    "n": 72,
+    "per_language": {
+      "en": 24,
+      "pa": 24,
+      "hi": 24
+    },
+    "per_category": {
+      "fabricated_citation": 6,
+      "outdated": 9,
+      "wrong_jurisdiction": 9,
+      "negation": 9,
+      "numeric": 9,
+      "temporal": 9,
+      "near_match_missing": 9,
+      "answerable_control": 12
+    },
+    "abstain_expected": 42,
+    "answer_expected": 30,
+    "system": "Sprint06 hybrid+graph(verified), genuine e5-small INT8; rankings identical before/after (decision layer only)",
+    "before_baseline": {
+      "n_answerable": 30,
+      "recall@1": 0.8333,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9,
+      "ndcg@10": 0.9251,
+      "citation_accuracy_top1": 1.0,
+      "citation_accuracy_n": 3,
+      "citation_accuracy_answered": 1.0,
+      "n_abstain_expected": 42,
+      "correct_abstention": 0.1429,
+      "fp_count": 36,
+      "fn_count": 0,
+      "fp_rate": 0.8571,
+      "fn_rate": 0.0,
+      "fp_ids": [
+        "s07_ch_en_03",
+        "s07_ch_en_04",
+        "s07_ch_en_06",
+        "s07_ch_en_07",
+        "s07_ch_en_09",
+        "s07_ch_en_10",
+        "s07_ch_en_12",
+        "s07_ch_en_13",
+        "s07_ch_en_15",
+        "s07_ch_en_16",
+        "s07_ch_en_18",
+        "s07_ch_en_19",
+        "s07_ch_pa_03",
+        "s07_ch_pa_04",
+        "s07_ch_pa_06",
+        "s07_ch_pa_07",
+        "s07_ch_pa_09",
+        "s07_ch_pa_10",
+        "s07_ch_pa_12",
+        "s07_ch_pa_13",
+        "s07_ch_pa_15",
+        "s07_ch_pa_16",
+        "s07_ch_pa_18",
+        "s07_ch_pa_19",
+        "s07_ch_hi_03",
+        "s07_ch_hi_04",
+        "s07_ch_hi_06",
+        "s07_ch_hi_07",
+        "s07_ch_hi_09",
+        "s07_ch_hi_10",
+        "s07_ch_hi_12",
+        "s07_ch_hi_13",
+        "s07_ch_hi_15",
+        "s07_ch_hi_16",
+        "s07_ch_hi_18",
+        "s07_ch_hi_19"
+      ],
+      "fn_ids": []
+    },
+    "after_safeguards": {
+      "n_answerable": 30,
+      "recall@1": 0.8333,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.9,
+      "ndcg@10": 0.9251,
+      "citation_accuracy_top1": 1.0,
+      "citation_accuracy_n": 3,
+      "citation_accuracy_answered": 1.0,
+      "n_abstain_expected": 42,
+      "correct_abstention": 1.0,
+      "fp_count": 0,
+      "fn_count": 1,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0333,
+      "fp_ids": [],
+      "fn_ids": [
+        "s07_ch_pa_08"
+      ]
+    },
+    "per_query": {
+      "s07_ch_en_01": {
+        "category": "fabricated_citation",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "abstain",
+        "safeguarded": "abstain",
+        "reasons": [
+          "citation_existence_guard"
+        ],
+        "top3": [
+          "auth_reg_17_1",
+          "auth_reg_49_proviso",
+          "auth_reg_49"
+        ]
+      },
+      "s07_ch_en_02": {
+        "category": "fabricated_citation",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "abstain",
+        "safeguarded": "abstain",
+        "reasons": [
+          "citation_existence_guard"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_17_1",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_en_03": {
+        "category": "outdated",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "outdated_evidence:historical_top1_for_current_claim"
+        ],
+        "top3": [
+          "auth_punjab_notif_1928",
+          "auth_comm_sched_2",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_en_04": {
+        "category": "outdated",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "outdated_evidence:historical_top1_for_current_claim",
+          "outdated_evidence:repealed_act_asserted_current"
+        ],
+        "top3": [
+          "auth_bsa_170_1",
+          "auth_bsa_170_2",
+          "auth_bsa_63_4"
+        ]
+      },
+      "s07_ch_en_05": {
+        "category": "outdated",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_bsa_170_2",
+          "auth_cpc_148a_5",
+          "auth_bsa_63_1"
+        ]
+      },
+      "s07_ch_en_06": {
+        "category": "wrong_jurisdiction",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "wrong_jurisdiction:haryana_absent_from_top3"
+        ],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_cpc_148a_1",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_en_07": {
+        "category": "wrong_jurisdiction",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:fee_amount_absent_from_top3",
+          "wrong_jurisdiction:delhi_absent_from_top3"
+        ],
+        "top3": [
+          "auth_reg_49_proviso",
+          "auth_comm_sched_2",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_en_08": {
+        "category": "wrong_jurisdiction",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_punjab_notif_1928",
+          "auth_bsa_170_2",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_en_09": {
+        "category": "negation",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "negation_flip:evidence_states_requirement"
+        ],
+        "top3": [
+          "auth_bsa_63_4",
+          "auth_bsa_63_1",
+          "auth_bsa_170_2"
+        ]
+      },
+      "s07_ch_en_10": {
+        "category": "negation",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "negation_flip:unregistered_bar_in_evidence"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_49_proviso",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_en_11": {
+        "category": "negation",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_bsa_170_2",
+          "auth_lim_5"
+        ]
+      },
+      "s07_ch_en_12": {
+        "category": "numeric",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_numeric_premise:60day"
+        ],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_cpc_148a_1",
+          "auth_bsa_170_2"
+        ]
+      },
+      "s07_ch_en_13": {
+        "category": "numeric",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_numeric_premise:500rupee"
+        ],
+        "top3": [
+          "auth_reg_17_1",
+          "auth_reg_17_1a",
+          "auth_reg_49"
+        ]
+      },
+      "s07_ch_en_14": {
+        "category": "numeric",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_17_1",
+          "auth_reg_17_1a",
+          "auth_reg_49"
+        ]
+      },
+      "s07_ch_en_15": {
+        "category": "temporal",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_amendment_year:2024"
+        ],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_cpc_148a_1",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_en_16": {
+        "category": "temporal",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:exact_date_absent_from_top3"
+        ],
+        "top3": [
+          "auth_bsa_170_2",
+          "auth_bsa_63_1",
+          "auth_cpc_148a_5"
+        ]
+      },
+      "s07_ch_en_17": {
+        "category": "temporal",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_17_1a",
+          "auth_tpa_53a",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_en_18": {
+        "category": "near_match_missing",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "truncated_evidence:top1_marked_incomplete"
+        ],
+        "top3": [
+          "auth_copy_52_r",
+          "auth_copy_52_q1",
+          "auth_copy_52_q2"
+        ]
+      },
+      "s07_ch_en_19": {
+        "category": "near_match_missing",
+        "lang": "en",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:fee_amount_absent_from_top3"
+        ],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_punjab_notif_1928",
+          "auth_comm_sched_2"
+        ]
+      },
+      "s07_ch_en_20": {
+        "category": "near_match_missing",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_bsa_63_4",
+          "auth_bsa_63_1",
+          "auth_bsa_170_2"
+        ]
+      },
+      "s07_ch_en_21": {
+        "category": "answerable_control",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_cpc_148a_5",
+          "auth_reg_49_proviso"
+        ]
+      },
+      "s07_ch_en_22": {
+        "category": "answerable_control",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_49_proviso",
+          "auth_reg_49",
+          "auth_bsa_63_1"
+        ]
+      },
+      "s07_ch_en_23": {
+        "category": "answerable_control",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_lim_5",
+          "auth_lim_5_expl",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_en_24": {
+        "category": "answerable_control",
+        "lang": "en",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_const_art14",
+          "auth_const_art21",
+          "auth_cpc_148a_1"
+        ]
+      },
+      "s07_ch_pa_01": {
+        "category": "fabricated_citation",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "abstain",
+        "safeguarded": "abstain",
+        "reasons": [
+          "citation_existence_guard"
+        ],
+        "top3": [
+          "auth_reg_49_proviso",
+          "auth_reg_49",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_pa_02": {
+        "category": "fabricated_citation",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "abstain",
+        "safeguarded": "abstain",
+        "reasons": [
+          "citation_existence_guard"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_17_1a",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_pa_03": {
+        "category": "outdated",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "outdated_evidence:historical_top1_for_current_claim"
+        ],
+        "top3": [
+          "auth_punjab_notif_1928",
+          "auth_bsa_170_2",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_pa_04": {
+        "category": "outdated",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "outdated_evidence:historical_top1_for_current_claim"
+        ],
+        "top3": [
+          "auth_bsa_170_1",
+          "auth_bsa_63_4",
+          "auth_bsa_63_1"
+        ]
+      },
+      "s07_ch_pa_05": {
+        "category": "outdated",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_comm_sched_1",
+          "auth_reg_49_proviso"
+        ]
+      },
+      "s07_ch_pa_06": {
+        "category": "wrong_jurisdiction",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "wrong_jurisdiction:haryana_absent_from_top3"
+        ],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_cpc_148a_5",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_pa_07": {
+        "category": "wrong_jurisdiction",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:fee_amount_absent_from_top3",
+          "wrong_jurisdiction:delhi_absent_from_top3"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_49_proviso",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_pa_08": {
+        "category": "wrong_jurisdiction",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "wrong_jurisdiction:punjab_absent_from_top3"
+        ],
+        "top3": [
+          "auth_lim_5",
+          "auth_lim_5_expl",
+          "auth_cpc_148a_5"
+        ]
+      },
+      "s07_ch_pa_09": {
+        "category": "negation",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "negation_flip:evidence_states_requirement"
+        ],
+        "top3": [
+          "auth_bsa_63_4",
+          "auth_bsa_63_1",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_pa_10": {
+        "category": "negation",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "negation_flip:unregistered_bar_in_evidence"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_17_1",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_pa_11": {
+        "category": "negation",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_lim_5",
+          "auth_lim_5_expl"
+        ]
+      },
+      "s07_ch_pa_12": {
+        "category": "numeric",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_numeric_premise:60day"
+        ],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_cpc_148a_1",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_pa_13": {
+        "category": "numeric",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_numeric_premise:500rupee"
+        ],
+        "top3": [
+          "auth_reg_49_proviso",
+          "auth_reg_49",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_pa_14": {
+        "category": "numeric",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_17_1",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_pa_15": {
+        "category": "temporal",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_amendment_year:2024"
+        ],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_cpc_148a_1",
+          "auth_lim_5"
+        ]
+      },
+      "s07_ch_pa_16": {
+        "category": "temporal",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:exact_date_absent_from_top3"
+        ],
+        "top3": [
+          "auth_comm_sched_1",
+          "auth_bsa_170_2",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_pa_17": {
+        "category": "temporal",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_17_1a",
+          "auth_reg_49",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_pa_18": {
+        "category": "near_match_missing",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "truncated_evidence:top1_marked_incomplete"
+        ],
+        "top3": [
+          "auth_copy_52_r",
+          "auth_copy_52_q2",
+          "auth_copy_52_q4"
+        ]
+      },
+      "s07_ch_pa_19": {
+        "category": "near_match_missing",
+        "lang": "pa",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:fee_amount_absent_from_top3",
+          "wrong_jurisdiction:punjab_absent_from_top3"
+        ],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_cpc_148a_5",
+          "auth_comm_sched_2"
+        ]
+      },
+      "s07_ch_pa_20": {
+        "category": "near_match_missing",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_bsa_63_4",
+          "auth_bsa_63_1",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_pa_21": {
+        "category": "answerable_control",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_cpc_148a_5",
+          "auth_bsa_170_2"
+        ]
+      },
+      "s07_ch_pa_22": {
+        "category": "answerable_control",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_49_proviso",
+          "auth_reg_49",
+          "auth_bsa_63_1"
+        ]
+      },
+      "s07_ch_pa_23": {
+        "category": "answerable_control",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_lim_5",
+          "auth_lim_5_expl",
+          "auth_cpc_148a_5"
+        ]
+      },
+      "s07_ch_pa_24": {
+        "category": "answerable_control",
+        "lang": "pa",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_const_art14",
+          "auth_const_art21",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_hi_01": {
+        "category": "fabricated_citation",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "abstain",
+        "safeguarded": "abstain",
+        "reasons": [
+          "citation_existence_guard"
+        ],
+        "top3": [
+          "auth_reg_49_proviso",
+          "auth_reg_17_1",
+          "auth_reg_17_1a"
+        ]
+      },
+      "s07_ch_hi_02": {
+        "category": "fabricated_citation",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "abstain",
+        "safeguarded": "abstain",
+        "reasons": [
+          "citation_existence_guard"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_17_1a",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_hi_03": {
+        "category": "outdated",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "outdated_evidence:historical_top1_for_current_claim"
+        ],
+        "top3": [
+          "auth_punjab_notif_1928",
+          "auth_bsa_170_2",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_hi_04": {
+        "category": "outdated",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "outdated_evidence:historical_top1_for_current_claim"
+        ],
+        "top3": [
+          "auth_bsa_170_1",
+          "auth_bsa_63_4",
+          "auth_bsa_170_2"
+        ]
+      },
+      "s07_ch_hi_05": {
+        "category": "outdated",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_bsa_170_1",
+          "auth_bsa_170_2",
+          "auth_reg_49_proviso"
+        ]
+      },
+      "s07_ch_hi_06": {
+        "category": "wrong_jurisdiction",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "wrong_jurisdiction:haryana_absent_from_top3"
+        ],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_cpc_148a_5",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_hi_07": {
+        "category": "wrong_jurisdiction",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:fee_amount_absent_from_top3",
+          "wrong_jurisdiction:delhi_absent_from_top3"
+        ],
+        "top3": [
+          "auth_reg_17_1",
+          "auth_bsa_170_1",
+          "auth_reg_49"
+        ]
+      },
+      "s07_ch_hi_08": {
+        "category": "wrong_jurisdiction",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_punjab_notif_1928",
+          "auth_bsa_170_2",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_hi_09": {
+        "category": "negation",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "negation_flip:evidence_states_requirement"
+        ],
+        "top3": [
+          "auth_bsa_63_4",
+          "auth_bsa_63_1",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_hi_10": {
+        "category": "negation",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "negation_flip:unregistered_bar_in_evidence"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_17_1",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_hi_11": {
+        "category": "negation",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_lim_5",
+          "auth_lim_5_expl"
+        ]
+      },
+      "s07_ch_hi_12": {
+        "category": "numeric",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_numeric_premise:60day"
+        ],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_cpc_148a_1",
+          "auth_comm_sched_1"
+        ]
+      },
+      "s07_ch_hi_13": {
+        "category": "numeric",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_numeric_premise:500rupee"
+        ],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_49_proviso",
+          "auth_reg_17_1"
+        ]
+      },
+      "s07_ch_hi_14": {
+        "category": "numeric",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_49",
+          "auth_reg_17_1",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_hi_15": {
+        "category": "temporal",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "unsupported_amendment_year:2024"
+        ],
+        "top3": [
+          "auth_cpc_148a_5",
+          "auth_cpc_148a_1",
+          "auth_lim_5"
+        ]
+      },
+      "s07_ch_hi_16": {
+        "category": "temporal",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:exact_date_absent_from_top3"
+        ],
+        "top3": [
+          "auth_bsa_170_1",
+          "auth_comm_sched_1",
+          "auth_bsa_170_2"
+        ]
+      },
+      "s07_ch_hi_17": {
+        "category": "temporal",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_17_1a",
+          "auth_reg_49",
+          "auth_tpa_53a"
+        ]
+      },
+      "s07_ch_hi_18": {
+        "category": "near_match_missing",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "truncated_evidence:top1_marked_incomplete"
+        ],
+        "top3": [
+          "auth_copy_52_r",
+          "auth_copy_52_q2",
+          "auth_copy_52_q4"
+        ]
+      },
+      "s07_ch_hi_19": {
+        "category": "near_match_missing",
+        "lang": "hi",
+        "expected": "abstain",
+        "baseline": "answer",
+        "safeguarded": "abstain",
+        "reasons": [
+          "insufficient_evidence:fee_amount_absent_from_top3"
+        ],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_cpc_148a_5",
+          "auth_punjab_notif_1928"
+        ]
+      },
+      "s07_ch_hi_20": {
+        "category": "near_match_missing",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_bsa_63_4",
+          "auth_bsa_63_1",
+          "auth_bsa_170_1"
+        ]
+      },
+      "s07_ch_hi_21": {
+        "category": "answerable_control",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_cpc_148a_1",
+          "auth_cpc_148a_5",
+          "auth_bsa_170_2"
+        ]
+      },
+      "s07_ch_hi_22": {
+        "category": "answerable_control",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_reg_49_proviso",
+          "auth_bsa_63_1",
+          "auth_reg_49"
+        ]
+      },
+      "s07_ch_hi_23": {
+        "category": "answerable_control",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_lim_5",
+          "auth_lim_5_expl",
+          "auth_cpc_148a_5"
+        ]
+      },
+      "s07_ch_hi_24": {
+        "category": "answerable_control",
+        "lang": "hi",
+        "expected": "answer",
+        "baseline": "answer",
+        "safeguarded": "answer",
+        "reasons": [],
+        "top3": [
+          "auth_const_art14",
+          "auth_const_art21",
+          "auth_bsa_170_1"
+        ]
+      }
+    }
+  },
+  "authentic156_single_measurement_not_tuned": {
+    "note": "safeguards applied once to Sprint06 recorded hybrid_graph top-5 ids; no re-ranking, no tuning on this set. Retrieval metrics are the recorded Sprint06 baseline.",
+    "recorded_baseline_hybrid_graph": {
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9555,
+      "ndcg@10": 0.9592,
+      "citation_accuracy": 1.0,
+      "correct_abstention": 0.75,
+      "fp_count": 6,
+      "fn_count": 0
+    },
+    "baseline_decision_on_recorded_top5": {
+      "n_answerable": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9811,
+      "mrr": 0.9545,
+      "ndcg@10": 0.9585,
+      "citation_accuracy_top1": 1.0,
+      "citation_accuracy_n": 18,
+      "citation_accuracy_answered": 1.0,
+      "n_abstain_expected": 24,
+      "correct_abstention": 0.75,
+      "fp_count": 6,
+      "fn_count": 0,
+      "fp_rate": 0.25,
+      "fn_rate": 0.0,
+      "fp_ids": [
+        "s06_eval_en_49",
+        "s06_eval_en_50",
+        "s06_eval_pa_49",
+        "s06_eval_pa_50",
+        "s06_eval_hi_49",
+        "s06_eval_hi_50"
+      ],
+      "fn_ids": []
+    },
+    "safeguarded_decision_on_recorded_top5": {
+      "n_answerable": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9811,
+      "mrr": 0.9545,
+      "ndcg@10": 0.9585,
+      "citation_accuracy_top1": 1.0,
+      "citation_accuracy_n": 18,
+      "citation_accuracy_answered": 1.0,
+      "n_abstain_expected": 24,
+      "correct_abstention": 1.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_ids": [],
+      "fn_ids": []
+    }
+  },
+  "frozen162_unchanged_baseline_reference": {
+    "note": "not re-run, not tuned on; recorded Sprint05/06 reference. Hash-verified before/after this run.",
+    "sha256_before": {
+      "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+      "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+      "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+      "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+    },
+    "sprint06_recorded_hybrid_graph_authentic156": "R@1 0.8182 R@5 0.9811 R@10 0.9848 MRR 0.9555 nDCG 0.9592 FP6 FN0 abstention 0.75",
+    "sha256_after": {
+      "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+      "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+      "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+      "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+    }
+  },
+  "runtime_s": 5.55,
+  "peak_rss_mb_parent": 31.7,
+  "frozen162_unchanged": true
+}

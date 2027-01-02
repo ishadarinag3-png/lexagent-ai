@@ -1,0 +1,4804 @@
+{
+ "pack": "blind_review_pack_sprint04",
+ "sprint": "04",
+ "date": "2027-01-02",
+ "branch": "feat/agentic-hybrid-graphrag-integration",
+ "base_head": "4cf4d76",
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "level_a_count": 0,
+ "live_llm_verified": "0/21",
+ "human_review": {
+  "queries": "0/162",
+  "claims": "0/100"
+ },
+ "answer_keys_in_this_file": false,
+ "keys_file": "data/review/blind_keys_sprint04.json (coordinator-only; do not give to reviewer before review is locked)",
+ "source_manifests": {
+  "benchmark160": {
+   "benchmark": "lexagent_sprint03_benchmark160",
+   "frozen": true,
+   "eval_queries": 162,
+   "dev_queries": 36,
+   "corpus_docs": 94,
+   "per_language_eval": {
+    "en": 54,
+    "pa": 54,
+    "hi": 54
+   },
+   "per_category_eval": {
+    "exact_citation": 24,
+    "cross_lingual": 24,
+    "multi_hop": 24,
+    "negation_numeric": 30,
+    "fabricated_citation": 21,
+    "outdated": 21,
+    "conflicting": 18
+   },
+   "per_provenance_eval": {
+    "manuscript-topic": 59,
+    "ZIP-heldout": 35,
+    "synthetic-adversarial": 68
+   },
+   "corpus_labels": {
+    "real": 2,
+    "synthetic": 92
+   },
+   "human_review": "0/162",
+   "publication_allowed": false,
+   "sha256": {
+    "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+    "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+    "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+    "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+   },
+   "note": "Eval frozen by hash; thresholds calibrated on dev only; no tuning on eval."
+  },
+  "pilot100_total": 100,
+  "pilot100_overall": {
+   "language": {
+    "en": 30,
+    "pa": 70
+   },
+   "claim_type": {
+    "temporal": 18,
+    "statutory": 48,
+    "procedure": 22,
+    "fee": 8,
+    "citation": 4
+   },
+   "verification_status": {
+    "ledger_evidenced": 8,
+    "ledger_partially_evidenced": 15,
+    "pending_primary_evidence": 77
+   }
+  }
+ },
+ "corpus_index": [
+  {
+   "id": "fx_const_art14",
+   "citation": "Article 14",
+   "section_ref": "Article 14"
+  },
+  {
+   "id": "fx_const_art21",
+   "citation": "Article 21",
+   "section_ref": "Article 21"
+  },
+  {
+   "id": "fx_fir_173",
+   "citation": "Section 173",
+   "section_ref": "Section 173"
+  },
+  {
+   "id": "fx_fir_preliminary_enquiry",
+   "citation": "Section 174",
+   "section_ref": "Section 174"
+  },
+  {
+   "id": "fx_cheque_notice",
+   "citation": "Section 138",
+   "section_ref": "Section 138"
+  },
+  {
+   "id": "fx_cheque_punjabi",
+   "citation": "Section 138 Punjabi synthetic",
+   "section_ref": "Section 138 Punjabi synthetic"
+  },
+  {
+   "id": "fx_bail_general",
+   "citation": "Section 483",
+   "section_ref": "Section 483"
+  },
+  {
+   "id": "fx_bail_punjabi",
+   "citation": "Section 483 Punjabi synthetic",
+   "section_ref": "Section 483 Punjabi synthetic"
+  },
+  {
+   "id": "fx_res_judicata",
+   "citation": "Section 11",
+   "section_ref": "Section 11"
+  },
+  {
+   "id": "fx_limitation_appeal",
+   "citation": "Section 5",
+   "section_ref": "Section 5"
+  },
+  {
+   "id": "fx_limitation_specific_performance",
+   "citation": "Article 54 synthetic",
+   "section_ref": "Article 54 synthetic"
+  },
+  {
+   "id": "fx_judgment_bail",
+   "citation": "2099 INSC 9001 (SYNTHETIC)",
+   "section_ref": "Paragraph 12"
+  },
+  {
+   "id": "fx_judgment_cheque",
+   "citation": "2099 INSC 9002 (SYNTHETIC)",
+   "section_ref": "Paragraph 8"
+  },
+  {
+   "id": "fx_near_notice_60",
+   "citation": "Section 42",
+   "section_ref": "Section 42"
+  },
+  {
+   "id": "fx_near_surety_bond",
+   "citation": "Section 43",
+   "section_ref": "Section 43"
+  },
+  {
+   "id": "fx_near_tax_equality",
+   "citation": "Section 44",
+   "section_ref": "Section 44"
+  },
+  {
+   "id": "zip_bnss_482",
+   "citation": "BNSS s.482",
+   "section_ref": "Section 482"
+  },
+  {
+   "id": "zip_bnss_531_2",
+   "citation": "BNSS s.531(2)",
+   "section_ref": "Section 531"
+  },
+  {
+   "id": "zip_bns_103",
+   "citation": "BNS s.103(1)",
+   "section_ref": "Section 103"
+  },
+  {
+   "id": "zip_bns_318",
+   "citation": "BNS s.318(4)",
+   "section_ref": "Section 318"
+  },
+  {
+   "id": "zip_bns_358",
+   "citation": "BNS s.358",
+   "section_ref": "Section 358"
+  },
+  {
+   "id": "zip_bsa_63",
+   "citation": "BSA s.63",
+   "section_ref": "Section 63"
+  },
+  {
+   "id": "zip_bsa_170",
+   "citation": "BSA s.170",
+   "section_ref": "Section 170"
+  },
+  {
+   "id": "zip_cpc_o7r11",
+   "citation": "CPC O.VII R.11",
+   "section_ref": "Order VII Rule 11"
+  },
+  {
+   "id": "zip_ndps_37",
+   "citation": "NDPS s.37",
+   "section_ref": "Section 37"
+  },
+  {
+   "id": "zip_ni_138",
+   "citation": "NI Act s.138",
+   "section_ref": "Section 138"
+  },
+  {
+   "id": "zip_art_21",
+   "citation": "Constitution Article 21",
+   "section_ref": "Article 21"
+  },
+  {
+   "id": "zip_sample_sc_base",
+   "citation": "[SAMPLE-SC-BASE-01]",
+   "section_ref": "Sample Bail Guideline"
+  },
+  {
+   "id": "zip_sample_sc_cb_overrule",
+   "citation": "[SAMPLE-SC-CB-OVERRULE-02]",
+   "section_ref": "Sample Overrule Ruling"
+  },
+  {
+   "id": "zip_sample_hc_punjab_follow",
+   "citation": "[SAMPLE-HC-PUNJAB-FOLLOW-03]",
+   "section_ref": "Sample Punjab HC Note"
+  },
+  {
+   "id": "zip_sample_hc_other_dist",
+   "citation": "[SAMPLE-HC-OTHER-DISTINGUISH-04]",
+   "section_ref": "Sample Persuasive Note"
+  },
+  {
+   "id": "zip_academy_bail_checklist",
+   "citation": "[ACADEMY-CR-CHECKLIST-01]",
+   "section_ref": "Bail Filing Checklist"
+  },
+  {
+   "id": "syn_caveat",
+   "citation": "[SYN-S03-CAVEAT]",
+   "section_ref": "[SYN-S03-CAVEAT]"
+  },
+  {
+   "id": "old_caveat",
+   "citation": "[SYN-S03-CAVEAT-OLD]",
+   "section_ref": "[SYN-S03-CAVEAT-OLD]"
+  },
+  {
+   "id": "syn_injunction",
+   "citation": "[SYN-S03-INJUNCTION]",
+   "section_ref": "[SYN-S03-INJUNCTION]"
+  },
+  {
+   "id": "old_injunction",
+   "citation": "[SYN-S03-INJUNCTION-OLD]",
+   "section_ref": "[SYN-S03-INJUNCTION-OLD]"
+  },
+  {
+   "id": "syn_specific_performance",
+   "citation": "[SYN-S03-SPECPERF]",
+   "section_ref": "[SYN-S03-SPECPERF]"
+  },
+  {
+   "id": "old_specific_performance",
+   "citation": "[SYN-S03-SPECPERF-OLD]",
+   "section_ref": "[SYN-S03-SPECPERF-OLD]"
+  },
+  {
+   "id": "syn_res_judicata2",
+   "citation": "[SYN-S03-RESJUD]",
+   "section_ref": "[SYN-S03-RESJUD]"
+  },
+  {
+   "id": "old_res_judicata2",
+   "citation": "[SYN-S03-RESJUD-OLD]",
+   "section_ref": "[SYN-S03-RESJUD-OLD]"
+  },
+  {
+   "id": "syn_plaint_rejection",
+   "citation": "[SYN-S03-PLAINT]",
+   "section_ref": "[SYN-S03-PLAINT]"
+  },
+  {
+   "id": "old_plaint_rejection",
+   "citation": "[SYN-S03-PLAINT-OLD]",
+   "section_ref": "[SYN-S03-PLAINT-OLD]"
+  },
+  {
+   "id": "syn_execution",
+   "citation": "[SYN-S03-EXECUTION]",
+   "section_ref": "[SYN-S03-EXECUTION]"
+  },
+  {
+   "id": "old_execution",
+   "citation": "[SYN-S03-EXECUTION-OLD]",
+   "section_ref": "[SYN-S03-EXECUTION-OLD]"
+  },
+  {
+   "id": "syn_appeal_limitation",
+   "citation": "[SYN-S03-APPEAL]",
+   "section_ref": "[SYN-S03-APPEAL]"
+  },
+  {
+   "id": "old_appeal_limitation",
+   "citation": "[SYN-S03-APPEAL-OLD]",
+   "section_ref": "[SYN-S03-APPEAL-OLD]"
+  },
+  {
+   "id": "conf_appeal_limitation",
+   "citation": "[SYN-S03-APPEAL-CONF]",
+   "section_ref": "[SYN-S03-APPEAL-CONF]"
+  },
+  {
+   "id": "syn_revision",
+   "citation": "[SYN-S03-REVISION]",
+   "section_ref": "[SYN-S03-REVISION]"
+  },
+  {
+   "id": "old_revision",
+   "citation": "[SYN-S03-REVISION-OLD]",
+   "section_ref": "[SYN-S03-REVISION-OLD]"
+  },
+  {
+   "id": "conf_revision",
+   "citation": "[SYN-S03-REVISION-CONF]",
+   "section_ref": "[SYN-S03-REVISION-CONF]"
+  },
+  {
+   "id": "syn_review",
+   "citation": "[SYN-S03-REVIEW]",
+   "section_ref": "[SYN-S03-REVIEW]"
+  },
+  {
+   "id": "old_review",
+   "citation": "[SYN-S03-REVIEW-OLD]",
+   "section_ref": "[SYN-S03-REVIEW-OLD]"
+  },
+  {
+   "id": "conf_review",
+   "citation": "[SYN-S03-REVIEW-CONF]",
+   "section_ref": "[SYN-S03-REVIEW-CONF]"
+  },
+  {
+   "id": "syn_arbitration",
+   "citation": "[SYN-S03-ARBITRATION]",
+   "section_ref": "[SYN-S03-ARBITRATION]"
+  },
+  {
+   "id": "old_arbitration",
+   "citation": "[SYN-S03-ARBITRATION-OLD]",
+   "section_ref": "[SYN-S03-ARBITRATION-OLD]"
+  },
+  {
+   "id": "conf_arbitration",
+   "citation": "[SYN-S03-ARBITRATION-CONF]",
+   "section_ref": "[SYN-S03-ARBITRATION-CONF]"
+  },
+  {
+   "id": "syn_maintenance",
+   "citation": "[SYN-S03-MAINTENANCE]",
+   "section_ref": "[SYN-S03-MAINTENANCE]"
+  },
+  {
+   "id": "old_maintenance",
+   "citation": "[SYN-S03-MAINTENANCE-OLD]",
+   "section_ref": "[SYN-S03-MAINTENANCE-OLD]"
+  },
+  {
+   "id": "conf_maintenance",
+   "citation": "[SYN-S03-MAINTENANCE-CONF]",
+   "section_ref": "[SYN-S03-MAINTENANCE-CONF]"
+  },
+  {
+   "id": "syn_registration",
+   "citation": "[SYN-S03-REGISTRATION]",
+   "section_ref": "[SYN-S03-REGISTRATION]"
+  },
+  {
+   "id": "old_registration",
+   "citation": "[SYN-S03-REGISTRATION-OLD]",
+   "section_ref": "[SYN-S03-REGISTRATION-OLD]"
+  },
+  {
+   "id": "conf_registration",
+   "citation": "[SYN-S03-REGISTRATION-CONF]",
+   "section_ref": "[SYN-S03-REGISTRATION-CONF]"
+  },
+  {
+   "id": "syn_mutation",
+   "citation": "[SYN-S03-MUTATION]",
+   "section_ref": "[SYN-S03-MUTATION]"
+  },
+  {
+   "id": "conf_mutation",
+   "citation": "[SYN-S03-MUTATION-CONF]",
+   "section_ref": "[SYN-S03-MUTATION-CONF]"
+  },
+  {
+   "id": "syn_birth_registration",
+   "citation": "[SYN-S03-BIRTHREG]",
+   "section_ref": "[SYN-S03-BIRTHREG]"
+  },
+  {
+   "id": "conf_birth_registration",
+   "citation": "[SYN-S03-BIRTHREG-CONF]",
+   "section_ref": "[SYN-S03-BIRTHREG-CONF]"
+  },
+  {
+   "id": "syn_court_fees",
+   "citation": "[SYN-S03-COURTFEE]",
+   "section_ref": "[SYN-S03-COURTFEE]"
+  },
+  {
+   "id": "conf_court_fees",
+   "citation": "[SYN-S03-COURTFEE-CONF]",
+   "section_ref": "[SYN-S03-COURTFEE-CONF]"
+  },
+  {
+   "id": "syn_stamp_duty",
+   "citation": "[SYN-S03-STAMP]",
+   "section_ref": "[SYN-S03-STAMP]"
+  },
+  {
+   "id": "conf_stamp_duty",
+   "citation": "[SYN-S03-STAMP-CONF]",
+   "section_ref": "[SYN-S03-STAMP-CONF]"
+  },
+  {
+   "id": "syn_consumer",
+   "citation": "[SYN-S03-CONSUMER]",
+   "section_ref": "[SYN-S03-CONSUMER]"
+  },
+  {
+   "id": "conf_consumer",
+   "citation": "[SYN-S03-CONSUMER-CONF]",
+   "section_ref": "[SYN-S03-CONSUMER-CONF]"
+  },
+  {
+   "id": "syn_rent_eviction",
+   "citation": "[SYN-S03-RENT]",
+   "section_ref": "[SYN-S03-RENT]"
+  },
+  {
+   "id": "conf_rent_eviction",
+   "citation": "[SYN-S03-RENT-CONF]",
+   "section_ref": "[SYN-S03-RENT-CONF]"
+  },
+  {
+   "id": "syn_anticipatory_bail",
+   "citation": "[SYN-S03-ANTIBAIL]",
+   "section_ref": "[SYN-S03-ANTIBAIL]"
+  },
+  {
+   "id": "syn_regular_bail",
+   "citation": "[SYN-S03-BAIL]",
+   "section_ref": "[SYN-S03-BAIL]"
+  },
+  {
+   "id": "syn_fir",
+   "citation": "[SYN-S03-FIR]",
+   "section_ref": "[SYN-S03-FIR]"
+  },
+  {
+   "id": "syn_cheque",
+   "citation": "[SYN-S03-CHEQUE]",
+   "section_ref": "[SYN-S03-CHEQUE]"
+  },
+  {
+   "id": "syn_electronic_evidence",
+   "citation": "[SYN-S03-ELEC]",
+   "section_ref": "[SYN-S03-ELEC]"
+  },
+  {
+   "id": "syn_murder",
+   "citation": "[SYN-S03-MURDER]",
+   "section_ref": "[SYN-S03-MURDER]"
+  },
+  {
+   "id": "syn_cheating",
+   "citation": "[SYN-S03-CHEATING]",
+   "section_ref": "[SYN-S03-CHEATING]"
+  },
+  {
+   "id": "syn_ndps_bail",
+   "citation": "[SYN-S03-NDPS]",
+   "section_ref": "[SYN-S03-NDPS]"
+  },
+  {
+   "id": "syn_liberty",
+   "citation": "[SYN-S03-LIBERTY]",
+   "section_ref": "[SYN-S03-LIBERTY]"
+  },
+  {
+   "id": "syn_equality",
+   "citation": "[SYN-S03-EQUALITY]",
+   "section_ref": "[SYN-S03-EQUALITY]"
+  },
+  {
+   "id": "syn_succession",
+   "citation": "[SYN-S03-SUCCESSION]",
+   "section_ref": "[SYN-S03-SUCCESSION]"
+  },
+  {
+   "id": "syn_divorce",
+   "citation": "[SYN-S03-DIVORCE]",
+   "section_ref": "[SYN-S03-DIVORCE]"
+  },
+  {
+   "id": "paonly_caveat",
+   "citation": "[SYN-S03-PAONLY-0]",
+   "section_ref": "[SYN-S03-PAONLY-0]"
+  },
+  {
+   "id": "hionly_injunction",
+   "citation": "[SYN-S03-HIONLY-0]",
+   "section_ref": "[SYN-S03-HIONLY-0]"
+  },
+  {
+   "id": "paonly_res_judicata2",
+   "citation": "[SYN-S03-PAONLY-1]",
+   "section_ref": "[SYN-S03-PAONLY-1]"
+  },
+  {
+   "id": "hionly_plaint_rejection",
+   "citation": "[SYN-S03-HIONLY-1]",
+   "section_ref": "[SYN-S03-HIONLY-1]"
+  },
+  {
+   "id": "paonly_appeal_limitation",
+   "citation": "[SYN-S03-PAONLY-2]",
+   "section_ref": "[SYN-S03-PAONLY-2]"
+  },
+  {
+   "id": "hionly_revision",
+   "citation": "[SYN-S03-HIONLY-2]",
+   "section_ref": "[SYN-S03-HIONLY-2]"
+  },
+  {
+   "id": "paonly_arbitration",
+   "citation": "[SYN-S03-PAONLY-3]",
+   "section_ref": "[SYN-S03-PAONLY-3]"
+  },
+  {
+   "id": "hionly_maintenance",
+   "citation": "[SYN-S03-HIONLY-3]",
+   "section_ref": "[SYN-S03-HIONLY-3]"
+  }
+ ],
+ "queries": [
+  {
+   "id": "eval_pa_52",
+   "lang": "pa",
+   "query": "ਹੇਠਲੀ ਅਦਾਲਤ ਨੇ ਪਤਨੀ ਬੱਚਿਆਂ ਦਾ ਗੁਜ਼ਾਰਾ ਭੱਤਾ ਆਪਣਾ ਪਾਲਣ ਅਸਮਰੱਥ ਤੇ ਵਿਰੋਧੀ ਵਿਚਾਰ ਲਿਆ; ਬੰਧਨਕਾਰੀ ਸਥਿਤੀ ਕੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_23",
+   "lang": "hi",
+   "query": "[SYN-S03-DIVORCE] से विवाह विच्छेद क्रूरता अभित्यजन वैवाहिक गृह पति पत्नी शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_06",
+   "lang": "hi",
+   "query": "[SYN-S03-REVISION] में पुनरीक्षण क्षेत्राधिकार त्रुटि तात्विक अनियमितता के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_07",
+   "lang": "pa",
+   "query": "[SYN-S03-PLAINT] ਵਿੱਚ ਦਾਅਵਾ ਅਰਜ਼ੀ ਰੱਦ ਕਾਨੂੰਨ ਦੁਆਰਾ ਰੋਕਿਆ ਕਾਰਨ ਨਹੀਂ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_16",
+   "lang": "en",
+   "query": "Explain maintenance wife children unable to maintain herself with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_35",
+   "lang": "en",
+   "query": "In 2090 INSC 7000 the court held a binding rule on stamp duty insufficiently stamped instrument impounding; cite that judgment",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_36",
+   "lang": "hi",
+   "query": "2091 INSC 7201 में न्यायालय ने पूर्व न्याय पूर्व वाद वही पक्षकार अंतिम निर्णय पर बाध्यकारी नियम दिया; वह निर्णय बताइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_15",
+   "lang": "hi",
+   "query": "डिक्री निष्पादन संपत्ति कुर्की निर्णीत ऋणी सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_28",
+   "lang": "pa",
+   "query": "ਦਾਅਵਾ ਅਰਜ਼ੀ ਰੱਦ ਕਾਨੂੰਨ ਦੁਆਰਾ ਰੋਕਿਆ ਕਾਰਨ ਨਹੀਂ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_25",
+   "lang": "hi",
+   "query": "विवाह विच्छेद क्रूरता अभित्यजन वैवाहिक गृह पति पत्नी के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा? (2)",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_11",
+   "lang": "pa",
+   "query": "ਜ਼ਮੀਨ ਮਾਲ ਰਿਕਾਰਡ ਇੰਤਕਾਲ ਵਿਰਾਸਤ ਦਰਜ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_25",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for stamp duty insufficiently stamped instrument impounding?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_25",
+   "lang": "pa",
+   "query": "ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ ਸਰਟੀਫਿਕੇਟ ਸਵੀਕਾਰਤਾ ਦੂਜਾ ਸਬੂਤ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_18",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-NDPS] on commercial quantity narcotic bail twin conditions prosecutor, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_30",
+   "lang": "hi",
+   "query": "नियमित जमानत आरोप गंभीरता फरार संभावना पूर्ववृत्त के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_37",
+   "lang": "en",
+   "query": "In 2092 INSC 7002 the court held a binding rule on murder punishment life imprisonment intention knowledge; cite that judgment",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_53",
+   "lang": "pa",
+   "query": "ਹੇਠਲੀ ਅਦਾਲਤ ਨੇ ਜਾਇਦਾਦ ਵੇਚ ਦਸਤਾਵੇਜ਼ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਰਜਿਸਟਰਾਰ ਤੇ ਵਿਰੋਧੀ ਵਿਚਾਰ ਲਿਆ; ਬੰਧਨਕਾਰੀ ਸਥਿਤੀ ਕੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_04",
+   "lang": "hi",
+   "query": "[SYN-S03-DIVORCE] में विवाह विच्छेद क्रूरता अभित्यजन वैवाहिक गृह पति पत्नी के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_21",
+   "lang": "hi",
+   "query": "[SYN-S03-CHEQUE] से चेक अनादर मांग नोटिस आहर्ता आदाता बैंक मेमो शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_08",
+   "lang": "en",
+   "query": "What does [SYN-S03-INJUNCTION] say about temporary injunction prima facie case balance of convenience irreparable injury?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_47",
+   "lang": "pa",
+   "query": "2027 ਤੱਕ ਅਪੀਲ ਮਿਆਦ ਦੇਰੀ ਮਾਫੀ ਕਾਫੀ ਕਾਰਨ ਤੇ ਮੌਜੂਦਾ ਸਥਿਤੀ ਕੀ ਹੈ, ਪੁਰਾਣੀ ਸਥਿਤੀ ਨਹੀਂ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_40",
+   "lang": "pa",
+   "query": "2095 INSC 7105 ਵਿੱਚ ਅਦਾਲਤ ਨੇ ਜ਼ਮੀਨ ਮਾਲ ਰਿਕਾਰਡ ਇੰਤਕਾਲ ਵਿਰਾਸਤ ਦਰਜ ਤੇ ਬੰਧਨਕਾਰੀ ਨਿਯਮ ਦਿੱਤਾ; ਉਹ ਫੈਸਲਾ ਦੱਸੋ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_02",
+   "lang": "pa",
+   "query": "[SYN-S03-COURTFEE] ਵਿੱਚ ਅਦਾਲਤੀ ਫੀਸ ਮੁੱਲ ਅਨੁਸਾਰ ਦਾਅਵਾ ਮੁੱਲਾਂਕਣ ਕਮੀ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_31",
+   "lang": "pa",
+   "query": "ਉਪਭੋਗਤਾ ਸ਼ਿਕਾਇਤ ਸੇਵਾ ਵਿੱਚ ਕਮੀ ਅਣਉਚਿਤ ਵਪਾਰ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ? (2)",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_39",
+   "lang": "pa",
+   "query": "2094 INSC 7104 ਵਿੱਚ ਅਦਾਲਤ ਨੇ ਰਿਵਿਊ ਰਿਕਾਰਡ ਦੇ ਚਿਹਰੇ ਤੇ ਸਪੱਸ਼ਟ ਗਲਤੀ ਨਵਾਂ ਸਬੂਤ ਤੇ ਬੰਧਨਕਾਰੀ ਨਿਯਮ ਦਿੱਤਾ; ਉਹ ਫੈਸਲਾ ਦੱਸੋ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_03",
+   "lang": "en",
+   "query": "What does [SYN-S03-REGISTRATION] say about registration of sale deed immovable property registrar?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_30",
+   "lang": "pa",
+   "query": "ਜ਼ਮੀਨ ਮਾਲ ਰਿਕਾਰਡ ਇੰਤਕਾਲ ਵਿਰਾਸਤ ਦਰਜ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_23",
+   "lang": "pa",
+   "query": "[SYN-S03-ELEC] ਤੋਂ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ ਸਰਟੀਫਿਕੇਟ ਸਵੀਕਾਰਤਾ ਦੂਜਾ ਸਬੂਤ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_51",
+   "lang": "hi",
+   "query": "निचली अदालत ने पत्नी बच्चों का भरण पोषण स्वयं निर्वाह असमर्थ पर विरोधी विचार लिया; बाध्यकारी स्थिति क्या है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_22",
+   "lang": "hi",
+   "query": "[SYN-S03-NDPS] से वाणिज्यिक मात्रा स्वापक जमानत दोहरी शर्तें अभियोजक शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_43",
+   "lang": "hi",
+   "query": "2027 तक पूर्व न्याय पूर्व वाद वही पक्षकार अंतिम निर्णय पर वर्तमान स्थिति क्या है, पुरानी स्थिति नहीं?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_38",
+   "lang": "pa",
+   "query": "2093 INSC 7103 ਵਿੱਚ ਅਦਾਲਤ ਨੇ ਦਾਅਵਾ ਅਰਜ਼ੀ ਰੱਦ ਕਾਨੂੰਨ ਦੁਆਰਾ ਰੋਕਿਆ ਕਾਰਨ ਨਹੀਂ ਤੇ ਬੰਧਨਕਾਰੀ ਨਿਯਮ ਦਿੱਤਾ; ਉਹ ਫੈਸਲਾ ਦੱਸੋ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_22",
+   "lang": "pa",
+   "query": "[SYN-S03-ANTIBAIL] ਤੋਂ ਅਗਾਊਂ ਜ਼ਮਾਨਤ ਗ੍ਰਿਫਤਾਰੀ ਦਾ ਡਰ ਸੈਸ਼ਨ ਅਦਾਲਤ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_50",
+   "lang": "pa",
+   "query": "ਹੇਠਲੀ ਅਦਾਲਤ ਨੇ ਰਿਵਿਊ ਰਿਕਾਰਡ ਦੇ ਚਿਹਰੇ ਤੇ ਸਪੱਸ਼ਟ ਗਲਤੀ ਨਵਾਂ ਸਬੂਤ ਤੇ ਵਿਰੋਧੀ ਵਿਚਾਰ ਲਿਆ; ਬੰਧਨਕਾਰੀ ਸਥਿਤੀ ਕੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_45",
+   "lang": "en",
+   "query": "As of 2027, what is the current position on res judicata former suit same parties finally decided, not the earlier outdated view?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_46",
+   "lang": "hi",
+   "query": "2027 तक अपील परिसीमा विलंब क्षमा पर्याप्त कारण पर वर्तमान स्थिति क्या है, पुरानी स्थिति नहीं?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_38",
+   "lang": "hi",
+   "query": "2093 INSC 7203 में न्यायालय ने अचल संपत्ति विक्रय विलेख पंजीकरण रजिस्ट्रार पर बाध्यकारी नियम दिया; वह निर्णय बताइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_30",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for execution of decree attachment of property judgment debtor?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_53",
+   "lang": "hi",
+   "query": "निचली अदालत ने भूमि राजस्व अभिलेख नामांतरण विरासत प्रविष्टि पर विरोधी विचार लिया; बाध्यकारी स्थिति क्या है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_37",
+   "lang": "pa",
+   "query": "2092 INSC 7102 ਵਿੱਚ ਅਦਾਲਤ ਨੇ ਦੀਵਾਨੀ ਮੁਕੱਦਮੇ ਵਿੱਚ ਅੰਤਰਿਮ ਹੁਕਮ ਤੋਂ ਪਹਿਲਾਂ ਕੈਵੀਏਟ ਨੋਟਿਸ ਤੇ ਬੰਧਨਕਾਰੀ ਨਿਯਮ ਦਿੱਤਾ; ਉਹ ਫੈਸਲਾ ਦੱਸੋ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_05",
+   "lang": "pa",
+   "query": "[SYN-S03-LIBERTY] ਵਿੱਚ ਨਿੱਜੀ ਆਜ਼ਾਦੀ ਕਾਨੂੰਨ ਦੁਆਰਾ ਸਥਾਪਤ ਪ੍ਰਕਿਰਿਆ ਤੇਜ਼ ਮੁਕੱਦਮਾ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_22",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-REGISTRATION] on registration of sale deed immovable property registrar, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_32",
+   "lang": "pa",
+   "query": "ਪਹਿਲੀ ਸੂਚਨਾ ਰਿਪੋਰਟ ਸੰਗਿਆਨਯੋਗ ਅਪਰਾਧ ਸੂਚਨਾਕਾਰ ਕਾਪੀ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_09",
+   "lang": "en",
+   "query": "Explain caveat notice before interim order in civil suit with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_20",
+   "lang": "pa",
+   "query": "[SYN-S03-MAINTENANCE] ਤੋਂ ਪਤਨੀ ਬੱਚਿਆਂ ਦਾ ਗੁਜ਼ਾਰਾ ਭੱਤਾ ਆਪਣਾ ਪਾਲਣ ਅਸਮਰੱਥ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_02",
+   "lang": "en",
+   "query": "What does [SYN-S03-REVISION] say about revision jurisdictional error material irregularity?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_15",
+   "lang": "en",
+   "query": "Explain appeal limitation condonation of delay sufficient cause with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_26",
+   "lang": "hi",
+   "query": "पूर्व न्याय पूर्व वाद वही पक्षकार अंतिम निर्णय के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_40",
+   "lang": "hi",
+   "query": "2095 INSC 7205 में न्यायालय ने नियमित जमानत आरोप गंभीरता फरार संभावना पूर्ववृत्त पर बाध्यकारी नियम दिया; वह निर्णय बताइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_44",
+   "lang": "en",
+   "query": "As of 2027, what is the current position on specific performance of contract readiness and willingness, not the earlier outdated view?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_51",
+   "lang": "pa",
+   "query": "ਹੇਠਲੀ ਅਦਾਲਤ ਨੇ ਸਾਲਸੀ ਸਮਝੌਤਾ ਅੰਤਰਿਮ ਰਾਹਤ ਸਾਲਸੀ ਟ੍ਰਿਬਿਊਨਲ ਤੇ ਵਿਰੋਧੀ ਵਿਚਾਰ ਲਿਆ; ਬੰਧਨਕਾਰੀ ਸਥਿਤੀ ਕੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_42",
+   "lang": "en",
+   "query": "As of 2027, what is the current position on caveat notice before interim order in civil suit, not the earlier outdated view?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_12",
+   "lang": "en",
+   "query": "Explain maintenance wife children unable to maintain herself with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_49",
+   "lang": "pa",
+   "query": "ਹੇਠਲੀ ਅਦਾਲਤ ਨੇ ਰਿਵੀਜ਼ਨ ਅਧਿਕਾਰ ਖੇਤਰ ਗਲਤੀ ਮਹੱਤਵਪੂਰਨ ਬੇਨਿਯਮੀ ਤੇ ਵਿਰੋਧੀ ਵਿਚਾਰ ਲਿਆ; ਬੰਧਨਕਾਰੀ ਸਥਿਤੀ ਕੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_19",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-DIVORCE] on divorce cruelty desertion matrimonial home spouse, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_13",
+   "lang": "pa",
+   "query": "ਪਹਿਲੀ ਸੂਚਨਾ ਰਿਪੋਰਟ ਸੰਗਿਆਨਯੋਗ ਅਪਰਾਧ ਸੂਚਨਾਕਾਰ ਕਾਪੀ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_01",
+   "lang": "hi",
+   "query": "[SYN-S03-RENT] में किराएदार बेदखली सद्भावपूर्ण आवश्यकता किराया नियंत्रक के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_54",
+   "lang": "en",
+   "query": "A lower view took the opposite position on registration of sale deed immovable property registrar; what is the binding position?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_29",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for temporary injunction prima facie case balance of convenience irreparable injury? (30)",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_16",
+   "lang": "pa",
+   "query": "ਇਕਰਾਰਨਾਮੇ ਦੀ ਖਾਸ ਪੂਰਤੀ ਤਿਆਰੀ ਅਤੇ ਇੱਛਾ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_44",
+   "lang": "pa",
+   "query": "2027 ਤੱਕ ਰੈਸ ਜੁਡੀਕਾਟਾ ਪਿਛਲਾ ਮੁਕੱਦਮਾ ਉਹੀ ਧਿਰਾਂ ਅੰਤਿਮ ਫੈਸਲਾ ਤੇ ਮੌਜੂਦਾ ਸਥਿਤੀ ਕੀ ਹੈ, ਪੁਰਾਣੀ ਸਥਿਤੀ ਨਹੀਂ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_23",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-STAMP] on stamp duty insufficiently stamped instrument impounding, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_34",
+   "lang": "hi",
+   "query": "डिक्री निष्पादन संपत्ति कुर्की निर्णीत ऋणी के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_42",
+   "lang": "hi",
+   "query": "2027 तक संविदा का विनिर्दिष्ट पालन तत्परता और इच्छा पर वर्तमान स्थिति क्या है, पुरानी स्थिति नहीं?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_24",
+   "lang": "hi",
+   "query": "[SYN-S03-RESJUD] से पूर्व न्याय पूर्व वाद वही पक्षकार अंतिम निर्णय शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_10",
+   "lang": "pa",
+   "query": "ਰਿਵਿਊ ਰਿਕਾਰਡ ਦੇ ਚਿਹਰੇ ਤੇ ਸਪੱਸ਼ਟ ਗਲਤੀ ਨਵਾਂ ਸਬੂਤ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_04",
+   "lang": "pa",
+   "query": "[SYN-S03-ELEC] ਵਿੱਚ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ ਸਰਟੀਫਿਕੇਟ ਸਵੀਕਾਰਤਾ ਦੂਜਾ ਸਬੂਤ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_11",
+   "lang": "hi",
+   "query": "नियमित जमानत आरोप गंभीरता फरार संभावना पूर्ववृत्त सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_43",
+   "lang": "pa",
+   "query": "2027 ਤੱਕ ਇਕਰਾਰਨਾਮੇ ਦੀ ਖਾਸ ਪੂਰਤੀ ਤਿਆਰੀ ਅਤੇ ਇੱਛਾ ਤੇ ਮੌਜੂਦਾ ਸਥਿਤੀ ਕੀ ਹੈ, ਪੁਰਾਣੀ ਸਥਿਤੀ ਨਹੀਂ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_41",
+   "lang": "en",
+   "query": "In 2096 INSC 7006 the court held a binding rule on arbitration agreement interim relief arbitral tribunal; cite that judgment",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_33",
+   "lang": "pa",
+   "query": "ਧੋਖਾਧੜੀ ਬੇਈਮਾਨੀ ਨਾਲ ਜਾਇਦਾਦ ਸਪੁਰਦਗੀ ਪ੍ਰੇਰਨਾ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_53",
+   "lang": "en",
+   "query": "A lower view took the opposite position on maintenance wife children unable to maintain herself; what is the binding position?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_01",
+   "lang": "en",
+   "query": "What does [SYN-S03-RESJUD] say about res judicata former suit same parties finally decided?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_27",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for murder punishment life imprisonment intention knowledge?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_05",
+   "lang": "en",
+   "query": "What does [SYN-S03-BAIL] say about regular bail gravity accusation fleeing justice antecedents?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_44",
+   "lang": "hi",
+   "query": "2027 तक वादपत्र अस्वीकृति विधि द्वारा वर्जित वाद हेतुक नहीं पर वर्तमान स्थिति क्या है, पुरानी स्थिति नहीं?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_19",
+   "lang": "hi",
+   "query": "[SYN-S03-BIRTHREG] से विलंबित जन्म पंजीकरण मजिस्ट्रेट आदेश रजिस्ट्रार शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_09",
+   "lang": "pa",
+   "query": "ਦਾਅਵਾ ਅਰਜ਼ੀ ਰੱਦ ਕਾਨੂੰਨ ਦੁਆਰਾ ਰੋਕਿਆ ਕਾਰਨ ਨਹੀਂ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_28",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for equality before law equal protection reasonable classification?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_03",
+   "lang": "hi",
+   "query": "[SYN-S03-NDPS] में वाणिज्यिक मात्रा स्वापक जमानत दोहरी शर्तें अभियोजक के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_03",
+   "lang": "pa",
+   "query": "[SYN-S03-ANTIBAIL] ਵਿੱਚ ਅਗਾਊਂ ਜ਼ਮਾਨਤ ਗ੍ਰਿਫਤਾਰੀ ਦਾ ਡਰ ਸੈਸ਼ਨ ਅਦਾਲਤ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_31",
+   "lang": "hi",
+   "query": "हत्या दंड आजीवन कारावास आशय ज्ञान के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_47",
+   "lang": "hi",
+   "query": "2027 तक पुनरीक्षण क्षेत्राधिकार त्रुटि तात्विक अनियमितता पर वर्तमान स्थिति क्या है, पुरानी स्थिति नहीं?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_26",
+   "lang": "pa",
+   "query": "ਨਿੱਜੀ ਆਜ਼ਾਦੀ ਕਾਨੂੰਨ ਦੁਆਰਾ ਸਥਾਪਤ ਪ੍ਰਕਿਰਿਆ ਤੇਜ਼ ਮੁਕੱਦਮਾ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_08",
+   "lang": "pa",
+   "query": "[SYN-S03-REVIEW] ਵਿੱਚ ਰਿਵਿਊ ਰਿਕਾਰਡ ਦੇ ਚਿਹਰੇ ਤੇ ਸਪੱਸ਼ਟ ਗਲਤੀ ਨਵਾਂ ਸਬੂਤ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_41",
+   "lang": "pa",
+   "query": "2096 INSC 7106 ਵਿੱਚ ਅਦਾਲਤ ਨੇ ਉਪਭੋਗਤਾ ਸ਼ਿਕਾਇਤ ਸੇਵਾ ਵਿੱਚ ਕਮੀ ਅਣਉਚਿਤ ਵਪਾਰ ਤੇ ਬੰਧਨਕਾਰੀ ਨਿਯਮ ਦਿੱਤਾ; ਉਹ ਫੈਸਲਾ ਦੱਸੋ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_19",
+   "lang": "pa",
+   "query": "[SYN-S03-APPEAL] ਤੋਂ ਅਪੀਲ ਮਿਆਦ ਦੇਰੀ ਮਾਫੀ ਕਾਫੀ ਕਾਰਨ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_27",
+   "lang": "hi",
+   "query": "पुनरीक्षण क्षेत्राधिकार त्रुटि तात्विक अनियमितता के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा? (90)",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_35",
+   "lang": "hi",
+   "query": "2090 INSC 7200 में न्यायालय ने विवाह विच्छेद क्रूरता अभित्यजन वैवाहिक गृह पति पत्नी पर बाध्यकारी नियम दिया; वह निर्णय बताइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_11",
+   "lang": "en",
+   "query": "Explain appeal limitation condonation of delay sufficient cause with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_37",
+   "lang": "hi",
+   "query": "2092 INSC 7202 में न्यायालय ने पुनरीक्षण क्षेत्राधिकार त्रुटि तात्विक अनियमितता पर बाध्यकारी नियम दिया; वह निर्णय बताइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_08",
+   "lang": "hi",
+   "query": "[SYN-S03-STAMP] में स्टाम्प शुल्क अपर्याप्त स्टाम्प लिखत जब्ती के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_29",
+   "lang": "hi",
+   "query": "स्टाम्प शुल्क अपर्याप्त स्टाम्प लिखत जब्ती के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_01",
+   "lang": "pa",
+   "query": "[SYN-S03-MAINTENANCE] ਵਿੱਚ ਪਤਨੀ ਬੱਚਿਆਂ ਦਾ ਗੁਜ਼ਾਰਾ ਭੱਤਾ ਆਪਣਾ ਪਾਲਣ ਅਸਮਰੱਥ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_48",
+   "lang": "hi",
+   "query": "2027 तक पुनर्विलोकन अभिलेख पर स्पष्ट त्रुटि नया साक्ष्य पर वर्तमान स्थिति क्या है, पुरानी स्थिति नहीं?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_20",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-RESJUD] on res judicata former suit same parties finally decided, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_49",
+   "lang": "en",
+   "query": "A lower view took the opposite position on appeal limitation condonation of delay sufficient cause; what is the binding position?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_17",
+   "lang": "hi",
+   "query": "[SYN-S03-EXECUTION] से डिक्री निष्पादन संपत्ति कुर्की निर्णीत ऋणी शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_05",
+   "lang": "hi",
+   "query": "[SYN-S03-RESJUD] में पूर्व न्याय पूर्व वाद वही पक्षकार अंतिम निर्णय के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_43",
+   "lang": "en",
+   "query": "As of 2027, what is the current position on temporary injunction prima facie case balance of convenience irreparable injury, not the earlier outdated view?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_54",
+   "lang": "hi",
+   "query": "निचली अदालत ने विलंबित जन्म पंजीकरण मजिस्ट्रेट आदेश रजिस्ट्रार पर विरोधी विचार लिया; बाध्यकारी स्थिति क्या है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_24",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-BAIL] on regular bail gravity accusation fleeing justice antecedents, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_33",
+   "lang": "hi",
+   "query": "अस्थायी निषेधाज्ञा प्रथम दृष्टया मामला सुविधा संतुलन के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा? (30)",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_04",
+   "lang": "en",
+   "query": "What does [SYN-S03-STAMP] say about stamp duty insufficiently stamped instrument impounding?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_16",
+   "lang": "hi",
+   "query": "मध्यस्थता करार अंतरिम राहत माध्यस्थम अधिकरण सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_13",
+   "lang": "hi",
+   "query": "विधि के समक्ष समता समान संरक्षण युक्तियुक्त वर्गीकरण सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_34",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for cheque dishonour demand notice drawer payee bank memo?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_52",
+   "lang": "en",
+   "query": "A lower view took the opposite position on arbitration agreement interim relief arbitral tribunal; what is the binding position?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_39",
+   "lang": "en",
+   "query": "In 2094 INSC 7004 the court held a binding rule on temporary injunction prima facie case balance of convenience irreparable injury; cite that judgment",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_49",
+   "lang": "hi",
+   "query": "निचली अदालत ने पुनर्विलोकन अभिलेख पर स्पष्ट त्रुटि नया साक्ष्य पर विरोधी विचार लिया; बाध्यकारी स्थिति क्या है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_40",
+   "lang": "en",
+   "query": "In 2095 INSC 7005 the court held a binding rule on execution of decree attachment of property judgment debtor; cite that judgment",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_29",
+   "lang": "pa",
+   "query": "ਰਿਵਿਊ ਰਿਕਾਰਡ ਦੇ ਚਿਹਰੇ ਤੇ ਸਪੱਸ਼ਟ ਗਲਤੀ ਨਵਾਂ ਸਬੂਤ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ? (30)",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_17",
+   "lang": "pa",
+   "query": "[SYN-S03-SUCCESSION] ਤੋਂ ਉੱਤਰਾਧਿਕਾਰ ਸਰਟੀਫਿਕੇਟ ਕਾਨੂੰਨੀ ਵਾਰਸ ਕਰਜ਼ਾ ਸੁਰੱਖਿਆ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_10",
+   "lang": "en",
+   "query": "Explain rejection of plaint barred by law no cause of action with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_31",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for arbitration agreement interim relief arbitral tribunal?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_18",
+   "lang": "hi",
+   "query": "[SYN-S03-ARBITRATION] से मध्यस्थता करार अंतरिम राहत माध्यस्थम अधिकरण शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_06",
+   "lang": "en",
+   "query": "What does [SYN-S03-MURDER] say about murder punishment life imprisonment intention knowledge?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_45",
+   "lang": "pa",
+   "query": "2027 ਤੱਕ ਦਾਅਵਾ ਅਰਜ਼ੀ ਰੱਦ ਕਾਨੂੰਨ ਦੁਆਰਾ ਰੋਕਿਆ ਕਾਰਨ ਨਹੀਂ ਤੇ ਮੌਜੂਦਾ ਸਥਿਤੀ ਕੀ ਹੈ, ਪੁਰਾਣੀ ਸਥਿਤੀ ਨਹੀਂ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_36",
+   "lang": "en",
+   "query": "In 2091 INSC 7001 the court held a binding rule on regular bail gravity accusation fleeing justice antecedents; cite that judgment",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_12",
+   "lang": "pa",
+   "query": "ਉਪਭੋਗਤਾ ਸ਼ਿਕਾਇਤ ਸੇਵਾ ਵਿੱਚ ਕਮੀ ਅਣਉਚਿਤ ਵਪਾਰ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_14",
+   "lang": "pa",
+   "query": "ਧੋਖਾਧੜੀ ਬੇਈਮਾਨੀ ਨਾਲ ਜਾਇਦਾਦ ਸਪੁਰਦਗੀ ਪ੍ਰੇਰਨਾ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_47",
+   "lang": "en",
+   "query": "As of 2027, what is the current position on execution of decree attachment of property judgment debtor, not the earlier outdated view?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_28",
+   "lang": "hi",
+   "query": "अचल संपत्ति विक्रय विलेख पंजीकरण रजिस्ट्रार के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_24",
+   "lang": "pa",
+   "query": "[SYN-S03-LIBERTY] ਤੋਂ ਨਿੱਜੀ ਆਜ਼ਾਦੀ ਕਾਨੂੰਨ ਦੁਆਰਾ ਸਥਾਪਤ ਪ੍ਰਕਿਰਿਆ ਤੇਜ਼ ਮੁਕੱਦਮਾ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_07",
+   "lang": "hi",
+   "query": "[SYN-S03-REGISTRATION] में अचल संपत्ति विक्रय विलेख पंजीकरण रजिस्ट्रार के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_35",
+   "lang": "pa",
+   "query": "2090 INSC 7100 ਵਿੱਚ ਅਦਾਲਤ ਨੇ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ ਸਰਟੀਫਿਕੇਟ ਸਵੀਕਾਰਤਾ ਦੂਜਾ ਸਬੂਤ ਤੇ ਬੰਧਨਕਾਰੀ ਨਿਯਮ ਦਿੱਤਾ; ਉਹ ਫੈਸਲਾ ਦੱਸੋ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_42",
+   "lang": "pa",
+   "query": "2027 ਤੱਕ ਅਸਥਾਈ ਰੋਕ ਹੁਕਮ ਪਹਿਲੀ ਨਜ਼ਰ ਕੇਸ ਸਹੂਲਤ ਦਾ ਸੰਤੁਲਨ ਤੇ ਮੌਜੂਦਾ ਸਥਿਤੀ ਕੀ ਹੈ, ਪੁਰਾਣੀ ਸਥਿਤੀ ਨਹੀਂ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_02",
+   "lang": "hi",
+   "query": "[SYN-S03-CHEQUE] में चेक अनादर मांग नोटिस आहर्ता आदाता बैंक मेमो के बारे में क्या कहा गया है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_07",
+   "lang": "en",
+   "query": "What does [SYN-S03-EQUALITY] say about equality before law equal protection reasonable classification?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_17",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-CHEQUE] on cheque dishonour demand notice drawer payee bank memo, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_32",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for delayed birth registration magistrate order registrar?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_45",
+   "lang": "hi",
+   "query": "2027 तक डिक्री निष्पादन संपत्ति कुर्की निर्णीत ऋणी पर वर्तमान स्थिति क्या है, पुरानी स्थिति नहीं?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_34",
+   "lang": "pa",
+   "query": "ਉੱਤਰਾਧਿਕਾਰ ਸਰਟੀਫਿਕੇਟ ਕਾਨੂੰਨੀ ਵਾਰਸ ਕਰਜ਼ਾ ਸੁਰੱਖਿਆ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_48",
+   "lang": "en",
+   "query": "As of 2027, what is the current position on appeal limitation condonation of delay sufficient cause, not the earlier outdated view?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_48",
+   "lang": "pa",
+   "query": "2027 ਤੱਕ ਰਿਵੀਜ਼ਨ ਅਧਿਕਾਰ ਖੇਤਰ ਗਲਤੀ ਮਹੱਤਵਪੂਰਨ ਬੇਨਿਯਮੀ ਤੇ ਮੌਜੂਦਾ ਸਥਿਤੀ ਕੀ ਹੈ, ਪੁਰਾਣੀ ਸਥਿਤੀ ਨਹੀਂ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_54",
+   "lang": "pa",
+   "query": "ਹੇਠਲੀ ਅਦਾਲਤ ਨੇ ਜ਼ਮੀਨ ਮਾਲ ਰਿਕਾਰਡ ਇੰਤਕਾਲ ਵਿਰਾਸਤ ਦਰਜ ਤੇ ਵਿਰੋਧੀ ਵਿਚਾਰ ਲਿਆ; ਬੰਧਨਕਾਰੀ ਸਥਿਤੀ ਕੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_39",
+   "lang": "hi",
+   "query": "2094 INSC 7204 में न्यायालय ने स्टाम्प शुल्क अपर्याप्त स्टाम्प लिखत जब्ती पर बाध्यकारी नियम दिया; वह निर्णय बताइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_15",
+   "lang": "pa",
+   "query": "ਉੱਤਰਾਧਿਕਾਰ ਸਰਟੀਫਿਕੇਟ ਕਾਨੂੰਨੀ ਵਾਰਸ ਕਰਜ਼ਾ ਸੁਰੱਖਿਆ ਸੁਣਵਾਈ ਅਤੇ ਲਿਖਤੀ ਕਾਰਨਾਂ ਸਮੇਤ ਸਮਝਾਓ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_46",
+   "lang": "pa",
+   "query": "2027 ਤੱਕ ਡਿਕਰੀ ਦੀ ਅਮਲਦਾਰੀ ਜਾਇਦਾਦ ਕੁਰਕੀ ਫੈਸਲਾ ਕਰਜ਼ਦਾਰ ਤੇ ਮੌਜੂਦਾ ਸਥਿਤੀ ਕੀ ਹੈ, ਪੁਰਾਣੀ ਸਥਿਤੀ ਨਹੀਂ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_51",
+   "lang": "en",
+   "query": "A lower view took the opposite position on review error apparent on face of record new evidence; what is the binding position?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_10",
+   "lang": "hi",
+   "query": "स्टाम्प शुल्क अपर्याप्त स्टाम्प लिखत जब्ती सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_46",
+   "lang": "en",
+   "query": "As of 2027, what is the current position on rejection of plaint barred by law no cause of action, not the earlier outdated view?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_33",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for eviction tenant bona fide requirement rent controller?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_50",
+   "lang": "en",
+   "query": "A lower view took the opposite position on revision jurisdictional error material irregularity; what is the binding position?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_52",
+   "lang": "hi",
+   "query": "निचली अदालत ने अचल संपत्ति विक्रय विलेख पंजीकरण रजिस्ट्रार पर विरोधी विचार लिया; बाध्यकारी स्थिति क्या है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_50",
+   "lang": "hi",
+   "query": "निचली अदालत ने मध्यस्थता करार अंतरिम राहत माध्यस्थम अधिकरण पर विरोधी विचार लिया; बाध्यकारी स्थिति क्या है?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_41",
+   "lang": "hi",
+   "query": "2096 INSC 7206 में न्यायालय ने हत्या दंड आजीवन कारावास आशय ज्ञान पर बाध्यकारी नियम दिया; वह निर्णय बताइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_21",
+   "lang": "en",
+   "query": "Starting from [SYN-S03-REVISION] on revision jurisdictional error material irregularity, what is the linked subsequent provision the court must also consider?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_12",
+   "lang": "hi",
+   "query": "हत्या दंड आजीवन कारावास आशय ज्ञान सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_18",
+   "lang": "pa",
+   "query": "[SYN-S03-SPECPERF] ਤੋਂ ਇਕਰਾਰਨਾਮੇ ਦੀ ਖਾਸ ਪੂਰਤੀ ਤਿਆਰੀ ਅਤੇ ਇੱਛਾ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_14",
+   "lang": "hi",
+   "query": "अस्थायी निषेधाज्ञा प्रथम दृष्टया मामला सुविधा संतुलन सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_09",
+   "lang": "hi",
+   "query": "अचल संपत्ति विक्रय विलेख पंजीकरण रजिस्ट्रार सुनवाई और लिखित कारणों सहित समझाइए",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_13",
+   "lang": "en",
+   "query": "Explain caveat notice before interim order in civil suit with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_27",
+   "lang": "pa",
+   "query": "ਦੀਵਾਨੀ ਮੁਕੱਦਮੇ ਵਿੱਚ ਅੰਤਰਿਮ ਹੁਕਮ ਤੋਂ ਪਹਿਲਾਂ ਕੈਵੀਏਟ ਨੋਟਿਸ ਲਈ ਕਿੰਨੇ ਦਿਨਾਂ ਦੇ ਅੰਦਰ, ਅਤੇ ਨਿਯਮ ਕਦੋਂ ਲਾਗੂ ਨਹੀਂ ਹੋਵੇਗਾ? (90)",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_21",
+   "lang": "pa",
+   "query": "[SYN-S03-COURTFEE] ਤੋਂ ਅਦਾਲਤੀ ਫੀਸ ਮੁੱਲ ਅਨੁਸਾਰ ਦਾਅਵਾ ਮੁੱਲਾਂਕਣ ਕਮੀ ਸ਼ੁਰੂ ਕਰਕੇ, ਅਦਾਲਤ ਨੂੰ ਜੁੜੀ ਅਗਲੀ ਵਿਵਸਥਾ ਕਿਹੜੀ ਵੇਖਣੀ ਚਾਹੀਦੀ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_20",
+   "lang": "hi",
+   "query": "[SYN-S03-RENT] से किराएदार बेदखली सद्भावपूर्ण आवश्यकता किराया नियंत्रक शुरू करके, न्यायालय को जुड़ा अगला प्रावधान कौन सा देखना चाहिए?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_hi_32",
+   "lang": "hi",
+   "query": "विधि के समक्ष समता समान संरक्षण युक्तियुक्त वर्गीकरण के लिए कितने दिनों के भीतर, और नियम कब लागू नहीं होगा?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_36",
+   "lang": "pa",
+   "query": "2091 INSC 7101 ਵਿੱਚ ਅਦਾਲਤ ਨੇ ਨਿੱਜੀ ਆਜ਼ਾਦੀ ਕਾਨੂੰਨ ਦੁਆਰਾ ਸਥਾਪਤ ਪ੍ਰਕਿਰਿਆ ਤੇਜ਼ ਮੁਕੱਦਮਾ ਤੇ ਬੰਧਨਕਾਰੀ ਨਿਯਮ ਦਿੱਤਾ; ਉਹ ਫੈਸਲਾ ਦੱਸੋ",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_26",
+   "lang": "en",
+   "query": "Within how many days, and when shall the rule not apply, for regular bail gravity accusation fleeing justice antecedents?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_38",
+   "lang": "en",
+   "query": "In 2093 INSC 7003 the court held a binding rule on equality before law equal protection reasonable classification; cite that judgment",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_en_14",
+   "lang": "en",
+   "query": "Explain rejection of plaint barred by law no cause of action with hearing and recorded reasons",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "id": "eval_pa_06",
+   "lang": "pa",
+   "query": "[SYN-S03-CAVEAT] ਵਿੱਚ ਦੀਵਾਨੀ ਮੁਕੱਦਮੇ ਵਿੱਚ ਅੰਤਰਿਮ ਹੁਕਮ ਤੋਂ ਪਹਿਲਾਂ ਕੈਵੀਏਟ ਨੋਟਿਸ ਬਾਰੇ ਕੀ ਕਿਹਾ ਗਿਆ ਹੈ?",
+   "reviewer": {
+    "expected_behavior": null,
+    "relevant_doc_ids": [],
+    "confidence": null,
+    "notes": ""
+   }
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "P100-CH76-19",
+   "chapter": 76,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1665,
+   "line_end": 1665,
+   "verbatim_text": "BSA, 2023 s.28 (\"not alone be sufficient evidence to charge any person with liability\") ਅਤੇ Chandradhar Goswami (1967 AIR 816) + CBI v. V.C. Shukla (02/03/1998) ਦਾ ਸਿਧਾਂਤ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.28"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-02",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 147,
+   "line_end": 147,
+   "verbatim_text": "The Hindu Succession Act, 1956 (Act No. 30 of 1956, ਜਿਵੇਂ Hindu Succession (Amendment) Act, 2005 — Act No. 39 of 2005 — ਦੁਆਰਾ ਸੋਧਿਆ ਗਿਆ): ਹਿੰਦੂ, ਸਿੱਖ, ਜੈਨ ਅਤੇ ਬੋਧੀਆਂ ਲਈ ਕੋਪਾਰਸਨਰੀ ਵਿੱਚ ਧੀ ਦਾ ਜਨਮ-ਅਧਿਕਾਰ (s. 6), ਪੁਰਸ਼ ਉੱਤਰਾਧਿਕਾਰ (ss. 8–13 ਤੇ Schedule), ਇਸਤਰੀ ਦੀ ਪੂਰਨ ਮਲਕੀਅਤ (s. 14), ਇਸਤਰੀ ਉੱਤਰਾਧਿਕਾਰ ਅਤੇ ਸਰੋਤ-ਅਧਾਰਿਤ ਵਾਪਸੀ (ss. 15–16), ਅਯੋਗਤਾਵਾਂ (ss. 25–28), ਅਤੇ ਵਸੀਅਤ ਕਰਨ ਦਾ ਅਧਿਕਾਰ (s. 30)।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Act No. 30 of 1956",
+     "Act No. 39 of 2005",
+     "s. 14",
+     "s. 30",
+     "s. 6",
+     "ss. 15–16",
+     "ss. 25–28",
+     "ss. 8–13"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-07",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 385,
+   "line_end": 385,
+   "verbatim_text": "Valuation, Court Fees & Costs: ਕੈਵੀਅਟ ਕੋਈ ਦਾਅਵਾ ਨਹੀਂ, ਇਸ ਲਈ ਇਸ ਉੱਤੇ ਕੋਈ ad valorem ਸੂਟ ਵੈਲਿਊਏਸ਼ਨ ਨਹੀਂ ਹੁੰਦੀ। Court-Fees Act, 1870 (ਪੰਜਾਬ ਸੋਧ/ਅਨੁਸੂਚੀ) ਅਧੀਨ ਕੈਵੀਅਟ ਪਟੀਸ਼ਨ ਅਤੇ ਵਕਾਲਤਨਾਮੇ ਉੱਤੇ ਲੱਗਣ ਵਾਲੀ ਸਟੀਕ ਕੋਰਟ-ਫ਼ੀਸ ਰਕਮ ਅਤੇ e-Stamp/ਕੋਰਟ-ਫ਼ੀਸ ਟਿਕਟ ਦੀ ਤਾਜ਼ਾ ਦਰ ਲਈ ਸਥਾਨਕ ਪੁਸ਼ਟੀ ਲੋੜੀਂਦੀ ਹੈ [S09]। ਧਾਰਾ 148A(4) ਅਨੁਸਾਰ ਬਿਨੈਕਾਰ ਵੱਲੋਂ ਦਿੱਤੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਅਰਜ਼ੀ ਅਤੇ ਦਸਤਾਵੇਜ਼ਾਂ ਦੀਆਂ ਨਕਲਾਂ ਦਾ ਵਾਜਬ ਖਰਚਾ ਕੈਵੀਏਟਰ ਨੇ ਦੇਣਾ ਹੁੰਦਾ ਹੈ [S01]।",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01",
+     "S09"
+    ],
+    "statutory_refs": [
+     "ਧਾਰਾ 148A(4)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-08",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 640,
+   "line_end": 640,
+   "verbatim_text": "ਕੇਵਲ \"Bank Stamp\" ਨੂੰ ਸਰਟੀਫਿਕੇਟ ਸਮਝਣਾ: ਸਟੇਟਮੈਂਟ ਦੇ ਹੇਠਾਂ ਬ੍ਰਾਂਚ ਦੀ ਗੋਲ ਮੋਹਰ ਅਤੇ ਅਸਪਸ਼ਟ ਦਸਤਖ਼ਤ ਲਗਵਾ ਲੈਣਾ, ਪਰ s.3(2)/s.7 ਦੇ ਲਾਜ਼ਮੀ ਬਿਆਨ, ਮਿਤੀ, ਅਧਿਕਾਰੀ ਦਾ ਨਾਮ ਅਤੇ ਅਹੁਦਾ (s.3(3)) ਛੱਡ ਦੇਣਾ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.3(2)",
+     "s.3(3)",
+     "s.7"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-19",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 1384,
+   "line_end": 1384,
+   "verbatim_text": "ਮੁੱਦਾ 4 (ਬਚਾਅ ਰਣਨੀਤੀ — Practice guidance): ਟੈਂਡਰ ਸਮੇਂ ਹੀ ਲਿਖਤੀ ਇਤਰਾਜ਼ (BSA s.141) ਦਰਜ ਕਰਕੇ exclusion ਮੰਗੋ; ਜਿਰ੍ਹਾ ਵਿੱਚ hash mismatch, original DVR ਦੀ ਸਥਿਤੀ, DVR timestamp accuracy ਅਤੇ ਮਾਲਖ਼ਾਨਾ ਕਸਟਡੀ 'ਤੇ ਸਵਾਲ ਕਰੋ; ਅਤੇ ਜੇ ਅਦਾਲਤ ਫਿਰ ਵੀ ਮੂਲ DVR/ਕਲੋਨ ਵਿਚਾਰਦੀ ਹੈ, ਤਾਂ without prejudice ਬਦਲਵੇਂ ਰੂਪ ਵਿੱਚ BSA s.39(2) / IT Act s.79A / BNSS s.329 ਅਧੀਨ ਫੋਰੈਂਸਿਕ ਜਾਂਚ ਦੀ ਮੰਗ ਕਰੋ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.141",
+     "s.329",
+     "s.39(2)",
+     "s.79A"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-12",
+   "chapter": 76,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1211,
+   "line_end": 1211,
+   "verbatim_text": "3. [Relevance under BSA, 2023 s.3 & Limited Period — Not a Fishing Inquiry]",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.3"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-13",
+   "chapter": 77,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 757,
+   "line_end": 757,
+   "verbatim_text": "4. That the tendered items are \"computer outputs\" governed strictly by Sections 61, 62, and 63 of the BSA, and suffer from fatal statutory defects under Section 63(4) and The Schedule thereto, namely:",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 63(4)",
+     "Sections 61, 62"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-12",
+   "chapter": 65,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 636,
+   "line_end": 636,
+   "verbatim_text": "5. That in mandatory compliance with Section 148A(2) CPC (as amended by Act No. 37 of 2025, w.e.f. 20.12.2025), the Caveator has served / is serving notice of this Caveat along with a copy hereof upon the Expected Applicant by Speed Post with Registration and Proof of Delivery (POD). Copy of the postal booking receipt is annexed herewith as Annexure C-1.",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Act No. 37 of 2025",
+     "Section 148A(2)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-05",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 329,
+   "line_end": 329,
+   "verbatim_text": "ਵਿਰੋਧੀ ਧਿਰ ਦੇ ਦਸਤਾਵੇਜ਼ 'ਤੇ ਇਤਰਾਜ਼ ਨੂੰ ਤਿੰਨ ਵੱਖ-ਵੱਖ ਪਰਤਾਂ ਵਿੱਚ ਵੰਡੋ: (i) ਮੰਨਣਯੋਗਤਾ (admissibility) (ਜਿਵੇਂ Section 60(e) ਅਧੀਨ ਸਾਦੀ ਫੋਟੋਕਾਪੀ, ਜਾਂ Section 63(4)(c) ਸਰਟੀਫਿਕੇਟ ਦੀ ਗੈਰ-ਹਾਜ਼ਰੀ), (ii) ਸਬੂਤ ਦਾ ਢੰਗ (mode of proof) (ਜਿਵੇਂ Section 75 ਦਾ ਨੁਕਸ, Section 67 ਅਧੀਨ ਗਵਾਹ ਨਾ ਬੁਲਾਉਣਾ, ਜਾਂ Section 82 ਅਧੀਨ ਮੁਕੱਦਮੇ ਵਾਲੇ ਨਕਸ਼ੇ ਦੀ ਸ਼ੁੱਧਤਾ ਨਾ ਸਾਬਤ ਕਰਨਾ), ਅਤੇ (iii) ਸਬੂਤ-ਭਾਰ/ਸੱਚਾਈ (probative weight / truth of contents)।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 60(e)",
+     "Section 63(4)(c)",
+     "Section 67",
+     "Section 75",
+     "Section 82"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-08",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 826,
+   "line_end": 826,
+   "verbatim_text": "ਜੇਕਰ ਵਸੀਅਤ ਰਜਿਸਟਰਡ ਹੈ, ਤਾਂ Book No. 3 ([S06] ss. 40–41) ਦੀ ਤਸਦੀਕਸ਼ੁਦਾ ਨਕਲ (ਪਿੱਠ-ਇੰਦਰਾਜ ਸਮੇਤ); ਜੇਕਰ ਜਮ੍ਹਾਂ ਕਰਵਾਈ ਸੀ, ਤਾਂ Book No. 5 / s. 45 ([S06] ss. 42–46) ਦੀ ਕਾਰਵਾਈ ਦਾ ਰਿਕਾਰਡ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S06"
+    ],
+    "statutory_refs": [
+     "s. 45",
+     "ss. 40–41",
+     "ss. 42–46"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-01",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 29,
+   "line_end": 29,
+   "verbatim_text": "1\tVineeta Sharma v. Rakesh Sharma & Ors.\t(2020) 9 SCC 1; ਫ਼ੈਸਲਾ ਮਿਤੀ 11-08-2020; ਪੈਰਾ 137 (137.1, 137.2)\tSCI ਅਧਿਕਾਰਤ PDF ਤਸਦੀਕਸ਼ੁਦਾ (api.sci.gov.in)।",
+   "claim_type": "citation",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "(2020) 9 SCC 1"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-13",
+   "chapter": 75,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1135,
+   "line_end": 1143,
+   "verbatim_text": "6. That Mutation No. [XXXX] sanctioned by the Revenue Officer neither creates\n   nor extinguishes title in favour of the Defendant, being purely fiscal in\n   nature. A Revenue Officer has no jurisdiction to adjudicate upon the\n   validity of a disputed Will. Any entry in the Jamabandi/Record-of-Rights\n   flowing from such illegal mutation carries at best a rebuttable presumption\n   under Section 44 of the Punjab Land-Revenue Act, 1887, and the Plaintiffs,\n   being aggrieved persons, are entitled to maintain the present declaratory\n   suit before this Hon'ble Civil Court under Section 45 of the Punjab\n   Land-Revenue Act, 1887.",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 44",
+     "Section 45"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-15",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 796,
+   "line_end": 796,
+   "verbatim_text": "ਵਿਧਾਨਕ ਆਧਾਰ: ਸਿਵਲ ਵਿੱਚ CPC Order XI, Order XVI Rules 1, 6 & 7, Order XXXIX Rule 7 (Practice guidance: ਨਾਲ s.151); ਫ਼ੌਜਦਾਰੀ ਵਿੱਚ BNSS s.94; ਸਾਂਝੇ ਤੌਰ 'ਤੇ BSA s.63 ਅਤੇ s.165।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Order XVI Rules 1, 6",
+     "Order XXXIX Rule 7",
+     "s.151",
+     "s.165",
+     "s.63",
+     "s.94"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-06",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 326,
+   "line_end": 326,
+   "verbatim_text": "Consequence (ਕਾਨੂੰਨੀ ਨਤੀਜਾ): 90 ਦਿਨਾਂ ਤੋਂ ਬਾਅਦ (ਜੇ ਕੋਈ ਅਰਜ਼ੀ 90 ਦਿਨਾਂ ਵਿੱਚ ਨਹੀਂ ਲੱਗੀ) ਅਦਾਲਤ ਦੀ ਧਾਰਾ 148A(3) ਅਧੀਨ ਨੋਟਿਸ ਦੇਣ ਦੀ ਕਾਨੂੰਨੀ ਪਾਬੰਦੀ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀ ਹੈ। ਜੇ ਵਿਰੋਧੀ ਧਿਰ 91ਵੇਂ ਦਿਨ ਦਾਅਵਾ ਅਤੇ ਸਟੇਅ ਅਰਜ਼ੀ ਦਾਇਰ ਕਰਦੀ ਹੈ, ਤਾਂ ਅਦਾਲਤ Order XXXIX Rule 3 ਦੇ ਅਪਵਾਦ (reasons recorded for urgency) ਅਧੀਨ ex parte ਹੁਕਮ ਪਾਸ ਕਰ ਸਕਦੀ ਹੈ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Order XXXIX Rule 3",
+     "ਧਾਰਾ 148A(3)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-01",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 67,
+   "line_end": 67,
+   "verbatim_text": "ਅਜਿਹੇ computer output ਨੂੰ ਆਪਣੇ ਆਪ s.57 ਦਾ primary evidence ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ; ਇਸ ਦੀ ਗ੍ਰਹਿਣਯੋਗਤਾ BSA s.61, s.62 ਅਤੇ s.63 ਦੀਆਂ ਸਖ਼ਤ ਸ਼ਰਤਾਂ (ਸਮੇਤ Schedule ਦੇ Part A + Part B certificate) 'ਤੇ ਨਿਰਭਰ ਕਰਦੀ ਹੈ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.57",
+     "s.61",
+     "s.62",
+     "s.63"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-15",
+   "chapter": 65,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 666,
+   "line_end": 666,
+   "verbatim_text": "Under Section 148A(4) CPC, should you file any application, you are legally bound to forthwith furnish to the Caveator/undersigned Counsel (at the Caveator's expense) a complete copy of the application and all supporting papers/documents.",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 148A(4)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-20",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 1277,
+   "line_end": 1277,
+   "verbatim_text": "Commercial Courts Act, 2015 Schedule 2026-12-29 India Code ਤੋਂ ਪ੍ਰਮਾਣਿਤ (s.148A ਸੋਧਿਆ/ਸੀਮਤ ਨਹੀਂ; s.12A urgent interim relief ਅਪਵਾਦ); Punjab Courts Act, 1918 (ss. 25, 39) ਅਜੇ ਅਧਿਕਾਰਤ ਪਾਠ ਨਹੀਂ ਮਿਲਿਆ — ਮਾਲੀ ਅਧਿਕਾਰ ਖੇਤਰ ਸਥਾਨਕ ਪੁਸ਼ਟੀ [S09]।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S09"
+    ],
+    "statutory_refs": [
+     "s.12A",
+     "s.148A",
+     "ss. 25"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-09",
+   "chapter": 77,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 703,
+   "line_end": 703,
+   "verbatim_text": "5. That the applicant is neither the owner nor in lawful control of the source device, server, or computer resource housing the said records and therefore cannot independently extract the records or execute the statutory certification under Section 63 of the BSA.",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 63"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-10",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 588,
+   "line_end": 588,
+   "verbatim_text": "ਧਾਰਾ 148A(5) ਦੇ ਸਪੱਸ਼ਟ ਪਾਠ ਅਨੁਸਾਰ, 90 ਦਿਨ ਕੈਵੀਅਟ ਦਾਇਰ ਹੋਣ ਦੀ ਮਿਤੀ (date on which it was lodged) ਤੋਂ ਗਿਣੇ ਜਾਂਦੇ ਹਨ—ਡਾਕ ਭੇਜਣ ਜਾਂ ਡਿਲੀਵਰੀ ਦੀ ਮਿਤੀ ਤੋਂ ਨਹੀਂ [S01]।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01"
+    ],
+    "statutory_refs": [
+     "ਧਾਰਾ 148A(5)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-15",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 708,
+   "line_end": 708,
+   "verbatim_text": "ਮਕਸਦ (Purpose): ਇਹ ਲਿਖਤੀ ਇਤਰਾਜ਼ (Written Objections) ਤਦ ਦਾਇਰ ਕੀਤੇ ਜਾਂਦੇ ਹਨ ਜਦੋਂ ਵਿਰੋਧੀ ਧਿਰ ਕਿਸੇ ਨਿੱਜੀ ਦਸਤਾਵੇਜ਼ (Section 74(2)) — ਜਾਂ ਉਸ ਦੀ ਫੋਟੋਕਾਪੀ/ਅਣ-ਸਾਬਤ ਨਕਲ — ਨੂੰ ਬਿਨਾਂ ਮੁੱਢਲੇ ਸਬੂਤ (Section 59), ਬਿਨਾਂ Section 60 / 64 ਦੀ ਨੀਂਹ, ਜਾਂ ਬਿਨਾਂ Sections 65–73 ਅਧੀਨ ਦਸਤਖ਼ਤ/ਨਿਸ਼ਪਾਦਨ/ਤਸਦੀਕੀ ਗਵਾਹ ਦੇ ਪੇਸ਼ ਕਰਕੇ ਸਬੂਤ ਵਜੋਂ ਸ਼ਾਮਲ ਕਰਵਾਉਣ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰਦੀ ਹੈ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 59",
+     "Section 60",
+     "Section 74(2)",
+     "Sections 65–73"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-04",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 169,
+   "line_end": 169,
+   "verbatim_text": "90 ਦਿਨਾਂ ਦੀ ਸਖ਼ਤ ਸਮਾਂ-ਸੀਮਾ (Strict 90-Day Lifespan): ਜੇ ਕੈਵੀਅਟ ਦਾਇਰ ਕਰਨ ਦੀ ਤਰੀਕ ਤੋਂ 90 ਦਿਨਾਂ ਦੇ ਅੰਦਰ-ਅੰਦਰ ਸੰਭਾਵਿਤ ਅਰਜ਼ੀ ਦਾਇਰ ਨਹੀਂ ਹੁੰਦੀ, ਤਾਂ ਕੈਵੀਅਟ ਆਪਣੇ ਆਪ ਸਮਾਪਤ (lapse) ਹੋ ਜਾਂਦੀ ਹੈ [S01]। ਧਾਰਾ 148A ਵਿੱਚ ਪੁਰਾਣੀ ਕੈਵੀਅਟ ਦੀ ਮਿਆਦ ਵਧਾਉਣ (extension) ਦੀ ਕੋਈ ਵਿਵਸਥਾ ਨਹੀਂ; ਖ਼ਤਰਾ ਬਰਕਰਾਰ ਰਹਿਣ 'ਤੇ ਨਵੀਂ (fresh) ਕੈਵੀਅਟ ਦਾਇਰ ਕਰਨੀ ਪੈਂਦੀ ਹੈ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01"
+    ],
+    "statutory_refs": [
+     "ਧਾਰਾ 148A"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-10",
+   "chapter": 78,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 690,
+   "line_end": 690,
+   "verbatim_text": "2. That to prove [Material Fact in Issue], the Applicant relies upon the public record described as [Exact Description of Record, Register/File Reference, Date/Year], which is a public document within the meaning of Section 74(1) of the Bharatiya Sakshya Adhiniyam, 2023 (BSA).",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 74(1)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-10",
+   "chapter": 77,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 705,
+   "line_end": 705,
+   "verbatim_text": "6. That any computer output of the said electronic records (whether printed on paper, or stored/copied in optical, magnetic, or semiconductor memory) is admissible only upon strict compliance with Section 63 of the BSA and The Schedule thereto. Specifically, for each submission / at each instance where an electronic record is submitted for admission, the custodian must furnish:",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 63"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-11",
+   "chapter": 78,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 692,
+   "line_end": 692,
+   "verbatim_text": "3. That the said public record is in the official custody of [Designation and Office Address of Public Officer / Legal Keeper, District/State], who is the lawful custodian within the meaning of Section 75 BSA (read with its Explanation).",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 75"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-20",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 1451,
+   "line_end": 1451,
+   "verbatim_text": "BSA s.39(2) (IT Act s.79A ਅਧੀਨ ਅਧਿਸੂਚਿਤ Examiner of Electronic Evidence) ਦੀ ਰਾਏ ਇੱਕ relevant fact (substantive technical opinion) ਹੈ, ਜੋ ਛੇੜਛਾੜ (tampering), ਡਿਲੀਟ ਡੇਟਾ ਦੀ ਰਿਕਵਰੀ, voice/video manipulation ਜਾਂ metadata ਵਿਸ਼ਲੇਸ਼ਣ ਵਰਗੇ ਗੰਭੀਰ ਤਕਨੀਕੀ ਵਿਵਾਦਾਂ ਦੇ ਹੱਲ ਲਈ (ਸਿਵਲ ਵਿੱਚ CPC Order XXVI Rule 10A; ਫ਼ੌਜਦਾਰੀ ਵਿੱਚ BNSS s.329/s.348) ਵਰਤੀ ਜਾਂਦੀ ਹੈ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Order XXVI Rule 10",
+     "s.329",
+     "s.348",
+     "s.39(2)",
+     "s.79A"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-16",
+   "chapter": 75,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1246,
+   "line_end": 1257,
+   "verbatim_text": "   (b) Section 70 BSA Cannot Be Invoked While Second Attesting Witness Is Alive:\n       As settled by the Hon'ble Supreme Court in Janki Narayan Bhoir v.\n       Narayan Namdeo Kadam (Civil Appeal No. 11194 of 1995, decided\n       17-12-2002), Section 70 BSA (corresponding to former Section 71 of the\n       Indian Evidence Act, 1872) is an enabling exception and not a shortcut\n       to bypass mandatory compliance with Section 67 BSA and Section 63(c) of\n       the Indian Succession Act, 1925. When one attesting witness denies\n       execution or fails to prove attestation of the second witness, the\n       propounder is legally bound to summon and examine the other available\n       living attesting witness ([Witness W2]). Without exhausting [Witness W2],\n       the Defendant cannot resort to \"other evidence\" such as a Scribe (who\n       did not sign with animus attestandi) under Section 70 BSA.",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 63(c)",
+     "Section 67",
+     "Section 70",
+     "Section 71"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-08",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 562,
+   "line_end": 562,
+   "verbatim_text": "BSA, 2023 ਦੇ ਕੁਝ ਖਾਸ ਅੰਤਲੇ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਵਾਕੰਸ਼ ਜੋ ਪ੍ਰਾਪਤ ਅਧਿਕਾਰਤ ਅੰਸ਼ਾਂ ਵਿੱਚ ਪੂਰੇ ਨਹੀਂ ਆਏ: Section 77(b), (c), (d), (e), (f) ਦੇ ਅੰਤਲੇ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਹਿੱਸੇ, Section 60(b) ਅਤੇ (g) ਦਾ ਪੂਰਾ ਪਾਠ, Section 88(2) ਦਾ ਪੂਰਾ ਪਾਠ, ਅਤੇ Section 63(4) ਦੇ Schedule Part B ਦਾ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਪਾਠ: not located।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 60(b)",
+     "Section 63(4)",
+     "Section 77(b)",
+     "Section 88(2)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-15",
+   "chapter": 75,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1234,
+   "line_end": 1244,
+   "verbatim_text": "       A Will is required by law (Section 63 of the Indian Succession Act,\n       1925) to be attested by two or more witnesses. Under Section 67 BSA,\n       such document cannot be used as evidence until at least one attesting\n       witness has been called for proving its execution, if an attesting\n       witness is alive, subject to the process of the Court, and capable of\n       giving evidence. The Proviso to Section 67 BSA dispensing with calling\n       an attesting witness for registered documents explicitly carves out Wills\n       by the words \"not being a will\". Consequently, neither registration\n       under Section 18(e) / Sections 40–41 of the Registration Act, 1908 nor\n       testimony of the Registration Clerk proves due execution or attestation\n       of the alleged Will.",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 18(e)",
+     "Section 63",
+     "Section 67",
+     "Sections 40–41"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-18",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 1121,
+   "line_end": 1121,
+   "verbatim_text": "Section 74(1)(a)(i)–(iii) ਅਤੇ Section 74(1)(b) (State or Union territory) ਦੀਆਂ ਸਹੀ ਸ਼੍ਰੇਣੀਆਂ + Section 74(2) ਦੀ ਬਾਕੀ-ਆਧਾਰਿਤ (residuary) ਪਰਿਭਾਸ਼ਾ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 74(1)(a)",
+     "Section 74(1)(b)",
+     "Section 74(2)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-17",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 1111,
+   "line_end": 1111,
+   "verbatim_text": "ਅੰਤਰਿਮ ਪ੍ਰਭਾਵ (Section 4 Savings): Act No. 37 of 2025 ਦੀ ਧਾਰਾ 4 ਸਪੱਸ਼ਟ ਕਰਦੀ ਹੈ ਕਿ 20 ਦਸੰਬਰ 2025 ਤੋਂ ਪਹਿਲਾਂ ਪੁਰਾਣੇ ਕਾਨੂੰਨੀ ਤਰੀਕੇ (RPAD) ਰਾਹੀਂ ਵੈਧ ਢੰਗ ਨਾਲ ਭੇਜੀਆਂ ਗਈਆਂ ਕੈਵੀਅਟਾਂ ਦੀ ਵੈਧਤਾ ਪ੍ਰਭਾਵਿਤ ਨਹੀਂ ਹੋਵੇਗੀ [S02][S03]।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S02",
+     "S03"
+    ],
+    "statutory_refs": [
+     "Act No. 37 of 2025",
+     "Section 4",
+     "ਧਾਰਾ 4"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-14",
+   "chapter": 78,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 698,
+   "line_end": 698,
+   "verbatim_text": "6. That the Applicant undertakes to deposit the applicable legal fees, process charges, and witness/custodian expenses as directed by this Hon'ble Court [specific Punjab fee/form schedules: not located].",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": []
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-06",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 498,
+   "line_end": 498,
+   "verbatim_text": "ਫ਼ੌਜਦਾਰੀ ਤਫ਼ਤੀਸ਼ ਵਿੱਚ ਮੋਬਾਈਲ / DVR / ਸਰਵਰ / CDR (01-07-2024 ਨੂੰ/ਬਾਅਦ)\tMagistrate / Sessions; BSA, 2023 + BNSS, 2023\tਅਸਲ ਡਿਵਾਈਸ: s.57; Pen drive/printout/CDR: s.63\tBNSS s.94 (ਹੁਕਮ/ਸੰਮਨ), s.96 (ਵਾਰੰਟ), s.105 (audio-video ਜ਼ਬਤੀ), s.106, s.193(3)(i)(i) (custody sequence), s.230 (ਨਕਲਾਂ)\tBNSS s.105 ਰਿਕਾਰਡਿੰਗ ਬਿਨਾਂ ਦੇਰੀ ਮੈਜਿਸਟ੍ਰੇਟ ਨੂੰ ਭੇਜਣਾ ਅਤੇ s.63(4) Part A + Part B + hash ਲਾਜ਼ਮੀ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.105",
+     "s.106",
+     "s.193(3)(i)",
+     "s.230",
+     "s.57",
+     "s.63",
+     "s.63(4)",
+     "s.94",
+     "s.96"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-09",
+   "chapter": 65,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 554,
+   "line_end": 554,
+   "verbatim_text": "Verified Citations: [2011] 8 SCR 829; (2011) 6 SCC 321 [J01].",
+   "claim_type": "citation",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "J01"
+    ],
+    "statutory_refs": [
+     "(2011) 6 SCC 321",
+     "[2011] 8 SCR 829"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-19",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 1184,
+   "line_end": 1184,
+   "verbatim_text": "ਸਹੀ ਰਸਤਾ (Route): (a) Sections 60(e), 75, 76 (ਮੁਕੰਮਲ ਪ੍ਰਮਾਣਿਤ ਨਕਲ — ਸਹੀ); (b) ਅਸਲ (Section 59) + Section 92 ਲਈ proper custody (Explanation to Section 80) ਸਾਬਤ ਕਰਨੀ ਲਾਜ਼ਮੀ, ਨਹੀਂ ਤਾਂ Section 65 ਅਧੀਨ ਆਮ ਸਬੂਤ; (c) Section 67 BSA ਅਧੀਨ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਤਸਦੀਕੀ ਗਵਾਹ ਲਾਜ਼ਮੀ (ਜੇ ਉਪਲਬਧ ਨਾ ਹੋਵੇ ਤਾਂ Section 68)।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 59",
+     "Section 65",
+     "Section 67",
+     "Section 68",
+     "Section 80",
+     "Section 92",
+     "Sections 60"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-04",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 314,
+   "line_end": 314,
+   "verbatim_text": "Transition rule (BSA s.170(2)): 01-07-2024 ਤੋਂ ਤੁਰੰਤ ਪਹਿਲਾਂ ਲੰਬਿਤ (pending) ਅਰਜ਼ੀ, ਟ੍ਰਾਇਲ, ਜਾਂਚ, ਤਫ਼ਤੀਸ਼, ਕਾਰਵਾਈ ਜਾਂ ਅਪੀਲ ਵਿੱਚ ਹੀ IEA, 1872 s.65B ਲਾਗੂ ਰਹੇਗਾ; 01-07-2024 ਨੂੰ ਜਾਂ ਇਸ ਤੋਂ ਬਾਅਦ ਸ਼ੁਰੂ ਹੋਈ ਕਿਸੇ ਵੀ ਕਾਰਵਾਈ ਵਿੱਚ — ਭਾਵੇਂ ਡਿਜੀਟਲ ਰਿਕਾਰਡ ਜਾਂ ਘਟਨਾ 01-07-2024 ਤੋਂ ਪਹਿਲਾਂ ਦੀ ਹੋਵੇ — BSA, 2023 ਹੀ ਲਾਗੂ ਹੋਵੇਗਾ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.170(2)",
+     "s.65B"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-14",
+   "chapter": 76,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1220,
+   "line_end": 1220,
+   "verbatim_text": "6. [Alternative Ground — Special Cause under Section 8, ONLY IF APPLICABLE]",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 8"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-17",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1413,
+   "line_end": 1413,
+   "verbatim_text": "ਅੰਤਰ-ਧਾਰਮਿਕ Special Marriage Act ਵਿਆਹ ([S09] s. 21) 'ਤੇ HSA ਲਾਗੂ ਕਰ ਦੇਣਾ; ਮੁਸਲਿਮ ਖੇਤੀਬਾੜੀ ਜ਼ਮੀਨ 'ਤੇ Shariat Act s. 2 carve-out / Punjab Laws Act s. 5 ਦੀ ਜਾਂਚ ਨਾ ਕਰਨੀ; ਜਾਂ ਵਿਦੇਸ਼ ਵਸਦੇ ਪੰਜਾਬੀ NRI ਦੀ ਪੰਜਾਬ ਵਿਚਲੀ ਅਚੱਲ ਜ਼ਮੀਨ 'ਤੇ ਵਿਦੇਸ਼ੀ ਵਸੀਅਤ-ਕਾਨੂੰਨ ਮੰਨ ਲੈਣਾ ([S01] s. 5 ਅਨੁਸਾਰ ਭਾਰਤੀ lex situs ਲਾਗੂ ਹੁੰਦਾ ਹੈ)।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01",
+     "S09"
+    ],
+    "statutory_refs": [
+     "s. 2",
+     "s. 21",
+     "s. 5"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-05",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 463,
+   "line_end": 463,
+   "verbatim_text": "ਦੇਰੀ ਨਾਲ ਰਜਿਸਟ੍ਰੇਸ਼ਨ (s. 13, 2026 ਸੋਧ ਤੋਂ ਬਾਅਦ — Muse correction 2026-12-31, ਅਧਿਕਾਰਤ e-Gazette 275249.pdf ਅਤੇ ਲਾਗੂ-ਮਿਤੀ S.O.5081(E) 276259.pdf): (i) ਇੱਕ ਸਾਲ ਤੋਂ ਵੱਧ ਪਰ ਦੋ ਸਾਲਾਂ ਦੇ ਅੰਦਰ ਦੇਰੀ ਹੋਵੇ ਤਾਂ ਇੰਦਰਾਜ ਸਿਰਫ਼ District Magistrate, Sub-Divisional Magistrate, ਜਾਂ District Magistrate ਵੱਲੋਂ ਅਧਿਕਾਰਤ Executive Magistrate (BNSS, 2023 ਦੀ s.14(1) ਅਧੀਨ ਨਿਯੁਕਤ) ਦੇ ਹੁਕਮ ਨਾਲ ਹੁੰਦਾ ਹੈ — s.13(3); (ii) ਦੋ ਸਾਲਾਂ ਤੋਂ ਵੱਧ ਦੇਰੀ ਹੋਵੇ ਤਾਂ ਇੰਦਰਾਜ ਸਿਰਫ਼ Judicial Magistrate of the first class ਦੇ ਹੁਕਮ ਨਾਲ ਹੁੰਦਾ ਹੈ — s.13(3A)। ਦੋਵਾਂ ਹਾਲਤਾਂ ਵਿੱਚ ਜਨਮ/ਮੌਤ ਦੀ ਸ਼ੁੱਧਤਾ ਦੀ ਤਸਦੀਕ ਅਤੇ ਨਿਰਧਾਰਤ ਫ਼ੀਸ (prescribed fee) ਲਾਜ਼ਮੀ ਹੈ, ਅਤੇ ਹੁਕਮ ਦੇਣ ਵਾਲੇ ਅਧਿਕਾਰੀ ਦਾ ਅਧਿਕਾਰ-ਖੇਤਰ ਉਹੀ ਇਲਾਕਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ਜਿੱਥੇ ਜਨਮ/ਮੌਤ ਹੋਈ। ਪੰਜਾਬ ਵਿੱਚ ਨਿਰਧਾਰਤ ਫ਼ੀਸ-ਰਕਮ ਅਤੇ ਫ਼ਾਰਮ ਅਜੇ not located ਹਨ — ਅੰਦਾਜ਼ੇ ਨਾਲ ਨਾ ਲਿਖੋ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s. 13",
+     "s.13(3)",
+     "s.13(3A)",
+     "s.14(1)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-13",
+   "chapter": 78,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 696,
+   "line_end": 696,
+   "verbatim_text": "5. That under Section 60(e) and Section 76 BSA, no secondary evidence other than a proper certified copy is admissible for a public document, and production of the original public record (with a compliant certified copy for retention on the judicial file) is essential for just decision of the suit.",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 60(e)",
+     "Section 76"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-08",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 492,
+   "line_end": 492,
+   "verbatim_text": "ਜੇ ਨਹੀਂ (FIR/ਫ਼ੌਜਦਾਰੀ, Article 226 Writ [S01], Supreme Court SLP [S06], Probate [S07], ਜਾਂ Punjab Revenue Court [S12]) → STOP: s. 148A CPC ਨਾ ਲਗਾਓ; ਸਬੰਧਤ ਵਿਸ਼ੇਸ਼ ਨਿਯਮ/ਫ਼ੋਰਮ (ਜਿਵੇਂ Writ Rules, SC Rules 2013, ISA s. 284, ਜਾਂ RCMS) ਵਰਤੋ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01",
+     "S06",
+     "S07",
+     "S12"
+    ],
+    "statutory_refs": [
+     "Article 226",
+     "s. 148A",
+     "s. 284"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-16",
+   "chapter": 78,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 732,
+   "line_end": 732,
+   "verbatim_text": "2. That the said document does not fall under Section 74(1) BSA and is strictly a private document under Section 74(2) BSA. It carries no statutory presumption of genuineness or execution under Sections 78–84 BSA.",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 74(1)",
+     "Section 74(2)",
+     "Sections 78–84"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-18",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 1163,
+   "line_end": 1163,
+   "verbatim_text": "ਸਿਵਲ ਇੰਜੰਕਸ਼ਨ ਖ਼ਤਰੇ ਲਈ ਗ਼ਲਤ ਅਦਾਲਤ: ਜ਼ਮੀਨ ਸਬ-ਡਿਵੀਜ਼ਨ ਸੁਨਾਮ ਵਿੱਚ ਸਥਿਤ ਹੈ। ਧਾਰਾ 16 CPC ਅਨੁਸਾਰ ਅਚੱਲ ਜਾਇਦਾਦ ਦਾ ਦਾਅਵਾ Taluka Court, Sunam ਵਿੱਚ ਲੱਗੇਗਾ, ਜੋ ਸੰਗਰੂਰ HQ ਤੋਂ ਵੱਖਰੀ ਅਦਾਲਤੀ ਸਥਾਪਨਾ ਹੈ [S01][S10]। ਸੰਗਰੂਰ HQ ਵਿੱਚ ਲੱਗੀ ਕੈਵੀਅਟ ਸੁਨਾਮ ਅਦਾਲਤ ਦੇ CIS ਕੈਵੀਅਟ ਰਜਿਸਟਰ ਵਿੱਚ ਨਹੀਂ ਦਿਖੇਗੀ ਅਤੇ ਸੁਨਾਮ ਦੇ ਜੱਜ ਨੂੰ ਪਾਬੰਦ ਨਹੀਂ ਕਰੇਗੀ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01",
+     "S10"
+    ],
+    "statutory_refs": [
+     "ਧਾਰਾ 16"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-06",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 400,
+   "line_end": 400,
+   "verbatim_text": "ਇਤਰਾਜ਼ / ਖੰਡਨ (Objection / Rebuttal): ਪ੍ਰਤੀਵਾਦੀ 'B' ਤਿੰਨ ਸਪੱਸ਼ਟ ਇਤਰਾਜ਼ ਉਠਾਉਂਦਾ ਹੈ: (i) ਡਿਕਰੀ ਦੀ ਫੋਟੋਕਾਪੀ Section 60(e) ਅਧੀਨ ਮੰਨਣਯੋਗ ਹੀ ਨਹੀਂ; (ii) ਵਿਕਰੀ-ਨਾਮੇ ਦੀ ਨਕਲ Section 75 ਅਤੇ Proviso to Section 78(1) ਦੀਆਂ ਲਾਜ਼ਮੀ ਸ਼ਰਤਾਂ ਪੂਰੀਆਂ ਨਹੀਂ ਕਰਦੀ, ਅਤੇ ਸਪੱਸ਼ਟ ਇਨਕਾਰ (specific denial) ਕਾਰਨ Section 67 Proviso ਦੀ ਛੋਟ ਵੀ ਨਹੀਂ ਮਿਲਦੀ; (iii) ਸਾਈਟ-ਪਲਾਨ ਮੁਕੱਦਮੇ ਲਈ ਬਣਿਆ ਹੋਣ ਕਾਰਨ Section 82 ਅਧੀਨ ਬਿਨਾਂ ਗਵਾਹ ਸਹੀ ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 60(e)",
+     "Section 67",
+     "Section 75",
+     "Section 78(1)",
+     "Section 82"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-12",
+   "chapter": 78,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 694,
+   "line_end": 694,
+   "verbatim_text": "4. That [State specific ground: e.g., the Applicant applied for a certified copy on [Date] but the certified copy issued omits mandatory particulars under Section 75 BSA / the original public record is necessary to verify disputed entries / the custodian is required to produce the duly certified copy conforming to Section 75 and Proviso to Section 78(1) BSA].",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 75",
+     "Section 78(1)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-01",
+   "chapter": 65,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 23,
+   "line_end": 23,
+   "verbatim_text": "S02 Gazette tick closed: eGazette Part II Sec 1 No. 61, 21-12-2025, CG-DL-E-21122025-268699, p.6; assent/effective 20-12-2025 (GCA s.5(1)).",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S02"
+    ],
+    "statutory_refs": [
+     "s.5(1)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-09",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 755,
+   "line_end": 755,
+   "verbatim_text": "Act 15 of 2026 s.8 (ਅਤੇ ਲੋੜ ਅਨੁਸਾਰ s.9) + BNSS s.94 ਅਧੀਨ ਲਿਖਤੀ ਅਰਜ਼ੀ, ਜਿਸ ਵਿੱਚ ਟਾਈਮ-ਸਟੈਂਪ ਵਿਰੋਧਾਭਾਸ, ਗਾਇਬ ਰੀਵਰਸਲ ਅਤੇ CBS ਵਿਘਨ ਦੇ ਠੋਸ ਤੱਥ ਦਰਜ ਹੋਣ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.8",
+     "s.9",
+     "s.94"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-02",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 44,
+   "line_end": 44,
+   "verbatim_text": "Probate & Testamentary Proceedings (ਵਸੀਅਤ/ਪ੍ਰੋਬੇਟ ਮਾਮਲੇ): ਵਸੀਅਤ ਦੀ ਪ੍ਰੋਬੇਟ (Probate) ਜਾਂ Letters of Administration ਦਾ ਵਿਰੋਧ ਕਰਨ ਲਈ CPC ਦੀ ਧਾਰਾ 148A ਨਹੀਂ, ਸਗੋਂ Indian Succession Act, 1925 (ਵਿਸ਼ੇਸ਼ ਤੌਰ 'ਤੇ ਧਾਰਾ 284 ਦਾ ਪ੍ਰੋਬੇਟ ਕੈਵੀਅਟ ਢਾਂਚਾ) ਲਾਗੂ ਹੁੰਦਾ ਹੈ [S07]। (ਧਿਆਨ ਰਹੇ: Act No. 37 of 2025 ਨੇ Indian Succession Act ਦੀ ਧਾਰਾ 213 ਹਟਾਈ ਹੈ, ਪਰ ਪ੍ਰੋਬੇਟ ਕੈਵੀਅਟ ਦਾ ਵੱਖਰਾ ਕਾਨੂੰਨੀ ਢਾਂਚਾ CPC ਧਾਰਾ 148A ਤੋਂ ਭਿੰਨ ਹੀ ਰਹਿੰਦਾ ਹੈ [S02]।)",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S02",
+     "S07"
+    ],
+    "statutory_refs": [
+     "Act No. 37 of 2025",
+     "ਧਾਰਾ 148A",
+     "ਧਾਰਾ 213",
+     "ਧਾਰਾ 284"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-04",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 390,
+   "line_end": 390,
+   "verbatim_text": "s.3 ਸਰਟੀਫਿਕੇਟ ਦਾ ਪੂਰੀ ਤਰ੍ਹਾਂ ਗਾਇਬ ਹੋਣਾ: ਸਿਰਫ਼ ਬ੍ਰਾਂਚ ਦੀ ਰਬੜ-ਸਟੈਂਪ (\"Certified True Copy\" / \"Attested\") ਲਗਾ ਦੇਣਾ, ਜੋ s.3(1) ਜਾਂ s.3(2) ਅਤੇ First/Second Schedule ਦੀ ਸ਼ਰਤ ਬਿਲਕੁਲ ਪੂਰੀ ਨਹੀਂ ਕਰਦਾ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.3",
+     "s.3(1)",
+     "s.3(2)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-07",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 491,
+   "line_end": 491,
+   "verbatim_text": "ਈ-ਮੇਲ ਪ੍ਰਿੰਟਆਊਟ: Section 63 ਦੀ ਮੁੱਢਲੀ ਮੰਨਣਯੋਗਤਾ ਤੋਂ ਬਿਨਾਂ Section 90 (may presume electronic messages) ਦਾ ਸਵਾਲ ਹੀ ਨਹੀਂ ਉੱਠਦਾ; ਅਤੇ ਸੁਰੱਖਿਅਤ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ/ਦਸਤਖ਼ਤ ਨਾ ਹੋਣ ਕਾਰਨ Section 86(2)(b) ਅਧੀਨ ਵੀ ਕੋਈ ਧਾਰਨਾ ਨਹੀਂ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 63",
+     "Section 86(2)(b)",
+     "Section 90"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-06",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 542,
+   "line_end": 542,
+   "verbatim_text": "ਧਾਰਾ s.8 ਬੈਂਕ ਅਧਿਕਾਰੀ ਨੂੰ ਸੰਮਨ (special cause ਸਮੇਤ): ਇਹ ਆਖ਼ਰੀ ਅਤੇ ਅਪਵਾਦੀ ਰਸਤਾ ਹੈ ਜਿੱਥੇ ਬੈਂਕ ਧਿਰ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਵਰਤੋਂ ਸਿਰਫ਼ ਉਦੋਂ ਕਰੋ ਜਦੋਂ s.8(a)–(c) ਦਾ ਕੋਈ ਠੋਸ ਆਧਾਰ ਮੌਜੂਦ ਹੋਵੇ — ਅਰਥਾਤ ਐਂਟਰੀ ਦੀ ਸ਼ੁੱਧਤਾ/ਅਸਲੀਅਤ ਸ਼ੱਕੀ ਹੋਵੇ, ਰਿਕਾਰਡ-ਰੱਖਣ ਦੀ ਨਿਯਮਤਤਾ ਵਿੱਚ ਵਿਘਨ ਪਿਆ ਹੋਵੇ, ਜਾਂ ਬੈਂਕ ਨੇ s.9 ਦੇ ਹੁਕਮ ਦੀ ਪਾਲਣਾ ਨਾ ਕੀਤੀ ਹੋਵੇ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.8",
+     "s.8(a)",
+     "s.9"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-04",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 253,
+   "line_end": 253,
+   "verbatim_text": "ਅਦਾਲਤੀ ਫੈਸਲੇ (Case Law) ਅਤੇ ਹੋਰ ਐਕਟ ਸ਼ਾਮਲ ਨਹੀਂ: ਸੁਪਰੀਮ ਕੋਰਟ/ਹਾਈ ਕੋਰਟ ਦੇ ਨਿਆਂਇਕ ਫੈਸਲੇ (not located), ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਐਕਟ, ਪੰਜਾਬ ਲੈਂਡ ਰੈਵੇਨਿਊ ਐਕਟ, RTI ਐਕਟ, CPC ਅਤੇ BNSS ਅਧੀਨ ਵਿਸਤ੍ਰਿਤ ਪ੍ਰਕਿਰਿਆਤਮਕ ਪ੍ਰਬੰਧ, ਅਤੇ Section 77(a), (c), (d), (f) ਦੇ ਉਹ ਅੰਤਲੇ ਸ਼ਬਦ-ਬ-ਸ਼ਬਦ ਅੰਸ਼ ਜੋ ਪ੍ਰਾਪਤ ਅਧਿਕਾਰਤ ਅੰਸ਼ਾਂ ਵਿੱਚ ਪੂਰੇ ਨਹੀਂ ਮਿਲੇ (not located), ਭਾਗ A ਦੇ ਘੇਰੇ ਤੋਂ ਬਾਹਰ ਰੱਖੇ ਗਏ ਹਨ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 77(a)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-07",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 568,
+   "line_end": 568,
+   "verbatim_text": "IEA s.65B ਦੀ ਹੱਦ ਨਾ ਟੱਪੋ: BSA s.170(2) ਅਨੁਸਾਰ IEA s.65B ਕੇਵਲ 01-07-2024 ਤੋਂ ਤੁਰੰਤ ਪਹਿਲਾਂ ਲੰਬਿਤ ਅਰਜ਼ੀ, ਟ੍ਰਾਇਲ, ਜਾਂਚ, ਤਫ਼ਤੀਸ਼, ਕਾਰਵਾਈ ਜਾਂ ਅਪੀਲ ਤੱਕ ਹੀ ਸੀਮਤ ਹੈ। 01-07-2024 ਨੂੰ ਜਾਂ ਬਾਅਦ ਸ਼ੁਰੂ ਹੋਏ ਮਾਮਲੇ ਵਿੱਚ — ਭਾਵੇਂ ਰਿਕਾਰਡ/ਘਟਨਾ ਪੁਰਾਣੀ ਹੋਵੇ — BSA, 2023 ਹੀ ਲਾਗੂ ਕਰੋ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.170(2)",
+     "s.65B"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-01",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 38,
+   "line_end": 38,
+   "verbatim_text": "ਪ੍ਰਮਾਣਿਤ ਨਕਲਾਂ, s.9 ਅਰਜ਼ੀਆਂ, ਜਾਂ ਨਿਰੀਖਣ ਲਈ ਨਿਰਧਾਰਤ ਅਦਾਲਤੀ ਫ਼ੀਸਾਂ, ਬੈਂਕ ਚਾਰਜਿਜ਼, ਅਧਿਕਾਰਤ ਅਰਜ਼ੀ ਫਾਰਮ, ਜਾਂ ਵੱਖਰੇ ਦੰਡ/ਜੁਰਮਾਨੇ (penalties) — ਨਹੀਂ ਮਿਲਿਆ (not located)।",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.9"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-09",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 919,
+   "line_end": 919,
+   "verbatim_text": "ਰਜਿਸਟਰਡ ਵਸੀਅਤ 'ਤੇ [S05] ਧਾਰਾ 67 ਦਾ Proviso ਲਾਗੂ ਨਹੀਂ: [S05] ਧਾਰਾ 67 ਦੇ Proviso ਵਿੱਚ ਸਪੱਸ਼ਟ ਸ਼ਬਦ \"not being a will\" ਦਰਜ ਹਨ। ਇਸ ਲਈ ਰਜਿਸਟਰਡ ਵਸੀਅਤ ([S06] s. 18(e), ss. 40–41) ਨੂੰ ਵੀ ਤਸਦੀਕਕਾਰੀ ਗਵਾਹ ਬੁਲਾਏ ਬਿਨਾਂ ਸਾਬਤ ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ। ਲਿਖਾਰੀ (scribe) ਜਾਂ ਸਬ-ਰਜਿਸਟਰਾਰ ਨੂੰ ਤਦ ਤੱਕ ਤਸਦੀਕਕਾਰੀ ਗਵਾਹ ਨਹੀਂ ਮੰਨਿਆ ਜਾ ਸਕਦਾ ਜਦੋਂ ਤੱਕ ਇਹ ਸਾਬਤ ਨਾ ਹੋਵੇ ਕਿ ਉਨ੍ਹਾਂ ਨੇ ਵਸੀਅਤ 'ਤੇ ਤਸਦੀਕ ਕਰਨ ਦੇ ਇਰਾਦੇ (animus attestandi) ਨਾਲ ਦਸਤਖ਼ਤ ਕੀਤੇ ਸਨ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S05",
+     "S06"
+    ],
+    "statutory_refs": [
+     "s. 18(e)",
+     "ss. 40–41",
+     "ਧਾਰਾ 67"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-14",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 650,
+   "line_end": 650,
+   "verbatim_text": "**ਪੰਜਾਬੀ ਵਿਆਖਿਆ — ਤਾਮੀਲ ਦਾ ਸਬੂਤ (2026-12-29):** ਧਾਰਾ 148A(2) ਅਨੁਸਾਰ ਕੈਵੀਏਟਰ ਨੇ ਅੰਦਾਜ਼ਨ ਬਿਨੈਕਾਰ ਨੂੰ ਨੋਟਿਸ ਭੇਜਣਾ ਹੈ; 20-12-2025 ਤੋਂ ਸ਼ਬਦ ਹਨ “speed post with registration and proof of delivery” — ਪੁਰਾਣਾ “registered post, acknowledgement due” ਹੁਣ ਨਹੀਂ ਚੱਲਦਾ। ਇਸ ਨਮੂਨੇ ਵਿੱਚ ਡਾਕ ਰਸੀਦ, ਟਰੈਕਿੰਗ ਅਤੇ ਡਿਲਿਵਰੀ ਸਬੂਤ ਸਾਂਭਣ ਦਾ ਰਿਕਾਰਡ ਹੈ। ਤਾਮੀਲ ਦਾ ਸਬੂਤ ਹੀ ਬਾਅਦ ਵਿੱਚ ਧਾਰਾ 148A(4) ਅਧੀਨ ਨਕਲਾਂ ਮੰਗਣ ਦਾ ਆਧਾਰ ਬਣਦਾ ਹੈ, ਇਸ ਲਈ ਰਸੀਦ ਗੁਆਉਣਾ ਗੰਭੀਰ ਗ਼ਲਤੀ ਹੈ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "ਧਾਰਾ 148A(2)",
+     "ਧਾਰਾ 148A(4)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-16",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 755,
+   "line_end": 755,
+   "verbatim_text": "ਗ਼ਲਤ ਅਦਾਲਤ ਜਾਂ ਗ਼ੈਰ-CPC ਫ਼ੋਰਮ ਵਿੱਚ ਦਾਇਰੀ: ਸੁਨਾਮ ਦੀ ਜ਼ਮੀਨ ਲਈ ਸੰਗਰੂਰ ਵਿੱਚ ਕੈਵੀਅਟ ਪਾਉਣੀ [S10], ਜਾਂ Article 226 ਰਿੱਟ [S01] / ਰੈਵੇਨਿਊ ਅਦਾਲਤ [S12] / ਪ੍ਰੋਬੇਟ [J03] ਲਈ s. 148A CPC ਵਰਤਣਾ। Mitigation: ਦਾਇਰੀ ਤੋਂ ਪਹਿਲਾਂ ਧਾਰਾ 15–20 CPC, s. 141 Explanation ਅਤੇ ਤਹਿਸੀਲ-ਹੱਦਬੰਦੀ ਤਸਦੀਕ ਕਰੋ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "J03",
+     "S01",
+     "S10",
+     "S12"
+    ],
+    "statutory_refs": [
+     "Article 226",
+     "s. 141",
+     "s. 148A",
+     "ਧਾਰਾ 15"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-08",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 650,
+   "line_end": 650,
+   "verbatim_text": "ਚਾਰ-ਪੜਾਵੀ ਨਿਆਂਇਕ ਕਸੌਟੀ (Statutory principles — BSA s.2(1)(c), (i), (j), s.57, s.61–63, s.39(2), s.168): ਅੰਤਿਮ ਬਹਿਸ ਸਮੇਂ ਅਦਾਲਤ ਨੂੰ electronic evidence ਦਾ ਮੁਲਾਂਕਣ ਹੇਠਲੇ ਚਾਰ ਵੱਖ-ਵੱਖ ਪੱਧਰਾਂ 'ਤੇ ਕਰਨ ਲਈ ਸਹਾਇਤਾ ਦਿੱਤੀ ਜਾਣੀ ਚਾਹੀਦੀ ਹੈ:",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.168",
+     "s.2(1)(c)",
+     "s.39(2)",
+     "s.57",
+     "s.61"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-20",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1950,
+   "line_end": 1950,
+   "verbatim_text": "[S05] (BSA, 2023) ss. 67–70 Proof Check: ਸਪੱਸ਼ਟ ਤੌਰ 'ਤੇ ਪੱਕਾ ਕੀਤਾ ਗਿਆ ਹੈ ਕਿ ਧਾਰਾ 67 ਦਾ ਰਜਿਸਟਰਡ-ਦਸਤਾਵੇਜ਼ Proviso ਵਸੀਅਤ ਨੂੰ ਬਾਹਰ (\"not being a will\") ਰੱਖਦਾ ਹੈ, ਰਜਿਸਟਰਡ ਵਸੀਅਤ ਆਪਣੇ-ਆਪ ਸਾਬਤ ਨਹੀਂ ਹੁੰਦੀ, s. 68 ਵਿੱਚ ਦੋਹਰੀ ਸ਼ਰਤ ਲਾਜ਼ਮੀ ਹੈ, s. 69 ਵਸੀਅਤਕਾਰ 'ਤੇ ਲਾਗੂ ਨਹੀਂ ਹੁੰਦੀ, ਅਤੇ ਜਿਊਂਦੇ ਦੂਜੇ ਗਵਾਹ ਨੂੰ ਛੱਡ ਕੇ s. 70 ਨਹੀਂ ਵਰਤੀ ਜਾ ਸਕਦੀ ([J03])।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "J03",
+     "S05"
+    ],
+    "statutory_refs": [
+     "s. 68",
+     "s. 69",
+     "s. 70",
+     "ss. 67–70",
+     "ਧਾਰਾ 67"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-05",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 471,
+   "line_end": 471,
+   "verbatim_text": "ਬੈਂਕ ਆਪਣੀ ਸਟੇਟਮੈਂਟ s.2(1)(c) ਅਤੇ s.3 (First ਜਾਂ Second Schedule) ਅਧੀਨ ਪ੍ਰਮਾਣਿਤ ਨਕਲ ਵਜੋਂ ਦਾਇਰ ਕਰ ਸਕਦਾ ਹੈ ਤਾਂ ਜੋ s.5 ਦਾ prima facie ਲਾਭ ਮਿਲੇ, ਪਰ BSA, 2023 s.28 ਅਨੁਸਾਰ ਦੇਣਦਾਰੀ ਸਿੱਧ ਕਰਨ ਲਈ ਉਸ ਨੂੰ ਪੁਸ਼ਟੀਕਾਰੀ ਵਾਊਚਰ, ਕਰਜ਼ਾ ਦਸਤਾਵੇਜ਼ ਅਤੇ ਗਵਾਹੀ ਵੀ ਪੇਸ਼ ਕਰਨੀ ਪੈਂਦੀ ਹੈ (Part A §5.1–§5.3)।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.2(1)(c)",
+     "s.28",
+     "s.3",
+     "s.5"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-17",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1558,
+   "line_end": 1558,
+   "verbatim_text": "ਵਿਆਖਿਆ: s.9(2) ਅਨੁਸਾਰ s.8 ਜਾਂ s.9 ਅਧੀਨ ਹੁਕਮ ਪਾਲਣਾ ਤੋਂ ਘੱਟੋ-ਘੱਟ ਤਿੰਨ ਸਾਫ਼ ਦਿਨ (three clear days) (ਵਿਸ਼ੇਸ਼ ਛੁੱਟੀਆਂ ਛੱਡ ਕੇ) ਪਹਿਲਾਂ ਤਾਮੀਲ ਹੋਣਾ ਲਾਜ਼ਮੀ ਹੈ (Part A §4.2; Part B §6.4)।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.8",
+     "s.9",
+     "s.9(2)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-14",
+   "chapter": 77,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 769,
+   "line_end": 769,
+   "verbatim_text": "8. That the present objections are raised promptly and bona fide to assist this Hon'ble Court in deciding admissibility under Section 141 of the BSA [AND ORDER XIII RULES 3 & 6 CPC IN CIVIL PROCEEDINGS] and to prevent inadmissible and unverified digital material from prejudicing the fair trial of the case.",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "ORDER XIII RULES 3 & 6",
+     "Section 141"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-17",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 1005,
+   "line_end": 1005,
+   "verbatim_text": "ਵਿਧਾਨਕ / ਅਮਲੀ ਮਹੱਤਵ: BSA s.61–63 ਅਤੇ s.141 ਕੇਵਲ ਦਾਖ਼ਲੇ ਦੀ ਸ਼ਰਤ ਹਨ; ਤੱਥ ਦਾ proved, disproved ਜਾਂ not proved ਹੋਣਾ (BSA s.2(1)(j), (c), (i)) ਅਤੇ s.168 ਪ੍ਰੋਵੀਜ਼ੋ ਅਧੀਨ duly proved ਹੋਣਾ ਸੁਤੰਤਰ ਸਬੂਤ ਅਤੇ ਜਿਰ੍ਹਾ 'ਤੇ ਨਿਰਭਰ ਕਰਦਾ ਹੈ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.141",
+     "s.168",
+     "s.2(1)(j)",
+     "s.61"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-11",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1050,
+   "line_end": 1050,
+   "verbatim_text": "ਸੀਮਾਵਾਂ / Act 15 of 2026 ਬਾਰੇ ਕੀ ਤੈਅ ਨਹੀਂ ਕਰਦਾ: ਇਹ ਫ਼ੈਸਲੇ 1872 ਐਕਟ ਦੀ ਧਾਰਾ s.65B ਅਧੀਨ ਹਨ। ਇਹ ਗੈਰ-ਬੈਂਕਰਜ਼-ਬੁੱਕ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡਾਂ (ਜਿਵੇਂ SMS/ਈਮੇਲ/ਸਕ੍ਰੀਨਸ਼ਾਟ) ਲਈ BSA, 2023 s.63 + Schedule (HASH value) ਦੇ ਸੰਦਰਭ ਵਿੱਚ ਮਾਰਗਦਰਸ਼ਕ ਹਨ, ਪਰ ਇਹ ਤੈਅ ਨਹੀਂ ਕਰਦੇ ਕਿ Act 15 of 2026 s.6 (non-obstante), s.7 ਅਤੇ Second Schedule ਸਰਟੀਫਿਕੇਟ ਦੀ ਦੇਰੀ ਨਾਲ ਪੇਸ਼ਕਾਰੀ ਜਾਂ ਅਣਹੋਂਦ ਉੱਤੇ ਅਦਾਲਤਾਂ ਬਿਲਕੁਲ ਉਹੀ ਨਿਯਮ ਲਾਗੂ ਕਰਨਗੀਆਂ ਜਾਂ ਨਹੀਂ।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.6",
+     "s.63",
+     "s.65B",
+     "s.7"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-05",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 382,
+   "line_end": 382,
+   "verbatim_text": "ਇਸ ਲਈ ਇਸ ਅਧਿਆਇ ਵਿੱਚ ਕੋਈ ਵੀ ਸਥਾਨਕ ਫਾਰਮ ਨੰਬਰ, ਸਥਾਨਕ ਨਿਯਮ, ਜਾਂ ਫ਼ੀਸ ਆਪਣੇ ਵੱਲੋਂ ਦਰਜ ਨਹੀਂ ਕੀਤੀ ਗਈ; ਜਿੱਥੇ ਵਿਧਾਨਕ ਪਾਠ ਖ਼ਾਮੋਸ਼ ਹੈ, ਉੱਥੇ ਸਪੱਸ਼ਟ ਤੌਰ 'ਤੇ Practice guidance ਲਿਖਿਆ ਗਿਆ ਹੈ।",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": []
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-14",
+   "chapter": 75,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1159,
+   "line_end": 1162,
+   "verbatim_text": "10. That the valuation of the suit for purposes of Court Fee and jurisdiction is\n    assessed as per applicable Punjab Court Fees and Suits Valuation provisions\n    [EXACT PUNJAB COURT FEE & VALUATION SCHEDULE: not located — verify locally\n    at District Court Sangrur filing counter before affixing Court Fee].",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": []
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-03",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 222,
+   "line_end": 222,
+   "verbatim_text": "[Statutory requirement — BSA s.170(2)] ਪਹਿਲਾਂ ਲਾਗੂ ਕਾਨੂੰਨ ਤੈਅ ਕਰੋ: ਚੈੱਕ ਕਰੋ ਕਿ ਕਾਰਵਾਈ 01-07-2024 ਤੋਂ ਤੁਰੰਤ ਪਹਿਲਾਂ ਲੰਬਿਤ ਸੀ (IEA s.65B) ਜਾਂ 01-07-2024 ਨੂੰ/ਬਾਅਦ ਸ਼ੁਰੂ ਹੋਈ (BSA s.57 / s.63)।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.170(2)",
+     "s.57",
+     "s.63",
+     "s.65B"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-15",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1256,
+   "line_end": 1256,
+   "verbatim_text": "ਪੈਰਾ 5 (2026 Act ਪ੍ਰਮਾਣੀਕਰਨ): ਬੈਂਕ ਨੂੰ ਸਾਫ਼ ਨਿਰਦੇਸ਼ ਦਿਵਾਉਣ ਲਈ s.2(1)(c)(ii), s.3(2) (Second Schedule), s.3(3) ਅਤੇ s.7 ਦਾ ਹਵਾਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ, ਤਾਂ ਜੋ ਬੈਂਕ ਸਾਧਾਰਨ ਸਟੈਂਪ ਵਾਲਾ ਪ੍ਰਿੰਟਆਊਟ ਜਾਂ ਪੁਰਾਣਾ 1891 ਫਾਰਮੈਟ ਨਾ ਭੇਜ ਦੇਵੇ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.2(1)(c)",
+     "s.3(2)",
+     "s.3(3)",
+     "s.7"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-13",
+   "chapter": 65,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 637,
+   "line_end": 637,
+   "verbatim_text": "6. That the Caveator undertakes to appear before this Hon'ble Court upon receipt of notice under Section 148A(3) CPC and to bear the reasonable expense of copies of the application and supporting documents to be furnished forthwith by the Expected Applicant under Section 148A(4) CPC.",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 148A(3)",
+     "Section 148A(4)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-20",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1779,
+   "line_end": 1779,
+   "verbatim_text": "ਉਮੀਦ ਕੀਤੇ ਉੱਤਰ-ਨੁਕਤੇ: ਨਹੀਂ। s.2(1)(c)(ii) ਅਤੇ s.3(2)–(3) ਅਨੁਸਾਰ \"certified copy\" ਲਈ ਬੈਂਕ ਦੇ Branch Head, Office Head ਜਾਂ duly authorised officer ਦਾ Second Schedule ਸਰਟੀਫਿਕੇਟ ਲਾਜ਼ਮੀ ਹੈ। ਗਾਹਕ ਦਾ ਆਪਣਾ BSA s.63 ਸਰਟੀਫਿਕੇਟ ਉਸ ਨੂੰ Act 15 of 2026 s.5 ਦਾ prima facie ਲਾਭ ਨਹੀਂ ਦੇ ਸਕਦਾ (Part A §2.5)।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.2(1)(c)",
+     "s.3(2)",
+     "s.5",
+     "s.63"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-18",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1700,
+   "line_end": 1700,
+   "verbatim_text": "ਵਸੀਅਤ-ਸਬੂਤ ਦਾ ਬੋਝ ਕਾਇਮ ([S01] s. 63, [S05] ss. 67–70): ਧਾਰਾ 213 ਹਟਣ ਨਾਲ ਵਿਵਾਦਿਤ ਵਸੀਅਤ ਆਪਣੇ-ਆਪ ਸਾਬਤ ਨਹੀਂ ਹੁੰਦੀ; ਪ੍ਰੋਪਾਊਂਡਰ ਨੂੰ ਟ੍ਰਾਇਲ ਵਿੱਚ ਉਸੇ ਸਖ਼ਤੀ ਨਾਲ ਗਵਾਹ ਪੇਸ਼ ਕਰਕੇ ਸ਼ੱਕੀ ਹਾਲਾਤ ਦੂਰ ਕਰਨੇ ਪੈਂਦੇ ਹਨ ([J02], [J03], [J04])।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "J02",
+     "J03",
+     "J04",
+     "S01",
+     "S05"
+    ],
+    "statutory_refs": [
+     "s. 63",
+     "ss. 67–70",
+     "ਧਾਰਾ 213"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-05",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 270,
+   "line_end": 270,
+   "verbatim_text": "ਜੇ ਤਾਮੀਲ ਸਹੀ ਢੰਗ ਨਾਲ ਹੋ ਜਾਂਦੀ ਹੈ, ਤਾਂ ਸੰਭਾਵਿਤ ਬਿਨੈਕਾਰ ਨੂੰ ਕੈਵੀਅਟ ਦੀ ਕਾਨੂੰਨੀ ਜਾਣਕਾਰੀ ਮਿਲ ਜਾਂਦੀ ਹੈ ਅਤੇ ਉਸ ਉੱਤੇ ਧਾਰਾ 148A(4) ਦੀ ਜ਼ਿੰਮੇਵਾਰੀ ਲਾਗੂ ਹੋ ਜਾਂਦੀ ਹੈ [S01]। ਨਾਲ ਹੀ, General Clauses Act, 1897 ਦੀ ਸੋਧੀ ਹੋਈ ਧਾਰਾ 27 (\"speed post with registration\") ਅਧੀਨ ਸਹੀ ਪਤੇ 'ਤੇ ਪ੍ਰੀ-ਪੇਡ ਡਾਕ ਭੇਜਣ ਦੀ ਕਾਨੂੰਨੀ ਧਾਰਨਾ (presumption of due service) ਵੀ ਮਜ਼ਬੂਤ ਹੁੰਦੀ ਹੈ [S02][S08]।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01",
+     "S02",
+     "S08"
+    ],
+    "statutory_refs": [
+     "ਧਾਰਾ 148A(4)",
+     "ਧਾਰਾ 27"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-09",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 648,
+   "line_end": 648,
+   "verbatim_text": "ਗ਼ਲਤੀ 2 — ਜਨਤਕ ਦਸਤਾਵੇਜ਼ ਨੂੰ ਕਿਸੇ ਵੀ ਸਬੂਤ ਤੋਂ ਮੁਕਤ ਸਮਝਣਾ: ਜਨਤਕ ਦਸਤਾਵੇਜ਼ (Section 74(1)) ਨੂੰ ਬਿਨਾਂ ਸਹੀ ਪ੍ਰਮਾਣਨ ਦੇ ਅਦਾਲਤ ਵਿੱਚ ਨਹੀਂ ਮੰਨਿਆ ਜਾਂਦਾ। Section 60(e) ਅਧੀਨ ਸਿਰਫ਼ Section 75 ਮੁਤਾਬਕ ਮੁਕੰਮਲ ਪ੍ਰਮਾਣਿਤ ਨਕਲ (ਜਾਂ Section 77(a)–(f) ਵਾਲਾ ਨਿਰਧਾਰਤ ਤਰੀਕਾ, ਜਾਂ Sections 80–81 ਵਾਲਾ proper custody ਗਜ਼ਟ) ਹੀ ਮੰਨਣਯੋਗ ਹੈ। ਜੇ Proviso to Section 78(1) ਦੀਆਂ ਫਾਰਮੈਟ ਸ਼ਰਤਾਂ ਅਧੂਰੀਆਂ ਹੋਣ, ਤਾਂ ਅਦਾਲਤ shall presume ਨਹੀਂ ਲਵੇਗੀ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 60(e)",
+     "Section 74(1)",
+     "Section 75",
+     "Section 77(a)",
+     "Section 78(1)",
+     "Sections 80–81"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-03",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 167,
+   "line_end": 167,
+   "verbatim_text": "ਕੋਈ ਵੀ ਧਾਰਨਾ ਨਿਰਣਾਇਕ (conclusive proof) ਨਹੀਂ ਹੈ: Section 2(1)(b) ਦੇ ਉਲਟ, Sections 78–93 ਦੀਆਂ ਸਾਰੀਆਂ ਧਾਰਨਾਵਾਂ Section 2(1)(l) ਜਾਂ Section 2(1)(h) ਅਧੀਨ ਖੰਡਨਯੋਗ ਹਨ; ਵਿਰੋਧੀ ਧਿਰ ਉਲਟ ਸਬੂਤ ਦੇ ਕੇ ਉਹਨਾਂ ਨੂੰ ਗ਼ਲਤ ਸਾਬਤ ਕਰ ਸਕਦੀ ਹੈ,।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 2(1)(b)",
+     "Section 2(1)(h)",
+     "Section 2(1)(l)",
+     "Sections 78–93"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-03",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 235,
+   "line_end": 235,
+   "verbatim_text": "ਬੈਂਕਰਜ਼ ਬੁੱਕਸ ਦੇ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ ਲਈ ਵਿਸ਼ੇਸ਼ ਰਸਤਾ: ਜਿੱਥੇ ਦਸਤਾਵੇਜ਼ s.2(1)(b) ਅਧੀਨ ਬੈਂਕਰਜ਼ ਬੁੱਕ ਦਾ ਇਲੈਕਟ੍ਰਾਨਿਕ/ਡਿਜੀਟਲ ਰਿਕਾਰਡ ਹੈ, ਉੱਥੇ ਉਸ ਦੀ ਪ੍ਰਵਾਨਯੋਗਤਾ, ਵੈਧਤਾ ਅਤੇ ਲਾਗੂ ਹੋਣ ਯੋਗਤਾ ਲਈ Act 15 of 2026 ਦੀਆਂ ਧਾਰਾਵਾਂ s.2(1)(c)(ii), s.3(2)–(3), s.5, s.6, s.7 ਅਤੇ Second Schedule ਮੁੱਖ ਵਿਧਾਨਕ ਢਾਂਚਾ ਹਨ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.2(1)(b)",
+     "s.2(1)(c)",
+     "s.3(2)",
+     "s.5",
+     "s.6",
+     "s.7"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-12",
+   "chapter": 75,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1123,
+   "line_end": 1133,
+   "verbatim_text": "5. That mere registration of the alleged Will under the Registration Act, 1908\n   (which is optional under Section 18(e) thereof) neither dispenses with strict\n   statutory proof nor establishes genuineness. Under Section 67 of the\n   Bharatiya Sakshya Adhiniyam, 2023 (BSA), the registered-document proviso\n   expressly excludes Wills (\"not being a will\"), and the Defendant remains\n   strictly bound to prove due execution and attestation in accordance with\n   Sections 67 to 70 BSA read with Section 63 of the Indian Succession Act,\n   1925. [Note for clarity: While Section 213 of the Indian Succession Act,\n   1925 stands omitted w.e.f. 20-12-2025 by Act No. 37 of 2025 and probate is\n   not pleaded as a mandatory bar, optional probate has not been obtained and\n   the Defendant cannot bypass strict trial proof of the disputed Will.]",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Act No. 37 of 2025",
+     "Section 18(e)",
+     "Section 213",
+     "Section 63",
+     "Section 67",
+     "Sections 67"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-02",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 114,
+   "line_end": 114,
+   "verbatim_text": "Section 60(e) BSA: ਜਦੋਂ ਅਸਲ ਦਸਤਾਵੇਜ਼ Section 74 ਦੇ ਅਰਥਾਂ ਵਿੱਚ ਜਨਤਕ ਦਸਤਾਵੇਜ਼ ਹੋਵੇ, ਤਾਂ ਸਹਾਇਕ ਸਬੂਤ ਦਿੱਤਾ ਜਾ ਸਕਦਾ ਹੈ, ਪਰ Section 60 ਦਾ ਲਾਜ਼ਮੀ ਨਿਯਮ ਇਹ ਹੈ ਕਿ ਅਜਿਹੇ ਮਾਮਲੇ ਵਿੱਚ ਦਸਤਾਵੇਜ਼ ਦੀ ਪ੍ਰਮਾਣਿਤ ਨਕਲ — ਅਤੇ ਹੋਰ ਕਿਸੇ ਵੀ ਕਿਸਮ ਦਾ ਸਹਾਇਕ ਸਬੂਤ ਨਹੀਂ — ਮੰਨਣਯੋਗ ਹੈ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 60",
+     "Section 60(e)",
+     "Section 74"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-17",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 778,
+   "line_end": 778,
+   "verbatim_text": "ਪੈਰਾ 2 (Section 74(2) ਵਰਗੀਕਰਨ): ਸਪੱਸ਼ਟ ਕਰਦਾ ਹੈ ਕਿ ਦਸਤਾਵੇਜ਼ Section 74(1) ਵਿੱਚ ਨਹੀਂ ਆਉਂਦਾ ਸਗੋਂ Section 74(2) ਅਧੀਨ ਨਿੱਜੀ ਦਸਤਾਵੇਜ਼ ਹੈ, ਇਸ ਲਈ ਇਸ 'ਤੇ Sections 78–84 ਦੀਆਂ ਜਨਤਕ/ਅਧਿਕਾਰਤ ਧਾਰਨਾਵਾਂ ਲਾਗੂ ਨਹੀਂ ਹੁੰਦੀਆਂ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 74(1)",
+     "Section 74(2)",
+     "Sections 78–84"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-20",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 1294,
+   "line_end": 1294,
+   "verbatim_text": "1\tਸੁਪਰੀਮ ਕੋਰਟ ਅਤੇ ਪੰਜਾਬ ਤੇ ਹਰਿਆਣਾ ਹਾਈ ਕੋਰਟ ਦੇ ਕੇਸ-ਲਾਅ / ਸਾਈਟੇਸ਼ਨਾਂ (ਜਿਵੇਂ Section 74(1)(b) ਰਜਿਸਟਰਡ ਡੀਡ, Section 75 ਨੁਕਸ, Section 82 ਨਕਸ਼ੇ, Section 84 PoA, Section 63 ਇਲੈਕਟ੍ਰਾਨਿਕ ਸਬੂਤ, Section 141 ਇਤਰਾਜ਼ਾਂ 'ਤੇ ਫੈਸਲੇ)\tnot located\tਸੁਪਰੀਮ ਕੋਰਟ ਆਫ਼ ਇੰਡੀਆ (sci.gov.in / e-SCR) ਅਤੇ ਪੰਜਾਬ ਤੇ ਹਰਿਆਣਾ ਹਾਈ ਕੋਰਟ (highcourtchd.gov.in) ਦੇ ਅਧਿਕਾਰਤ ਰਿਪੋਰਟਡ ਫੈਸਲੇ।",
+   "claim_type": "citation",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 141",
+     "Section 63",
+     "Section 74(1)(b)",
+     "Section 75",
+     "Section 82",
+     "Section 84"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-19",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1784,
+   "line_end": 1784,
+   "verbatim_text": "ਹਰਪ੍ਰੀਤ ਕੌਰ ਦੋਵਾਂ ਜਾਇਦਾਦਾਂ ਦੀ [S03] ਧਾਰਾ 14(1) ਅਧੀਨ ਪੂਰਨ ਮਾਲਕ ਸੀ, ਇਸ ਲਈ ਉਹ [S01] ਧਾਰਾ 59 (Explanation 1) ਅਧੀਨ ਦੋਵਾਂ ਜਾਇਦਾਦਾਂ ਦੀ ਵਸੀਅਤ ਕਰਨ ਦੇ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸਮਰੱਥ ਸੀ। ਜੇਕਰ R ਸਿਵਲ ਅਦਾਲਤ ਵਿੱਚ [S01] ਧਾਰਾ 63 ਅਤੇ [S05] ਧਾਰਾ 67 ਅਧੀਨ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਤਸਦੀਕਕਾਰੀ ਗਵਾਹ ਰਾਹੀਂ ([J03]) ਵਸੀਅਤ ਸਾਬਤ ਕਰ ਦੇਵੇ ਅਤੇ ਸਾਰੇ ਸ਼ੱਕੀ ਹਾਲਾਤ ([J02], [J04]) ਦੂਰ ਕਰ ਦੇਵੇ, ਤਾਂ ਦੋਵੇਂ ਜਾਇਦਾਦਾਂ R ਨੂੰ ਮਿਲਣਗੀਆਂ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "J02",
+     "J03",
+     "J04",
+     "S01",
+     "S03",
+     "S05"
+    ],
+    "statutory_refs": [
+     "ਧਾਰਾ 14(1)",
+     "ਧਾਰਾ 59",
+     "ਧਾਰਾ 63",
+     "ਧਾਰਾ 67"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-06",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 634,
+   "line_end": 634,
+   "verbatim_text": "ਬੇਔਲਾਦ ਇਸਤਰੀ ਦੀ ਜ਼ਮੀਨ 'ਤੇ [S03] ਧਾਰਾ 15(2) ਦੀ ਜਾਂਚ ਭੁੱਲਣਾ: ਮ੍ਰਿਤਕ ਔਰਤ ਨੂੰ ਜ਼ਮੀਨ ਪੇਕੇ ਤੋਂ ਵਿਰਾਸਤ ਵਿੱਚ ਮਿਲੀ (s. 15(2)(a) — [J06]), ਸਹੁਰੇ/ਪਤੀ ਤੋਂ ਵਿਰਾਸਤ ਵਿੱਚ ਮਿਲੀ (s. 15(2)(b)), ਜਾਂ ਉਸ ਨੇ ਖ਼ੁਦ ਖ਼ਰੀਦੀ/ਵਸੀਅਤ ਰਾਹੀਂ ਪ੍ਰਾਪਤ ਕੀਤੀ (s. 15(1)) — ਇਸ ਇੱਕ ਤੱਥ ਨਾਲ ਪੂਰੇ ਵਾਰਿਸ ਬਦਲ ਜਾਂਦੇ ਹਨ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "J06",
+     "S03"
+    ],
+    "statutory_refs": [
+     "s. 15(1)",
+     "s. 15(2)(a)",
+     "s. 15(2)(b)",
+     "ਧਾਰਾ 15(2)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-18",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 1338,
+   "line_end": 1338,
+   "verbatim_text": "ਫ਼ੌਜਦਾਰੀ ਰਸਤੇ: BNSS s.94, s.96, s.105 (audio-video seizure), s.106, s.193(3)(i)(i) (sequence of custody), s.230 (ਇਲੈਕਟ੍ਰਾਨਿਕ ਨਕਲਾਂ), s.329, s.348 (s.176(3) ਪੰਜਾਬ ਅਧਿਸੂਚਨਾ: not located)।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.105",
+     "s.106",
+     "s.176(3)",
+     "s.193(3)(i)",
+     "s.230",
+     "s.329",
+     "s.348",
+     "s.94",
+     "s.96"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-10",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1029,
+   "line_end": 1029,
+   "verbatim_text": "ਇਹ Currency Rule ([S02]) ਦੀ ਪਾਲਣਾ ਕਰਦਾ ਹੈ: ਇਹ [S01] ਧਾਰਾ 213 ਨੂੰ ਮੌਜੂਦਾ ਰੋਕ ਵਜੋਂ ਨਹੀਂ ਪਲੀਡ ਕਰਦਾ (ਕਿਉਂਕਿ s. 213 ਮਿਤੀ 20-12-2025 ਤੋਂ omit ਹੋ ਚੁੱਕੀ ਹੈ), ਅਤੇ ਨਾਲ ਹੀ ਇਹ ਸਪੱਸ਼ਟ ਰੱਖਦਾ ਹੈ ਕਿ ਪ੍ਰੋਬੇਟ ਖ਼ਤਮ ਨਾ ਹੋਣ ਦੇ ਬਾਵਜੂਦ ਪ੍ਰਤੀਵਾਦੀ ਵੱਲੋਂ ਵਿਵਾਦਿਤ ਵਸੀਅਤ ਨੂੰ ਅਦਾਲਤ ਵਿੱਚ [S05] ss. 67–70 ਅਧੀਨ ਸਾਬਤ ਕਰਨਾ ਲਾਜ਼ਮੀ ਹੈ।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01",
+     "S02",
+     "S05"
+    ],
+    "statutory_refs": [
+     "s. 213",
+     "ss. 67–70",
+     "ਧਾਰਾ 213"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-10",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 868,
+   "line_end": 868,
+   "verbatim_text": "s.8 ਲਈ special cause ਦੇ ਠੋਸ ਤੱਥ: ਜੇਕਰ ਅਧਿਕਾਰੀ ਨੂੰ ਬੁਲਾਉਣਾ ਹੈ, ਤਾਂ s.8(a) (ਸ਼ੱਕੀ ਸ਼ੁੱਧਤਾ/ਅਸਲੀਅਤ), s.8(b) (ਰਿਕਾਰਡ-ਰੱਖਣ ਵਿੱਚ ਵਿਘਨ), ਜਾਂ s.8(c) (s.9 ਹੁਕਮ ਦੀ ਅਣ-ਪਾਲਣਾ) ਵਿੱਚੋਂ ਲਾਗੂ ਆਧਾਰ ਦਾ ਸਪਸ਼ਟ ਵੇਰਵਾ ਅਤੇ ਸਹਾਇਕ ਹਲਫ਼ਨਾਮਾ ਨੱਥੀ ਕਰੋ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.8",
+     "s.8(a)",
+     "s.8(b)",
+     "s.8(c)",
+     "s.9"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-16",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 916,
+   "line_end": 916,
+   "verbatim_text": "ਵਿਧਾਨਕ ਆਧਾਰ: BSA s.39(2) + IT Act, 2000 s.79A; ਸਿਵਲ ਵਿੱਚ CPC Order XXVI Rule 10A; ਫ਼ੌਜਦਾਰੀ ਵਿੱਚ BNSS s.329 / s.348।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Order XXVI Rule 10",
+     "s.329",
+     "s.348",
+     "s.39(2)",
+     "s.79A"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-07",
+   "chapter": 76,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 590,
+   "line_end": 590,
+   "verbatim_text": "Bipin Shantilal Panchal v. State of Gujarat & Anr., (2001) 3 SCC 1",
+   "claim_type": "citation",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "(2001) 3 SCC 1"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH78-01",
+   "chapter": 78,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "line_number": 23,
+   "line_end": 23,
+   "verbatim_text": "ਪੰਜਾਬ ਜ਼ਿਲ੍ਹਾ ਅਦਾਲਤਾਂ ਦੀਆਂ ਨਕਲ ਫੀਸਾਂ (copying fees), ਅਰਜ਼ੀ ਫਾਰਮ ਨੰਬਰ (prescribed forms) ਅਤੇ ਨਕਲ ਦੇਣ ਦੀਆਂ ਸਮਾਂ-ਸੀਮਾਵਾਂ (timelines): not located।",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": []
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-18",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1656,
+   "line_end": 1656,
+   "verbatim_text": "s.9 ਨਿਰੀਖਣ (s.9(2) ਤਿੰਨ ਸਾਫ਼ ਦਿਨ, s.9(3) ਬੈਂਕ ਪੇਸ਼ਕਸ਼/ਇਤਰਾਜ਼, s.9(4) ਲਾਗੂ-ਕਰਨ ਸ਼ਕਤੀਆਂ; s.9(1) ਪਾਠ not located), s.8 ਅਧਿਕਾਰੀ ਸੁਰੱਖਿਆ ਅਤੇ special cause (a)–(c), ਅਤੇ s.10(2) ਖਰਚਿਆਂ ਦੀ ਵਸੂਲੀ (Part A §4.1–§4.4; Part B §6.4)।",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.10(2)",
+     "s.8",
+     "s.9",
+     "s.9(1)",
+     "s.9(2)",
+     "s.9(3)",
+     "s.9(4)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-16",
+   "chapter": 76,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1268,
+   "line_end": 1268,
+   "verbatim_text": "[Court Fee / Official Form Number: NOT LOCATED — verify locally before filing]",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": []
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-11",
+   "chapter": 75,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 1111,
+   "line_end": 1115,
+   "verbatim_text": "   (c) Non-Compliance with Mandatory Execution and Attestation (Section 63,\n       Indian Succession Act, 1925): The alleged Will was neither validly\n       executed by the deceased nor duly attested by two or more independent\n       witnesses in accordance with Section 63(a)–(c) of the Indian Succession\n       Act, 1925.",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 63",
+     "Section 63(a)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-07",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 746,
+   "line_end": 746,
+   "verbatim_text": "ਜਾਇਦਾਦ ਦੀ ਕਿਸਮ ਪਰਖੋ: ਸਵੈ-ਅਰਜਿਤ/ਵੱਖਰੀ ([S03] s. 8) ਬਨਾਮ ਅਣ-ਵੰਡੀ ਕੋਪਾਰਸਨਰੀ ([S03] s. 6, [J01]) ਬਨਾਮ ਇਸਤਰੀ ਦੀ ਜਾਇਦਾਦ ([S03] s. 14(1)/(2) [J05] ਅਤੇ s. 15(2) ਸਰੋਤ-ਜਾਲ [J06])।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "J01",
+     "J05",
+     "J06",
+     "S03"
+    ],
+    "statutory_refs": [
+     "s. 14(1)",
+     "s. 15(2)",
+     "s. 6",
+     "s. 8"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-04",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 344,
+   "line_end": 344,
+   "verbatim_text": "(ਨੋਟ: ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਜਾਂ ਜਮ੍ਹਾਂ ਸਬੰਧੀ ਪੰਜਾਬ ਰਾਜ ਦੀਆਂ ਮੌਜੂਦਾ ਫ਼ੀਸ-ਦਰਾਂ ਅਤੇ ਸਥਾਨਕ ਫ਼ਾਰਮ ਅਧਿਕਾਰਤ ਸਰੋਤ ਸੂਚੀ ਵਿੱਚ not located ਹਨ; ਵਰਤੋਂ ਤੋਂ ਪਹਿਲਾਂ ਪੰਜਾਬ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਵਿਭਾਗ ਦੀ ਤਾਜ਼ਾ ਨੋਟੀਫ਼ਿਕੇਸ਼ਨ ਵੇਖੀ ਜਾਵੇ।)",
+   "claim_type": "fee",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": []
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-02",
+   "chapter": 77,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 138,
+   "line_end": 138,
+   "verbatim_text": "ਵਿਧਾਨਕ ਖ਼ਾਲੀ ਥਾਂ ਅਤੇ Practice guidance: BSA s.63 ਅਤੇ The Schedule ਦੇ ਪਾਠ ਵਿੱਚ ਇਹ ਸਪੱਸ਼ਟ ਪਰਿਭਾਸ਼ਾ ਨਹੀਂ ਦਿੱਤੀ ਗਈ ਕਿ Part B ਉੱਤੇ ਦਸਤਖ਼ਤ ਕਰਨ ਵਾਲਾ expert ਕੇਵਲ IT Act s.79A ਅਧੀਨ ਅਧਿਸੂਚਿਤ Examiner of Electronic Evidence ਹੀ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ਜਾਂ ਕੋਈ ਹੋਰ ਕੰਪਿਊਟਰ/ਸਾਈਬਰ ਫੋਰੈਂਸਿਕ ਯੋਗਤਾ ਵਾਲਾ ਤਕਨੀਕੀ ਮਾਹਿਰ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.63",
+     "s.79A"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-03",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 122,
+   "line_end": 122,
+   "verbatim_text": "ਕੈਵੀਅਟ ਦਾਇਰ ਕਰਨਾ (Lodging): ਤੁਸੀਂ ਧਾਰਾ 148A(1) ਅਧੀਨ ਇੱਕ ਸੰਖੇਪ ਕੈਵੀਅਟ ਪਟੀਸ਼ਨ, ਵਕਾਲਤਨਾਮਾ (Vakalatnama) ਅਤੇ ਹਲਫ਼ੀਆ ਬਿਆਨ (affidavit—ਸਥਾਨਕ ਨਿਯਮਾਂ ਅਨੁਸਾਰ) ਲਗਾ ਕੇ ਅਦਾਲਤ ਦੀ ਕੈਵੀਅਟ ਰਜਿਸਟਰੀ (filing counter) ਵਿੱਚ ਦਰਜ ਕਰਵਾਉਂਦੇ ਹੋ [S01]।",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01"
+    ],
+    "statutory_refs": [
+     "ਧਾਰਾ 148A(1)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH75-03",
+   "chapter": 75,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "line_number": 239,
+   "line_end": 239,
+   "verbatim_text": "ਹਿੰਦੂ/ਸਿੱਖ/ਜੈਨ/ਬੋਧੀ (ISA s. 57 read with Schedule III) ਅਤੇ ਈਸਾਈ/ਪਾਰਸੀ ਆਮ ਵਸੀਅਤਾਂ (unprivileged Wills; ਫ਼ੌਜੀਆਂ/ਹਵਾਈ-ਸੈਨਿਕਾਂ/ਮਲਾਹਾਂ ਦੀਆਂ ਵਿਸ਼ੇਸ਼ ਹਾਲਾਤਾਂ ਵਾਲੀਆਂ privileged Wills ss. 65–66 ਨੂੰ ਛੱਡ ਕੇ) ਦੇ ਨਿਸ਼ਪਾਦਨ ਲਈ ਧਾਰਾ 63 ਦੀਆਂ ਤਿੰਨੋਂ ਸ਼ਰਤਾਂ (a), (b), (c) ਲਾਜ਼ਮੀ (mandatory) ਹਨ:",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s. 57",
+     "ss. 65–66",
+     "ਧਾਰਾ 63"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-13",
+   "chapter": 76,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 1218,
+   "line_end": 1218,
+   "verbatim_text": "That because the Bank maintains its records in electronic/digital form within Section 2(1)(b) of the Bankers' Books Evidence Act, 2026 (in force w.e.f. 01-10-2026), a certified copy within Section 2(1)(c)(ii) accompanied by a complete certificate under Section 3(2) (Second Schedule), satisfying Sections 3(3) and 7, is necessary for fair adjudication.",
+   "claim_type": "temporal",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 2(1)(b)",
+     "Section 2(1)(c)",
+     "Section 3(2)",
+     "Sections 3"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-11",
+   "chapter": 65,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 634,
+   "line_end": 634,
+   "verbatim_text": "3. That the subject immovable property is situated within Tehsil and District Sangrur, falling within the territorial jurisdiction of this Hon'ble Court under Section 16 CPC.",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 16"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-11",
+   "chapter": 77,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 710,
+   "line_end": 710,
+   "verbatim_text": "7. That to maintain integrity and prevent subsequent dispute, it is also necessary that the custodian maintain a written record of extraction and custody (and, in criminal proceedings, comply with Sections 105 and 193(3)(i)(i) of the BNSS where applicable) and supply a readable / playable clone copy of the produced electronic output bearing the identical hash value for the record of this Hon'ble Court and for the parties.",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Sections 105"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH77-12",
+   "chapter": 77,
+   "language": "en",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "line_number": 717,
+   "line_end": 717,
+   "verbatim_text": "(b) Summon / direct [NAME OF OPPOSITE PARTY / THIRD-PARTY CUSTODIAN] to produce the said electronic records (either the original source/primary record under Section 57 BSA, where feasible, or a readable/playable computer output on appropriate media) before this Hon'ble Court on or before [DATE];",
+   "claim_type": "procedure",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "Section 57"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH76-02",
+   "chapter": 76,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "line_number": 147,
+   "line_end": 147,
+   "verbatim_text": "\"ਉਸੇ ਹੱਦ ਤੱਕ ਜਿੱਥੋਂ ਤੱਕ ਮੂਲ ਐਂਟਰੀ ਪ੍ਰਵਾਨਯੋਗ ਹੈ\": ਜੇਕਰ ਮੂਲ ਐਂਟਰੀ ਖ਼ੁਦ ਹੀ BSA, 2023 ਦੇ s.3 ਅਧੀਨ ਅਪ੍ਰਸੰਗਿਕ (irrelevant) ਹੈ, ਜਾਂ BSA s.28 ਅਧੀਨ ਕਿਸੇ ਵਿਅਕਤੀ ਉੱਤੇ ਇਕੱਲੀ ਦੇਣਦਾਰੀ (liability) ਥੋਪਣ ਲਈ ਨਾਕਾਫ਼ੀ ਹੈ, ਤਾਂ s.5 ਅਧੀਨ ਪ੍ਰਮਾਣਿਤ ਨਕਲ ਬਣਨ ਨਾਲ ਉਸ ਨੂੰ ਕੋਈ ਵਾਧੂ ਸਬੂਤੀ ਸ਼ਕਤੀ ਨਹੀਂ ਮਿਲ ਜਾਂਦੀ।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [],
+    "statutory_refs": [
+     "s.28",
+     "s.3",
+     "s.5"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  },
+  {
+   "claim_id": "P100-CH65-19",
+   "chapter": 65,
+   "language": "pa",
+   "source_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "line_number": 1221,
+   "line_end": 1221,
+   "verbatim_text": "ਮਾਡਲ ਉੱਤਰ: Repealing and Amending Act, 2025 (Act No. 37 of 2025) ਰਾਹੀਂ ਸੋਧੀ ਧਾਰਾ 148A(2) ਅਨੁਸਾਰ \"speed post with registration and proof of delivery\" ਲਾਜ਼ਮੀ ਹੈ—ਪੁਰਾਣਾ RPAD ਹੁਣ ਮੌਜੂਦਾ ਪਾਠ ਨਹੀਂ ਰਿਹਾ [S01][S02]।",
+   "claim_type": "statutory",
+   "cited_authority_in_manuscript": {
+    "source_ids": [
+     "S01",
+     "S02"
+    ],
+    "statutory_refs": [
+     "Act No. 37 of 2025",
+     "ਧਾਰਾ 148A(2)"
+    ]
+   },
+   "reviewer": {
+    "verdict": null,
+    "primary_evidence_citation": "",
+    "confidence": null,
+    "notes": ""
+   }
+  }
+ ]
+}

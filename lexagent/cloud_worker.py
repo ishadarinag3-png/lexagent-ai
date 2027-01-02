@@ -254,6 +254,10 @@ async def run_agent_step(
     entry["provider"] = llm_res.provider
     entry["model"] = llm_res.model
     entry["routing_reason"] = llm_res.routing_reason
+    entry["response_id"] = getattr(llm_res, "response_id", "")
+    entry["model_version"] = getattr(llm_res, "model_version", "")
+    entry["blocked_reason"] = getattr(llm_res, "blocked_reason", "")
+    entry["error_code"] = getattr(llm_res, "error_code", "")
     entry["tokens_in"] = llm_res.tokens_in
     entry["tokens_out"] = llm_res.tokens_out
     entry["attempts"] = llm_res.attempts
@@ -422,6 +426,7 @@ async def execute_cloud_run(
     app_url = os.getenv("LEXAGENT_APP_URL", "").strip()
     # Strictly require the scoped worker credential — never substitute the owner token.
     worker_tok = os.getenv("LEXAGENT_WORKER_TOKEN", "").strip()
+    worker_exp = os.getenv("LEXAGENT_WORKER_TOKEN_EXPIRES_AT", "").strip()
     if bridge is None and app_url:
         if not worker_tok:
             return {
@@ -429,6 +434,23 @@ async def execute_cloud_run(
                 "status": "blocked_worker_token_missing",
                 "error": "Scoped LEXAGENT_WORKER_TOKEN is required; owner token fallback is disabled.",
             }
+        if worker_exp:
+            try:
+                exp_dt = datetime.fromisoformat(worker_exp.replace("Z", "+00:00"))
+                if exp_dt.tzinfo is None:
+                    exp_dt = exp_dt.replace(tzinfo=timezone.utc)
+                if exp_dt <= datetime.now(timezone.utc):
+                    return {
+                        "ok": False,
+                        "status": "blocked_worker_token_expired",
+                        "error": "Scoped LEXAGENT_WORKER_TOKEN has expired; rotate credential before running cloud worker.",
+                    }
+            except ValueError:
+                return {
+                    "ok": False,
+                    "status": "blocked_worker_token_expired",
+                    "error": "Invalid LEXAGENT_WORKER_TOKEN_EXPIRES_AT timestamp.",
+                }
         try:
             bridge = CloudBridgeClient(app_url, worker_tok, allowlist=getattr(s, "app_host_allowlist", ""))
         except ValueError as exc:
@@ -521,7 +543,10 @@ async def execute_cloud_run(
         completed_keys = set(claim_data.get("completed_keys") or [])
         prior_outputs = list(claim_data.get("agent_outputs") or [])
         if claim_data.get("control_mode", "running") != "running":
-            bridge.progress(run_id, {"status": "paused", "summary": f"Halted because control_mode={claim_data.get('control_mode')}."})
+            try:
+                bridge.progress(run_id, {"status": "paused", "summary": f"Halted because control_mode={claim_data.get('control_mode')}."})
+            except (httpx.HTTPError, ValueError, RuntimeError):
+                pass
             return {"ok": False, "status": "paused", "run_id": run_id}
     else:
         if not run_id:
@@ -554,7 +579,10 @@ async def execute_cloud_run(
             return {"ok": False, "status": "blocked_lease_unverified"}
         revision = verify_audit_checkout(rt)
         if not revision or (fenced_claim.get("revision") and fenced_claim["revision"] != revision):
-            bridge.progress(run_id, {"status": "failed", "summary": "V5 checkout missing, dirty, or wrong remote."})
+            try:
+                bridge.progress(run_id, {"status": "failed", "summary": "V5 checkout missing, dirty, or wrong remote."})
+            except (httpx.HTTPError, ValueError, RuntimeError):
+                pass
             return {"ok": False, "status": "blocked_checkout_unverified", "run_id": run_id}
 
     # 4. Run live model discovery first (strict ₹0 allowlist check) when GEMINI_API_KEY is present
