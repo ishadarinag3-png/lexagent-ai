@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import html
 import io
 import ipaddress
@@ -49,6 +50,7 @@ import json
 import secrets
 import sqlite3
 import sys
+import threading
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -74,6 +76,22 @@ SPRINT06_ADJUDICATION_CANDIDATES = (
     ROOT_DIR / "data" / "pilot500" / "adjudication_sprint06.json",
     ROOT_DIR / "data" / "review" / "adjudication_sprint06.json",
     ROOT_DIR / "data" / "pilot100" / "adjudication_sprint06.json",
+)
+# Sprint09 audit P1-4 repair: live dashboard/CLI load the LATEST
+# adjudication snapshot (Sprint08 at head 25d05cc; Sprint09 file is picked
+# up automatically when the legal lane lands it, no code change needed).
+# load_review_claims() default stays Sprint06 so the historical Sprint06/07
+# offline packages remain reproducible snapshots, honestly labelled.
+LATEST_ADJUDICATION_CANDIDATES = SPRINT06_ADJUDICATION_CANDIDATES + (
+    ROOT_DIR / "data" / "pilot500_sprint07" / "adjudication_sprint07.json",
+    ROOT_DIR / "data" / "pilot500_sprint08" / "adjudication_sprint08.json",
+    ROOT_DIR / "data" / "pilot500_sprint09" / "adjudication_sprint09.json",
+    ROOT_DIR / "data" / "sprint09_legal" / "adjudication_sprint09.json",
+)
+LATEST_CORRECTIONS_CANDIDATES = (
+    ROOT_DIR / "data" / "pilot500_sprint08" / "corrections_status_sprint08.json",
+    ROOT_DIR / "data" / "pilot500_sprint09" / "corrections_status_sprint09.json",
+    ROOT_DIR / "data" / "sprint09_legal" / "corrections_status_sprint09.json",
 )
 
 ACTIONS = ("approve", "reject", "request-evidence")
@@ -295,6 +313,15 @@ def load_review_claims(
     for path in adjudication_paths or ():
         if Path(path).is_file():
             adjudication.update(_records_by_id(_read_json(Path(path))))
+    # Draft corrections from the latest corrections-status file present
+    # (only when caller asked for latest candidates, to keep the Sprint06
+    # historical snapshot byte-stable in behaviour).
+    corrections: Dict[str, Dict[str, Any]] = {}
+    if tuple(adjudication_paths or ()) == LATEST_ADJUDICATION_CANDIDATES:
+        for path in LATEST_CORRECTIONS_CANDIDATES:
+            if Path(path).is_file():
+                corrections.update(_records_by_id(
+                    {"records": _read_json(Path(path)).get("corrections", [])}))
 
     claims: List[Dict[str, Any]] = []
     with Path(claims_path).open(encoding="utf-8") as fh:
@@ -308,10 +335,18 @@ def load_review_claims(
                                             if p100 else {})
             section = raw.get("section_location") or {}
             anchors = list(raw.get("evidence_anchors") or [])
-            adj_anchor = adj.get("evidence_anchor")
+            # Highest sprint-suffixed fields win (classification_sprint08
+            # over _sprint07 over _sprint06 over plain classification).
+            def _sprint_field(prefix: str) -> Any:
+                for n in range(12, 5, -1):
+                    v = adj.get(f"{prefix}_sprint{n:02d}")
+                    if v:
+                        return v
+                return adj.get(prefix)
+            adj_anchor = _sprint_field("evidence_anchor") or adj.get("evidence_anchor")
             if isinstance(adj_anchor, dict) and adj_anchor:
                 anchors = [{
-                    "identity": adj_anchor.get("identity") or "Sprint06 anchor",
+                    "identity": adj_anchor.get("identity") or adj_anchor.get("source_id") or "adjudication anchor",
                     "url": adj_anchor.get("url"),
                     "anchor": ", ".join(adj_anchor.get("anchors") or [])
                     or adj_anchor.get("anchor") or adj_anchor.get("provision"),
@@ -334,8 +369,7 @@ def load_review_claims(
                 "provision": list(raw.get("provision") or []),
                 "cited_source_ids": [],
                 "verification_status": raw.get("gate0_status") or "",
-                "classification": adj.get("classification")
-                or adj.get("classification_sprint06")
+                "classification": _sprint_field("classification")
                 or adj.get("adjudication") or raw.get("classification")
                 or "awaiting-human-review",
                 "evidence_tier": raw.get("evidence_tier") or "",
@@ -345,22 +379,31 @@ def load_review_claims(
                 if adj_anchor else list(ev.get("sources") or anchors),
                 "evidence_anchors": anchors,
                 "source_ledger_entries": [],
-                "discrepancy": adj.get("rationale") or raw.get("rationale")
+                "discrepancy": _sprint_field("reason") or adj.get("rationale") or raw.get("rationale")
                 or ev.get("rationale") or "",
-                "proposed_correction": adj.get("draft_correction")
-                or adj.get("draft_correction_or_null")
-                or raw.get("draft_correction_or_null"),
+                "proposed_correction": (
+                    (corrections.get(cid) or {}).get("draft_correction_sprint09")
+                    or (corrections.get(cid) or {}).get("draft_correction_sprint08")
+                    or adj.get("draft_correction")
+                    or adj.get("draft_correction_or_null")
+                    or raw.get("draft_correction_or_null")),
                 "recheck_verdict": (recheck.get(str(p100), {}) or {}).get("verdict")
                 if p100 else None,
                 "recheck_reasoning": (recheck.get(str(p100), {}) or {}).get("reasoning")
                 if p100 else None,
                 "adjudication_sprint06": adj or None,
-                "adjudication_reason": adj.get("reason"),
+                "adjudication_latest": adj or None,
+                "adjudication_reason": _sprint_field("reason") or adj.get("reason"),
                 "known_flag": raw.get("known_flag"),
                 "human_review_required": True,
                 "publication_allowed": False,
             }))
     return prioritized(claims)
+
+
+def load_latest_review_claims() -> List[Dict[str, Any]]:
+    """Pilot-500 at the latest adjudication snapshot (dashboard/CLI path)."""
+    return load_review_claims(adjudication_paths=LATEST_ADJUDICATION_CANDIDATES)
 
 
 # --------------------------------------------------------------------------
@@ -382,7 +425,7 @@ def build_export_payload(claims: List[Dict[str, Any]],
              for c in prioritized(claims)]
     return {
         "exported_at": utc_now_iso(),
-        "dataset": "pilot500-review-sprint06",
+        "dataset": "pilot500-review-latest",
         "publication_allowed": False,
         "approve_is_not_publish": True,
         "queues": queue_summary(items),
@@ -392,17 +435,24 @@ def build_export_payload(claims: List[Dict[str, Any]],
     }
 
 
+def _csv_safe(v: Any) -> str:
+    """Neutralise spreadsheet formula injection (AUDIT P2-3)."""
+    s = "" if v is None else str(v)
+    return "'" + s if s.lstrip()[:1] in ("=", "+", "-", "@") or s[:1] in ("\t", "\r") else s
+
+
 def render_export_csv(payload: Dict[str, Any]) -> str:
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=_CSV_FIELDS, extrasaction="ignore")
     writer.writeheader()
     for c in payload["claims"]:
         latest = c.get("latest_decision") or {}
-        writer.writerow({**c,
-                         "latest_decision_action": latest.get("action", ""),
-                         "latest_decision_reviewer": latest.get("reviewer", ""),
-                         "latest_decision_at": latest.get("created_at", ""),
-                         "publication_allowed": "false"})
+        row = {**c,
+               "latest_decision_action": latest.get("action", ""),
+               "latest_decision_reviewer": latest.get("reviewer", ""),
+               "latest_decision_at": latest.get("created_at", ""),
+               "publication_allowed": "false"}
+        writer.writerow({k: _csv_safe(v) for k, v in row.items()})
     return buf.getvalue()
 
 
@@ -413,7 +463,7 @@ def render_export_html(payload: Dict[str, Any]) -> str:
     return (
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-        "<title>Review report / ਸਮੀਖਿਆ ਰਿਪੋਰਟ — LexAgent Sprint06</title>"
+        "<title>Review report / ਸਮੀਖਿਆ ਰਿਪੋਰਟ — LexAgent review (latest snapshot)</title>"
         "<style>body{font-family:system-ui,'Noto Sans Gurmukhi',sans-serif;"
         "margin:1rem;line-height:1.55;overflow-wrap:break-word}"
         "article{border:1px solid #999;border-radius:.5rem;padding:1rem;"
@@ -429,13 +479,13 @@ def render_export(payload: Dict[str, Any], fmt: str) -> tuple:
     """Return (body_bytes, content_type, filename) for json/csv/html."""
     if fmt == "json":
         return (json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"),
-                "application/json; charset=utf-8", "lexagent-review-sprint06.json")
+                "application/json; charset=utf-8", "lexagent-review-latest.json")
     if fmt == "csv":
         return (render_export_csv(payload).encode("utf-8-sig"),
-                "text/csv; charset=utf-8", "lexagent-review-sprint06.csv")
+                "text/csv; charset=utf-8", "lexagent-review-latest.csv")
     if fmt == "html":
         return (render_export_html(payload).encode("utf-8"),
-                "text/html; charset=utf-8", "lexagent-review-sprint06.html")
+                "text/html; charset=utf-8", "lexagent-review-latest.html")
     raise ValueError(f"format must be one of {', '.join(EXPORT_FORMATS)}")
 
 
@@ -451,7 +501,9 @@ CREATE TABLE IF NOT EXISTS review_decisions (
     reviewer TEXT NOT NULL,
     note TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
-    publication_allowed INTEGER NOT NULL DEFAULT 0 CHECK (publication_allowed = 0)
+    publication_allowed INTEGER NOT NULL DEFAULT 0 CHECK (publication_allowed = 0),
+    prev_hash TEXT,
+    entry_hash TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_review_decisions_claim
     ON review_decisions(claim_id, id);
@@ -464,20 +516,89 @@ BEGIN SELECT RAISE(ABORT, 'review_decisions is append-only'); END;
 """
 
 
+_GENESIS_HASH = "0" * 64
+
+
+def _entry_hash(prev_hash: str, claim_id: str, action: str, reviewer: str,
+                note: str, created_at: str) -> str:
+    canonical = json.dumps(
+        {"prev_hash": prev_hash, "claim_id": claim_id, "action": action,
+         "reviewer": reviewer, "note": note, "created_at": created_at,
+         "publication_allowed": False},
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 class ReviewStore:
-    """Append-only decision/audit store. No update or delete path exists."""
+    """Append-only decision/audit store. No update or delete path exists.
+
+    Sprint09 audit P2-4: every new row is hash-chained to its predecessor
+    (``prev_hash``/``entry_hash``) so tampering with the local DB file is
+    detectable via :meth:`verify_audit_chain` even if the append-only
+    triggers are dropped. This is tamper-EVIDENCE, not tamper-proofing:
+    a local attacker can rewrite the whole chain; reviewer names remain
+    unauthenticated free text (loopback-only tool, no login claimed).
+    All connection use is serialised with a lock (ThreadingHTTPServer).
+    """
 
     def __init__(self, db_path: Path | str = DEFAULT_DB) -> None:
         self.db_path = Path(db_path)
         if str(db_path) != ":memory:":
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
         self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(_SCHEMA)
+        cols = {r[1] for r in self._conn.execute(
+            "PRAGMA table_info(review_decisions)")}
+        for col in ("prev_hash", "entry_hash"):  # migrate pre-Sprint09 DBs
+            if col not in cols:
+                self._conn.execute(
+                    f"ALTER TABLE review_decisions ADD COLUMN {col} TEXT")
         self._conn.commit()
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()
+
+    def _chain_head_locked(self) -> str:
+        row = self._conn.execute(
+            "SELECT entry_hash FROM review_decisions ORDER BY id DESC"
+            " LIMIT 1").fetchone()
+        if row is None:
+            return _GENESIS_HASH
+        if row[0]:
+            return str(row[0])
+        # Legacy (pre-hash-chain) rows: anchor the chain to a digest of
+        # their canonical content; they cannot be backfilled (append-only
+        # trigger forbids UPDATE), so verification treats them as the
+        # trusted prefix and chains from this digest.
+        rows = self._conn.execute(
+            "SELECT claim_id, action, reviewer, note, created_at"
+            " FROM review_decisions ORDER BY id ASC").fetchall()
+        digest = _GENESIS_HASH
+        for r in rows:
+            digest = _entry_hash(digest, r[0], r[1], r[2], r[3], r[4])
+        return digest
+
+    def verify_audit_chain(self) -> bool:
+        """Recompute the hash chain; False if any chained row was altered."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT claim_id, action, reviewer, note, created_at,"
+                " prev_hash, entry_hash FROM review_decisions"
+                " ORDER BY id ASC").fetchall()
+        prev = _GENESIS_HASH
+        for r in rows:
+            if r[6] is None:  # legacy prefix row
+                prev = _entry_hash(prev, r[0], r[1], r[2], r[3], r[4])
+                continue
+            if r[5] != prev:
+                return False
+            if _entry_hash(prev, r[0], r[1], r[2], r[3], r[4]) != r[6]:
+                return False
+            prev = r[6]
+        return True
 
     def record_decision(
         self, claim_id: str, action: str, reviewer: str, note: str = "",
@@ -499,39 +620,48 @@ class ReviewStore:
         if action in _NOTE_REQUIRED and not note:
             raise ValueError(f"a note is required to {action}")
         ts = created_at or utc_now_iso()
-        cur = self._conn.execute(
-            "INSERT INTO review_decisions"
-            " (claim_id, action, reviewer, note, created_at, publication_allowed)"
-            " VALUES (?, ?, ?, ?, ?, 0)",
-            (claim_id, action, reviewer, note, ts),
-        )
-        self._conn.commit()
+        with self._lock:
+            prev_hash = self._chain_head_locked()
+            entry_hash = _entry_hash(prev_hash, claim_id, action, reviewer,
+                                     note, ts)
+            cur = self._conn.execute(
+                "INSERT INTO review_decisions"
+                " (claim_id, action, reviewer, note, created_at,"
+                "  publication_allowed, prev_hash, entry_hash)"
+                " VALUES (?, ?, ?, ?, ?, 0, ?, ?)",
+                (claim_id, action, reviewer, note, ts, prev_hash, entry_hash),
+            )
+            self._conn.commit()
+            row_id = cur.lastrowid
         return {
-            "id": cur.lastrowid, "claim_id": claim_id, "action": action,
+            "id": row_id, "claim_id": claim_id, "action": action,
             "reviewer": reviewer, "note": note, "created_at": ts,
+            "prev_hash": prev_hash, "entry_hash": entry_hash,
             "publication_allowed": False,
         }
 
     def history(self, claim_id: str) -> List[Dict[str, Any]]:
-        rows = self._conn.execute(
-            "SELECT id, claim_id, action, reviewer, note, created_at,"
-            " publication_allowed FROM review_decisions"
-            " WHERE claim_id = ? ORDER BY id ASC",
-            (str(claim_id),),
-        ).fetchall()
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM review_decisions"
+                " WHERE claim_id = ? ORDER BY id ASC",
+                (str(claim_id),),
+            ).fetchall()
         return [self._row(r) for r in rows]
 
     def latest_by_claim(self) -> Dict[str, Dict[str, Any]]:
-        rows = self._conn.execute(
-            "SELECT * FROM review_decisions WHERE id IN"
-            " (SELECT MAX(id) FROM review_decisions GROUP BY claim_id)"
-        ).fetchall()
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM review_decisions WHERE id IN"
+                " (SELECT MAX(id) FROM review_decisions GROUP BY claim_id)"
+            ).fetchall()
         return {r["claim_id"]: self._row(r) for r in rows}
 
     def all_decisions(self) -> List[Dict[str, Any]]:
-        rows = self._conn.execute(
-            "SELECT * FROM review_decisions ORDER BY id ASC"
-        ).fetchall()
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM review_decisions ORDER BY id ASC"
+            ).fetchall()
         return [self._row(r) for r in rows]
 
     @staticmethod
@@ -539,7 +669,10 @@ class ReviewStore:
         return {
             "id": r["id"], "claim_id": r["claim_id"], "action": r["action"],
             "reviewer": r["reviewer"], "note": r["note"],
-            "created_at": r["created_at"], "publication_allowed": False,
+            "created_at": r["created_at"],
+            "prev_hash": r["prev_hash"] if "prev_hash" in r.keys() else None,
+            "entry_hash": r["entry_hash"] if "entry_hash" in r.keys() else None,
+            "publication_allowed": False,
         }
 
 
@@ -660,7 +793,8 @@ class _Handler(BaseHTTPRequestHandler):
             "default-src 'self'; script-src 'self' 'unsafe-inline'; "
             "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
             "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
-            "form-action 'self'",
+            "form-action 'self'; object-src 'none'; worker-src 'none'; "
+            "manifest-src 'none'",
         )
         self.end_headers()
         self.wfile.write(body)
@@ -703,6 +837,9 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send(200, page.encode("utf-8"),
                               "text/html; charset=utf-8")
         if path == "/api/export":
+            if not self._origin_ok() or (
+                    self.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
+                return self._json(403, {"error": "cross-site export refused"})
             fmt = (parse_qs(parsed.query).get("format") or ["json"])[0].lower()
             try:
                 body, content_type, filename = render_export(
@@ -760,7 +897,14 @@ class _Handler(BaseHTTPRequestHandler):
         if self._find(claim_id) is None:
             return self._json(404, {"error": "claim not found"})
         try:
-            length = min(int(self.headers.get("Content-Length") or 0), 65536)
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return self._json(400, {"error": "invalid Content-Length"})
+        if length < 0:
+            return self._json(400, {"error": "invalid Content-Length"})
+        if length > 65536:
+            return self._json(413, {"error": "body too large"})
+        try:
             body = json.loads(self.rfile.read(length) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._json(400, {"error": "invalid JSON body"})
@@ -786,7 +930,7 @@ def make_server(
             "authentication and must stay local-only"
         )
     handler = type("BoundReviewHandler", (_Handler,), {
-        "claims": claims if claims is not None else load_review_claims(),
+        "claims": claims if claims is not None else load_latest_review_claims(),
         "store": store if store is not None else ReviewStore(),
         "csrf_token": secrets.token_urlsafe(32),
         "html_path": Path(html_path),
@@ -834,7 +978,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_export.add_argument("--format", default="json", choices=EXPORT_FORMATS)
 
     args = parser.parse_args(argv)
-    claims = load_review_claims()  # Pilot-500, priority order (Sprint06)
+    claims = load_latest_review_claims()  # Pilot-500, latest adjudication
     store = ReviewStore(args.db)
     try:
         if args.cmd == "serve":

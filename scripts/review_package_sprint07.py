@@ -239,17 +239,24 @@ _CSV_FIELDS = ("batch_id", "position", "claim_id", "chapter", "language",
                "publication_allowed")
 
 
+def _csv_safe(v: Any) -> str:
+    """Neutralise spreadsheet formula injection (AUDIT P2-3)."""
+    s = str(v if v is not None else "")
+    return "'" + s if s.lstrip()[:1] in ("=", "+", "-", "@") or s[:1] in ("\t", "\r") else s
+
+
 def batch_csv(batch: Dict[str, Any]) -> str:
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=_CSV_FIELDS, extrasaction="ignore")
     w.writeheader()
     for it in batch["items"]:
         ev = (it["primary_evidence"] or [{}])[0]
-        w.writerow({**it, "batch_id": batch["batch_id"],
-                    "primary_evidence_identity": ev.get("identity", ""),
-                    "primary_evidence_anchor": ev.get("anchor", ""),
-                    "primary_evidence_url": ev.get("url", ""),
-                    "publication_allowed": "false"})
+        row = {**it, "batch_id": batch["batch_id"],
+               "primary_evidence_identity": ev.get("identity", ""),
+               "primary_evidence_anchor": ev.get("anchor", ""),
+               "primary_evidence_url": ev.get("url", ""),
+               "publication_allowed": "false"}
+        w.writerow({k: _csv_safe(v) for k, v in row.items()})
     return buf.getvalue()
 
 
@@ -314,7 +321,9 @@ let decisions=JSON.parse(localStorage.getItem(KEY)||'{{}}');
 const sel=document.getElementById('batch');
 DATA.batches.forEach(b=>{{let o=document.createElement('option');o.value=b.batch;
 o.textContent=b.batch_id+' ('+b.size+' items, positions '+b.positions+')';sel.appendChild(o);}});
-function esc(s){{let d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}}
+function esc(s){{return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}}
+function safeUrl(u){{return /^https?:[/][/]/i.test(u||'')?u:'';}}
+function csvCell(v){{let s=String(v==null?'':v);if(/^[ ]*[=+@-]/.test(s)||s.charCodeAt(0)===9||s.charCodeAt(0)===13)s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}}
 function renderGate0(){{let g=DATA.gate0;document.getElementById('gate0').innerHTML=
 '<article><h2>Gate 0 — OPEN</h2><p>'+esc(g.summary_en)+'</p><p>'+esc(g.summary_pa)+'</p><p><em>'+
 esc(g.summary_pa_label)+'</em></p><h3>Permission drafts — UNSENT</h3><ul>'+
@@ -324,7 +333,7 @@ function render(){{let b=DATA.batches[Number(sel.value)-1];
 document.getElementById('items').innerHTML=b.items.map(it=>{{let d=decisions[it.claim_id]||{{}};
 let ev=it.primary_evidence.length?it.primary_evidence.map(e=>'<li>'+esc(e.identity)+
 (e.anchor?' — <strong>'+esc(e.anchor)+'</strong>':'')+(e.publisher?' ('+esc(e.publisher)+')':'')+
-(e.url?' <a href="'+esc(e.url)+'" rel="noopener noreferrer">evidence (needs internet)</a>':'')+
+(safeUrl(e.url)?' <a href="'+esc(safeUrl(e.url))+'" rel="noopener noreferrer">evidence (needs internet)</a>':'')+
 (e.excerpt?'<br>'+esc(e.excerpt):'')+'</li>').join(''):'<li>'+esc(it.evidence_gap)+'</li>';
 return '<article><p class="badge">#'+it.position+' '+esc(it.claim_id)+' · Ch'+esc(it.chapter)+
 ' · '+esc(it.classification)+' · '+esc(it.evidence_tier)+'</p><p><strong>'+esc(it.uncertainty_label_en)+

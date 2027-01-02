@@ -1,0 +1,18 @@
+{"sprint":"09 Lane D","head":"25d05cc","date":"2027-01-02","publication_allowed":false,
+ "gate0_status":"OPEN","level_a":0,
+ "findings":[
+  {"id":"P1-1","status":"retained","owner":"benchmark lane","note":"dev/eval near-twins unchanged; xfail kept"},
+  {"id":"P1-2","status":"partially_repaired_retained_caveat","owner":"benchmark lane","note":"Sprint08 fresh challenge FP17 not 0; human validation 0/156"},
+  {"id":"P1-3","status":"retained","owner":"runtime lane","note":"benchmark stack not wired into api/cli path"},
+  {"id":"P1-4","status":"resolved","owner":"Lane D","note":"dashboard/CLI load latest adjudication 192/290/14/2/2 urgent4; Sprint06 snapshot preserved for historical packages"},
+  {"id":"P1-5","status":"resolved","owner":"Lane D","note":"Sprint07 esc quotes + safeUrl http(s) allowlist; xfail removed, test passes"},
+  {"id":"P2-1","status":"inventoried_retained","note":"3 builders 330/457/185 LOC, 3 _csv_safe copies; shared module proposed"},
+  {"id":"P2-2","status":"inventoried_retained","note":"no dead code in Lane D files; unreachable LOC is P1-3"},
+  {"id":"P2-3","status":"resolved_in_lane_files","note":"dashboard+sprint07+sprint08 CSV guarded; review_package_sprint06.py JS CSV retained, patch proposed"},
+  {"id":"P2-4","status":"mostly_resolved","note":"hash chain+lock+Content-Length+export CSRF+CSP tightened; unsafe-inline retained (static HTML outside lane), reviewer unauthenticated"},
+  {"id":"P2-5","status":"retained","owner":"protected/other lanes"},
+  {"id":"P2-6","status":"proposal_only","owner":"benchmark lane","note":"env allowlist for embed subprocess; file not in Lane D scope"},
+  {"id":"P2-7","status":"documented_retained","owner":"graph/legal lane","note":"verified 23/42 not single-standard; carried edges not restated"},
+  {"id":"P2-8","status":"documented_retained","note":"hash scopes labelled; widening needs legal-lane source data"},
+  {"id":"P2-9","status":"retained","owner":"retrieval lane","note":"dictionary provenance source list owed"}],
+ "tests":{"command":"pytest dashboard05/06 review07 sprint08_package sprint08_audit sprint09_audit","passed":41,"xfailed":1,"xfailed_ids":["P1-1"]}}

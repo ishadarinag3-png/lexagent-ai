@@ -1,9 +1,9 @@
 """Sprint08 independent-audit guard tests (Lane F).
 
 Guards invariants verified at bf71880 (Sprints 01-07) so they cannot
-silently regress. Two xfail tests document P1 audit findings that are
-NOT fixed here (audit lane fixes nothing); they will XPASS when a later
-lane fixes them, at which point the markers should be removed.
+silently regress. One xfail test documents P1-1 (not fixed; other lane). P1-5 was fixed
+in Sprint09 Lane D and its xfail marker removed 2027-01-02 — see
+docs/AUDIT-SPRINT09-FINDINGS.md.
 Offline, stdlib only, Rs.0. See docs/AUDIT-SPRINT08.md.
 """
 import hashlib
@@ -100,8 +100,9 @@ def test_review_dashboard_loopback_and_url_guards():
     assert _safe_url("https://example.gov.in/x") == "https://example.gov.in/x"
 
 
-@pytest.mark.xfail(reason="AUDIT-SPRINT08 P1-1: dev sets contain near-twin eval queries "
-                          "(same generator/templates/topics); dev tuning is not held-out",
+@pytest.mark.xfail(reason="AUDIT-SPRINT08 P1-1 RETAINED at Sprint09 recheck (head 25d05cc): "
+                          "dev sets still contain near-twin eval queries; Sprint08 fresh "
+                          "challenge does not rebuild dev sets. Benchmark lane owns fix.",
                    strict=False)
 def test_dev_eval_have_no_near_twin_queries():
     def toks(s):
@@ -121,10 +122,8 @@ def test_dev_eval_have_no_near_twin_queries():
         assert twins == 0, f"{dev_path}: {twins} dev queries are >=0.85 twins of eval"
 
 
-@pytest.mark.xfail(reason="AUDIT-SPRINT08 P1-5: Sprint07 offline package esc() does not "
-                          "escape quotes and href has no scheme allowlist",
-                   strict=False)
 def test_sprint07_package_escapes_attributes_and_schemes():
+    # P1-5 fixed Sprint09 Lane D: esc() escapes quotes, safeUrl allowlist.
     src = (ROOT / "scripts/review_package_sprint07.py").read_text(encoding="utf-8")
     assert "https?:" in src or "javascript:" in src  # scheme allowlist present
     assert "&quot;" in src  # quote escaping in esc()
