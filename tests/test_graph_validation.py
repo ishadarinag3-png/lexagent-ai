@@ -409,3 +409,88 @@ def test_gw08_009_disposition_proposal_only_register_unchanged():
         "B_correct_edge_anchor_G0-GRAPH-009"]
     # Neither option may claim the GW01 evidence_url gap is cured.
     assert pkg["gw01_evidence_url_gap_cured_by_either_option"] is False
+
+
+# --- GRAPH-VAL-005: GW09 disposition proposals (proposal-only) ---
+from lexagent.graph_validation import gw09_disposition_check
+
+
+def _gw09_pkg():
+    return json.loads(pathlib.Path(
+        "docs/autonomous-loop/graph-gw09-dispositions.json"
+    ).read_text(encoding="utf-8"))
+
+
+def test_gw09_dispositions_exact_live_strings_no_mutation():
+    pkg = _gw09_pkg()
+    edges, pairs, doc_ids = load_existing_graph()
+    before = copy.deepcopy(edges)
+    report = gw09_disposition_check(pkg, edges, load_register_docs())
+    assert edges == before  # warn-only, no status change
+    assert report["violations"] == [] and report["proposals_checked"] == 5
+    assert pkg["gw09_edge_ids"] == [
+        "G0-GRAPH-006", "G0-GRAPH-011", "G0-GRAPH-012",
+        "G0-GRAPH-015", "G0-GRAPH-016"]
+    assert pkg["publication_allowed"] is False
+    assert pkg["gate0_status"] == "OPEN" and pkg["level_a_count"] == 0
+    assert pkg["human_review_count"] == 0
+    # Register + edge sources unchanged since proposal (sha256 receipt).
+    assert pkg["register_sha256_at_proposal"] == hashlib.sha256(
+        pathlib.Path("data/gate0/source_register.json").read_bytes()
+    ).hexdigest()
+    for rel, digest in pkg["edge_source_sha256_at_proposal"].items():
+        assert hashlib.sha256(pathlib.Path(rel).read_bytes()).hexdigest() \
+            == digest
+    by_id = {p["edge_id"]: p for p in pkg["proposals"]}
+    # Scope traps named in criteria are present, not smoothed over.
+    assert "table row" in by_id["G0-GRAPH-006"]["edge_anchor"]
+    assert any("G0-DOC-005" in r and "042" in r
+               for r in by_id["G0-GRAPH-011"]["scope_risks"])
+    assert any("G0-DOC-005" in r and "042" in r
+               for r in by_id["G0-GRAPH-016"]["scope_risks"])
+    assert "Explanation" in by_id["G0-GRAPH-015"]["edge_anchor"]
+    for proposal in pkg["proposals"]:
+        assert len(proposal["options"]) >= 2
+        assert proposal["register_counsel_review_status"] == "pending"
+        assert proposal["register_authenticity_status"] in (
+            "pending", "candidate")  # never upgraded
+        for option in proposal["options"]:
+            assert option["executed"] is False
+            assert option["authenticity_upgrade"] is False
+    # Traversal diff empty with the check run.
+    verified_pairs = [p for p in pairs if p["status"] == "verified"]
+    ranked = [(doc_ids[i], 1.0 - 0.01 * i) for i in range(12)]
+    before_trav = expand_graph(ranked, "linked provision", verified_pairs)
+    gw09_disposition_check(pkg, edges, load_register_docs())
+    assert expand_graph(ranked, "linked provision",
+                        verified_pairs) == before_trav
+
+
+def test_gw09_disposition_check_rejects_stale_or_upgrading_package():
+    edges, _pairs, _ids = load_existing_graph()
+    docs = load_register_docs()
+
+    def rules(mutator):
+        pkg = copy.deepcopy(_gw09_pkg())
+        mutator(pkg)
+        return [v["rule"] for v in
+                gw09_disposition_check(pkg, edges, docs)["violations"]]
+
+    # Stale exact string, dropped proposal, duplicate proposal.
+    assert "GD03" in rules(
+        lambda p: p["proposals"][0].update(edge_anchor="s.63(1)"))
+    assert "GD02" in rules(lambda p: p["proposals"].pop())
+    assert "GD02" in rules(
+        lambda p: p["proposals"].append(p["proposals"][0]))
+    # Executed / authenticity-upgrading option; Gate 0 closure claim.
+    assert "GD05" in rules(lambda p: p["proposals"][0]["options"][0]
+                           .update(executed=True))
+    assert "GD05" in rules(lambda p: p["proposals"][0]["options"][0]
+                           .update(authenticity_upgrade=True))
+    assert "GD01" in rules(lambda p: p.update(gate0_status="CLOSED"))
+    assert "GD01" in rules(lambda p: p.update(publication_allowed=True))
+    # Single-option / missing recommendation is not a disposition.
+    assert "GD04" in rules(
+        lambda p: p["proposals"][0].update(options=p["proposals"][0]
+                                           ["options"][:1]))
+    assert gw09_disposition_check("nope", edges, docs)["violations"]

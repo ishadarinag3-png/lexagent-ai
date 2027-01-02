@@ -60,6 +60,14 @@ to check against -- flagged separately, never counted matched).
 Together GW01 (10) + remaining (13) cover all 23 verified edges.
 String overlap only, as above; nothing is mutated or demoted.
 
+Iteration 7 (GRAPH-VAL-005) adds ``gw09_disposition_check``: a
+proposal package for the 5 GW09 anchor_unmatched edges is validated
+against the live edges/register (exact strings, exact GW09 set,
+>=2 options each, no authenticity/Level A/publication upgrade).
+The package itself (docs/autonomous-loop/graph-gw09-dispositions.json)
+is proposal-only: register and edges are never mutated here, and a
+stale or tampered proposal fails the check instead of passing silently.
+
     python -m lexagent.graph_validation --census   # JSON, exit 0 warn-only
     python -m lexagent.graph_validation --census --strict  # exit 1 if violations
 """
@@ -525,6 +533,106 @@ def verified_anchor_overlap_check(
         unmatched_rule="GW09")
     return _anchor_overlap_report(
         rows, warnings, "verified_with_evidence_url_checked")
+
+
+def gw09_disposition_check(package: Dict[str, Any],
+                           edges: Sequence[Dict[str, Any]],
+                           register_docs: Sequence[Dict[str, Any]]
+                           ) -> Dict[str, Any]:
+    """Validate a GW09 disposition proposal package. Warn-only.
+
+    Violations (GD01..): package not proposal-only / Gate 0 not OPEN /
+    publication or Level A claimed; proposal set != live GW09 set;
+    exact edge/register strings stale vs live data; fewer than two
+    options or no recommendation/decision-owed; any option claiming
+    an authenticity upgrade or executed mutation. Inputs unmutated.
+    """
+    violations: List[Dict[str, str]] = []
+    if not isinstance(package, dict):
+        return {"mode": "warn_only", "proposals_checked": 0,
+                "violations": [_violation("GD01", "<package>",
+                                           "package is not an object")]}
+    if package.get("mode") != "proposal_only_no_register_or_edge_mutation":
+        violations.append(_violation("GD01", "<package>",
+                                     "mode is not proposal-only"))
+    if package.get("gate0_status") != "OPEN" \
+            or package.get("publication_allowed") is not False \
+            or package.get("level_a_count") != 0 \
+            or package.get("human_review_count") != 0:
+        violations.append(_violation(
+            "GD01", "<package>",
+            "Gate 0/publication/Level A/human counts not preserved"))
+    live = {r["edge_id"]: r for r in
+            verified_anchor_overlap_check(edges, register_docs)["rows"]
+            if r["classification"] == "anchor_unmatched"}
+    edge_by_id = {str(e.get("edge_id")): e for e in edges}
+    register = {d.get("source_id"): d for d in register_docs
+                if isinstance(d, dict)}
+    proposals = package.get("proposals")
+    if not isinstance(proposals, list):
+        proposals = []
+        violations.append(_violation("GD02", "<package>",
+                                     "proposals is not a list"))
+    seen = [str(p.get("edge_id")) for p in proposals
+            if isinstance(p, dict)]
+    if sorted(seen) != sorted(live) or len(seen) != len(set(seen)):
+        violations.append(_violation(
+            "GD02", "<package>",
+            f"proposal set {sorted(seen)} != live GW09 set "
+            f"{sorted(live)}"))
+    for proposal in proposals:
+        if not isinstance(proposal, dict):
+            violations.append(_violation("GD02", "<package>",
+                                         "proposal is not an object"))
+            continue
+        eid = str(proposal.get("edge_id"))
+        edge, row = edge_by_id.get(eid), live.get(eid)
+        if edge is None or row is None:
+            continue  # already GD02
+        doc = register.get(edge.get("source_id")) or {}
+        exact = {
+            "edge_anchor": edge.get("anchor"),
+            "source_id": edge.get("source_id"),
+            "evidence_url": edge.get("evidence_url"),
+            "register_anchors": row["register_anchors"],
+            "register_document_identity": doc.get("document_identity"),
+            "register_authenticity_status": doc.get("authenticity_status"),
+            "register_counsel_review_status":
+                doc.get("counsel_review_status"),
+        }
+        for key, want in exact.items():
+            if proposal.get(key) != want:
+                violations.append(_violation(
+                    "GD03", eid,
+                    f"{key} stale: proposal {proposal.get(key)!r} "
+                    f"!= live {want!r}"))
+        if proposal.get("classification") != "anchor_unmatched" \
+                or proposal.get("rule") != "GW09":
+            violations.append(_violation("GD03", eid,
+                                         "rule/classification wrong"))
+        options = proposal.get("options")
+        if not isinstance(options, list) or len(options) < 2:
+            violations.append(_violation("GD04", eid,
+                                         "fewer than two options"))
+            options = options if isinstance(options, list) else []
+        for option in options:
+            if not isinstance(option, dict) \
+                    or option.get("executed") is not False \
+                    or option.get("authenticity_upgrade") is not False:
+                violations.append(_violation(
+                    "GD05", eid,
+                    "option must state executed=false and "
+                    "authenticity_upgrade=false"))
+        if not str(proposal.get("recommendation") or "").strip() \
+                or not str(proposal.get("decision_owed") or "").strip() \
+                or not proposal.get("scope_risks"):
+            violations.append(_violation(
+                "GD04", eid,
+                "recommendation/decision_owed/scope_risks missing"))
+    return {"mode": "warn_only", "proposals_checked": len(proposals),
+            "gw09_edges_live": sorted(live), "violations": violations,
+            "note": "proposal validation only; no register/edge "
+                    "mutation, Gate 0 OPEN, Level A 0"}
 
 
 def load_register_docs(repo: Path = REPO) -> List[Dict[str, Any]]:

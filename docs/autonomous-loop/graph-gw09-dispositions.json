@@ -1,0 +1,380 @@
+{
+  "mode": "proposal_only_no_register_or_edge_mutation",
+  "task": "GRAPH-VAL-005",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "human_review_count": 0,
+  "note": "GW09 = string-overlap warning only; not proposition support/falsity, licence or Level A. No option executed; counsel/Gate 0 pending; no authenticity upgrade.",
+  "register_file": "data/gate0/source_register.json",
+  "register_sha256_at_proposal": "2e8a3632de7c0c102466295e05aefd4c1cc81cf8d89161328ba4da45bd71ba2f",
+  "edge_source_sha256_at_proposal": {
+    "data/graph_sprint06/graph_sprint06.json": "db57fc9bf961785e1fc1d16b97573a93367ef350e65a9e27412029ab69408bbd",
+    "data/graph_sprint07/graph_sprint07.json": "7b17a8a3981000518d0f8b72589d4733592845f398ae82d44a9c5f9d8dc4f462",
+    "data/graph_sprint08/graph_sprint08.json": "9221b5af2e1578cf63a4938efe290a03daeeb897888c47b8d0d10da7e1aba656"
+  },
+  "gw09_edge_ids": [
+    "G0-GRAPH-006",
+    "G0-GRAPH-011",
+    "G0-GRAPH-012",
+    "G0-GRAPH-015",
+    "G0-GRAPH-016"
+  ],
+  "proposals": [
+    {
+      "edge_id": "G0-GRAPH-006",
+      "rule": "GW09",
+      "classification": "anchor_unmatched",
+      "from": "BSA s.63",
+      "to": "IEA s.65B",
+      "relation": "temporal_transition",
+      "relation_family": "temporal",
+      "status": "verified",
+      "qualifier": "correspondence_with_change_not_identity",
+      "provenance": "NCRB (MHA) official Corresponding Section Table of BSA located Sprint04: row '63. Admissibility of electronic records. (Change) | 65B. Admissibility of electronic records.' Correspondence verified; '(Change)' means not identical text/treatment inferred.",
+      "edge_anchor": "BSA s.63 / IEA s.65B table row",
+      "source_id": "G0-DOC-004",
+      "evidence_url": "https://www.ncrb.mha.gov.in/uploads/SankalanPortal/SectionTableBSA.html",
+      "register_document_identity": "The Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), ss.63, 170",
+      "register_url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+      "register_anchors": [
+        "s.63(1)",
+        "s.63(2)",
+        "s.63(4)",
+        "Schedule certificate Parts A/B",
+        "s.170(1)",
+        "s.170(2)"
+      ],
+      "register_authenticity_status": "pending",
+      "register_counsel_review_status": "pending",
+      "register_gate0_status": "open_blocked_pending_counsel",
+      "evidence_url_differs_from_register_url": true,
+      "scope_risks": [
+        "evidence document (NCRB corresponding-section table, per provenance/evidence_url) is not the register document G0-DOC-004 (India Code BSA ss.63, 170); anchor is a composite table-row label 'BSA s.63 / IEA s.65B table row', one component, not split on '/'",
+        "qualifier correspondence_with_change_not_identity: '(Change)' row must not be read as identity of BSA s.63 and IEA s.65B text/treatment",
+        "register authenticity pending (s.63 wording corroborated by secondary reproductions, not read in official PDF); GW05/GW06 also apply"
+      ],
+      "options": [
+        {
+          "option": "A_amend_register_anchors_G0-DOC-004",
+          "changes": [
+            "anchors += 'BSA s.63 / IEA s.65B table row'"
+          ],
+          "effect": "GW09 clears by string overlap only",
+          "risks": [
+            "misattributes the NCRB table row to the India Code BSA document, which contains no IEA s.65B correspondence table in its stored excerpt (ss.63/170 only)",
+            "anchor addition verifies neither correspondence nor '(Change)' scope"
+          ],
+          "then": "not recommended; only if Babbu/counsel redefine G0-DOC-004 identity to include the NCRB table with verbatim capture",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "B_correct_edge_anchor_to_register_anchor",
+          "changes": [
+            "edge anchor -> 's.63(1)' (existing G0-DOC-004 anchor)"
+          ],
+          "effect": "GW09 clears by string overlap; register unchanged",
+          "risks": [
+            "deletes the IEA s.65B half of the edge and the table-row provenance; edge 'to' IEA s.65B then has no anchor support",
+            "risks implying BSA s.63(1) text alone proves correspondence-with-change"
+          ],
+          "then": "only with matching edge narrowing/split decided by Babbu/counsel",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "C_new_register_entry_NCRB_table_and_repoint",
+          "changes": [
+            "draft new register entry for NCRB (MHA) Corresponding Section Table of BSA (candidate/pending, sha256/excerpt/retrieval_date null until verbatim row capture), anchor 'BSA s.63 / IEA s.65B table row'; repoint edge source_id to it"
+          ],
+          "effect": "GW09 clears against the document that actually contains the row; G0-DOC-004 stays BSA-text-only",
+          "risks": [
+            "new entry needs Gate 0 counsel/licence review; NCRB table is a finding aid, not the statute text",
+            "must preserve '(Change)' qualifier; no authenticity above pending/candidate until capture"
+          ],
+          "then": "preferred route, only after Babbu/counsel Gate 0 approval and verbatim capture",
+          "executed": false,
+          "authenticity_upgrade": false
+        }
+      ],
+      "recommendation": "C preferred: the row lives in the NCRB table, not in G0-DOC-004; A misattributes it and B amputates the IEA half. No option executed.",
+      "decision_owed": "Babbu/counsel: approve C draft-entry + verbatim NCRB row capture, or direct A/B with scope reconciliation; register/edge unchanged until then"
+    },
+    {
+      "edge_id": "G0-GRAPH-011",
+      "rule": "GW09",
+      "classification": "anchor_unmatched",
+      "from": "Constitution Art.227",
+      "to": "Punjab and Haryana High Court superintendence over subordinate courts",
+      "relation": "court_hierarchy",
+      "relation_family": "hierarchy",
+      "status": "verified",
+      "qualifier": "",
+      "provenance": "P&H High Court official jurisdiction page read Sprint04: High Court exercises superintendence over all subordinate courts within its jurisdiction by virtue of Art.227, with Art.227(1) text reproduced.",
+      "edge_anchor": "Art.227(1)",
+      "source_id": "G0-DOC-011",
+      "evidence_url": "https://highcourtchd.gov.in/index.php/sub_pages/special_commercial_court/sub_pages/top_menu/about/events_files/kurspeech.htm?mod=jurisdication",
+      "register_document_identity": "High Court Rules and Orders, Vol.1 Ch.20 Part-B (notifications under Punjab Courts Act, 1918 ss.26, 39(3)) and Court jurisdiction note (Punjab Courts Act, 1918)",
+      "register_url": "https://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol1/Chap20partBV1.pdf",
+      "register_anchors": [
+        "Punjab Courts Act s.26 notification 3-1-1928",
+        "s.39(3) notification 16-5-1935 as amended 23-2-1940"
+      ],
+      "register_authenticity_status": "pending",
+      "register_counsel_review_status": "pending",
+      "register_gate0_status": "open_blocked_pending_counsel",
+      "evidence_url_differs_from_register_url": true,
+      "scope_risks": [
+        "register G0-DOC-011 identity is High Court Rules Vol.1 Ch.20 Part-B notifications + jurisdiction note (Punjab Courts Act 1918); stored excerpt is 1928/1935 notifications, no Art.227 text",
+        "overlap trap: G0-DOC-005 anchors include 'Art.227' (edge 'Art.227(1)' would string-match it) and edge G0-GRAPH-042 (unresolved source S08-LEGISLATIVE-CONST, same Constitution PDF URL as G0-DOC-005) covers Art.227 clauses (1)/(4) structurally; G0-DOC-005 identity lists Arts.14, 21, 141 and its excerpt is headings only, no Art.227 operative text",
+        "evidence_url is the P&H jurisdiction page, differing from both register URLs (GW06); authenticity pending (GW05)"
+      ],
+      "options": [
+        {
+          "option": "A_amend_register_anchors_G0-DOC-011",
+          "changes": [
+            "anchors += 'Art.227(1)'",
+            "expand document_identity to name the jurisdiction page's Art.227(1) reproduction + capture it verbatim, recompute excerpt sha256 on capture (null/not-invented until then)"
+          ],
+          "effect": "GW09 clears by string overlap; edge unchanged",
+          "risks": [
+            "anchor without captured excerpt would claim support the stored excerpt does not contain",
+            "does not cure pending authenticity or prove superintendence proposition"
+          ],
+          "then": "conditional preferred, only after capture + Babbu/counsel Gate 0 approval",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "B_correct_edge_anchor_to_register_anchor",
+          "changes": [
+            "edge anchor -> 'Punjab Courts Act s.26 notification 3-1-1928'"
+          ],
+          "effect": "GW09 clears by string overlap; register unchanged",
+          "risks": [
+            "wrong proposition: 1928 notification is historical (candidate edge 039), not Art.227 superintendence; would falsely anchor a constitutional edge to a notification"
+          ],
+          "then": "not recommended in any form",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "C_repoint_source_to_G0-DOC-005_or_042_entry",
+          "changes": [
+            "edge source_id G0-DOC-011 -> G0-DOC-005 (anchor 'Art.227' overlaps 'Art.227(1)'), or to the future 042 register entry"
+          ],
+          "effect": "GW09 clears by string overlap against Constitution register entry",
+          "risks": [
+            "string-match illusion: G0-DOC-005 excerpt has no Art.227 text and identity omits Art.227; evidence_url (P&H page) would then mismatch its source document",
+            "042 entry does not exist yet (GW10); repointing pre-empts that Gate 0 decision and conflates structural sibling edge 042 with hierarchy proposition 011"
+          ],
+          "then": "only after G0-DOC-005/042 identity+excerpt capture and counsel decision; not a shortcut",
+          "executed": false,
+          "authenticity_upgrade": false
+        }
+      ],
+      "recommendation": "A conditional on verbatim jurisdiction-page capture; C only after Constitution entry genuinely captures Art.227. B rejected. No option executed.",
+      "decision_owed": "Babbu/counsel: choose A-with-capture vs C-after-042-resolution; register/edge unchanged until then"
+    },
+    {
+      "edge_id": "G0-GRAPH-012",
+      "rule": "GW09",
+      "classification": "anchor_unmatched",
+      "from": "Punjab Courts Act 1918",
+      "to": "Punjab subordinate civil courts jurisdiction",
+      "relation": "court_hierarchy",
+      "relation_family": "hierarchy",
+      "status": "verified",
+      "qualifier": "qualified_official_court_note_not_current_act_text",
+      "provenance": "P&H High Court official jurisdiction page: Punjab Courts Act 1918 determines jurisdiction of civil courts subordinate to High Court, amended by Punjab/Haryana, civil judges unlimited pecuniary jurisdiction. Current consolidated Act text/Punjab amendments still not captured; historical Ch.20 limits excluded.",
+      "edge_anchor": "Subordinate Civil Courts note",
+      "source_id": "G0-DOC-011",
+      "evidence_url": "https://highcourtchd.gov.in/index.php/sub_pages/special_commercial_court/sub_pages/top_menu/about/events_files/kurspeech.htm?mod=jurisdication",
+      "register_document_identity": "High Court Rules and Orders, Vol.1 Ch.20 Part-B (notifications under Punjab Courts Act, 1918 ss.26, 39(3)) and Court jurisdiction note (Punjab Courts Act, 1918)",
+      "register_url": "https://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol1/Chap20partBV1.pdf",
+      "register_anchors": [
+        "Punjab Courts Act s.26 notification 3-1-1928",
+        "s.39(3) notification 16-5-1935 as amended 23-2-1940"
+      ],
+      "register_authenticity_status": "pending",
+      "register_counsel_review_status": "pending",
+      "register_gate0_status": "open_blocked_pending_counsel",
+      "evidence_url_differs_from_register_url": true,
+      "scope_risks": [
+        "register G0-DOC-011 identity already names 'Court jurisdiction note (Punjab Courts Act, 1918)' but anchors list only the 1928/1935 notifications; stored excerpt is Ch.20 historical text with the note only summarised in brackets",
+        "qualifier qualified_official_court_note_not_current_act_text: current consolidated Punjab Courts Act text/amendments not captured; historical pecuniary limits excluded",
+        "authenticity pending (GW05), evidence_url differs from register URL (GW06)"
+      ],
+      "options": [
+        {
+          "option": "A_amend_register_anchors_G0-DOC-011",
+          "changes": [
+            "anchors += 'Subordinate Civil Courts note' (label for the jurisdiction note already in document_identity)",
+            "capture the note verbatim + recompute excerpt sha256 on capture (null/not-invented until then)"
+          ],
+          "effect": "GW09 clears by string overlap; edge unchanged",
+          "risks": [
+            "anchor alone does not supply current Act text; note must stay qualified, historical limits must not revive as current law"
+          ],
+          "then": "preferred, conditional on verbatim capture + Babbu/counsel Gate 0 approval",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "B_correct_edge_anchor_to_register_anchor",
+          "changes": [
+            "edge anchor -> 'Punjab Courts Act s.26 notification 3-1-1928' or 's.39(3) notification 16-5-1935 as amended 23-2-1940'"
+          ],
+          "effect": "GW09 clears by string overlap; register unchanged",
+          "risks": [
+            "narrows a present-jurisdiction edge to historical notifications, contradicting its own qualifier; implies current jurisdiction rests on 1928/1935 text"
+          ],
+          "then": "only if Babbu/counsel narrow/split the edge to a historical proposition",
+          "executed": false,
+          "authenticity_upgrade": false
+        }
+      ],
+      "recommendation": "A preferred conditional on verbatim note capture; B contradicts the edge qualifier. No option executed.",
+      "decision_owed": "Babbu/counsel: approve A-with-capture or direct edge narrowing; register/edge unchanged until then"
+    },
+    {
+      "edge_id": "G0-GRAPH-015",
+      "rule": "GW09",
+      "classification": "anchor_unmatched",
+      "from": "RBD Act 1969 s.13(3) Explanation (as substituted 2026)",
+      "to": "BNSS 2023 s.14(1) Executive Magistrate appointment",
+      "relation": "cross_reference",
+      "relation_family": "citation",
+      "status": "verified",
+      "qualifier": "new_sprint04",
+      "provenance": "Same e-Gazette Act 12 of 2026 read Sprint04: Explanation defines Executive Magistrate as appointed under s.14(1) BNSS 2023 (46 of 2023). Definition cross-reference only; no treatment inferred.",
+      "edge_anchor": "s.13(3) Explanation",
+      "source_id": "G0-DOC-009",
+      "evidence_url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf",
+      "register_document_identity": "The Registration of Births and Deaths (Amendment) Act, 2026 (Act 12 of 2026), Gazette Extraordinary Part II s.1 No.27 dated 6-8-2026 (CG-DL-E-06082026-275249); commencement notification S.O. 5081(E) dated 16-9-2026 (CG-DL-E-16092026-276259) appointing 1-10-2026",
+      "register_url": "https://egazette.gov.in/",
+      "register_anchors": [
+        "s.1(2) commencement by notification",
+        "s.2 (s.13(3)/(3A))",
+        "S.O. 5081(E)"
+      ],
+      "register_authenticity_status": "candidate",
+      "register_counsel_review_status": "pending",
+      "register_gate0_status": "open_blocked_pending_counsel",
+      "evidence_url_differs_from_register_url": true,
+      "scope_risks": [
+        "edge basis is specifically the Explanation to substituted s.13(3) defining Executive Magistrate via BNSS 2023 s.14(1); register G0-DOC-009 anchors are 's.1(2) commencement by notification', 's.2 (s.13(3)/(3A))', 'S.O. 5081(E)' — no Explanation anchor",
+        "register excerpt: no verbatim Gazette excerpt captured; authenticity candidate (GW05), register URL is e-Gazette portal while evidence_url is the document PDF (GW06)",
+        "sibling edge 007 already matches only on component 's.2'; Explanation specificity is what distinguishes 015"
+      ],
+      "options": [
+        {
+          "option": "A_amend_register_anchors_G0-DOC-009",
+          "changes": [
+            "anchors += 's.13(3) Explanation'",
+            "capture verbatim Gazette text of substituted s.13(3) incl. Explanation + recompute sha256/retrieval_date on capture (null/not-invented until then); point register URL at document, not portal"
+          ],
+          "effect": "GW09 clears by string overlap; edge unchanged",
+          "risks": [
+            "anchor addition before capture would assert an Explanation the stored excerpt does not contain; candidate authenticity unchanged",
+            "does not verify BNSS s.14(1) cross-reference wording"
+          ],
+          "then": "preferred, conditional on verbatim capture + Babbu/counsel Gate 0 approval",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "B_correct_edge_anchor_to_register_anchor",
+          "changes": [
+            "edge anchor -> 's.2 (s.13(3)/(3A))' (exact existing register anchor)"
+          ],
+          "effect": "GW09 clears by exact string match; register unchanged",
+          "risks": [
+            "deletes Explanation specificity — the sole basis for the BNSS s.14(1) definition edge; 015 becomes indistinguishable from 007's s.2 anchor",
+            "risks implying whole s.13(3)/(3A) ladder supports the definition proposition"
+          ],
+          "then": "only if Babbu/counsel accept loss of specificity or split the edge",
+          "executed": false,
+          "authenticity_upgrade": false
+        }
+      ],
+      "recommendation": "A preferred conditional on verbatim Gazette capture incl. Explanation; B loses the edge's defining specificity. No option executed.",
+      "decision_owed": "Babbu/counsel: approve A-with-capture or accept B specificity loss; register/edge unchanged until then"
+    },
+    {
+      "edge_id": "G0-GRAPH-016",
+      "rule": "GW09",
+      "classification": "anchor_unmatched",
+      "from": "Constitution Art.227(4)",
+      "to": "Armed Forces courts/tribunals superintendence exclusion",
+      "relation": "court_hierarchy",
+      "relation_family": "hierarchy",
+      "status": "verified",
+      "qualifier": "qualified_new_sprint04_negative_scope",
+      "provenance": "P&H High Court official page reproducing Art.227(4): nothing in Art.227 confers superintendence over court/tribunal constituted under law relating to Armed Forces. Negative-scope edge; prevents over-broad Art.227 expansion.",
+      "edge_anchor": "Art.227(4)",
+      "source_id": "G0-DOC-011",
+      "evidence_url": "https://highcourtchd.gov.in/index.php/sub_pages/special_commercial_court/sub_pages/top_menu/about/events_files/kurspeech.htm?mod=jurisdication",
+      "register_document_identity": "High Court Rules and Orders, Vol.1 Ch.20 Part-B (notifications under Punjab Courts Act, 1918 ss.26, 39(3)) and Court jurisdiction note (Punjab Courts Act, 1918)",
+      "register_url": "https://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol1/Chap20partBV1.pdf",
+      "register_anchors": [
+        "Punjab Courts Act s.26 notification 3-1-1928",
+        "s.39(3) notification 16-5-1935 as amended 23-2-1940"
+      ],
+      "register_authenticity_status": "pending",
+      "register_counsel_review_status": "pending",
+      "register_gate0_status": "open_blocked_pending_counsel",
+      "evidence_url_differs_from_register_url": true,
+      "scope_risks": [
+        "negative-scope edge: Art.227(4) Armed Forces exclusion prevents over-broad Art.227 expansion; register G0-DOC-011 excerpt (1928/1935 notifications) contains no Art.227(4) text",
+        "overlap trap as 011: G0-DOC-005 anchor 'Art.227' would string-match 'Art.227(4)' and edge 042 covers clauses (1)/(4) structurally, but G0-DOC-005 excerpt is headings only (Arts.14/21/141 identity), 042 source unresolved (GW10)",
+        "authenticity pending (GW05), evidence_url P&H page differs from register URL (GW06)"
+      ],
+      "options": [
+        {
+          "option": "A_amend_register_anchors_G0-DOC-011",
+          "changes": [
+            "anchors += 'Art.227(4)'",
+            "expand document_identity to name jurisdiction page's Art.227(4) reproduction + capture verbatim, recompute excerpt sha256 on capture (null/not-invented until then)"
+          ],
+          "effect": "GW09 clears by string overlap; negative-scope edge unchanged",
+          "risks": [
+            "anchor without captured excerpt claims support not in stored excerpt; must not soften the exclusion into a positive superintendence claim"
+          ],
+          "then": "conditional preferred, only after capture + Babbu/counsel Gate 0 approval",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "B_correct_edge_anchor_to_register_anchor",
+          "changes": [
+            "edge anchor -> 's.39(3) notification 16-5-1935 as amended 23-2-1940'"
+          ],
+          "effect": "GW09 clears by string overlap; register unchanged",
+          "risks": [
+            "wrong proposition entirely; destroys the negative-scope guardrail function of the edge"
+          ],
+          "then": "not recommended in any form",
+          "executed": false,
+          "authenticity_upgrade": false
+        },
+        {
+          "option": "C_repoint_source_to_G0-DOC-005_or_042_entry",
+          "changes": [
+            "edge source_id G0-DOC-011 -> G0-DOC-005 ('Art.227' overlaps 'Art.227(4)') or future 042 entry"
+          ],
+          "effect": "GW09 clears by string overlap against Constitution entry",
+          "risks": [
+            "same string-match illusion as 011: no Art.227(4) text in G0-DOC-005 excerpt; evidence_url mismatch; conflates structural 042 with negative-scope proposition 016"
+          ],
+          "then": "only after genuine Art.227 capture in Constitution entry + counsel decision",
+          "executed": false,
+          "authenticity_upgrade": false
+        }
+      ],
+      "recommendation": "A conditional on verbatim capture, preserving negative scope; C only after real Art.227 capture. B rejected. No option executed.",
+      "decision_owed": "Babbu/counsel: choose A-with-capture vs C-after-042-resolution; register/edge unchanged until then"
+    }
+  ]
+}

@@ -1046,7 +1046,7 @@
         "warn-only, traversal diff empty, no status change",
         "full regression+independent review"
       ],
-      "state": "pending",
+      "state": "in_progress",
       "attempts": 0,
       "blockers": [],
       "applicable_gates": [
@@ -1060,7 +1060,20 @@
         "independent_review"
       ],
       "quality_gates": {},
-      "history": []
+      "history": [
+        {
+          "at": "2027-01-02T19:39:05.840450+00:00",
+          "from": "pending",
+          "to": "selected",
+          "note": "continuous chain iteration 7 select_next muse; clean head 349b694"
+        },
+        {
+          "at": "2027-01-02T19:39:05.840517+00:00",
+          "from": "selected",
+          "to": "in_progress",
+          "note": "criteria already in ledger before editing; GW09 disposition proposals warn-only, no register/edge mutation"
+        }
+      ]
     }
   ],
   "iterations": [
