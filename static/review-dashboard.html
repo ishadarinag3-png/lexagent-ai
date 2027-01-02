@@ -41,9 +41,19 @@
   .actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.8rem; }
   ul { padding-left:1.25rem; } li { margin:.45rem 0; }
   .status { min-height:1.55em; font-weight:600; }
+  /* Original vs proposed corrected: side-by-side, stacks on iPhone widths */
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .compare section { border:1px solid var(--line); border-radius:.5rem; padding:.75rem; }
+  .queue-badge { font-weight:700; text-transform:uppercase; font-size:.85em; }
+  .exports { display:flex; flex-wrap:wrap; gap:.6rem; margin:.8rem 0; }
+  .exports a { min-height:2.75rem; display:inline-flex; align-items:center;
+    padding:.55rem 1rem; border:1px solid var(--line); border-radius:.4rem;
+    background:var(--card); color:var(--fg); }
   @media (max-width: 480px) {
     header, main { padding:.75rem; }
     .filters { grid-template-columns:1fr; }
+    .compare { grid-template-columns:1fr; } /* 375px: original above proposed */
+    .exports a { flex:1 1 100%; justify-content:center; }
     .actions button { flex:1 1 100%; }
     h1 { font-size:1.3rem; }
   }
@@ -77,9 +87,23 @@
         <select id="f-chapter"><option value="">All / ਸਾਰੇ</option></select>
       </div>
     </div>
+    <label for="f-queue">Review queue (urgent first) /
+      <span lang="pa">ਸਮੀਖਿਆ ਕਤਾਰ (ਪਹਿਲਾਂ ਜ਼ਰੂਰੀ)</span></label>
+    <select id="f-queue">
+      <option value="">All queues / ਸਾਰੀਆਂ ਕਤਾਰਾਂ</option>
+      <option value="urgent">Urgent: contradicted + outdated / ਜ਼ਰੂਰੀ: ਖੰਡਿਤ + ਪੁਰਾਣਾ</option>
+      <option value="awaiting">Awaiting, by chapter / ਉਡੀਕ ਵਿੱਚ, ਅਧਿਆਇ ਅਨੁਸਾਰ</option>
+      <option value="partial">Partially supported / ਅੰਸ਼ਕ ਸਮਰਥਿਤ</option>
+      <option value="supported">Supported / ਸਮਰਥਿਤ</option>
+    </select>
     <label for="f-search">Search / <span lang="pa">ਖੋਜੋ</span></label>
     <input id="f-search" type="search" autocomplete="off"
            placeholder="claim id, text, provision… / ਦਾਅਵਾ, ਪਾਠ, ਧਾਰਾ…">
+    <div class="exports" aria-label="Export report / ਰਿਪੋਰਟ ਨਿਰਯਾਤ">
+      <a href="/api/export?format=json" download>Export JSON / JSON ਨਿਰਯਾਤ</a>
+      <a href="/api/export?format=csv" download>Export CSV / CSV ਨਿਰਯਾਤ</a>
+      <a href="/api/export?format=html" download>Export HTML / HTML ਨਿਰਯਾਤ</a>
+    </div>
     <p class="status" id="list-status" role="status" aria-live="polite"></p>
     <div id="claim-list" role="list" aria-label="Claims / ਦਾਅਵੇ"></div>
   </section>
@@ -138,6 +162,7 @@ function fillSelect(id, values) {
 }
 async function loadClaims() {
   const params = new URLSearchParams({
+    queue: document.getElementById("f-queue").value,
     classification: document.getElementById("f-classification").value,
     chapter: document.getElementById("f-chapter").value,
     search: document.getElementById("f-search").value.trim(),
@@ -155,12 +180,16 @@ async function loadClaims() {
       const state = claim.latest_decision ? claim.latest_decision.action : "unreviewed / ਬਿਨਾਂ ਸਮੀਖਿਆ";
       btn.append(
         el("span", claim.claim_id + " — " + claim.original_claim),
-        el("span", "Chapter " + claim.chapter + " · " + claim.classification +
+        el("span", (claim.queue || "") + " · Chapter " + claim.chapter +
+                   " · " + claim.classification +
                    " · " + state + " · publication_allowed=false", "meta"));
       btn.addEventListener("click", () => showClaim(claim.claim_id));
       list.append(btn);
     }
-    status.textContent = data.total + " claim(s) / ਦਾਅਵੇ";
+    const q = data.queues || {};
+    status.textContent = data.total + " claim(s) / ਦਾਅਵੇ · urgent " +
+      (q.urgent ?? 0) + " · awaiting " + (q.awaiting ?? 0) +
+      " · partial " + (q.partial ?? 0) + " · supported " + (q.supported ?? 0);
   } catch (err) { status.textContent = "Error / ਗਲਤੀ: " + err.message; }
 }
 async function showClaim(claimId) {
@@ -174,20 +203,38 @@ async function showClaim(claimId) {
     body.append(el("p", c.claim_id + " · Chapter " + c.chapter + " · " +
       c.classification + " · " + (c.evidence_tier || "") +
       " · publication_allowed=false", "muted"));
-    section(body, "Original claim", "ਮੂਲ ਦਾਅਵਾ", c.original_claim);
+    section(body, "What this means", "ਇਸ ਦਾ ਮਤਲਬ ਕੀ ਹੈ",
+      (c.explanation_en || "") + " " + (c.explanation_pa || ""));
+    const compare = el("div", null, "compare");
+    const origBox = el("section");
+    origBox.append(el("h3", "Original / ਮੂਲ ਪਾਠ"), el("p", c.original_claim || "—"));
+    const corrBox = el("section");
+    corrBox.append(el("h3", "Proposed corrected / ਪ੍ਰਸਤਾਵਿਤ ਸੁਧਾਰਿਆ ਪਾਠ"),
+                   el("p", c.proposed_correction || "—"));
+    compare.append(origBox, corrBox);
+    body.append(compare);
     section(body, "Paragraph / provision", "ਪੈਰਾ / ਧਾਰਾ",
       [c.paragraph, c.source_file, "line " + (c.line_number ?? "—"),
        (c.provision || []).join(", ")].filter(Boolean).join(" · "));
     const evH = el("h3", "Primary evidence / ਮੁੱਢਲਾ ਸਬੂਤ"); body.append(evH);
     const ul = el("ul");
     for (const s of c.primary_evidence || []) {
-      ul.append(el("li", [s.identity, s.authority, s.anchor, s.excerpt,
-                          s.publisher, s.url].filter(Boolean).join(" — ")));
+      const li = el("li");
+      li.append(el("strong", s.identity || "Evidence / ਸਬੂਤ"));
+      li.append(el("span", " (" + (s.authority || "") + ") — anchor / ਹਵਾਲਾ: " +
+                   (s.anchor || "—")));
+      if (s.excerpt) li.append(el("div", s.excerpt));
+      if (s.publisher) li.append(el("div", s.publisher, "muted"));
+      if (s.url && /^https?:\/\//i.test(s.url)) {
+        const a = el("a", s.url);  // textContent label; href only for http(s)
+        a.href = s.url; a.rel = "noopener noreferrer"; a.target = "_blank";
+        li.append(a);
+      } else if (s.url) { li.append(el("div", s.url)); }
+      ul.append(li);
     }
     if (!ul.children.length) ul.append(el("li", "None located / ਕੋਈ ਨਹੀਂ ਮਿਲਿਆ"));
     body.append(ul);
     section(body, "Discrepancy", "ਫ਼ਰਕ", c.discrepancy);
-    section(body, "Proposed correction", "ਪ੍ਰਸਤਾਵਿਤ ਸੁਧਾਰ", c.proposed_correction);
     const histH = el("h3", "Audit history / ਆਡਿਟ ਇਤਿਹਾਸ"); body.append(histH);
     const hist = el("ul");
     for (const d of c.audit_history || []) {
@@ -221,7 +268,7 @@ async function decide(action) {
     await loadClaims();
   } catch (err) { status.textContent = "Error / ਗਲਤੀ: " + err.message; }
 }
-for (const id of ["f-classification", "f-chapter"]) {
+for (const id of ["f-classification", "f-chapter", "f-queue"]) {
   document.getElementById(id).addEventListener("change", loadClaims);
 }
 let searchTimer = null;
