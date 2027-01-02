@@ -53,6 +53,13 @@ one is a word-boundary prefix of the other); it is NOT proposition
 support, licence or Level A. Unmatched edges warn as GW08. Nothing
 is backfilled, promoted or demoted.
 
+Iteration 6 (GRAPH-VAL-004) extends the same warn-only check to the
+remaining verified edges WITH evidence_url (GW09 anchor_unmatched;
+GW10 source_id unresolved in register, so no register anchors exist
+to check against -- flagged separately, never counted matched).
+Together GW01 (10) + remaining (13) cover all 23 verified edges.
+String overlap only, as above; nothing is mutated or demoted.
+
     python -m lexagent.graph_validation --census   # JSON, exit 0 warn-only
     python -m lexagent.graph_validation --census --strict  # exit 1 if violations
 """
@@ -397,16 +404,8 @@ def _anchors_overlap(component: str, register_anchor: str) -> bool:
     return False
 
 
-def anchor_overlap_check(edges: Sequence[Dict[str, Any]],
-                         register_docs: Sequence[Dict[str, Any]]
-                         ) -> Dict[str, Any]:
-    """Warn-only GW01 anchor overlap vs register anchors. Non-mutating.
-
-    Only verified edges without evidence_url (GW01) are checked.
-    anchor_matched = >=1 anchor component overlaps a register anchor;
-    component coverage is reported so partial overlap stays visible.
-    This is string overlap only -- not proposition support.
-    """
+def _anchor_overlap_rows(edges, register_docs, *, with_evidence_url,
+                         unmatched_rule):
     register: Dict[Any, Dict[str, Any]] = {}
     for doc in register_docs:
         if isinstance(doc, dict) and doc.get("source_id") \
@@ -415,12 +414,14 @@ def anchor_overlap_check(edges: Sequence[Dict[str, Any]],
     rows: List[Dict[str, Any]] = []
     warnings: List[Dict[str, str]] = []
     for edge in edges:
-        if edge.get("status") != "verified" or edge.get("evidence_url"):
+        if edge.get("status") != "verified":
+            continue
+        if bool(edge.get("evidence_url")) != with_evidence_url:
             continue
         eid = str(edge.get("edge_id") or "<missing>")
         sid = edge.get("source_id")
         sid = sid.strip() if isinstance(sid, str) else sid
-        doc = register.get(sid) if sid else None
+        doc = register.get(sid) if isinstance(sid, str) and sid else None
         raw_anchors = (doc or {}).get("anchors")
         # A bare string is malformed register data, not a list of
         # one-character anchors: treat as no anchors (unmatched).
@@ -440,17 +441,30 @@ def anchor_overlap_check(edges: Sequence[Dict[str, Any]],
             else:
                 matched_pairs.append({"edge_component": comp,
                                       "register_anchor": hit})
-        classification = ("anchor_matched" if matched_pairs
-                          else "anchor_unmatched")
-        if classification == "anchor_unmatched":
+        if doc is None:
+            classification = "anchor_unresolved_source"
             warnings.append(_violation(
-                "GW08", eid,
+                "GW10", eid,
+                f"source_id {sid!r} is not a Gate 0 register entry; "
+                "edge anchor cannot be checked against register "
+                "anchors (flagged separately, not matched); "
+                "register entry + human/Gate 0 review required, "
+                "no status change"))
+        elif matched_pairs:
+            classification = "anchor_matched"
+        else:
+            classification = "anchor_unmatched"
+            warnings.append(_violation(
+                unmatched_rule, eid,
                 f"edge anchor {edge.get('anchor')!r} has no overlap "
                 f"with register {sid!r} anchors {register_anchors!r}; "
                 "register anchor list or edge anchor needs human/"
                 "Gate 0 review, no status change"))
         rows.append({
             "edge_id": eid, "source_id": sid,
+            "evidence_url_present": bool(edge.get("evidence_url")),
+            "resolution": ("resolved_register" if doc is not None
+                           else "unresolved_non_register_id"),
             "edge_anchor": edge.get("anchor"),
             "register_anchors": register_anchors,
             "components": components,
@@ -460,11 +474,15 @@ def anchor_overlap_check(edges: Sequence[Dict[str, Any]],
             "components_total": len(components),
             "classification": classification,
         })
+    return rows, warnings
+
+
+def _anchor_overlap_report(rows, warnings, count_key):
     return {
         "mode": "warn_only",
         "note": "string overlap only; not proposition support, licence "
                 "or Level A; Gate 0 OPEN",
-        "gw01_edges_checked": len(rows),
+        count_key: len(rows),
         "by_classification": dict(sorted(Counter(
             r["classification"] for r in rows).items())),
         "components_matched": sum(r["components_matched"] for r in rows),
@@ -474,6 +492,39 @@ def anchor_overlap_check(edges: Sequence[Dict[str, Any]],
             w["rule"] for w in warnings).items())),
         "rows": rows,
     }
+
+
+def anchor_overlap_check(edges: Sequence[Dict[str, Any]],
+                         register_docs: Sequence[Dict[str, Any]]
+                         ) -> Dict[str, Any]:
+    """Warn-only GW01 anchor overlap vs register anchors. Non-mutating.
+
+    Only verified edges without evidence_url (GW01) are checked.
+    anchor_matched = >=1 anchor component overlaps a register anchor;
+    component coverage is reported so partial overlap stays visible.
+    This is string overlap only -- not proposition support.
+    """
+    rows, warnings = _anchor_overlap_rows(
+        edges, register_docs, with_evidence_url=False,
+        unmatched_rule="GW08")
+    return _anchor_overlap_report(rows, warnings, "gw01_edges_checked")
+
+
+def verified_anchor_overlap_check(
+        edges: Sequence[Dict[str, Any]],
+        register_docs: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Warn-only anchor overlap for verified edges WITH evidence_url.
+
+    Complement of anchor_overlap_check (GW01): together they cover
+    every verified edge exactly once. Unresolved source_ids (e.g.
+    041/042) classify anchor_unresolved_source + GW10, never matched
+    or unmatched. Non-mutating; string overlap only.
+    """
+    rows, warnings = _anchor_overlap_rows(
+        edges, register_docs, with_evidence_url=True,
+        unmatched_rule="GW09")
+    return _anchor_overlap_report(
+        rows, warnings, "verified_with_evidence_url_checked")
 
 
 def load_register_docs(repo: Path = REPO) -> List[Dict[str, Any]]:
@@ -488,6 +539,24 @@ def census(repo: Path = REPO) -> Dict[str, Any]:
     register_docs = load_register_docs(repo)
     report["source_cross_check"] = source_cross_check(edges, register_docs)
     report["anchor_overlap"] = anchor_overlap_check(edges, register_docs)
+    report["verified_anchor_overlap"] = verified_anchor_overlap_check(
+        edges, register_docs)
+    _ao, _vao = report["anchor_overlap"], report["verified_anchor_overlap"]
+    report["verified_anchor_coverage"] = {
+        "verified_edges_total": (_ao["gw01_edges_checked"]
+                                 + _vao["verified_with_evidence_url_checked"]),
+        "gw01_without_evidence_url": _ao["gw01_edges_checked"],
+        "with_evidence_url": _vao["verified_with_evidence_url_checked"],
+        "by_classification": dict(sorted(Counter(
+            [r["classification"] for r in _ao["rows"] + _vao["rows"]]
+        ).items())),
+        "components_matched": (_ao["components_matched"]
+                               + _vao["components_matched"]),
+        "components_total": (_ao["components_total"]
+                             + _vao["components_total"]),
+        "note": "every verified edge classified exactly once; string "
+                "overlap only, Gate 0 OPEN, Level A 0",
+    }
     report["census"] = {
         "total_edges": len(edges),
         "edges_by_status": dict(sorted(Counter(

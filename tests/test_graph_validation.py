@@ -311,8 +311,101 @@ def test_anchor_overlap_adversarial_inputs():
         [_gw01_edge(anchor="Schedule paras 1-9999")],
         [_doc(anchors=["Schedule para 1"])])
     assert report["components_total"] == 1
-    # Missing register / empty anchor: unmatched + GW08, no crash.
+    # Missing register / empty anchor: unresolved flagged separately
+    # (GW10, GRAPH-VAL-004), never matched/unmatched, no crash.
     report = anchor_overlap_check(
         [_gw01_edge(anchor="", source_id="NOPE")], [_doc(anchors=["s.49"])])
-    assert report["by_classification"] == {"anchor_unmatched": 1}
-    assert [w["rule"] for w in report["warnings"]] == ["GW08"]
+    assert report["by_classification"] == {"anchor_unresolved_source": 1}
+    assert [w["rule"] for w in report["warnings"]] == ["GW10"]
+
+
+# --- GRAPH-VAL-004: remaining verified (with evidence_url) + 009 ---
+from lexagent.graph_validation import verified_anchor_overlap_check
+
+
+def test_verified_anchor_overlap_only_with_url_matched_unmatched():
+    doc = _doc(anchors=["s.1 text", "s.2"])
+    edges = [clean_edge(anchor="s.1"),  # has evidence_url, matched
+             clean_edge(edge_id="T-002", anchor="s.99"),
+             _gw01_edge(edge_id="T-003"),  # no url: GW01 check, not here
+             clean_edge(edge_id="T-004", status="candidate")]
+    report = verified_anchor_overlap_check(edges, [doc])
+    assert report["verified_with_evidence_url_checked"] == 2
+    assert report["by_classification"] == {
+        "anchor_matched": 1, "anchor_unmatched": 1}
+    assert [(w["rule"], w["subject"]) for w in report["warnings"]] == [
+        ("GW09", "T-002")]
+    assert all(e["status"] in ("verified", "candidate") for e in edges)
+
+
+def test_verified_anchor_overlap_unresolved_flagged_separately():
+    # 041/042 pattern: unresolved source is neither matched nor
+    # unmatched -- no register anchors exist to check against.
+    edge = clean_edge(source_id="S08-UNKNOWN", anchor="Art.227")
+    report = verified_anchor_overlap_check(
+        [edge], [_doc(anchors=["Art.227"])])
+    row = report["rows"][0]
+    assert row["classification"] == "anchor_unresolved_source"
+    assert row["resolution"] == "unresolved_non_register_id"
+    assert row["register_anchors"] == [] and row["matched_pairs"] == []
+    assert [w["rule"] for w in report["warnings"]] == ["GW10"]
+
+
+def test_verified_anchor_overlap_real_graph_census():
+    edges, pairs, doc_ids = load_existing_graph()
+    before = copy.deepcopy(edges)
+    report = verified_anchor_overlap_check(edges, load_register_docs())
+    assert edges == before  # no mutation, no status change
+    assert report["verified_with_evidence_url_checked"] == 13
+    # Honest result: 6 matched, 5 unmatched, 041/042 unresolved.
+    assert report["by_classification"] == {
+        "anchor_matched": 6, "anchor_unmatched": 5,
+        "anchor_unresolved_source": 2}
+    assert (report["components_matched"],
+            report["components_total"]) == (6, 15)
+    assert [w["subject"] for w in report["warnings"]
+            if w["rule"] == "GW09"] == [
+        "G0-GRAPH-006", "G0-GRAPH-011", "G0-GRAPH-012",
+        "G0-GRAPH-015", "G0-GRAPH-016"]
+    assert [w["subject"] for w in report["warnings"]
+            if w["rule"] == "GW10"] == ["G0-GRAPH-041", "G0-GRAPH-042"]
+    rows = {r["edge_id"]: r for r in report["rows"]}
+    # Partial overlap stays visible: 007 matched on s.2 only.
+    assert rows["G0-GRAPH-007"]["unmatched_components"] == [
+        "new s.13(3)/(3A)"]
+    assert rows["G0-GRAPH-006"]["edge_anchor"] == \
+        "BSA s.63 / IEA s.65B table row"
+    # GW01 (10) + remaining (13) cover all 23 verified exactly once.
+    gw01 = anchor_overlap_check(edges, load_register_docs())
+    ids = [r["edge_id"] for r in gw01["rows"] + report["rows"]]
+    assert len(ids) == len(set(ids)) == 23
+    assert set(ids) == {e["edge_id"] for e in edges
+                        if e["status"] == "verified"}
+    # Traversal diff empty with the check run.
+    verified_pairs = [p for p in pairs if p["status"] == "verified"]
+    ranked = [(doc_ids[i], 1.0 - 0.01 * i) for i in range(12)]
+    before_trav = expand_graph(ranked, "linked provision", verified_pairs)
+    verified_anchor_overlap_check(edges, load_register_docs())
+    assert expand_graph(ranked, "linked provision",
+                        verified_pairs) == before_trav
+
+
+def test_gw08_009_disposition_proposal_only_register_unchanged():
+    pkg = json.loads(pathlib.Path(
+        "docs/autonomous-loop/graph-gw08-009-disposition.json"
+    ).read_text(encoding="utf-8"))
+    assert pkg["mode"] == "proposal_only_no_register_or_edge_mutation"
+    assert pkg["publication_allowed"] is False
+    assert pkg["gate0_status"] == "OPEN" and pkg["level_a_count"] == 0
+    assert pkg["human_review_count"] == 0
+    register_bytes = pathlib.Path(
+        "data/gate0/source_register.json").read_bytes()
+    assert pkg["register_sha256_at_proposal"] == \
+        hashlib.sha256(register_bytes).hexdigest()
+    assert pkg["edge"]["edge_id"] == "G0-GRAPH-009"
+    assert pkg["edge"]["anchor"] == "s.16 Schedule"
+    assert [o["option"] for o in pkg["options"]] == [
+        "A_amend_register_anchors_G0-DOC-010",
+        "B_correct_edge_anchor_G0-GRAPH-009"]
+    # Neither option may claim the GW01 evidence_url gap is cured.
+    assert pkg["gw01_evidence_url_gap_cured_by_either_option"] is False
