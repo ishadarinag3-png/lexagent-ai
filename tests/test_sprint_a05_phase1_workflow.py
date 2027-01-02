@@ -42,15 +42,30 @@ def test_phase1_workflow_preserves_all_security_restrictions():
     assert "secrets.LEXAGENT_WORKER_TOKEN" not in wf
     assert "secrets.GEMINI_API_KEY" not in wf
     assert "secrets.LEXAGENT_SMOKE_GEMINI_API_KEY" in wf
-    import yaml
-    parsed = yaml.safe_load(wf)
-    perm_dicts = [parsed.get("permissions") or {}] + [
-        (job.get("permissions") or {}) for job in (parsed.get("jobs") or {}).values()
-    ]
-    for pd in perm_dicts:
-        assert pd.get("actions") != "write"
-        assert pd.get("contents") != "write"
-        assert all(v == "read" or (k == "id-token" and v == "write") for k, v in pd.items())
+    lines = wf.splitlines()
+    in_perm = False
+    perm_indent = 0
+    perm_entries: list[tuple[str, str]] = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if stripped == "permissions:":
+            in_perm = True
+            perm_indent = indent
+            continue
+        if in_perm:
+            if indent <= perm_indent:
+                in_perm = False
+            elif ":" in stripped:
+                k, v = [part.strip() for part in stripped.split(":", 1)]
+                perm_entries.append((k, v))
+    assert perm_entries, "expected explicit permissions blocks in workflow"
+    for k, v in perm_entries:
+        assert not (k == "actions" and v == "write")
+        assert not (k == "contents" and v == "write")
+        assert v == "read" or (k == "id-token" and v == "write")
 
     # Preserves repo, public check, exact branch, owner actor, run_attempt==1, environment, and immutable SHA.
     assert "github.repository == 'ishadarinag3-png/lexagent-ai'" in wf
