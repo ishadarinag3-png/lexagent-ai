@@ -792,6 +792,7 @@ class IndependentLegalVerifier:
                     "paragraph_no": best["paragraph_no"],
                     "page_no": best["page_no"],
                     "sha256": best["sha256"],
+                    "evidence_integrity": best["evidence_integrity"],
                     "authenticity_confirmed": bool(best["authenticity_confirmed"]),
                     "treatment_status": self.rag.get_subsequent_treatment(best["citation"] or best["doc_id"])["status"],
                     "score": best["scores"]["hybrid"],

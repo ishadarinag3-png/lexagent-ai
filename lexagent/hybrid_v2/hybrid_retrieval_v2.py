@@ -21,6 +21,8 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from lexagent.evidence_integrity import bounded_text, clean_payload, digest
+
 # --- 1. Indic Unicode Normalization (separate from immutable raw text) ---
 
 _INDIC_DIGIT_MAP = str.maketrans({
@@ -201,6 +203,11 @@ CREATE TABLE IF NOT EXISTS legal_chunks_v2 (
     quarantine_flags TEXT NOT NULL DEFAULT ''
 );
 
+CREATE TABLE IF NOT EXISTS legal_chunks_v2_seals (
+    id TEXT PRIMARY KEY REFERENCES legal_chunks_v2(id),
+    entry_sha256 TEXT NOT NULL
+);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS legal_chunks_v2_fts USING fts5(
     id UNINDEXED,
     collection UNINDEXED,
@@ -234,29 +241,55 @@ class HybridRetrievalIndexV2:
         section_ref: str = "",
         citation: str = "",
     ) -> QuarantineDecision:
-        q = assess_injection_risk(raw_text, collection)
+        for value, length, required in (
+            (chunk_id, 160, True), (doc_id, 160, True), (raw_text, 100_000, True),
+            (jurisdiction, 40, True), (effective_date, 32, False),
+            (section_ref, 240, False), (citation, 120, False),
+        ):
+            bounded_text(value, length, required=required)
+        if collection not in ("authoritative_source", "academy_content", "unverified_discovery", "quarantined"):
+            raise ValueError("Invalid reference-index collection.")
+        if type(court_rank) is not int or not 0 <= court_rank <= 1000:
+            raise ValueError("Invalid court rank.")
+        q = assess_injection_risk(f"{section_ref} {citation}\n{raw_text}", collection)
+        q.raw_sha256 = sha256_text(raw_text)
+        if not clean_payload(section_ref, citation, raw_text):
+            q.safe = False
+            q.collection = "quarantined"
         norm_text = normalize_legal_unicode(raw_text)
-        norm_sec = normalize_legal_unicode(section_ref)
-        norm_cite = normalize_legal_unicode(citation)
-        self.conn.execute(
-            "INSERT OR REPLACE INTO legal_chunks_v2 "
-            "(id, doc_id, collection, jurisdiction, court_rank, effective_date, section_ref, citation, "
-            "raw_text, raw_sha256, search_text, injection_safe, quarantine_flags) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                chunk_id, doc_id, q.collection, jurisdiction, court_rank, effective_date,
-                section_ref, citation, raw_text, q.raw_sha256, norm_text,
-                1 if q.safe else 0, ",".join(q.flags),
-            ),
-        )
-        # Strict invariant: quarantined content is NEVER inserted into searchable FTS5 index
-        self.conn.execute("DELETE FROM legal_chunks_v2_fts WHERE id = ?", (chunk_id,))
-        if q.safe:
+        self.conn.execute("SAVEPOINT reference_ingest")
+        try:
+            existing = self.conn.execute(
+                "SELECT doc_id, collection FROM legal_chunks_v2 WHERE id = ?", (chunk_id,)
+            ).fetchone()
+            if existing and (existing["doc_id"] != doc_id or existing["collection"] == "quarantined"):
+                raise ValueError("Reference chunk identity is already bound or quarantined.")
             self.conn.execute(
-                "INSERT INTO legal_chunks_v2_fts (id, collection, jurisdiction, section_ref, citation, search_text) "
-                "VALUES (?,?,?,?,?,?)",
-                (chunk_id, q.collection, jurisdiction, norm_sec, norm_cite, norm_text),
+                "INSERT OR REPLACE INTO legal_chunks_v2 "
+                "(id, doc_id, collection, jurisdiction, court_rank, effective_date, section_ref, citation, "
+                "raw_text, raw_sha256, search_text, injection_safe, quarantine_flags) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    chunk_id, doc_id, q.collection, jurisdiction, court_rank, effective_date,
+                    section_ref, citation, raw_text, q.raw_sha256, norm_text, int(q.safe), ",".join(q.flags),
+                ),
             )
+            row = self.conn.execute("SELECT * FROM legal_chunks_v2 WHERE id = ?", (chunk_id,)).fetchone()
+            self.conn.execute("INSERT OR REPLACE INTO legal_chunks_v2_seals VALUES (?, ?)",
+                              (chunk_id, digest({"index_version": 1, "chunk": dict(row)})))
+            self.conn.execute("DELETE FROM legal_chunks_v2_fts WHERE id = ?", (chunk_id,))
+            if q.safe and q.collection != "quarantined":
+                self.conn.execute(
+                    "INSERT INTO legal_chunks_v2_fts (id, collection, jurisdiction, section_ref, citation, search_text) "
+                    "VALUES (?,?,?,?,?,?)",
+                    (chunk_id, q.collection, jurisdiction, normalize_legal_unicode(section_ref),
+                     normalize_legal_unicode(citation), norm_text),
+                )
+        except BaseException:
+            self.conn.execute("ROLLBACK TO reference_ingest")
+            raise
+        finally:
+            self.conn.execute("RELEASE reference_ingest")
         return q
 
     def search_fts5(
@@ -271,17 +304,31 @@ class HybridRetrievalIndexV2:
             return []
         placeholders = ",".join("?" for _ in collections)
         sql = (
-            f"SELECT id, -bm25(legal_chunks_v2_fts, 2.5, 3.0, 1.0) AS score "
+            f"SELECT *, -bm25(legal_chunks_v2_fts, 2.5, 3.0, 1.0) AS score "
             f"FROM legal_chunks_v2_fts "
             f"WHERE legal_chunks_v2_fts MATCH ? AND collection IN ({placeholders}) "
             f"ORDER BY score DESC LIMIT ?"
         )
         rows = self.conn.execute(sql, (match_expr, *collections, int(limit))).fetchall()
-        return [(str(r["id"]), float(r["score"])) for r in rows]
+        hits = []
+        for indexed in rows:
+            chunk = self.get_chunk(indexed["id"])
+            if (not chunk or not chunk["injection_safe"] or chunk["collection"] == "quarantined" or
+                    any(indexed[field] != chunk[field] for field in ("collection", "jurisdiction", "search_text")) or
+                    any(indexed[field] != normalize_legal_unicode(chunk[field]) for field in ("section_ref", "citation"))):
+                continue
+            hits.append((indexed["id"], float(indexed["score"])))
+        return hits
 
     def get_chunk(self, chunk_id: str) -> Optional[Dict[str, Any]]:
         row = self.conn.execute("SELECT * FROM legal_chunks_v2 WHERE id = ?", (chunk_id,)).fetchone()
-        return dict(row) if row else None
+        if row is None:
+            return None
+        seal = self.conn.execute("SELECT entry_sha256 FROM legal_chunks_v2_seals WHERE id = ?", (chunk_id,)).fetchone()
+        chunk = dict(row)
+        if not seal or seal[0] != digest({"index_version": 1, "chunk": chunk}):
+            return None
+        return chunk
 
 
 # --- 5. Fusion Methods: RRF, DBSF, CombSUM, Weighted Linear ---

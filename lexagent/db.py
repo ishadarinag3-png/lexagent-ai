@@ -274,6 +274,15 @@ def new_id(prefix: str = "id") -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
 
 
+def audit_event_digest(row) -> str:
+    """Compute the existing audit-chain entry digest."""
+    payload = (
+        f"{row['prev_hash']}|{row['event_id']}|{row['task_id'] or ''}|{row['agent_id']}|"
+        f"{row['event_type']}|{row['summary']}|{row['details_json']}|{row['created_at']}"
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 class Database:
     """Thread-safe SQLite WAL database wrapper."""
 
@@ -317,6 +326,17 @@ class Database:
                 raise
             finally:
                 conn.close()
+
+    @contextmanager
+    def read_snapshot(self) -> Iterator[sqlite3.Connection]:
+        """Read a consistent WAL snapshot without acquiring the writer lock."""
+        conn = self._connect()
+        try:
+            conn.execute("PRAGMA query_only=ON")
+            conn.execute("BEGIN")
+            yield conn
+        finally:
+            conn.close()
 
     def execute(self, sql: str, params: tuple[Any, ...] = ()) -> None:
         with self._lock:
@@ -388,11 +408,7 @@ class Database:
         for row in rows:
             if row["prev_hash"] != expected_prev:
                 return {"ok": False, "checked": len(rows), "broken_at_seq": row["seq"], "reason": "prev_hash_mismatch"}
-            payload = (
-                f"{row['prev_hash']}|{row['event_id']}|{row['task_id'] or ''}|{row['agent_id']}|"
-                f"{row['event_type']}|{row['summary']}|{row['details_json']}|{row['created_at']}"
-            )
-            calc = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+            calc = audit_event_digest(row)
             if calc != row["entry_hash"]:
                 return {"ok": False, "checked": len(rows), "broken_at_seq": row["seq"], "reason": "entry_hash_mismatch"}
             expected_prev = row["entry_hash"]

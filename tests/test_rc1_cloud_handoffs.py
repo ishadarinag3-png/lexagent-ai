@@ -194,3 +194,20 @@ async def test_actual_worker_bridge_delivers_canonical_receipts_to_all_21(durabl
     assert list(observed) == agents
     assert observed == make().get("a2a-real-bridge")["agent_handoffs"]
     assert len(observed["independent-auditor"]) == 20
+
+
+def test_w03_all_roles_refuse_non_owner_and_duplicate_step(durable):
+    _, make = durable
+    agents = [spec.id for spec in AGENTS]
+    lease = start(make, agents, "w03-all-role-permissions")
+    for aid in agents:
+        with pytest.raises(ExecutionDenied):
+            make().begin_step(lease["id"], "unassigned-worker", lease["fence"], aid)
+        with pytest.raises(ExecutionDenied):
+            make().begin_step(lease["id"], lease["worker_id"], lease["fence"] + 1, aid)
+        receipts = begin(make(), lease, aid)
+        assert validate_receipts(lease["id"], aid, receipts) == receipts
+        with pytest.raises(ExecutionDenied):
+            begin(make(), lease, aid)
+        complete(make(), lease, aid)
+    assert make().get(lease["id"])["completed_keys"] == agents

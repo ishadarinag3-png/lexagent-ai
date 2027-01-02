@@ -13,6 +13,10 @@ from collections import Counter
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from lexagent.db import Database, new_id, utc_now_iso
+from lexagent.evidence_integrity import (
+    DOC_KINDS, SCHEMA as INTEGRITY_SCHEMA, bounded_text, check_chunks,
+    check_hash, check_source, clean_payload, seal_document, verified_hits,
+)
 
 COLLECTIONS = ("authoritative_source", "academy_content", "unverified_discovery", "quarantined")
 LEGAL_RELATIONS = (
@@ -165,7 +169,7 @@ CREATE TABLE IF NOT EXISTS legal_missions (
 def ensure_legal_engine_schema(db: Database) -> None:
     """Idempotently create Legal Intelligence tables on the existing SQLite DB."""
     with db.transaction() as conn:
-        for stmt in LEGAL_ENGINE_SCHEMA_SQL.split(";"):
+        for stmt in (LEGAL_ENGINE_SCHEMA_SQL + INTEGRITY_SCHEMA).split(";"):
             clean = stmt.strip()
             if clean:
                 conn.execute(clean)
@@ -283,9 +287,27 @@ class HybridLegalRAG:
         version: int = 1,
         supersedes_id: str = "",
     ) -> str:
-        """Insert a structured document + chunks + dense embeddings."""
+        """Insert vetted in-process structured content. External records use ingestion adapters."""
         if collection not in COLLECTIONS:
             raise ValueError(f"Unknown collection '{collection}'.")
+        check_hash(sha256)
+        check_source(source_code, official_url, registered=False)
+        for value, size, required in (
+            (canonical_key, 200, True), (title, 300, True), (jurisdiction, 40, True),
+            (citation, 120, False), (publication_date, 32, False), (effective_date, 32, False),
+            (supersedes_id, 120, False),
+        ):
+            bounded_text(value, size, required=required)
+        if doc_kind not in DOC_KINDS or treatment_status not in TREATMENT_STATES:
+            raise ValueError("Invalid document kind or treatment status.")
+        if (type(version) is not int or version < 1 or type(hierarchy_rank) is not int
+                or type(authenticity_confirmed) is not bool):
+            raise ValueError("Invalid structured document metadata.")
+        check_chunks(chunks)
+        safe = clean_payload(title, citation, *(f"{c.get('section_ref', '')} {c['text']}" for c in chunks))
+        if not safe:
+            collection = "quarantined"
+        authenticity_confirmed = authenticity_confirmed and collection == "authoritative_source"
         doc_id = new_id("ldoc")
         now = utc_now_iso()
         chunk_pairs: List[Tuple[str, str]] = []
@@ -295,10 +317,10 @@ class HybridLegalRAG:
                 "id, canonical_key, sha256, source_code, official_url, title, doc_kind, collection, "
                 "jurisdiction, citation, publication_date, effective_date, retrieved_at, version, supersedes_id, "
                 "integrity_ok, authenticity_confirmed, injection_safe, hierarchy_rank, treatment_status"
-                ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,1,?,?)",
+                ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)",
                 (doc_id, canonical_key, sha256, source_code, official_url, title, doc_kind, collection,
                  jurisdiction, citation, publication_date, effective_date, now, version, supersedes_id,
-                 1 if authenticity_confirmed else 0, hierarchy_rank, treatment_status),
+                 int(authenticity_confirmed), int(safe), hierarchy_rank, treatment_status),
             )
             for idx, ch in enumerate(chunks, start=1):
                 cid = f"{doc_id}_c{idx:04d}"
@@ -310,35 +332,16 @@ class HybridLegalRAG:
                     (cid, doc_id, collection, ch.get("chunk_type", "study_unit" if collection == "academy_content" else "section"),
                      sec, ch.get("paragraph_no"), ch.get("page_no"), jurisdiction, effective_date, hierarchy_rank, text),
                 )
-                conn.execute(
-                    "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
-                    (cid, doc_id, collection, jurisdiction, f"{citation} {sec}".strip(), text),
-                )
-                chunk_pairs.append((cid, f"{citation} {sec} {text}".strip()))
+                if collection != "quarantined":
+                    conn.execute(
+                        "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
+                        (cid, doc_id, collection, jurisdiction, f"{citation} {sec}".strip(), text),
+                    )
+                    chunk_pairs.append((cid, f"{citation} {sec} {text}".strip()))
+            seal_document(self.db, conn, doc_id, "vetted_structured")
         for cid, vec_text in chunk_pairs:
             self._index_vec(cid, doc_id, collection, vec_text)
         return doc_id
-
-    def _adjacent_chunks(self, doc_id: str, chunk_id: str, window: int) -> List[Dict[str, Any]]:
-        if window <= 0:
-            return []
-        m = re.search(r"_c(\d+)$", chunk_id)
-        if not m:
-            return []
-        idx = int(m.group(1))
-        lo, hi = max(1, idx - window), idx + window
-        neighbors = []
-        for i in range(lo, hi + 1):
-            if i == idx:
-                continue
-            nid = f"{doc_id}_c{i:04d}"
-            row = self.db.query_one(
-                "SELECT id, section_ref, paragraph_no, page_no, text FROM legal_chunks WHERE id = ? AND doc_id = ?",
-                (nid, doc_id),
-            )
-            if row:
-                neighbors.append(dict(row))
-        return neighbors
 
     def record_citation_edge(
         self,
@@ -530,7 +533,13 @@ def _patched_search(
     )
     params: List[Any] = [target_collection, target_collection]
     if not include_superseded:
-        sql += " AND d.id NOT IN (SELECT supersedes_id FROM legal_documents WHERE supersedes_id != '')"
+        sql += (
+            " AND NOT EXISTS (SELECT 1 FROM legal_documents successor "
+            "JOIN legal_evidence_manifests seal ON seal.doc_id = successor.id "
+            "WHERE successor.supersedes_id = d.id AND successor.collection = d.collection "
+            "AND successor.integrity_ok = 1 AND successor.injection_safe = 1 "
+            "AND NOT EXISTS (SELECT 1 FROM legal_evidence_quarantine q WHERE q.doc_id = successor.id))"
+        )
     if jurisdiction:
         sql += " AND (c.jurisdiction = ? OR c.jurisdiction = 'India')"
         params.append(jurisdiction)
@@ -767,12 +776,7 @@ def _patched_search(
         scored = citation_rerank_hits(scored, query, demoted_refs)
     except Exception:
         pass
-    top = scored[: max(1, min(limit, 50))]
-    if context_window > 0:
-        win = min(context_window, 2)
-        for item in top:
-            item["context_chunks"] = self._adjacent_chunks(item["doc_id"], item["id"], win)
-    return top
+    return verified_hits(self.db, scored, max(1, min(limit, 50)), context_window)
 
 
 HybridLegalRAG.search = _patched_search  # type: ignore[method-assign]
