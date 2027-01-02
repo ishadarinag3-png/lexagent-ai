@@ -187,3 +187,132 @@ def test_cross_check_duplicate_register_cannot_upgrade_authenticity():
     report = source_cross_check([clean_edge(source_id=" G0-DOC-001 ")], docs)
     assert [w["rule"] for w in report["warnings"]] == ["GW07", "GW07", "GW05"]
     assert report["rows"][0]["register_authenticity"] == "pending"
+
+
+# --- GRAPH-VAL-003: GW01 anchor overlap + 041/042 draft package ---
+import hashlib
+import json
+import pathlib
+
+from lexagent.graph_validation import anchor_overlap_check
+
+
+def _gw01_edge(**over):
+    edge = clean_edge(evidence_url="", anchor="Schedule para 1")
+    edge.update(over)
+    return edge
+
+
+def test_anchor_overlap_matched_prefix_and_exact_strings():
+    doc = _doc(anchors=["Schedule para 1 (CPC s.26 proviso)", "s.49"])
+    report = anchor_overlap_check([_gw01_edge()], [doc])
+    row = report["rows"][0]
+    assert row["classification"] == "anchor_matched"
+    assert row["matched_pairs"] == [{
+        "edge_component": "Schedule para 1",
+        "register_anchor": "Schedule para 1 (CPC s.26 proviso)"}]
+    assert report["warnings"] == []
+
+
+def test_anchor_overlap_unmatched_gw08_no_status_change():
+    edge = _gw01_edge(anchor="s.16 Schedule")
+    report = anchor_overlap_check(
+        [edge], [_doc(anchors=["Schedule para 1 (CPC s.26 proviso)"])])
+    assert report["by_classification"] == {"anchor_unmatched": 1}
+    assert [w["rule"] for w in report["warnings"]] == ["GW08"]
+    assert edge["status"] == "verified"  # warn-only
+
+
+def test_anchor_overlap_boundary_prevents_false_positive():
+    # "s.49" must not match register "s.490"; "s.490" must not match "s.49".
+    for edge_anchor, reg_anchor in [("s.49", "s.490"), ("s.490", "s.49")]:
+        report = anchor_overlap_check(
+            [_gw01_edge(anchor=edge_anchor)], [_doc(anchors=[reg_anchor])])
+        assert report["by_classification"] == {"anchor_unmatched": 1}
+
+
+def test_anchor_overlap_compound_and_range_components():
+    doc = _doc(anchors=["s.17(1A)", "Schedule para 1 (x)",
+                        "Schedule para 2 (y)"])
+    edges = [_gw01_edge(anchor="ss.17(1A), 49 footnotes"),
+             _gw01_edge(edge_id="T-002", anchor="Schedule paras 1-2")]
+    report = anchor_overlap_check(edges, [doc])
+    assert report["by_classification"] == {"anchor_matched": 2}
+    assert report["rows"][0]["unmatched_components"] == ["49 footnotes"]
+    assert report["rows"][1]["components_matched"] == 2
+
+
+def test_anchor_overlap_only_gw01_edges_checked():
+    edges = [clean_edge(),  # has evidence_url: not GW01
+             clean_edge(edge_id="T-002", status="candidate",
+                        evidence_url="")]
+    report = anchor_overlap_check(edges, [_doc(anchors=["s.1 text"])])
+    assert report["gw01_edges_checked"] == 0
+
+
+def test_anchor_overlap_real_graph_census():
+    edges, pairs, doc_ids = load_existing_graph()
+    before = copy.deepcopy(edges)
+    report = anchor_overlap_check(edges, load_register_docs())
+    assert edges == before  # no mutation
+    assert report["gw01_edges_checked"] == 10
+    # Honest result: 9/10 overlap a register anchor; G0-GRAPH-009
+    # "s.16 Schedule" is absent from G0-DOC-010's anchor list.
+    assert report["by_classification"] == {
+        "anchor_matched": 9, "anchor_unmatched": 1}
+    assert (report["components_matched"], report["components_total"]) == (11, 15)
+    assert [w["subject"] for w in report["warnings"]] == ["G0-GRAPH-009"]
+    unmatched = [r for r in report["rows"]
+                 if r["classification"] == "anchor_unmatched"]
+    assert unmatched[0]["edge_anchor"] == "s.16 Schedule"
+    assert unmatched[0]["register_anchors"] == [
+        "Schedule para 1 (CPC s.26 proviso)",
+        "Schedule para 2 (CPC s.35 substitution)"]
+    # Traversal diff empty with the check run.
+    verified_pairs = [p for p in pairs if p["status"] == "verified"]
+    ranked = [(doc_ids[i], 1.0 - 0.01 * i) for i in range(12)]
+    before_trav = expand_graph(ranked, "linked provision", verified_pairs)
+    anchor_overlap_check(edges, load_register_docs())
+    assert expand_graph(ranked, "linked provision",
+                        verified_pairs) == before_trav
+
+
+def test_register_draft_package_proposal_only_register_unchanged():
+    pkg = json.loads(pathlib.Path(
+        "docs/autonomous-loop/graph-register-draft-041-042.json"
+    ).read_text(encoding="utf-8"))
+    assert pkg["mode"] == "proposal_only_no_register_mutation"
+    assert pkg["publication_allowed"] is False
+    assert pkg["gate0_status"] == "OPEN" and pkg["level_a_count"] == 0
+    register_bytes = pathlib.Path(
+        "data/gate0/source_register.json").read_bytes()
+    assert pkg["register_sha256_at_proposal"] == \
+        hashlib.sha256(register_bytes).hexdigest()
+    assert [p["edge_id"] for p in pkg["proposals"]] == [
+        "G0-GRAPH-041", "G0-GRAPH-042"]
+    for proposal in pkg["proposals"]:
+        draft = proposal["options"][1]["draft_entry"]
+        # No fabricated hash/date/excerpt; never official-primary.
+        assert draft["sha256"] is None and draft["excerpt"] is None
+        assert draft["retrieval_date"] is None
+        assert draft["authenticity_status"] in ("candidate", "pending")
+        assert draft["counsel_review_status"] == "pending"
+        assert draft["publication_allowed"] is False
+        assert draft["level_a_claim"] is False
+
+
+def test_anchor_overlap_adversarial_inputs():
+    # Malformed register anchors (bare string) cannot match.
+    report = anchor_overlap_check([_gw01_edge(anchor="s.49")],
+                                  [_doc(anchors="s.49")])
+    assert report["by_classification"] == {"anchor_unmatched": 1}
+    # Oversized para range does not explode component count.
+    report = anchor_overlap_check(
+        [_gw01_edge(anchor="Schedule paras 1-9999")],
+        [_doc(anchors=["Schedule para 1"])])
+    assert report["components_total"] == 1
+    # Missing register / empty anchor: unmatched + GW08, no crash.
+    report = anchor_overlap_check(
+        [_gw01_edge(anchor="", source_id="NOPE")], [_doc(anchors=["s.49"])])
+    assert report["by_classification"] == {"anchor_unmatched": 1}
+    assert [w["rule"] for w in report["warnings"]] == ["GW08"]

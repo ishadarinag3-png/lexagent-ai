@@ -9,7 +9,7 @@ Checkpoint: `ca48beb` · Next: `GRAPH-VAL-003`
 | LOOP-002 | 2 | muse | quarantined | 0 | Iteration 2: downgrade-only reasoning safeguard (contradiction/temporal/proviso/citation) as standalone layer, no runtime_pipeline edit (PR54 overlap) |
 | GRAPH-VAL-001 | 3 | muse | completed | 0 | Graph schema/typed-edge validation + integrity census (warn-only) |
 | GRAPH-VAL-002 | 4 | muse | completed | 0 | Graph source_id register cross-check + verified-edge evidence_url gap census (warn-only) |
-| GRAPH-VAL-003 | 5 | muse | pending | 0 | GW01 anchor-overlap check: edge anchor vs register anchors for 10 excerpt-present edges + 041/042 register-entry draft package (no register mutation) |
+| GRAPH-VAL-003 | 5 | muse | in_progress | 0 | GW01 anchor-overlap check: edge anchor vs register anchors for 10 excerpt-present edges + 041/042 register-entry draft package (no register mutation) |
 | LEGAL-001 | 10 | muse | pending | 0 | Proposition-level verification: 160 awaiting (Sprint13; 162 Sprint10) + 318 partial Civil claims |
 | LEGAL-002 | 11 | muse | pending | 0 | Taxonomy denominator decision package (145 non-propositional / 355 substantive) |
 | GRAPH-001 | 12 | muse | pending | 0 | Graph destination-document capture for verified edges; re-measure delta |

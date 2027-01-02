@@ -1,0 +1,130 @@
+{
+  "mode": "proposal_only_no_register_mutation",
+  "task": "GRAPH-VAL-003",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "human_review_count": 0,
+  "register_file": "data/gate0/source_register.json",
+  "register_sha256_at_proposal": "2e8a3632de7c0c102466295e05aefd4c1cc81cf8d89161328ba4da45bd71ba2f",
+  "register_documents_at_proposal": 11,
+  "decision_owed": "Babbu/counsel: approve amend-existing vs new-entry per edge, then capture verbatim excerpt + hash before any register change; nothing here is licence, authenticity upgrade or Level A",
+  "proposals": [
+    {
+      "edge_id": "G0-GRAPH-041",
+      "current_source_id": "S08-EGAZETTE-RBD12-2026",
+      "edge_anchor": "Act 12 of 2026 s.2 substituted sub-sections",
+      "evidence_url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf",
+      "edge_provenance": "Official Gazette Act 12 of 2026 s.2 substitutes s.13(3) and inserts s.13(3A) in one substituted block (browser.open official PDF text; byte fetch blocked exit 52). Structural arrangement only; the 1-2yr/after-2yr magistrate ladder is in the provision texts, no treatment inferred.",
+      "related_register_entry": {
+        "source_id": "G0-DOC-009",
+        "document_identity": "The Registration of Births and Deaths (Amendment) Act, 2026 (Act 12 of 2026), Gazette Extraordinary Part II s.1 No.27 dated 6-8-2026 (CG-DL-E-06082026-275249); commencement notification S.O. 5081(E) dated 16-9-2026 (CG-DL-E-16092026-276259) appointing 1-10-2026",
+        "url": "https://egazette.gov.in/",
+        "anchors": [
+          "s.1(2) commencement by notification",
+          "s.2 (s.13(3)/(3A))",
+          "S.O. 5081(E)"
+        ],
+        "authenticity_status": "candidate",
+        "match_basis": "evidence_url filename 275249.pdf matches Gazette CG-DL-E-06082026-275249 in G0-DOC-009 identity; register url is only the e-Gazette homepage and excerpt is a no-verbatim-excerpt placeholder"
+      },
+      "options": [
+        {
+          "option": "A_amend_existing_G0-DOC-009",
+          "changes": [
+            "url -> direct evidence_url above",
+            "excerpt -> verbatim Act 12 of 2026 s.2 text (NOT captured here)",
+            "sha256/sha256_scope/retrieval_date -> recompute on capture (null until then)",
+            "anchors keep s.2 (s.13(3)/(3A))"
+          ],
+          "then": "edge source_id repoint S08-EGAZETTE-RBD12-2026 -> G0-DOC-009 only after counsel/Gate 0 approval"
+        },
+        {
+          "option": "B_new_register_entry",
+          "draft_entry": {
+            "source_id": "G0-DOC-012-DRAFT",
+            "publisher": "Gazette of India (e-Gazette), Ministry of Home Affairs, Office of the Registrar General",
+            "source_type": "Gazette",
+            "legal_sources_code": null,
+            "document_identity": "The Registration of Births and Deaths (Amendment) Act, 2026 (Act 12 of 2026), Gazette Extraordinary Part II s.1 No.27 dated 6-8-2026 (CG-DL-E-06082026-275249); commencement notification S.O. 5081(E) dated 16-9-2026 (CG-DL-E-16092026-276259) appointing 1-10-2026",
+            "url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf",
+            "anchors": [
+              "s.2 (s.13(3)/(3A))"
+            ],
+            "excerpt": null,
+            "amendments": null,
+            "authenticity_status": "candidate",
+            "authenticity_note": "DRAFT proposal only; official PDF text seen via browser per edge provenance, bytes not fetched/hashed; not official-primary",
+            "relevance": "G0-GRAPH-041 structural sibling edge s.13(3)/s.13(3A)",
+            "sha256": null,
+            "sha256_scope": "not captured; do not invent",
+            "counsel_review_status": "pending",
+            "gate0_status": "open_blocked_pending_counsel",
+            "level_a_claim": false,
+            "publication_allowed": false,
+            "retrieval_date": null,
+            "permission_licence_basis": "candidate basis only, pending counsel (same unresolved basis as G0-DOC-009); no permission asserted"
+          }
+        }
+      ]
+    },
+    {
+      "edge_id": "G0-GRAPH-042",
+      "current_source_id": "S08-LEGISLATIVE-CONST",
+      "edge_anchor": "Art.227 clauses (1) and (4)",
+      "evidence_url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf",
+      "edge_provenance": "Legislative Department official Constitution edition (as on 10-9-2026), byte sha256 matched to Sprint04 BH-001, contains Art.227(1) superintendence and Art.227(4) Armed Forces exclusion as clauses of one article. Structural arrangement only; hierarchy propositions remain edges 011/016.",
+      "related_register_entry": {
+        "source_id": "G0-DOC-005",
+        "document_identity": "The Constitution of India, Arts.14, 21, 141 (edition as on 10 September 2026, amendments to 106th Amendment Act, 2023)",
+        "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf",
+        "anchors": [
+          "Art.14",
+          "Art.21",
+          "Art.141",
+          "Art.227"
+        ],
+        "authenticity_status": "pending",
+        "match_basis": "evidence_url is byte-identical to G0-DOC-005 url and Art.227 is already a G0-DOC-005 anchor; but stored excerpt covers Arts.14/21 headings only, no Art.227 operative text, authenticity pending"
+      },
+      "options": [
+        {
+          "option": "A_amend_existing_G0-DOC-005",
+          "changes": [
+            "excerpt -> add verbatim Art.227(1)/(4) text (NOT captured here)",
+            "sha256/sha256_scope/retrieval_date -> recompute on capture (null until then)",
+            "document_identity -> add Art.227"
+          ],
+          "then": "edge source_id repoint S08-LEGISLATIVE-CONST -> G0-DOC-005 only after counsel/Gate 0 approval"
+        },
+        {
+          "option": "B_new_register_entry",
+          "draft_entry": {
+            "source_id": "G0-DOC-013-DRAFT",
+            "publisher": "Legislative Department, Ministry of Law and Justice",
+            "source_type": "India Code",
+            "legal_sources_code": null,
+            "document_identity": "The Constitution of India, Art.227 (edition as on 10 September 2026 per edge provenance; identity to confirm on capture)",
+            "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf",
+            "anchors": [
+              "Art.227"
+            ],
+            "excerpt": null,
+            "amendments": null,
+            "authenticity_status": "pending",
+            "authenticity_note": "DRAFT proposal only; same official PDF as G0-DOC-005, Art.227 excerpt not captured here; not official-primary",
+            "relevance": "G0-GRAPH-042 structural sibling edge Art.227(1)/(4)",
+            "sha256": null,
+            "sha256_scope": "not captured; do not invent",
+            "counsel_review_status": "pending",
+            "gate0_status": "open_blocked_pending_counsel",
+            "level_a_claim": false,
+            "publication_allowed": false,
+            "retrieval_date": null,
+            "permission_licence_basis": "candidate basis only, pending counsel (same unresolved basis as G0-DOC-005); no permission asserted"
+          }
+        }
+      ]
+    }
+  ]
+}
