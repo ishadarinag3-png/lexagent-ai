@@ -1,0 +1,124 @@
+{
+ "date": "2027-01-02",
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "level_a_count": 0,
+ "counts": {
+  "confirm": 7,
+  "revise": 4,
+  "withdraw": 0,
+  "total_draft_corrections": 11
+ },
+ "corrections": [
+  {
+   "claim_id": "P500-CH65-03",
+   "sprint07_draft_correction": "Draft correction (human review required): attribute vakalatnama/affidavit/filing-counter requirements to local rules/practice, not to CPC s.148A(1) itself, which only confers the right to lodge a caveat.",
+   "sprint08_verdict": "revise",
+   "sprint08_reasoning": "Sprint08 Gazette Act 37/2025 confirms s.148A(2) speed-post text only; accompaniments still not in s.148A(1). Narrow draft per Sprint05: affidavit already qualified 'per local rules' in claim.",
+   "draft_correction_sprint08": "Draft correction (human review required): attribute vakalatnama and filing-counter/registry requirements to local rules/practice, not to CPC s.148A(1) itself, which only confers the right to lodge a caveat. (Affidavit already qualified per local rules in the claim; no change needed there.)",
+   "classification_sprint08": "partially-supported",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH65-17",
+   "sprint07_draft_correction": "Draft correction (human review required): state s.4 as a general savings clause; do not present it as an express validation of every pre-20-12-2025 RPAD caveat service without case-specific human review.",
+   "sprint08_verdict": "confirm",
+   "sprint08_reasoning": "Sprint08 read Act 37/2025 s.4 in full Gazette text: general savings (validity of anything already done, rights accrued, remedy/proceeding), no express validation of every RPAD caveat service. Correction stands verbatim.",
+   "draft_correction_sprint08": "Draft correction (human review required): state s.4 as a general savings clause; do not present it as an express validation of every pre-20-12-2025 RPAD caveat service without case-specific human review.",
+   "classification_sprint08": "partially-supported",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH75-20",
+   "sprint07_draft_correction": "Draft correction for P100-CH75-20 only (human review required): clarify s.69 BSA (admission of execution by party) and s.68 (no attesting witness found) instead of the compressed 's.68 double condition / s.69 not applicable to testator' wording.",
+   "sprint08_verdict": "revise",
+   "sprint08_reasoning": "BSA ss.67-70 text located Sprint07 (NCRB). Compressed ss.68-69 draft replaced with full mapping per Sprint05 reasoning.",
+   "draft_correction_sprint08": "Draft correction (human review required): map BSA s.67 (attesting-witness rule; registered-document proviso 'not being a will'), s.68 (no attesting witness found), s.69 (admission of execution by party), s.70 (denial/non-recollection by attesting witness) separately instead of compressed 's.68 double condition / s.69 not applicable to testator' wording.",
+   "classification_sprint08": "partially-supported",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH76-06",
+   "sprint07_draft_correction": "Draft correction (human review required): cite special-cause grounds as s.8(2)(a)-(c), not s.8(a)-(c).",
+   "sprint08_verdict": "confirm",
+   "sprint08_reasoning": "No Sprint08 evidence displaces Gazette Act 15/2026 s.8(2)(a)-(c) pinpoint (Sprint07). Correction stands.",
+   "draft_correction_sprint08": "Draft correction (human review required): cite special-cause grounds as s.8(2)(a)-(c), not s.8(a)-(c).",
+   "classification_sprint08": "partially-supported",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH76-10",
+   "sprint07_draft_correction": "Draft correction (human review required): cite special-cause grounds as s.8(2)(a)-(c), not s.8(a)-(c).",
+   "sprint08_verdict": "confirm",
+   "sprint08_reasoning": "Same s.8(2)(a)-(c) pinpoint; stands.",
+   "draft_correction_sprint08": "Draft correction (human review required): cite special-cause grounds as s.8(2)(a)-(c), not s.8(a)-(c).",
+   "classification_sprint08": "partially-supported",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH76-17",
+   "sprint07_draft_correction": "Draft correction (human review required): 'three clear days (exclusive of bank holidays), unless the Court otherwise directs' — not 'special holidays' and not unqualifiedly mandatory.",
+   "sprint08_verdict": "confirm",
+   "sprint08_reasoning": "Gazette s.9(2) 'three clear days exclusive of bank holidays, unless Court otherwise directs' stands; no contrary Sprint08 evidence.",
+   "draft_correction_sprint08": "Draft correction (human review required): 'three clear days (exclusive of bank holidays), unless the Court otherwise directs' — not 'special holidays' and not unqualifiedly mandatory.",
+   "classification_sprint08": "partially-supported",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH76-18",
+   "sprint07_draft_correction": "Draft correction (human review required): delete 's.9(4) enforcement powers' and 's.9(1) not located'; cite s.9(1) inspection, s.9(2) three clear days (bank holidays, unless Court otherwise directs), s.9(3) show-cause, s.10 costs.",
+   "sprint08_verdict": "confirm",
+   "sprint08_reasoning": "Contradicted stands: s.9(1)-(3) only, no s.9(4); s.10 costs. No Sprint08 evidence to contrary.",
+   "draft_correction_sprint08": "Draft correction (human review required): delete 's.9(4) enforcement powers' and 's.9(1) not located'; cite s.9(1) inspection, s.9(2) three clear days (bank holidays, unless Court otherwise directs), s.9(3) show-cause, s.10 costs.",
+   "classification_sprint08": "contradicted",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH78-03",
+   "sprint07_draft_correction": "Draft correction (human review required): qualify ss.78-93 — most are shall/may-presume and rebuttable, but s.86(2)(b) creates no presumption for non-secure records/signatures and s.90 bars presumption as to sender; none located is expressed as conclusive proof.",
+   "sprint08_verdict": "revise",
+   "sprint08_reasoning": "Qualification direction stands; 'most are shall/may-presume' too vague. Revised draft enumerates by category anchored to s.2(1)(b)/(h)/(l) definitions, s.86(2)(b) and s.90 no-presumption rules (Sprint05/07 BSA text).",
+   "draft_correction_sprint08": "Draft correction (human review required): replace blanket ss.78-93 presumption wording with enumerated categories anchored to BSA s.2(1)(b)/(h)/(l): (i) may-presume sections, (ii) shall-presume sections, (iii) no-presumption rules - s.86(2)(b) (non-secure records/signatures) and s.90 (no presumption as to sender); state none located is expressed as conclusive proof. Human reviewer to verify each section's category against BSA text before use.",
+   "classification_sprint08": "partially-supported",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH78-04",
+   "sprint07_draft_correction": "Draft correction (human review required): update not-located inventory — BSA ss.60, 77, 88(2) and Schedule Part B text located this sprint; retain not-located only for case law and other Acts' detailed procedure until separately sourced.",
+   "sprint08_verdict": "revise",
+   "sprint08_reasoning": "Outdated limb stands and widens: BSA ss.28/141/168/169/170 also located Sprint08. Generic draft still ignores Registration/Punjab Land Revenue/RTI/CPC/BNSS limbs and this claim's 77(a),(c),(d),(f) list; tailored draft below.",
+   "draft_correction_sprint08": "Draft correction (human review required): update not-located inventory per limb - BSA ss.28, 60, 77(a),(c),(d),(f), 88(2), 141, 168, 169, 170 and Schedule Part B text located (Sprint04/07/08); retain not-located only for case law and Registration/Punjab Land Revenue/RTI/CPC/BNSS detailed procedure limbs until separately sourced.",
+   "classification_sprint08": "outdated",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH78-08",
+   "sprint07_draft_correction": "Draft correction (human review required): update not-located inventory — BSA ss.60, 77, 88(2) and Schedule Part B text located this sprint; retain not-located only for case law and other Acts' detailed procedure until separately sourced.",
+   "sprint08_verdict": "confirm",
+   "sprint08_reasoning": "Pure not-located inventory superseded by located BSA text; Sprint08 locations (ss.28/141/168/169/170) reinforce, correction stands.",
+   "draft_correction_sprint08": "Draft correction (human review required): update not-located inventory — BSA ss.60, 77, 88(2) and Schedule Part B text located this sprint; retain not-located only for case law and other Acts' detailed procedure until separately sourced.",
+   "classification_sprint08": "outdated",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  },
+  {
+   "claim_id": "P500-CH76-N017",
+   "sprint07_draft_correction": "Draft correction (human review required, never auto-publish): delete s.9(4) enforcement powers; Bankers’ Books Evidence Act 2026 s.9 has sub-sections (1)-(3) only (Gazette CG-DL-E-13082026-275446); costs-order execution is s.10(3), not a general s.9 enforcement power.",
+   "sprint08_verdict": "confirm",
+   "sprint08_reasoning": "Contradicted stands: Bankers' Books Act 2026 s.9(1)-(3) only (Gazette CG-DL-E-13082026-275446, Sprint07); costs execution s.10(3).",
+   "draft_correction_sprint08": "Draft correction (human review required, never auto-publish): delete s.9(4) enforcement powers; Bankers’ Books Evidence Act 2026 s.9 has sub-sections (1)-(3) only (Gazette CG-DL-E-13082026-275446); costs-order execution is s.10(3), not a general s.9 enforcement power.",
+   "classification_sprint08": "contradicted",
+   "status": "draft-only-human-review-required-never-auto-publish",
+   "publication_allowed": false
+  }
+ ]
+}

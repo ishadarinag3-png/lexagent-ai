@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Sprint08 offline iPhone review package builder (Lane E).
+
+Regenerates package from Sprint08 adjudication snapshot (supported14/
+partial290/contradicted2/outdated2/awaiting192), all 11 draft corrections
+with Sprint08 confirm/revise verdicts. Fixes Sprint07 audit P1-5: JS esc()
+escapes quotes, evidence href https-allowlist only; CSV formula-injection
+guard. Approve != publish, publication_allowed=false, Gate 0 OPEN, Level A 0,
+decisions blank, no external calls, loopback/offline only.
+"""
+from __future__ import annotations
+import csv, hashlib, html, io, json, zipfile
+from pathlib import Path
+from typing import Any, Dict, List
+
+ROOT = Path(__file__).resolve().parents[1]
+BATCH = 25
+PA_LABEL = "Muse-drafted PA explanation — pending Sim sign-off (not manuscript text)"
+UNC = {
+ "contradicted": ("KNOWN ISSUE — primary evidence contradicts text; act first", "ਜਾਣਿਆ ਮਸਲਾ — ਮੁੱਢਲਾ ਸਬੂਤ ਖੰਡਨ ਕਰਦਾ ਹੈ; ਪਹਿਲਾਂ ਕਾਰਵਾਈ ਕਰੋ"),
+ "outdated": ("KNOWN ISSUE — law/source moved on", "ਜਾਣਿਆ ਮਸਲਾ — ਕਾਨੂੰਨ/ਸਰੋਤ ਬਦਲ ਗਿਆ"),
+ "awaiting-human-review": ("UNVERIFIED — evidence not located; absence is not proof", "ਅਣਜਾਂਚਿਆ — ਸਬੂਤ ਨਹੀਂ ਮਿਲਿਆ; ਅਣਹੋਂਦ ਸਬੂਤ ਨਹੀਂ"),
+ "partially-supported": ("PARTIAL — anchor match only; proposition not fully verified", "ਅੰਸ਼ਕ — ਸਿਰਫ਼ ਐਂਕਰ ਮੇਲ; ਪੂਰੀ ਤਸਦੀਕ ਨਹੀਂ"),
+ "supported": ("SUPPORTED — still not Level A, not publishable", "ਸਮਰਥਿਤ — ਫਿਰ ਵੀ Level A ਨਹੀਂ, ਪ੍ਰਕਾਸ਼ਨ ਯੋਗ ਨਹੀਂ"),
+}
+
+def load_items() -> List[Dict[str, Any]]:
+    adj = json.loads((ROOT/"data/pilot500_sprint08/adjudication_sprint08.json").read_text(encoding="utf-8"))
+    corr = {c["claim_id"]: c for c in json.loads((ROOT/"data/pilot500_sprint08/corrections_status_sprint08.json").read_text(encoding="utf-8"))["corrections"]}
+    items = []
+    for c in adj["claims"]:
+        cls = c["classification_sprint08"]
+        anchor = c.get("evidence_anchor_sprint08") or c.get("evidence_anchor_sprint07") or c.get("evidence_anchor")
+        ev = []
+        if isinstance(anchor, dict) and anchor:
+            ev.append({"identity": anchor.get("identity") or anchor.get("source_id") or "primary anchor",
+                       "anchor": anchor.get("anchor") or anchor.get("provision") or ", ".join(anchor.get("anchors") or []),
+                       "url": anchor.get("url") or "", "excerpt": anchor.get("excerpt") or ""})
+        co = corr.get(c["claim_id"])
+        unc_en, unc_pa = UNC[cls]
+        items.append({
+            "claim_id": c["claim_id"], "chapter": c["chapter"], "language": c["language"],
+            "classification": cls, "uncertainty_en": unc_en, "uncertainty_pa": unc_pa,
+            "original_text": c["verbatim_text"], "source_file": c["source_file"],
+            "line_number": c["line_number"], "primary_evidence": ev,
+            "evidence_gap": "" if ev else "No primary evidence located — request-evidence is a valid decision.",
+            "rationale": c.get("reason_sprint08") or "",
+            "proposed_correction": (co or {}).get("draft_correction_sprint08") or c.get("draft_correction_or_null") or "",
+            "correction_verdict_sprint08": (co or {}).get("sprint08_verdict") or "",
+            "explanation_en": unc_en + ". Human decision required; approve records review only.",
+            "explanation_pa": unc_pa + "। ਮਨੁੱਖੀ ਫ਼ੈਸਲਾ ਲੋੜੀਂਦਾ ਹੈ; ਮਨਜ਼ੂਰੀ ਸਿਰਫ਼ ਸਮੀਖਿਆ ਦਰਜ ਕਰਦੀ ਹੈ।",
+            "explanation_pa_source": PA_LABEL,
+            "decision": "", "reviewer": "", "decision_note": "", "decision_date": "",
+            "publication_allowed": False, "approve_is_not_publish": True})
+    def rank(it):
+        if it["classification"] in ("contradicted", "outdated"): return (0, it["chapter"], it["claim_id"])
+        if it["proposed_correction"]: return (1, it["chapter"], it["claim_id"])
+        return ({"awaiting-human-review":2,"partially-supported":3,"supported":4}[it["classification"]], it["chapter"], it["claim_id"])
+    items.sort(key=rank)
+    for i, it in enumerate(items, 1): it["position"] = i
+    return items
+
+def _csv_safe(v: Any) -> str:
+    s = str(v if v is not None else "")
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+
+FIELDS = ("batch_id","position","claim_id","chapter","language","classification","original_text",
+          "evidence_identity","evidence_anchor","evidence_url","proposed_correction",
+          "correction_verdict_sprint08","explanation_en","explanation_pa","decision","reviewer",
+          "decision_note","decision_date","publication_allowed")
+
+def batch_csv(batch_id: str, items: List[Dict[str, Any]]) -> str:
+    buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=FIELDS); w.writeheader()
+    for it in items:
+        ev = (it["primary_evidence"] or [{}])[0]
+        w.writerow({f: _csv_safe({"batch_id":batch_id,"evidence_identity":ev.get("identity",""),
+            "evidence_anchor":ev.get("anchor",""),"evidence_url":ev.get("url",""),
+            "publication_allowed":"false"}.get(f, it.get(f,""))) for f in FIELDS})
+    return buf.getvalue()
+
+def render_html(payload: Dict[str, Any]) -> str:
+    data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexAgent review Sprint08</title><style>
+*{{box-sizing:border-box}}body{{font-family:system-ui,sans-serif;margin:0;padding:1rem;line-height:1.6;font-size:18px;overflow-wrap:break-word}}
+body.large{{font-size:22px}}article{{border:1px solid #888;border-radius:.6rem;padding:1rem;margin:1rem 0}}
+button,select,input,textarea{{font:inherit;padding:.5rem;margin:.25rem 0;width:100%}}.orig{{white-space:pre-wrap;background:rgba(127,127,127,.12);padding:.6rem;border-radius:.4rem}}
+@media(max-width:375px){{body{{padding:.6rem;font-size:17px}}body.large{{font-size:21px}}}}</style></head><body>
+<h1>Human review Sprint08 / ਮਨੁੱਖੀ ਸਮੀਖਿਆ</h1>
+<p>{payload['total']} claims · counts {html.escape(str(payload['counts']))}</p>
+<p><strong>Approve != publish. publication_allowed=false. Gate 0 OPEN, Level A 0.</strong> Offline; decisions on device only.</p>
+<button onclick="document.body.classList.toggle('large')">Large font / ਵੱਡਾ ਅੱਖਰ</button>
+<button onclick="exportDecisions()">Export decisions JSON</button>
+<label>Batch <select id="batch"></select></label><div id="items"></div>
+<script>
+const DATA={data};const KEY='lexagent-review-sprint08-decisions';
+let decisions=JSON.parse(localStorage.getItem(KEY)||'{{}}');
+const sel=document.getElementById('batch');
+DATA.batches.forEach(b=>{{let o=document.createElement('option');o.value=b.batch;o.textContent=b.batch_id+' ('+b.size+')';sel.appendChild(o);}});
+function esc(s){{return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}}
+function safeUrl(u){{return /^https:\\/\\//i.test(u||'')?u:'';}}
+function render(){{let b=DATA.batches[Number(sel.value)-1];
+document.getElementById('items').innerHTML=b.items.map(it=>{{let d=decisions[it.claim_id]||{{}};
+let ev=it.primary_evidence.length?it.primary_evidence.map(e=>{{let u=safeUrl(e.url);
+return '<li>'+esc(e.identity)+(e.anchor?' — <strong>'+esc(e.anchor)+'</strong>':'')+(u?' <a href="'+esc(u)+'" rel="noopener noreferrer">evidence</a>':'')+'</li>';}}).join(''):'<li>'+esc(it.evidence_gap)+'</li>';
+return '<article><p><strong>#'+it.position+' '+esc(it.claim_id)+' Ch'+esc(it.chapter)+' '+esc(it.classification)+'</strong></p>'+
+'<p>'+esc(it.uncertainty_en)+'<br>'+esc(it.uncertainty_pa)+'</p><h3>Original</h3><p class="orig">'+esc(it.original_text)+'</p>'+
+'<h3>Evidence</h3><ul>'+ev+'</ul>'+(it.proposed_correction?'<h3>Draft correction ('+esc(it.correction_verdict_sprint08)+')</h3><p class="orig">'+esc(it.proposed_correction)+'</p>':'')+
+'<p>'+esc(it.explanation_en)+'</p><p>'+esc(it.explanation_pa)+'</p><p><em>'+esc(it.explanation_pa_source)+'</em></p>'+
+'<label>Decision <select data-id="'+esc(it.claim_id)+'" class="dec">'+['','approve','reject','request-evidence'].map(v=>'<option value="'+v+'"'+(d.decision===v?' selected':'')+'>'+(v||'blank')+'</option>').join('')+'</select></label>'+
+'<label>Reviewer <input data-id="'+esc(it.claim_id)+'" class="rev" value="'+esc(d.reviewer||'')+'"></label>'+
+'<label>Note <textarea data-id="'+esc(it.claim_id)+'" class="note">'+esc(d.decision_note||'')+'</textarea></label>'+
+'<p>Approve != publish</p></article>';}}).join('');
+document.querySelectorAll('.dec,.rev,.note').forEach(el=>el.addEventListener('change',save));}}
+function save(e){{let id=e.target.dataset.id;decisions[id]=decisions[id]||{{}};
+decisions[id][e.target.className==='dec'?'decision':e.target.className==='rev'?'reviewer':'decision_note']=e.target.value;
+decisions[id].decision_date=new Date().toISOString().slice(0,10);decisions[id].publication_allowed=false;
+localStorage.setItem(KEY,JSON.stringify(decisions));}}
+function exportDecisions(){{let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify({{publication_allowed:false,decisions}},null,2)],{{type:'application/json'}}));
+a.download='lexagent-decisions-sprint08.json';a.click();}}
+sel.addEventListener('change',render);render();
+</script></body></html>"""
+
+def build(out_zip: Path, data_dir: Path) -> Dict[str, Any]:
+    items = load_items()
+    counts: Dict[str, int] = {}
+    for it in items: counts[it["classification"]] = counts.get(it["classification"], 0) + 1
+    batches = []
+    for s in range(0, len(items), BATCH):
+        chunk = items[s:s+BATCH]; n = len(batches)+1
+        batches.append({"batch": n, "batch_id": f"batch-{n:02d}", "size": len(chunk),
+                        "claim_ids": [i["claim_id"] for i in chunk], "items": chunk})
+    payload = {"dataset":"pilot500-review-sprint08","snapshot_date":"2027-01-02",
+               "source":"data/pilot500_sprint08/adjudication_sprint08.json","total":len(items),
+               "counts":counts,"corrections":sum(1 for i in items if i["proposed_correction"]),
+               "gate0_status":"OPEN","level_a":0,"publication_allowed":False,
+               "approve_is_not_publish":True,"batches":batches}
+    gate0 = (ROOT/"data/review_sprint07/gate0-summary.md").read_text(encoding="utf-8")
+    files: Dict[str, str] = {"index.html": render_html(payload),
+        "review-data.json": json.dumps(payload, ensure_ascii=False, indent=1),
+        "gate0-summary.md": gate0,
+        "README.md": "# Sprint08 review package (offline iPhone)\n\n500 claims, current Sprint08 classifications, 11 draft corrections. Approve != publish; publication_allowed=false; Gate 0 OPEN; Level A 0. Open index.html offline.\n"}
+    for b in batches:
+        files[f"batches/{b['batch_id']}.json"] = json.dumps(b, ensure_ascii=False, indent=1)
+        files[f"batches/{b['batch_id']}.csv"] = batch_csv(b["batch_id"], b["items"])
+    files["decisions-template.csv"] = batch_csv("all", items)
+    manifest = {k: payload[k] for k in ("dataset","snapshot_date","source","total","counts","corrections","gate0_status","level_a","publication_allowed","approve_is_not_publish")}
+    manifest["file_sha256"] = {name: hashlib.sha256(text.encode()).hexdigest() for name, text in sorted(files.items())}
+    files["manifest.json"] = json.dumps(manifest, ensure_ascii=False, indent=1)
+    out_zip.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, text in files.items(): z.writestr(name, text)
+    manifest["zip_bytes"] = out_zip.stat().st_size
+    manifest["zip_sha256"] = hashlib.sha256(out_zip.read_bytes()).hexdigest()
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir/"manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    return manifest
+
+if __name__ == "__main__":
+    m = build(Path.home()/"workspace/your_files/lexagent-review-package-sprint08.zip", ROOT/"data/review_sprint08")
+    print(json.dumps({k:m[k] for k in ("total","counts","corrections","zip_bytes","zip_sha256")}))
