@@ -87,11 +87,13 @@ LATEST_ADJUDICATION_CANDIDATES = SPRINT06_ADJUDICATION_CANDIDATES + (
     ROOT_DIR / "data" / "pilot500_sprint08" / "adjudication_sprint08.json",
     ROOT_DIR / "data" / "pilot500_sprint09" / "adjudication_sprint09.json",
     ROOT_DIR / "data" / "sprint09_legal" / "adjudication_sprint09.json",
+    ROOT_DIR / "data" / "sprint10_legal" / "adjudication_sprint10.json",
 )
 LATEST_CORRECTIONS_CANDIDATES = (
     ROOT_DIR / "data" / "pilot500_sprint08" / "corrections_status_sprint08.json",
     ROOT_DIR / "data" / "pilot500_sprint09" / "corrections_status_sprint09.json",
     ROOT_DIR / "data" / "sprint09_legal" / "corrections_status_sprint09.json",
+    ROOT_DIR / "data" / "sprint10_legal" / "corrections_status_sprint10.json",
 )
 
 ACTIONS = ("approve", "reject", "request-evidence")
