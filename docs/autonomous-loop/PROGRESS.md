@@ -1,7 +1,7 @@
 # LexAgent Autonomous Loop — Progress
 
 Branch: `feat/advanced-legal-intelligence-research` · Gate 0: **open** · publication_allowed: **False**
-Checkpoint: `pending` · Next: `GRAPH-VAL-002`
+Checkpoint: `cfeb682` · Next: `GRAPH-VAL-002`
 
 | ID | Pri | Lane | State | Attempts | Task |
 |---|---|---|---|---|---|
@@ -23,7 +23,7 @@ Checkpoint: `pending` · Next: `GRAPH-VAL-002`
 
 - Iteration 1: LOOP-001 — completed after review FAIL->fix — commit `8fee8a7` — tests: 871 full pre-fix; 7 targeted post-fix — CI: pending push
 - Iteration 2: LOOP-002 — quarantined negative result, criteria not met — commit `5bc9e1b` — tests: 877 passed full; 13 targeted — CI: pending push
-- Iteration 3: GRAPH-VAL-001 — completed after review FAIL->fix (2 defects) — commit `pending` — tests: 885 passed +3 subtests full; 6 targeted; verify-audit exit0 — CI: pending push
+- Iteration 3: GRAPH-VAL-001 — completed after review FAIL->fix (2 defects) — commit `cfeb682` — tests: 885 passed +3 subtests full; 6 targeted; verify-audit exit0 — CI: pending push
 
 ## Blockers
 
