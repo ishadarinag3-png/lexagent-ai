@@ -1,0 +1,258 @@
+{
+ "date": "2027-01-02",
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "level_a_count": 0,
+ "note": "Excerpt SHA-256 is hash of stored excerpt text only, not official document bytes. Search-index excerpts labelled; repo-reused anchors keep original retrieval dates. India Code not automated-fetched (a Shariat India Code search snippet was not relied on; UP-gov reproduction + MPHC used).",
+ "sources": {
+  "S09-PHHC-EFILING": {
+   "identity": "P&H High Court Rules and Orders Vol.I Ch.1 Part-Q: Electronic Filing (e-filing) Rules for Subordinate Courts in Punjab, Haryana and UT Chandigarh; procedure per Vol.V Ch.1 Part-J; inserted vide Correction Slip No.85 Rules/II.D4 dated 07.02.2023",
+   "publisher": "Punjab and Haryana High Court",
+   "url": "https://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol-I-pdf/chap1partQV1.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "Part-Q e-filing": "Electronic Filing (efiling) Rules for Subordinate Courts in the States of Punjab, Haryana and U.T. Chandigarh; procedure as prescribed in Part-J of Chapter-1, Rules & Orders Vol.V. Chapter 1 Part-Q inserted vide correction slip No. 85 Rules/II.D4 dated 07.02.2023."
+   },
+   "excerpt_sha256": {
+    "Part-Q e-filing": "98fe80507020ac5627b4311f9a8f47fa70f5b4b4b0fe46ff9dc06a6643b8a7fe"
+   }
+  },
+  "S09-SHARIAT-UPGOV": {
+   "identity": "Muslim Personal Law (Shariat) Application Act, 1937 (Act 26 of 1937) ss.1,2,6, official UP State Women Commission (mahilaayog.up.gov.in) reproduction; India Code NOT fetched",
+   "publisher": "Uttar Pradesh State Women Commission (official reproduction)",
+   "url": "https://mahilaayog.up.gov.in/pdf/Muslim-Personal-Law-Shariat-Application-Act-1937.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "s.2": "2. Application of personal law to Muslims.- Notwithstanding any customs or usage to the contrary, in all questions (save questions relating to agricultural land) regarding intestate succession, special property of females including personal property inherited or obtained under contract or gift or any other provision of Personal Law, marriage, dissolution of marriage, including talaq, ila, zihar, lian, khula and mubaraat, maintenance, dower, guardianship, gifts, trusts and trust properties and wakfs (other than charities and charitable institutions and charitable and religious endowments) the rule of decision in cases where the parties are Muslims shall be the Muslim Personal Law (Shariat).",
+    "s.6 Punjab Laws Act": "6. Repeals.- provisions repealed in so far as inconsistent, including (5) Section 5 of the Punjab Laws Act (as reproduced; year/number OCR in reproduction not relied on)."
+   },
+   "excerpt_sha256": {
+    "s.2": "ea27d9521a7bc446476ebe880dde8ce86211e2589cb15470205d6d4aeee1ab39",
+    "s.6 Punjab Laws Act": "a4bc74370889dfd21b813b84512735161646807d23486049f9092f61b148a4a7"
+   }
+  },
+  "S09-MPHC-SHARIAT": {
+   "identity": "MP High Court WP-12779-2024, Neutral Citation 2025:MPHC-IND:11768, pronounced 13-05-2025, discussing Shariat Act 1937 s.2 agricultural-land exclusion (search-index excerpt)",
+   "publisher": "Madhya Pradesh High Court",
+   "url": "https://mphc.gov.in/upload/indore/MPHCIND/2024/WP/12779/WP_12779_2024_FinalOrder_13-05-2025.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "s.2 agricultural land": "Muslim Personal Law (Shariat) Application Act, 1937 provides that all questions (save questions relating to agricultural land) regarding intestate succession in a property left by a Muslim are governed by the said Act; s.2 left questions relating to agricultural land out of the scope of the Central Act (MPHC paraphrase in excerpt)."
+   },
+   "excerpt_sha256": {
+    "s.2 agricultural land": "feb80104238329a686f76a088225adce5f80777bcf23fe20a8f6fb309444a80c"
+   }
+  },
+  "S09-SCI-REG-WILL": {
+   "identity": "SCI Civil Appeal 8197/2012 (search-index excerpt): will need not necessarily be registered; Registration Act s.17 compulsory categories",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/39735.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "will registration": "A 'Will' need not necessarily be registered. Compulsorily registrable under Registration Act s.17(1)(b)/(c) only where instrument evidences creation/declaration/assignment/limitation/extinction of present/future right, title or interest in immovable property, or acknowledges receipt of consideration therefor (SCI excerpt)."
+   },
+   "excerpt_sha256": {
+    "will registration": "c5827ac4cf6eccb34bbab342d590a75c0f175d23064a870d9cbd1b6de3d18d46"
+   }
+  },
+  "S09-SCI-REG18": {
+   "identity": "SCI judgment 08-12-1995, 1996 AIR 839 / (1996) 1 SCC 573 (search-index excerpt): Registration Act s.17 compulsory, s.18 optional list",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/10205.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "s.18 optional": "Section 17 of the Registration Act enumerates documents of which registration is compulsory while Section 18 contains the list of those documents of which registration is optional (SCI excerpt; s.18(e) clause text itself not in excerpt)."
+   },
+   "excerpt_sha256": {
+    "s.18 optional": "eb993a76ac86d5b697cde7043af7e4e62fe81378027c48ce8f5645b790732dc7"
+   }
+  },
+  "S09-SCI-CPC-O7-O11": {
+   "identity": "SCI Original Suit No.2/1988, IA 80789/2017, order 20-07-2018 quoting CPC Order XI Rule 14 and Order VII Rule 14 (search-index excerpt)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/1988/66664/66664_1988_Judgement_20-Jul-2018.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "Order VII Rule 14": "Order VII Rule 14(1): plaintiff suing/relying on document in possession/power shall enter it in a list, produce it when plaint presented, deliver document and copy to be filed with plaint. (3): document not so produced/entered shall not, without leave of Court, be received in evidence at hearing. (SCI quotation, abridged.)",
+    "Order XI Rule 14": "Order XI Rule 14: lawful for Court at any time during pendency of suit to order production by any party, upon oath, of documents in possession/power relating to any matter in question, as Court thinks right; Court may deal with documents when produced as appears just. (SCI quotation.)"
+   },
+   "excerpt_sha256": {
+    "Order VII Rule 14": "65e2a35e65a66d2830e8b30b7fc0d5bc363e1588c3fcc07e123c0cc28c6e66d6",
+    "Order XI Rule 14": "876de9a81869fae8498ad9cfbaab3a588eeafca01c04f5547b3de740ad5055b9"
+   }
+  },
+  "S09-NCRB-BNSS-INDEX": {
+   "identity": "BNSS 2023 arrangement of sections, official MHA/NCRB reproduction index: Chapter VI Processes to Compel Production of Things, B.-Search-warrants, s.96 heading only (full text not read)",
+   "publisher": "National Crime Records Bureau, Ministry of Home Affairs",
+   "url": "https://www.ncrb.mha.gov.in/uploads/SankalanPortal/IndexBNSS.html?utm_source=chatgpt.com",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "s.96 heading": "BNSS Chapter VI, B.-Search-warrants: 96. When search-warrant may be issued. (Heading/index anchor only; operative conditions not read.)"
+   },
+   "excerpt_sha256": {
+    "s.96 heading": "88e59831e176c4c14ea7818a074b9a0f786af99ab21f1ecb65b69c7943776823"
+   }
+  },
+  "S09-PIB-BANKERS-COMMENCEMENT": {
+   "identity": "PIB Factsheet 30-09-2026: Bankers' Books Evidence Act, 2026 in force 01-10-2026, replaces 1891 Act (official release, NOT Gazette text; commencement notification S.O.5041(E) dated 10-09-2026 identified in search results, Gazette PDF not directly opened)",
+   "publisher": "Press Information Bureau, Government of India",
+   "url": "https://www.pib.gov.in/FactsheetDetails.aspx?Id=151057&reg=3&lang=1",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "commencement": "The Bankers' Books Evidence Act, 2026 comes into force on October 1, 2026, and replaces the Bankers' Books Evidence Act, 1891. (PIB factsheet, posted 30 SEP 2026.)"
+   },
+   "excerpt_sha256": {
+    "commencement": "d5e688a924309414c56e364bba1a71ba348484b5abaad7b237b394719c983e6d"
+   }
+  },
+  "S09-REPO-BSA-67-75": {
+   "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), official MHA/NCRB reproduction, ss.1-170 page; excerpts read ss.2,3,39(2),56-93 [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "National Crime Records Bureau, Ministry of Home Affairs",
+   "url": "https://www.ncrb.mha.gov.in/uploads/SankalanPortal/ChaptersBSA.html",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint07 NCRB excerpt reused; no new fetch",
+   "anchors": {
+    "s.67": "67. Attested document not used until one attesting witness called if alive/subject/capable; proviso: registered document not being a will need not call attesting witness unless execution specifically denied.",
+    "s.68": "68. If no attesting witness found, prove attestation handwriting and executant signature handwriting.",
+    "s.69": "69. Admission of execution by party to attested document sufficient proof as against him.",
+    "s.70": "70. Attesting witness denies/does not recollect: execution may be proved by other evidence.",
+    "s.74": "74(1) public documents: acts/records of sovereign authority, official bodies/tribunals, public officers legislative/judicial/executive; public records kept in State/UT of private documents. 74(2) all other documents private.",
+    "s.75": "75. Public officer having custody shall give copy on demand/payment of legal fees with true-copy certificate dated, subscribed with name and official title, sealed where authorised. Expl. deemed custody."
+   },
+   "excerpt_sha256": {
+    "s.67": "f0832b1f7d97ac01950c024a113529c9e8edae46a7a0f836220c8a4f1cd388f4",
+    "s.68": "691a46a2796a749513cd22b9cb92496378bbf8fe19a408d2454c3efbdc367617",
+    "s.69": "ef1838d0371873cc0cec52d3dfae7daddf72bd0048944b294fc6a0d07a076162",
+    "s.70": "ab498512363f6d90411b5762b4b25d7483e6065786476ea89adb7dd64246f088",
+    "s.74": "e0c4f7ab0208010462d92582af98a5c978640dea34043e7a4b01076e5bea3727",
+    "s.75": "bbe873e8429abce1651954dcf3b1c40699206340f301ef762a32623af4115086"
+   }
+  },
+  "S09-REPO-BSA-28-141-170": {
+   "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), official MHA/NCRB reproduction; excerpts read ss.1, 28, 141, 168, 169, 170 (Sprint07 read ss.2,3,39(2),56-93) [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "National Crime Records Bureau, Ministry of Home Affairs",
+   "url": "https://www.ncrb.mha.gov.in/uploads/SankalanPortal/ChaptersBSA.html",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint08 NCRB excerpt reused; no new fetch",
+   "anchors": {
+    "s.28": "28. Entries in books of account, including electronic form, regularly kept in course of business are relevant whenever they refer to a matter into which the Court has to inquire, but shall not alone be sufficient evidence to charge any person with liability.",
+    "s.141": "141(1) Judge may ask party proposing evidence how alleged fact, if proved, would be relevant; shall admit if relevant and not otherwise. 141(2)-(3) conditional admissibility / order of proof.",
+    "s.170": "170(1) Indian Evidence Act, 1872 repealed. 170(2) application/trial/inquiry/investigation/proceeding/appeal pending immediately before commencement dealt with under IEA 1872 as if BSA had not come into force."
+   },
+   "excerpt_sha256": {
+    "s.28": "d2b2b797cf5edc62e307e8e3850f8b8de283a8a1c752745524382cda807a48d9",
+    "s.141": "669d4e86372267136e705db0d8b7139a87d4bedf86f1f3ce6221b697e82f4985",
+    "s.170": "f1d59bf348f18bbf6bfe938aa961512bae4c8cc472d20fec72fba157ff63be52"
+   }
+  },
+  "S09-REPO-BSA-COMMENCEMENT": {
+   "identity": "MHA Notification S.O. 849(E) dated 23-02-2024 under BSA s.1(3), Gazette CG-DL-E-24022024-252352, as republished in Odisha Gazette Extraordinary No.1275, 30-06-2024 (official State Gazette republication; central Gazette PDF itself not directly opened) [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "Odisha Gazette (republishing MHA notification)",
+   "url": "https://ia800801.us.archive.org/33/items/in.gazette.odisha_egaz.2024-06-30.extraordinary-522/extraordinary-522.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint08 commencement anchor reused (State Gazette republication, labelled)",
+   "anchors": {
+    "S.O.849(E)": "S.O. 849(E), 23-02-2024: Central Government appoints 1st July 2024 as date on which BSA 2023 (47 of 2023) provisions shall come into force."
+   },
+   "excerpt_sha256": {
+    "S.O.849(E)": "8e078886cb249d3d8e954c0ded867745ad66228f72d8befa6c960976d27478da"
+   }
+  },
+  "S09-REPO-GAZ-RA2025": {
+   "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette Extraordinary Part II s.1 No.61, 21-12-2025, CG-DL-E-21122025-268699; assent 20-12-2025; ss.1-4 + Second Schedule read in full [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "e-Gazette of India, Legislative Department",
+   "url": "https://egazette.gov.in/WriteReadData/2025/268699.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint08 Gazette anchor reused; no new fetch",
+   "anchors": {
+    "assent": "Act 37 of 2025 received Presidential assent 20-12-2025, published Gazette Part II s.1 No.61 dated 21-12-2025, CG-DL-E-21122025-268699. No separate commencement clause in ss.1-4 as read.",
+    "s.4": "4. Savings: Act shall not affect validity/invalidity/effect/consequences of anything already done or suffered, or any right/title/obligation/liability already acquired, accrued or incurred, or any remedy or proceeding in respect thereof.",
+    "ISA ss.3/213/370": "Second Schedule (ISA 1925): (i) s.3(1) figures ', 213' omitted; (ii) section 213 shall be omitted; (iii) s.370(1) words substituted so certificate bar refers to letters of administration; s.370(2)(b) omitted."
+   },
+   "excerpt_sha256": {
+    "assent": "0e2098e1b6856d7a76ed18fa5acb946fa35d6fd9195301a8955584ef6f949809",
+    "s.4": "31106b7697455af3b35fa606fa1bc1c84cc121b4476ac33e625b156e22e55a3c",
+    "ISA ss.3/213/370": "1c88d8f2a42179c308ada0e0c703bcb9d6ff9ecc50bc963f639c6d4c0b4c158c"
+   }
+  },
+  "S09-REPO-BNSS-105-193": {
+   "identity": "Madhya Pradesh High Court order M.Cr.C. No.52351-2025 dated 09-12-2025 quoting BNSS s.105 (search-index excerpt read) [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "Madhya Pradesh High Court",
+   "url": "https://mphc.gov.in/upload/indore/MPHCIND/2025/MCRC/52351/MCRC_52351_2025_Order_09-12-2025.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint08 MPHC BNSS s.105 anchor reused",
+   "anchors": {
+    "BNSS s.105": "105. Search of place / taking possession of property, article or thing under Chapter VII or s.185, including list of things seized and signing by witnesses, shall be recorded through audio-video electronic means preferably mobile phone; police officer shall without delay forward recording to District/Subdivisional/Judicial Magistrate first class."
+   },
+   "excerpt_sha256": {
+    "BNSS s.105": "cf3e38672ea9559e8192e4c8f4ef29ef79b3bc4fad3fee6bb76084335157d7d7"
+   }
+  },
+  "S09-REPO-BNSS-193": {
+   "identity": "Supreme Court judgment 2025 INSC 909 quoting BNSS ss.94(1) and 193(3) (search-index excerpt read) [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/2022/37889/37889_2022_6_6_62404_Judgement_16-Jul-2025.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint08 SCI BNSS anchor reused",
+   "anchors": {
+    "BNSS s.193(3)": "193(3)(i) police report on completion of investigation stating inter alia (i) the sequence of custody in case of electronic device."
+   },
+   "excerpt_sha256": {
+    "BNSS s.193(3)": "151405ba9af1024a9daaeadc8bd61d5862b238f1ae4c19e5e3d1f068a8c6de98"
+   }
+  },
+  "S09-REPO-MUTATION": {
+   "identity": "Jitendra Singh v State of MP, SLP(C) 13146/2021 order 06-09-2021, summarising Balwant Singh/Suraj Bhan on mutation (search-index excerpt read) [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/2021/17825/17825_2021_43_17_29827_Order_06-Sep-2021.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint08 SCI mutation anchor reused",
+   "anchors": {
+    "mutation-fiscal": "Mutation entry does not confer right/title/interest; revenue entry only for fiscal purpose (land revenue collection); neither creates nor extinguishes title, no presumptive value on title; title decided by competent civil court."
+   },
+   "excerpt_sha256": {
+    "mutation-fiscal": "0f8876e055e262fb56db1dc1843d1e52c38e4fcce3115e61508b1901151d998b"
+   }
+  },
+  "S09-REPO-BANKERS-GAZ": {
+   "identity": "Bankers’ Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II s.1 No.30, 13-8-2026, CG-DL-E-13082026-275446, ss.1-16 + First/Second Schedules [repo evidence reused Sprint09, original retrieval 2027-01-02]",
+   "publisher": "e-Gazette of India, Legislative Department",
+   "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "repo Sprint07 Gazette anchor reused; no new fetch",
+   "anchors": {
+    "s.1": "1(1) Bankers’ Books Evidence Act, 2026; 1(2) commencement by Gazette notification. Assent 13-8-2026, Gazette Part II s.1 No.30, CG-DL-E-13082026-275446.",
+    "s.6": "6. Non-obstante: admissibility of electronic/digital banker’s book record not denied as such; subject to s.7 admissible, valid, legally enforceable as other evidence.",
+    "s.7": "7(1)(a)-(j) conditions incl. regular use/feeding, proper operation, true copy, authorised persons/no unauthorised alteration, transfer safeguards, no tampering, secure network; 7(2) standalone/system/network/resource/intermediary treated as single system."
+   },
+   "excerpt_sha256": {
+    "s.1": "647fa5e2764b63061c9f61f881407149057b75f799ea9354ad754b9dd2c7085a",
+    "s.6": "dbb906a268b87e613fadc1dbfc77d682f641a9f961845ddb8bb5cc40154de4f1",
+    "s.7": "40c4cf3c95965c378b4eccd1c00ee008d839b8b2acf89ce0dcc567aab4236410"
+   }
+  }
+ },
+ "fee_recheck": {
+  "date": "2027-01-02",
+  "result": "not-located",
+  "detail": "Punjab court-fee schedule, Punjab registration-fee table/forms, district copying charges re-searched 2027-01-02 on highcourtchd.gov.in/punjab.gov.in. Only Pondicherry Revenue citizen charter hosted on rcms.punjab.gov.in (wrong jurisdiction, rejected again), P&H Citizen Charter Jan-2015 inspection-copy charge (High Court, dated, not district schedule), transport/RERA/BOCW fees (wrong subject). No figures invented; fee-blocked claims stay awaiting."
+ },
+ "not_located_attempts": [
+  "Special Marriage Act ss.21/21A official text: only secondary reproductions and SCI recorded counsel submission located; rejected, claims' SMA limbs stay unanchored (CH75-17/N003/N007 not promoted on SMA).",
+  "Punjab Land Revenue Act ss.34-36/44/45/158 text: Punjab NRI dept page lists Act title only, no section text in fetch; gov.in search no section text. PLRA claims stay awaiting; mutation-fiscal anchored via SCI instead.",
+  "Registration Act s.18(e) clause text and ss.42-46 will-deposit text: not located on official sources; SCI will-registration proposition used, deposit claims (CH75-N030/N065) stay awaiting.",
+  "ISA s.5 lex situs / HSA consolidated text outside India Code: SCI search returned HSA s.5, not ISA s.5; abstain.",
+  "BNSS s.96 operative text: NCRB index heading only; conditions unanchored.",
+  "Bankers commencement Gazette PDF S.O.5041(E) 10-09-2026: identity from search results, PDF not directly opened; PIB official factsheet used and labelled release-not-Gazette.",
+  "Punjab court-fee/registration-fee/copying schedules: not located (see fee_recheck)."
+ ],
+ "partial_contradicted_outdated_recheck": "Contradicted 2 unchanged (Bankers s.9(1)-(3) only; commencement 01-10-2026 does not create s.9(4)). Outdated 2->5: CH78-04/08 stand, plus CH76-N020, CH76-N069, CH78-N036 superseded inventories."
+}

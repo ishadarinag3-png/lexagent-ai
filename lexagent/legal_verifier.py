@@ -461,15 +461,28 @@ class IndependentLegalVerifier:
         Stage 2 as contrary authority; unverified edges never determine
         status.  No graph evidence => abstention discipline unchanged.
         """
+        # Sprint09 selective graph routing: graph is consulted only when
+        # the claim needs amendment/treatment/temporal/conflict/multi-hop
+        # analysis.  "enabled" = graph available; "consulted" = routed.
+        try:
+            from lexagent.runtime_pipeline import graph_route_decision
+
+            route = graph_route_decision(claim_text)
+        except Exception:
+            route = {"use_graph": True, "reasons": ["route_unavailable_fail_open_to_graph"],
+                     "policy": "selective_sprint09", "publication_allowed": False}
         out: Dict[str, Any] = {
             "enabled": bool(self.use_graph and self.graph is not None),
+            "consulted": False,
+            "route": route,
             "references": [],
             "treatments": [],
             "impacted_chapters": [],
             "publication_allowed": False,
         }
-        if not out["enabled"]:
+        if not out["enabled"] or not route["use_graph"]:
             return out
+        out["consulted"] = True
         from lexagent.legal_graph import extract_references
 
         seen_chapters: List[str] = []
@@ -715,6 +728,26 @@ class IndependentLegalVerifier:
                     and not contradiction and not proviso_alerts
                 )
 
+        # Sprint09 FP safeguards (Sprint07 decide_safeguarded, adapted):
+        # demanded-slot / numeric-premise / amendment-year / jurisdiction /
+        # negation / outdated / truncated checks over the retrieved hits.
+        # A safeguard abstention can only downgrade "supported" to abstain;
+        # it never promotes, and contradiction/outdated verdicts stand.
+        try:
+            from lexagent.runtime_pipeline import safeguard_decision
+
+            fp_safeguards = safeguard_decision(
+                audit_in.claim_text, evidence,
+                citation_suspicious=bool(cite_check["suspicious"]),
+            )
+        except Exception as exc:
+            fp_safeguards = {"decision": "abstain",
+                             "reasons": [f"safeguard_unavailable:{str(exc)[:120]}"],
+                             "slots_demanded": [], "coverage": 0.0,
+                             "publication_allowed": False}
+        if fp_safeguards["decision"] == "abstain" and fp_safeguards["reasons"]:
+            issues.append(f"FP safeguard abstention: {fp_safeguards['reasons']}.")
+
         # Strict verdict: requires non-TOC body chunk, section consistency, exact evidence span, and entailment!
         if cite_check["suspicious"] or contradiction:
             verdict = "contradicted"
@@ -731,6 +764,8 @@ class IndependentLegalVerifier:
         elif proviso_alerts:
             verdict = "discrepancy_missing_exception"
         elif not entailment_ok:
+            verdict = "abstain"
+        elif fp_safeguards["decision"] == "abstain":
             verdict = "abstain"
         else:
             verdict = "supported"
@@ -768,6 +803,7 @@ class IndependentLegalVerifier:
             "outdated_statutes": outdated,
             "contrary_authority": contrary_authority,
             "graph_evidence": graph_evidence,
+            "fp_safeguards": fp_safeguards,
             "saving_clause": __import__(
                 "lexagent.hybrid_v2.verification_guard_v2", fromlist=["check_saving_clause"]
             ).check_saving_clause(audit_in.claim_text, as_of_date=audit_in.as_of_date),

@@ -24,13 +24,44 @@ UNC = {
  "supported": ("SUPPORTED — still not Level A, not publishable", "ਸਮਰਥਿਤ — ਫਿਰ ਵੀ Level A ਨਹੀਂ, ਪ੍ਰਕਾਸ਼ਨ ਯੋਗ ਨਹੀਂ"),
 }
 
-def load_items() -> List[Dict[str, Any]]:
-    adj = json.loads((ROOT/"data/pilot500_sprint08/adjudication_sprint08.json").read_text(encoding="utf-8"))
-    corr = {c["claim_id"]: c for c in json.loads((ROOT/"data/pilot500_sprint08/corrections_status_sprint08.json").read_text(encoding="utf-8"))["corrections"]}
+def latest_snapshot():
+    """Highest data/pilot500_sprintNN/adjudication_sprintNN.json present.
+
+    Sprint09 Lane D: coordinator can regenerate the final package after the
+    legal lane lands Sprint09 data with no code change; until then this
+    resolves to Sprint08 exactly as before. Returns (sprint_no, adj_path,
+    corrections_path_or_None)."""
+    import re
+    best = None
+    for path in sorted(list(ROOT.glob("data/pilot500_sprint*/adjudication_sprint*.json")) + list(ROOT.glob("data/sprint*_legal/adjudication_sprint*.json"))):
+        m = re.search(r"adjudication_sprint(\d+)\.json$", path.name)
+        if m and (best is None or int(m.group(1)) > best[0]):
+            best = (int(m.group(1)), path)
+    if best is None:
+        raise FileNotFoundError("no pilot500 adjudication snapshot found")
+    n, adj_path = best
+    corr_path = adj_path.parent / f"corrections_status_sprint{n:02d}.json"
+    return n, adj_path, corr_path if corr_path.exists() else None
+
+
+def load_items(snapshot: str = "sprint08") -> List[Dict[str, Any]]:
+    # Default stays Sprint08 (committed snapshot + its tests); coordinator
+    # regenerates final with snapshot="latest" / LEXAGENT_REVIEW_SNAPSHOT=latest
+    # once legal-lane Sprint09 data is final.
+    import os
+    if snapshot == "latest" or os.environ.get("LEXAGENT_REVIEW_SNAPSHOT") == "latest":
+        n, adj_path, corr_path = latest_snapshot()
+    else:
+        n = 8
+        adj_path = ROOT/"data/pilot500_sprint08/adjudication_sprint08.json"
+        corr_path = ROOT/"data/pilot500_sprint08/corrections_status_sprint08.json"
+    adj = json.loads(adj_path.read_text(encoding="utf-8"))
+    _corr_doc = json.loads(corr_path.read_text(encoding="utf-8")) if corr_path else {}
+    corr = {c["claim_id"]: c for c in _corr_doc.get("corrections", []) + _corr_doc.get("new_draft_corrections", [])}
     items = []
     for c in adj["claims"]:
-        cls = c["classification_sprint08"]
-        anchor = c.get("evidence_anchor_sprint08") or c.get("evidence_anchor_sprint07") or c.get("evidence_anchor")
+        cls = c.get(f"classification_sprint{n:02d}") or c.get("classification_sprint08") or c["classification"]
+        anchor = c.get(f"evidence_anchor_sprint{n:02d}") or c.get("evidence_anchor_sprint08") or c.get("evidence_anchor_sprint07") or c.get("evidence_anchor")
         ev = []
         if isinstance(anchor, dict) and anchor:
             ev.append({"identity": anchor.get("identity") or anchor.get("source_id") or "primary anchor",
@@ -44,9 +75,9 @@ def load_items() -> List[Dict[str, Any]]:
             "original_text": c["verbatim_text"], "source_file": c["source_file"],
             "line_number": c["line_number"], "primary_evidence": ev,
             "evidence_gap": "" if ev else "No primary evidence located — request-evidence is a valid decision.",
-            "rationale": c.get("reason_sprint08") or "",
-            "proposed_correction": (co or {}).get("draft_correction_sprint08") or c.get("draft_correction_or_null") or "",
-            "correction_verdict_sprint08": (co or {}).get("sprint08_verdict") or "",
+            "rationale": c.get(f"reason_sprint{n:02d}") or c.get("reason_sprint08") or "",
+            "proposed_correction": (co or {}).get(f"draft_correction_sprint{n:02d}") or (co or {}).get("draft_correction_sprint08") or c.get("draft_correction_or_null") or "",
+            "correction_verdict_sprint08": (co or {}).get(f"sprint{n:02d}_verdict") or (co or {}).get("sprint08_verdict") or "",
             "explanation_en": unc_en + ". Human decision required; approve records review only.",
             "explanation_pa": unc_pa + "। ਮਨੁੱਖੀ ਫ਼ੈਸਲਾ ਲੋੜੀਂਦਾ ਹੈ; ਮਨਜ਼ੂਰੀ ਸਿਰਫ਼ ਸਮੀਖਿਆ ਦਰਜ ਕਰਦੀ ਹੈ।",
             "explanation_pa_source": PA_LABEL,
@@ -62,7 +93,7 @@ def load_items() -> List[Dict[str, Any]]:
 
 def _csv_safe(v: Any) -> str:
     s = str(v if v is not None else "")
-    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+    return "'" + s if s.lstrip()[:1] in ("=", "+", "-", "@") or s[:1] in ("\t", "\r") else s
 
 FIELDS = ("batch_id","position","claim_id","chapter","language","classification","original_text",
           "evidence_identity","evidence_anchor","evidence_url","proposed_correction",
@@ -123,8 +154,8 @@ a.download='lexagent-decisions-sprint08.json';a.click();}}
 sel.addEventListener('change',render);render();
 </script></body></html>"""
 
-def build(out_zip: Path, data_dir: Path) -> Dict[str, Any]:
-    items = load_items()
+def build(out_zip: Path, data_dir: Path, snapshot: str = "sprint08") -> Dict[str, Any]:
+    items = load_items(snapshot)
     counts: Dict[str, int] = {}
     for it in items: counts[it["classification"]] = counts.get(it["classification"], 0) + 1
     batches = []
@@ -132,8 +163,13 @@ def build(out_zip: Path, data_dir: Path) -> Dict[str, Any]:
         chunk = items[s:s+BATCH]; n = len(batches)+1
         batches.append({"batch": n, "batch_id": f"batch-{n:02d}", "size": len(chunk),
                         "claim_ids": [i["claim_id"] for i in chunk], "items": chunk})
-    payload = {"dataset":"pilot500-review-sprint08","snapshot_date":"2027-01-02",
-               "source":"data/pilot500_sprint08/adjudication_sprint08.json","total":len(items),
+    import os
+    if snapshot == "latest" or os.environ.get("LEXAGENT_REVIEW_SNAPSHOT") == "latest":
+        n, adj_path, _ = latest_snapshot()
+    else:
+        n, adj_path = 8, ROOT/"data/pilot500_sprint08/adjudication_sprint08.json"
+    payload = {"dataset":f"pilot500-review-sprint{n:02d}","snapshot_date":"2027-01-02",
+               "source":str(adj_path.relative_to(ROOT)),"total":len(items),
                "counts":counts,"corrections":sum(1 for i in items if i["proposed_correction"]),
                "gate0_status":"OPEN","level_a":0,"publication_allowed":False,
                "approve_is_not_publish":True,"batches":batches}
@@ -141,7 +177,7 @@ def build(out_zip: Path, data_dir: Path) -> Dict[str, Any]:
     files: Dict[str, str] = {"index.html": render_html(payload),
         "review-data.json": json.dumps(payload, ensure_ascii=False, indent=1),
         "gate0-summary.md": gate0,
-        "README.md": "# Sprint08 review package (offline iPhone)\n\n500 claims, current Sprint08 classifications, 11 draft corrections. Approve != publish; publication_allowed=false; Gate 0 OPEN; Level A 0. Open index.html offline.\n"}
+        "README.md": f"# Sprint{n:02d} review package (offline iPhone)\n\n{len(items)} claims, current Sprint{n:02d} classifications, {payload['corrections']} draft corrections. Approve != publish; publication_allowed=false; Gate 0 OPEN; Level A 0. Open index.html offline.\n"}
     for b in batches:
         files[f"batches/{b['batch_id']}.json"] = json.dumps(b, ensure_ascii=False, indent=1)
         files[f"batches/{b['batch_id']}.csv"] = batch_csv(b["batch_id"], b["items"])
