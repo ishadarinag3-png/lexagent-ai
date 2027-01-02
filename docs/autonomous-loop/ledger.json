@@ -663,7 +663,7 @@
       "depends_on": [
         "GRAPH-VAL-001"
       ],
-      "state": "in_progress",
+      "state": "completed",
       "attempts": 0,
       "applicable_gates": [
         "regression",
@@ -675,7 +675,16 @@
         "resources_cost",
         "independent_review"
       ],
-      "quality_gates": {},
+      "quality_gates": {
+        "regression": "passed",
+        "security": "passed",
+        "retrieval": "passed",
+        "legal_evidence": "passed",
+        "citation_accuracy": "passed",
+        "fp_fn": "passed",
+        "resources_cost": "passed",
+        "independent_review": "passed"
+      },
       "history": [
         {
           "at": "2027-01-02T19:14:25.395366+00:00",
@@ -688,6 +697,82 @@
           "from": "selected",
           "to": "in_progress",
           "note": "warn-only source cross-check; no status/traversal change"
+        },
+        {
+          "at": "2027-01-02T19:22:57.853437+00:00",
+          "from": "in_progress",
+          "to": "validating",
+          "note": "CI success 53345672784 at ca48beb"
+        },
+        {
+          "at": "2027-01-02T19:22:57.853473+00:00",
+          "event": "gate",
+          "gate": "regression",
+          "result": "passed",
+          "receipt": "890 passed+3 subtests local (1 pre-existing local-env failure also on clean HEAD e3d7afe); exact-head CI success run 53345672784 at ca48beb; verify-audit exit0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:22:57.853482+00:00",
+          "event": "gate",
+          "gate": "security",
+          "result": "passed",
+          "receipt": "stdlib only, no new deps/network/credentials; warn-only, duplicate-register GW07 cannot upgrade authenticity",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:22:57.853492+00:00",
+          "event": "gate",
+          "gate": "retrieval",
+          "result": "passed",
+          "receipt": "traversal diff empty (expand_graph test); cross-check not wired into retrieval",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:22:57.853496+00:00",
+          "event": "gate",
+          "gate": "legal_evidence",
+          "result": "passed",
+          "receipt": "40/42 source_id resolved, 2 unresolved flagged GW04 (G0-GRAPH-041/042); verified/official-primary 13/23, GW05x8 pending/candidate register; resolved != licence/Level A, Gate0 OPEN",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:22:57.853500+00:00",
+          "event": "gate",
+          "gate": "citation_accuracy",
+          "result": "passed",
+          "receipt": "GW01 10/10 register_excerpt_present (presence only, not proposition support), 0 gaps, no backfill; GW06x6 url differs",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:22:57.853504+00:00",
+          "event": "gate",
+          "gate": "fp_fn",
+          "result": "passed",
+          "receipt": "seeded fixtures: clean 0 warnings, unresolved/missing GW04, pending-register GW05, duplicate GW07; real census counts asserted",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:22:57.853507+00:00",
+          "event": "gate",
+          "gate": "resources_cost",
+          "result": "passed",
+          "receipt": "Rs0, stdlib, offline",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:22:57.853512+00:00",
+          "event": "gate",
+          "gate": "independent_review",
+          "result": "passed",
+          "receipt": "PASS, 4 minor defects fixed (GW07 duplicate/malformed, url-class label, excerpt-present label) + targeted 12 passed",
+          "reviewer": "independent-review-lane"
+        },
+        {
+          "at": "2027-01-02T19:22:57.853552+00:00",
+          "from": "validating",
+          "to": "completed",
+          "note": "iteration4 scheduled run"
         }
       ]
     }
@@ -721,11 +806,21 @@
       "ci": "success run 53340266786 at ab1b976",
       "benchmark": "census 42 edges 23v/19c treatment0 violations0 warnings GW01x10/GW02x1/GW03x1; traversal diff empty",
       "at": "2027-01-02T18:35:46.408098+00:00"
+    },
+    {
+      "number": 4,
+      "task_id": "GRAPH-VAL-002",
+      "result": "completed after review PASS+4 minor fixes",
+      "commit": "ca48beb",
+      "tests": "890 passed+3 subtests local (1 pre-existing local-env failure); 12 targeted; verify-audit exit0",
+      "ci": "success run 53345672784 at ca48beb",
+      "benchmark": "resolved 40/42, unresolved 2 (041/042); verified official-primary 13/23 GW05x8; GW01 10/10 excerpt-present; traversal diff empty",
+      "at": "2027-01-02T19:22:57.853558+00:00"
     }
   ],
   "checkpoint": {
-    "last_validated_commit": "cfeb682",
-    "next_task_id": "GRAPH-VAL-002",
-    "updated_at": "2027-01-02T18:35:46.408119+00:00"
+    "last_validated_commit": "ca48beb",
+    "next_task_id": null,
+    "updated_at": "2027-01-02T19:22:57.853574+00:00"
   }
 }
