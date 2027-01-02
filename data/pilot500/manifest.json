@@ -1,0 +1,40 @@
+{
+  "dataset": "civil-pilot-500-sprint05",
+  "date": "2027-01-02",
+  "total": 500,
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "selection": "100 pilot100 claims carried forward verbatim (1 classification delta: CH76-07) + 400 new (80/chapter) deterministic even-stride sample of checkable prose lines 80-650 chars with statutory/fee/citation reference, headings/MCQ/table rows excluded, deduped against pilot100 by line and normalized text. New claims all awaiting-human-review (no independent adjudication this sprint).",
+  "by_chapter": {
+    "65": 100,
+    "75": 100,
+    "76": 100,
+    "77": 100,
+    "78": 100
+  },
+  "by_language": {
+    "en": 54,
+    "pa": 446
+  },
+  "by_classification": {
+    "supported": 14,
+    "partially-supported": 61,
+    "awaiting-human-review": 422,
+    "contradicted": 1,
+    "outdated": 2
+  },
+  "by_evidence_tier": {
+    "primary-located": 80,
+    "ledger-only": 94,
+    "not-located": 326
+  },
+  "source_sha256": {
+    "65": "060847b5e588003d9426d54fae7b31f4e40c29655164dd5ada66eb234ef1f7a8",
+    "75": "b0f22b32f37c082b798344a395341aa6aa7eb9410516a6a0464f4f8bf23fda57",
+    "76": "071f7b1bf0effd4d657842e8a035cd86a4cfdd5efe6d3f272ae59d20f1ee065f",
+    "77": "01c8d89c717235da2562803379d2970c948fc1c8c57e74def3e37ba0b7615809",
+    "78": "e072dbcd70db68a11abfea3fab901e92711237bff4724b10f40e216c019a4a7d"
+  },
+  "coverage_note": "Pilot-only counts; no extrapolation to manuscripts or corpus. Error/coverage rates apply only to this 500-claim pilot."
+}
