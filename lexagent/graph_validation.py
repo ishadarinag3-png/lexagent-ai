@@ -1,0 +1,256 @@
+"""Warn-only schema / typed-edge validation + integrity census for the
+legal citation graph (autonomous loop iteration 3, GRAPH-VAL-001).
+
+Muse lane: legal graph intelligence / independent evaluation only.
+Strict Rs.0, stdlib only, no live API, publication_allowed=False,
+Gate 0 OPEN, Level A 0 preserved. This module NEVER mutates, filters,
+promotes or demotes any edge or retrieval pair: it only reports.
+Traversal/retrieval behaviour is therefore unchanged by construction
+(verified by test: expand_graph output identical before/after).
+
+Rules (violations):
+  GV01 required field missing/empty (edge_id, from, to, relation,
+       relation_family, status)
+  GV02 unknown relation_family
+  GV03 unknown status (only verified|candidate)
+  GV04 self-loop edge (from == to)
+  GV05 duplicate edge_id
+  GV06 duplicate (from, to, relation) triple
+  GV07 treatment family/relation present -- treatment is never inferred
+       from citation alone; any such edge needs human review before use
+  GV08 verified edge missing anchor/provenance/source_id
+  GV09 publication_allowed is not False or level_a_claim is not False
+  GV10 evidence_url present but not https
+  GV11 retrieval pair references unknown edge_id
+  GV12 pair upgrades a candidate edge to a verified pair, or pair
+       family != edge relation_family (downgrade verified->candidate
+       is allowed and reported as a warning, never an upgrade)
+  GV13 pair endpoint not in known corpus doc ids (when supplied),
+       missing endpoint, or pair self-loop
+  GV14 pair status not in {verified, candidate} (exact spelling;
+       prevents bypassing GV12 by case/whitespace variants)
+
+Warnings (reported, not violations): verified edge without
+evidence_url; pair downgrading a verified edge to candidate;
+one edge_id mapped to multiple doc pairs.
+
+    python -m lexagent.graph_validation --census   # JSON, exit 0 warn-only
+    python -m lexagent.graph_validation --census --strict  # exit 1 if violations
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence
+
+REPO = Path(__file__).resolve().parent.parent
+EDGE_SOURCES = (
+    ("data/graph_sprint06/graph_sprint06.json", "edges"),
+    ("data/graph_sprint07/graph_sprint07.json", "new_edges_sprint07"),
+    ("data/graph_sprint08/graph_sprint08.json", "new_edges_sprint08"),
+)
+PAIRS_SOURCE = "data/graph_sprint08/graph_sprint08.json"
+CORPUS_SOURCES = (
+    "data/benchmark_auth_sprint06/corpus.jsonl",
+    "data/graph_sprint08/destination_corpus.jsonl",
+)
+
+REQUIRED_FIELDS = ("edge_id", "from", "to", "relation",
+                   "relation_family", "status")
+ALLOWED_FAMILIES = frozenset({
+    "citation", "amendment", "structural", "temporal", "hierarchy",
+    "saving", "repeal", "reuse_candidate", "treatment",
+})
+ALLOWED_STATUSES = frozenset({"verified", "candidate"})
+TREATMENT_RELATIONS = frozenset({
+    "overrules", "follows", "distinguishes", "affirms", "supersedes",
+    "per_incuriam", "treatment",
+})
+VERIFIED_PROVENANCE_FIELDS = ("anchor", "provenance", "source_id")
+
+
+def _violation(rule: str, subject: str, detail: str) -> Dict[str, str]:
+    return {"rule": rule, "subject": subject, "detail": detail}
+
+
+def validate_graph(edges: Sequence[Dict[str, Any]],
+                   pairs: Sequence[Dict[str, Any]] = (),
+                   known_doc_ids: Optional[Sequence[str]] = None
+                   ) -> Dict[str, Any]:
+    """Pure, warn-only validation. Inputs are never mutated."""
+    violations: List[Dict[str, str]] = []
+    warnings: List[Dict[str, str]] = []
+    by_id: Dict[str, Dict[str, Any]] = {}
+    seen_triples: Dict[tuple, str] = {}
+
+    for edge in edges:
+        eid = str(edge.get("edge_id") or "<missing>")
+        for field_name in REQUIRED_FIELDS:
+            if not str(edge.get(field_name) or "").strip():
+                violations.append(_violation(
+                    "GV01", eid, f"required field {field_name!r} missing/empty"))
+        family = edge.get("relation_family")
+        if family and family not in ALLOWED_FAMILIES:
+            violations.append(_violation(
+                "GV02", eid, f"unknown relation_family {family!r}"))
+        status = edge.get("status")
+        if status and status not in ALLOWED_STATUSES:
+            violations.append(_violation(
+                "GV03", eid, f"unknown status {status!r}"))
+        if edge.get("from") and edge.get("from") == edge.get("to"):
+            violations.append(_violation("GV04", eid, "self-loop edge"))
+        if edge.get("edge_id"):
+            if eid in by_id:
+                violations.append(_violation(
+                    "GV05", eid, "duplicate edge_id"))
+            else:
+                by_id[eid] = edge
+        triple = (edge.get("from"), edge.get("to"), edge.get("relation"))
+        if all(triple):
+            if triple in seen_triples:
+                violations.append(_violation(
+                    "GV06", eid,
+                    f"duplicate (from,to,relation) of {seen_triples[triple]}"))
+            else:
+                seen_triples[triple] = eid
+        if family == "treatment" or edge.get("relation") in TREATMENT_RELATIONS:
+            violations.append(_violation(
+                "GV07", eid,
+                "treatment edge present; never inferred from citation, "
+                "human review required"))
+        if status == "verified":
+            for field_name in VERIFIED_PROVENANCE_FIELDS:
+                if not str(edge.get(field_name) or "").strip():
+                    violations.append(_violation(
+                        "GV08", eid,
+                        f"verified edge missing {field_name!r}"))
+            if not edge.get("evidence_url"):
+                warnings.append(_violation(
+                    "GW01", eid, "verified edge without evidence_url"))
+        if edge.get("publication_allowed") is not False \
+                or edge.get("level_a_claim") is not False:
+            violations.append(_violation(
+                "GV09", eid,
+                "publication_allowed/level_a_claim must both be False"))
+        url = edge.get("evidence_url")
+        if url and not str(url).startswith("https://"):
+            violations.append(_violation(
+                "GV10", eid, f"evidence_url not https: {url!r}"))
+
+    known = set(known_doc_ids) if known_doc_ids is not None else None
+    pair_edge_counts = Counter(p.get("edge_id") for p in pairs)
+    for pair in pairs:
+        pid = str(pair.get("edge_id") or "<missing>")
+        if pair.get("status") not in ALLOWED_STATUSES:
+            violations.append(_violation(
+                "GV14", pid,
+                f"unknown pair status {pair.get('status')!r}"))
+        edge = by_id.get(pid)
+        if edge is None:
+            violations.append(_violation(
+                "GV11", pid, "pair references unknown edge_id"))
+        else:
+            if pair.get("status") == "verified" \
+                    and edge.get("status") != "verified":
+                violations.append(_violation(
+                    "GV12", pid,
+                    "pair upgrades candidate edge to verified pair"))
+            elif pair.get("family") != edge.get("relation_family"):
+                violations.append(_violation(
+                    "GV12", pid,
+                    f"pair family {pair.get('family')!r} != edge family "
+                    f"{edge.get('relation_family')!r}"))
+            if pair.get("status") == "candidate" \
+                    and edge.get("status") == "verified":
+                warnings.append(_violation(
+                    "GW02", pid,
+                    "pair downgrades verified edge to candidate "
+                    "(allowed, sensitivity only)"))
+        if not pair.get("from_doc") or not pair.get("to_doc"):
+            violations.append(_violation(
+                "GV13", pid, "pair endpoint missing/empty"))
+        elif pair.get("from_doc") == pair.get("to_doc"):
+            violations.append(_violation("GV13", pid, "pair self-loop"))
+        elif known is not None and (
+                pair.get("from_doc") not in known
+                or pair.get("to_doc") not in known):
+            violations.append(_violation(
+                "GV13", pid,
+                f"pair endpoint not in corpus: {pair.get('from_doc')!r} "
+                f"-> {pair.get('to_doc')!r}"))
+    for pid, count in sorted(pair_edge_counts.items(),
+                             key=lambda kv: str(kv[0])):
+        if count > 1:
+            warnings.append(_violation(
+                "GW03", str(pid),
+                f"edge_id mapped to {count} doc pairs"))
+
+    return {
+        "mode": "warn_only",
+        "publication_allowed": False,
+        "gate0_status": "OPEN",
+        "level_a_count": 0,
+        "edges_checked": len(edges),
+        "pairs_checked": len(pairs),
+        "violations": violations,
+        "warnings": warnings,
+        "violations_by_rule": dict(sorted(Counter(
+            v["rule"] for v in violations).items())),
+        "warnings_by_rule": dict(sorted(Counter(
+            w["rule"] for w in warnings).items())),
+    }
+
+
+def load_existing_graph(repo: Path = REPO):
+    edges: List[Dict[str, Any]] = []
+    for rel, key in EDGE_SOURCES:
+        edges.extend(json.loads((repo / rel).read_text(encoding="utf-8"))[key])
+    pairs = json.loads(
+        (repo / PAIRS_SOURCE).read_text(encoding="utf-8"))["retrieval_doc_pairs"]
+    doc_ids: List[str] = []
+    for rel in CORPUS_SOURCES:
+        for line in (repo / rel).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                doc_ids.append(json.loads(line)["id"])
+    return edges, pairs, doc_ids
+
+
+def census(repo: Path = REPO) -> Dict[str, Any]:
+    edges, pairs, doc_ids = load_existing_graph(repo)
+    report = validate_graph(edges, pairs, doc_ids)
+    report["census"] = {
+        "total_edges": len(edges),
+        "edges_by_status": dict(sorted(Counter(
+            e["status"] for e in edges).items())),
+        "edges_by_family": dict(sorted(Counter(
+            e["relation_family"] for e in edges).items())),
+        "treatment_edges": sum(
+            1 for e in edges if e["relation_family"] == "treatment"
+            or e["relation"] in TREATMENT_RELATIONS),
+        "pairs_total": len(pairs),
+        "pairs_by_status": dict(sorted(Counter(
+            p["status"] for p in pairs).items())),
+        "corpus_docs_known": len(set(doc_ids)),
+        "edge_sources": [rel for rel, _ in EDGE_SOURCES],
+        "pairs_source": PAIRS_SOURCE,
+    }
+    return report
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--census", action="store_true", required=True)
+    parser.add_argument("--strict", action="store_true",
+                        help="exit 1 if any violation (default warn-only)")
+    args = parser.parse_args(argv)
+    report = census()
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    if args.strict and report["violations"]:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

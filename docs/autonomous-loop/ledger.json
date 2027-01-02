@@ -533,10 +533,138 @@
         "warn-mode traversal diff empty",
         "full regression+review"
       ],
-      "state": "pending",
+      "state": "completed",
       "attempts": 0,
       "depends_on": [],
       "blockers": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {
+        "regression": "passed",
+        "security": "passed",
+        "retrieval": "passed",
+        "legal_evidence": "passed",
+        "citation_accuracy": "passed",
+        "fp_fn": "passed",
+        "resources_cost": "passed",
+        "independent_review": "passed"
+      },
+      "history": [
+        {
+          "at": "2027-01-02T18:23:25.295761+00:00",
+          "from": "pending",
+          "to": "selected",
+          "note": "iteration3 select_next muse"
+        },
+        {
+          "at": "2027-01-02T18:23:25.295813+00:00",
+          "from": "selected",
+          "to": "in_progress",
+          "note": "criteria in ledger; warn-only validator"
+        },
+        {
+          "at": "2027-01-02T18:35:46.407876+00:00",
+          "from": "in_progress",
+          "to": "validating",
+          "note": "iteration3"
+        },
+        {
+          "at": "2027-01-02T18:35:46.407913+00:00",
+          "event": "gate",
+          "gate": "regression",
+          "result": "passed",
+          "receipt": "885 passed +3 subtests full (NO_PROXY cleaned; sandbox proxy env caused 1 unrelated httpx failure pre-fix), targeted 6",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T18:35:46.407923+00:00",
+          "event": "gate",
+          "gate": "security",
+          "result": "passed",
+          "receipt": "warn-only stdlib, no mutation/wiring; verify-audit exit0; pip check clean",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T18:35:46.407929+00:00",
+          "event": "gate",
+          "gate": "retrieval",
+          "result": "passed",
+          "receipt": "warn-mode expand_graph traversal diff empty on verified pairs; inputs unmutated",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T18:35:46.407933+00:00",
+          "event": "gate",
+          "gate": "legal_evidence",
+          "result": "passed",
+          "receipt": "census 42 edges 23 verified/19 candidate, treatment 0, no status change; warnings GW01x10 GW02x1 GW03x1 published",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T18:35:46.407947+00:00",
+          "event": "gate",
+          "gate": "citation_accuracy",
+          "result": "passed",
+          "receipt": "GV09 publication/LevelA flags, GV12 no candidate->verified pair upgrade, GV14 pair-status spelling",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T18:35:46.407951+00:00",
+          "event": "gate",
+          "gate": "fp_fn",
+          "result": "passed",
+          "receipt": "seeded fixture exactly 1 violation/rule GV01-GV14; clean fixture 0 violations 0 warnings",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T18:35:46.407962+00:00",
+          "event": "gate",
+          "gate": "resources_cost",
+          "result": "passed",
+          "receipt": "stdlib only, Rs0, no live API",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T18:35:46.407967+00:00",
+          "event": "gate",
+          "gate": "independent_review",
+          "result": "passed",
+          "receipt": "review FAIL narrow (GW03 sort crash on missing pair edge_id; pair-status spelling bypass GV12) -> both fixed + seeded tests, full regression rerun green; no re-review claimed",
+          "reviewer": "independent-review-lane"
+        },
+        {
+          "at": "2027-01-02T18:35:46.408004+00:00",
+          "from": "validating",
+          "to": "completed",
+          "note": "iteration3"
+        }
+      ]
+    },
+    {
+      "id": "GRAPH-VAL-002",
+      "title": "Graph source_id register cross-check + verified-edge evidence_url gap census (warn-only)",
+      "lane": "muse",
+      "priority": 4,
+      "acceptance_criteria": [
+        "every edge source_id resolved against Gate0 register or flagged with reason",
+        "GW01 10 verified edges without evidence_url classified (register excerpt vs gap)",
+        "warn-only, traversal diff empty, no status change",
+        "full regression+independent review"
+      ],
+      "blockers": [],
+      "depends_on": [
+        "GRAPH-VAL-001"
+      ],
+      "state": "pending",
+      "attempts": 0,
       "applicable_gates": [
         "regression",
         "security",
@@ -570,11 +698,21 @@
       "ci": "pending push",
       "benchmark": "FP19->19/19->19 FN18->18/8->10 upgrades0",
       "at": "2027-01-02T17:51:13.612109+00:00"
+    },
+    {
+      "number": 3,
+      "task_id": "GRAPH-VAL-001",
+      "result": "completed after review FAIL->fix (2 defects)",
+      "commit": "pending",
+      "tests": "885 passed +3 subtests full; 6 targeted; verify-audit exit0",
+      "ci": "pending push",
+      "benchmark": "census 42 edges 23v/19c treatment0 violations0 warnings GW01x10/GW02x1/GW03x1; traversal diff empty",
+      "at": "2027-01-02T18:35:46.408098+00:00"
     }
   ],
   "checkpoint": {
-    "last_validated_commit": "5bc9e1b",
-    "next_task_id": "GRAPH-VAL-001",
-    "updated_at": "2027-01-02T17:51:13.612135+00:00"
+    "last_validated_commit": "pending",
+    "next_task_id": "GRAPH-VAL-002",
+    "updated_at": "2027-01-02T18:35:46.408119+00:00"
   }
 }

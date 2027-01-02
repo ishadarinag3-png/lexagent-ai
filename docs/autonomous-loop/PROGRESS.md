@@ -1,13 +1,14 @@
 # LexAgent Autonomous Loop — Progress
 
 Branch: `feat/advanced-legal-intelligence-research` · Gate 0: **open** · publication_allowed: **False**
-Checkpoint: `5bc9e1b` · Next: `GRAPH-VAL-001`
+Checkpoint: `pending` · Next: `GRAPH-VAL-002`
 
 | ID | Pri | Lane | State | Attempts | Task |
 |---|---|---|---|---|---|
 | LOOP-001 | 1 | muse | completed | 0 | Install autonomous loop ledger/state machine + seed backlog |
 | LOOP-002 | 2 | muse | quarantined | 0 | Iteration 2: downgrade-only reasoning safeguard (contradiction/temporal/proviso/citation) as standalone layer, no runtime_pipeline edit (PR54 overlap) |
-| GRAPH-VAL-001 | 3 | muse | pending | 0 | Graph schema/typed-edge validation + integrity census (warn-only) |
+| GRAPH-VAL-001 | 3 | muse | completed | 0 | Graph schema/typed-edge validation + integrity census (warn-only) |
+| GRAPH-VAL-002 | 4 | muse | pending | 0 | Graph source_id register cross-check + verified-edge evidence_url gap census (warn-only) |
 | LEGAL-001 | 10 | muse | pending | 0 | Proposition-level verification: 160 awaiting (Sprint13; 162 Sprint10) + 318 partial Civil claims |
 | LEGAL-002 | 11 | muse | pending | 0 | Taxonomy denominator decision package (145 non-propositional / 355 substantive) |
 | GRAPH-001 | 12 | muse | pending | 0 | Graph destination-document capture for verified edges; re-measure delta |
@@ -22,6 +23,7 @@ Checkpoint: `5bc9e1b` · Next: `GRAPH-VAL-001`
 
 - Iteration 1: LOOP-001 — completed after review FAIL->fix — commit `8fee8a7` — tests: 871 full pre-fix; 7 targeted post-fix — CI: pending push
 - Iteration 2: LOOP-002 — quarantined negative result, criteria not met — commit `5bc9e1b` — tests: 877 passed full; 13 targeted — CI: pending push
+- Iteration 3: GRAPH-VAL-001 — completed after review FAIL->fix (2 defects) — commit `pending` — tests: 885 passed +3 subtests full; 6 targeted; verify-audit exit0 — CI: pending push
 
 ## Blockers
 
