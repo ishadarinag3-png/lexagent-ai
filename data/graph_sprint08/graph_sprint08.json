@@ -1,0 +1,357 @@
+{
+  "carried_edges_note": "40 Sprint07 edges carried unchanged in data/graph_sprint06 + data/graph_sprint07 files; not duplicated here. New pairs for carried edges 007/011/019/024 use destination docs obtained this sprint; edge propositions unchanged.",
+  "counts": {
+    "after": {
+      "candidate": 19,
+      "candidate_by_family": {
+        "amendment": 2,
+        "citation": 5,
+        "hierarchy": 1,
+        "repeal": 1,
+        "reuse_candidate": 1,
+        "saving": 2,
+        "structural": 3,
+        "temporal": 4
+      },
+      "candidate_pairs": 7,
+      "corpus_docs_vnext": 32,
+      "destination_docs_added": 10,
+      "total_edges": 42,
+      "treatment_verified": 0,
+      "verified": 23,
+      "verified_by_family": {
+        "amendment": 6,
+        "citation": 5,
+        "hierarchy": 4,
+        "saving": 1,
+        "structural": 5,
+        "temporal": 2
+      },
+      "verified_edges_with_pair": 12,
+      "verified_endpoint_docs": 15,
+      "verified_pairs": 13
+    },
+    "before_sprint07": {
+      "candidate": 19,
+      "corpus_docs": 22,
+      "total_edges": 40,
+      "treatment_verified": 0,
+      "verified": 21,
+      "verified_edges_with_pair": 6,
+      "verified_endpoint_docs": 7,
+      "verified_pairs": 6
+    },
+    "new_sprint08": {
+      "candidate": 0,
+      "total": 2,
+      "verified": 2
+    }
+  },
+  "date": "2027-01-02",
+  "destination_documents_blocked": [
+    {
+      "destination": "Specific Relief Act 1963 Ch.II",
+      "needed_by_edges": [
+        "G0-GRAPH-002"
+      ],
+      "reason": "No official Gazette/Legislative text located in search 2027-01-02; India Code automated fetch prohibited (terms, Sprint04) and not attempted. Footnote successor in register is not provision text.",
+      "status": "blocked_not_obtained"
+    },
+    {
+      "destination": "Indian Evidence Act 1872 s.65B",
+      "needed_by_edges": [
+        "G0-GRAPH-006",
+        "G0-GRAPH-004",
+        "G0-GRAPH-005"
+      ],
+      "reason": "No official Gazette text located; India Code automated fetch prohibited. BSA s.63 correspondence/transition is not IEA s.65B text; secondary reproductions not used as authentic corpus.",
+      "status": "blocked_not_obtained"
+    },
+    {
+      "destination": "BNSS 2023 s.14(1)",
+      "needed_by_edges": [
+        "G0-GRAPH-015"
+      ],
+      "reason": "MHA/NCRB Sankalan index gives heading '14. Executive Magistrates' only, no operative text; official Gazette direct URL not returned by search and not guessed; secondary reproductions (tax/kanoon/archive) not used. RBD Explanation cross-reference obtained, destination still missing.",
+      "status": "blocked_not_obtained"
+    },
+    {
+      "destination": "CPC Order VI Rule 15A; Order XXI; s.35A; First Schedule; s.26 main text",
+      "needed_by_edges": [
+        "G0-GRAPH-018",
+        "G0-GRAPH-020",
+        "G0-GRAPH-009"
+      ],
+      "reason": "Only s.26(2) proviso and abridged substituted s.35(1) are quoted in register G0-DOC-010 (obtained as destination docs). Remainder requires India Code (automated fetch prohibited) or manual official capture within terms.",
+      "status": "blocked_not_obtained"
+    },
+    {
+      "destination": "Punjab Courts Act 1918 current consolidated text + Punjab/Haryana amendments",
+      "needed_by_edges": [
+        "G0-GRAPH-012",
+        "G0-GRAPH-039",
+        "G0-GRAPH-040"
+      ],
+      "reason": "Punjab govt reproduction requires prior permission by mail (Sprint04 terms), none sought/granted; P&H HC jurisdiction statement obtained instead and labelled as statement, not Act text. 1928 notification remains historical.",
+      "status": "blocked_not_obtained"
+    },
+    {
+      "destination": "Registration and Other Related Laws (Amendment) Act 48 of 2001 ss.3/6 operative text",
+      "needed_by_edges": [
+        "G0-GRAPH-003",
+        "G0-GRAPH-038"
+      ],
+      "reason": "Official e-Gazette PDF located (WriteReadData/2001/E-2501-2001-0056-113437.pdf) and identity/date read, but crawler OCR is degraded ('(IA)' for (1A), 'followins', 'Acl') and single curl byte fetch 2027-01-02 blocked HTTP 000 exit 52. OCR-degraded text not added as authentic corpus.",
+      "status": "blocked_quality_not_added"
+    },
+    {
+      "destination": "Supreme Court law-declared destination concept (edge 010 target)",
+      "needed_by_edges": [
+        "G0-GRAPH-010"
+      ],
+      "reason": "Art.141 operative text obtained; target is a concept, not a provision. SCI judgment excerpts stating Art.141 binding effect were located but deliberately not added: a judgment excerpt is not the destination provision and adding one would risk treatment-from-citation. No pair claimed.",
+      "status": "endpoint_obtained_no_pair"
+    },
+    {
+      "destination": "Armed Forces superintendence exclusion concept (edge 016 target)",
+      "needed_by_edges": [
+        "G0-GRAPH-016"
+      ],
+      "reason": "Art.227(4) text obtained (source and proposition in one clause); target concept has no separate provision doc, so no self-pair claimed.",
+      "status": "endpoint_obtained_no_pair"
+    }
+  ],
+  "destination_documents_obtained": [
+    "dest_const_art141",
+    "dest_const_art227_1",
+    "dest_const_art227_4",
+    "dest_phhc_art227",
+    "dest_phhc_subordinate_civil",
+    "dest_rbd_amdt12_s2",
+    "dest_rbd_13_3_2026",
+    "dest_rbd_13_3a_2026",
+    "dest_cpc_26_2_proviso_commercial",
+    "dest_cpc_35_commercial"
+  ],
+  "gate0_status": "OPEN",
+  "graph": "lexagent_legal_graph",
+  "level_a_count": 0,
+  "new_edges_sprint08": [
+    {
+      "anchor": "Act 12 of 2026 s.2 substituted sub-sections",
+      "edge_id": "G0-GRAPH-041",
+      "evidence_url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf",
+      "from": "Registration of Births and Deaths Act 1969 s.13(3) (as substituted 2026)",
+      "level_a_claim": false,
+      "provenance": "Official Gazette Act 12 of 2026 s.2 substitutes s.13(3) and inserts s.13(3A) in one substituted block (browser.open official PDF text; byte fetch blocked exit 52). Structural arrangement only; the 1-2yr/after-2yr magistrate ladder is in the provision texts, no treatment inferred.",
+      "publication_allowed": false,
+      "qualifier": "new_sprint08_structural_not_treatment",
+      "relation": "same_section_sibling",
+      "relation_family": "structural",
+      "source_id": "S08-EGAZETTE-RBD12-2026",
+      "status": "verified",
+      "to": "Registration of Births and Deaths Act 1969 s.13(3A) (as inserted 2026)"
+    },
+    {
+      "anchor": "Art.227 clauses (1) and (4)",
+      "edge_id": "G0-GRAPH-042",
+      "evidence_url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf",
+      "from": "Constitution Art.227(1)",
+      "level_a_claim": false,
+      "provenance": "Legislative Department official Constitution edition (as on 10-9-2026), byte sha256 matched to Sprint04 BH-001, contains Art.227(1) superintendence and Art.227(4) Armed Forces exclusion as clauses of one article. Structural arrangement only; hierarchy propositions remain edges 011/016.",
+      "publication_allowed": false,
+      "qualifier": "new_sprint08_structural_not_treatment",
+      "relation": "same_article_sibling",
+      "relation_family": "structural",
+      "source_id": "S08-LEGISLATIVE-CONST",
+      "status": "verified",
+      "to": "Constitution Art.227(4)"
+    }
+  ],
+  "publication_allowed": false,
+  "retrieval_doc_pairs": [
+    {
+      "carried_from": "sprint06",
+      "edge_id": "G0-GRAPH-001",
+      "family": "citation",
+      "from_doc": "auth_reg_17_1a",
+      "mapping": "provision_level",
+      "status": "verified",
+      "to_doc": "auth_tpa_53a"
+    },
+    {
+      "carried_from": "sprint06",
+      "edge_id": "G0-GRAPH-017",
+      "family": "citation",
+      "from_doc": "auth_reg_49",
+      "mapping": "act_level_target_doc_is_s53A_only",
+      "status": "verified",
+      "to_doc": "auth_tpa_53a"
+    },
+    {
+      "carried_from": "sprint06",
+      "edge_id": "G0-GRAPH-023",
+      "family": "citation",
+      "from_doc": "auth_reg_49",
+      "mapping": "section_level_s17_doc_is_s17_1_anchor",
+      "status": "verified",
+      "to_doc": "auth_reg_17_1"
+    },
+    {
+      "carried_from": "new_sprint07",
+      "edge_id": "G0-GRAPH-031",
+      "family": "structural",
+      "from_doc": "auth_reg_49",
+      "mapping": "provision_level_proviso_part_of_s49",
+      "status": "verified",
+      "to_doc": "auth_reg_49_proviso"
+    },
+    {
+      "carried_from": "new_sprint07",
+      "edge_id": "G0-GRAPH-032",
+      "family": "structural",
+      "from_doc": "auth_reg_17_1",
+      "mapping": "same_section_sibling_s17",
+      "status": "verified",
+      "to_doc": "auth_reg_17_1a"
+    },
+    {
+      "carried_from": "new_sprint07",
+      "edge_id": "G0-GRAPH-033",
+      "family": "structural",
+      "from_doc": "auth_comm_sched_1",
+      "mapping": "same_schedule_sibling_commercial_disputes_only",
+      "status": "verified",
+      "to_doc": "auth_comm_sched_2"
+    },
+    {
+      "carried_from": "sprint06",
+      "edge_id": "G0-GRAPH-027",
+      "family": "citation",
+      "from_doc": "auth_bsa_63_4",
+      "mapping": "provision_level",
+      "status": "candidate",
+      "to_doc": "auth_bsa_63_1"
+    },
+    {
+      "carried_from": "sprint06",
+      "edge_id": "G0-GRAPH-028",
+      "family": "citation",
+      "from_doc": "auth_cpc_148a_5",
+      "mapping": "provision_level",
+      "status": "candidate",
+      "to_doc": "auth_cpc_148a_1"
+    },
+    {
+      "carried_from": "new_sprint07",
+      "edge_id": "G0-GRAPH-034",
+      "family": "saving",
+      "from_doc": "auth_bsa_170_1",
+      "mapping": "repeal_saving_sibling_same_section",
+      "status": "candidate",
+      "to_doc": "auth_bsa_170_2"
+    },
+    {
+      "carried_from": "new_sprint07",
+      "edge_id": "G0-GRAPH-035",
+      "family": "structural",
+      "from_doc": "auth_lim_5",
+      "mapping": "explanation_part_of_s5",
+      "status": "candidate",
+      "to_doc": "auth_lim_5_expl"
+    },
+    {
+      "carried_from": "new_sprint07",
+      "edge_id": "G0-GRAPH-036",
+      "family": "structural",
+      "from_doc": "auth_copy_52_q1",
+      "mapping": "same_clause_sibling_s52_1_q",
+      "status": "candidate",
+      "to_doc": "auth_copy_52_q2"
+    },
+    {
+      "carried_from": "new_sprint07",
+      "edge_id": "G0-GRAPH-037",
+      "family": "structural",
+      "from_doc": "auth_copy_52_q2",
+      "mapping": "same_subsection_sibling_s52_1_conditions_not_in_excerpt",
+      "status": "candidate",
+      "to_doc": "auth_copy_52_r"
+    },
+    {
+      "carried_from": "sprint06_edge_new_destination_docs_sprint08",
+      "edge_id": "G0-GRAPH-007",
+      "family": "amendment",
+      "from_doc": "dest_rbd_amdt12_s2",
+      "mapping": "provision_level_substituted_s13_3",
+      "status": "verified",
+      "to_doc": "dest_rbd_13_3_2026"
+    },
+    {
+      "carried_from": "sprint06_edge_new_destination_docs_sprint08",
+      "edge_id": "G0-GRAPH-007",
+      "family": "amendment",
+      "from_doc": "dest_rbd_amdt12_s2",
+      "mapping": "provision_level_substituted_s13_3a",
+      "status": "verified",
+      "to_doc": "dest_rbd_13_3a_2026"
+    },
+    {
+      "carried_from": "sprint06_edge_new_destination_docs_sprint08",
+      "edge_id": "G0-GRAPH-011",
+      "family": "hierarchy",
+      "from_doc": "dest_const_art227_1",
+      "mapping": "article_to_court_jurisdiction_statement",
+      "status": "verified",
+      "to_doc": "dest_phhc_art227"
+    },
+    {
+      "carried_from": "sprint06_edge_new_destination_docs_sprint08",
+      "edge_id": "G0-GRAPH-019",
+      "family": "amendment",
+      "from_doc": "auth_comm_sched_2",
+      "mapping": "schedule_para_to_quoted_substituted_s35_commercial_only",
+      "status": "verified",
+      "to_doc": "dest_cpc_35_commercial"
+    },
+    {
+      "carried_from": "sprint06_edge_new_destination_docs_sprint08",
+      "edge_id": "G0-GRAPH-024",
+      "family": "amendment",
+      "from_doc": "auth_comm_sched_1",
+      "mapping": "schedule_para_to_quoted_s26_2_proviso_commercial_only",
+      "status": "verified",
+      "to_doc": "dest_cpc_26_2_proviso_commercial"
+    },
+    {
+      "carried_from": "new_sprint08",
+      "edge_id": "G0-GRAPH-041",
+      "family": "structural",
+      "from_doc": "dest_rbd_13_3_2026",
+      "mapping": "same_section_sibling_s13",
+      "status": "verified",
+      "to_doc": "dest_rbd_13_3a_2026"
+    },
+    {
+      "carried_from": "new_sprint08",
+      "edge_id": "G0-GRAPH-042",
+      "family": "structural",
+      "from_doc": "dest_const_art227_1",
+      "mapping": "same_article_sibling_art227",
+      "status": "verified",
+      "to_doc": "dest_const_art227_4"
+    },
+    {
+      "carried_from": "sprint06_edge_candidate_pair_sprint08",
+      "edge_id": "G0-GRAPH-012",
+      "family": "hierarchy",
+      "from_doc": "auth_punjab_notif_1928",
+      "mapping": "historical_1928_notification_to_current_jurisdiction_statement_weak_mapping_sensitivity_only",
+      "status": "candidate",
+      "to_doc": "dest_phhc_subordinate_civil"
+    }
+  ],
+  "sprint": "Sprint08 Lane C",
+  "standard": "verified only from official-primary text read this sprint or register official-primary excerpt; candidate stays candidate; treatment never from citation alone",
+  "treatment_rule": "No treatment edge added or inferred. Citation/amendment/hierarchy/structural/saving/temporal families are distinct; a citation neighbour is retrieval expansion only, never follows/overrules/distinguishes."
+}
