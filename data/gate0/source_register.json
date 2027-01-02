@@ -1,7 +1,7 @@
 {
   "register": "gate0_source_register",
-  "sprint": "Sprint03 Lane A",
-  "date": "2027-01-01",
+  "sprint": "Sprint03 Lane A; Sprint04 captures integrated 2027-01-02",
+  "date": "2027-01-02",
   "gate0_status": "OPEN",
   "level_a_count": 0,
   "publication_allowed": false,
@@ -22,8 +22,8 @@
     {
       "id": "G0-CRIT-03",
       "criterion": "Official terms/reuse pages captured and hashed per source (SCI, P&H HC, eCourts, India Code)",
-      "status": "unmet",
-      "evidence": "Not captured; India Code reuse terms silent in this sprint, recorded as silence"
+      "status": "partial",
+      "evidence": "Sprint04: terms text captured 5/5 required sources + Legislative Dept (data/gate0/sprint04_terms_captures.json, docs/GATE0-SPRINT04-CAPTURES.md); only 1/6 terms pages byte-hashed (others blocked: India Code automated-access prohibition not fetched, eGazette/P&H HC/Punjab curl exit 52, SCI open failed); India Code restrictive (personal non-commercial, commercial+automated need written permission), Punjab permission-by-mail, SCI acknowledgement-conditional, eGazette mixed public-domain vs copyright claim. Counsel must decide; criterion not met."
     },
     {
       "id": "G0-CRIT-04",
@@ -41,7 +41,7 @@
       "id": "G0-CRIT-06",
       "criterion": "Authenticity: official-copy concordance / Level A standard met for corpus documents",
       "status": "partial",
-      "evidence": "3/11 official-primary (excerpt-level), 6 pending, 2 candidate; Level A remains 0, no level_a_claim"
+      "evidence": "Sprint04: 3 official byte hashes captured incl Constitution PDF 3,389,876B c2e0f5f7... (data/gate0/sprint04_byte_hashes.json); 9 blocked with exact evidence; authenticity still excerpt-level for most, Level A 0"
     },
     {
       "id": "G0-CRIT-07",
@@ -59,7 +59,7 @@
       "id": "G0-CRIT-09",
       "criterion": "Acquisition channel lawful per source with rate limits and per-tranche provenance standard",
       "status": "partial",
-      "evidence": "Manual small-fetch method recorded; no channel/licence confirmed by counsel"
+      "evidence": "Sprint04 terms captures show automated/commercial channel NOT confirmed: India Code prohibits automated access without express written permission (not fetched), Punjab permission-by-mail none sought; manual small-fetch only, counsel/permission pending"
     },
     {
       "id": "G0-CRIT-10",

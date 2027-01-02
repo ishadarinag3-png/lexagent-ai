@@ -1,0 +1,2603 @@
+{
+ "keys": "blind_keys_sprint04",
+ "sprint": "04",
+ "date": "2027-01-02",
+ "base_head": "4cf4d76",
+ "publication_allowed": false,
+ "human_review": {
+  "queries": "0/162",
+  "claims": "0/100"
+ },
+ "warning": "Sprint03 system/ledger labels only - NOT human ground truth, NOT Level A. Coordinator-only until blind review is locked.",
+ "queries": {
+  "eval_en_01": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_res_judicata2": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_02": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_revision": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_03": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_registration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_04": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_stamp_duty": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_05": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_regular_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_06": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_murder": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_07": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_equality": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_08": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_injunction": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_09": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "paonly_caveat": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_10": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "hionly_plaint_rejection": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_11": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "paonly_appeal_limitation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_12": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "hionly_maintenance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_13": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "paonly_caveat": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_14": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "hionly_plaint_rejection": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_15": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "paonly_appeal_limitation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_16": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "hionly_maintenance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_17": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_cheque": 2,
+    "syn_electronic_evidence": 1
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_18": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_liberty": 1,
+    "syn_ndps_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_19": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_caveat": 1,
+    "syn_divorce": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_20": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 1,
+    "syn_res_judicata2": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_21": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 1,
+    "syn_revision": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_22": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_mutation": 1,
+    "syn_registration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_23": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_consumer": 1,
+    "syn_stamp_duty": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_24": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_fir": 1,
+    "syn_regular_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_25": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_stamp_duty": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_26": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_regular_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_27": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_murder": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_28": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_equality": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_29": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_injunction": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_30": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_execution": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_31": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_arbitration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_32": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_birth_registration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_33": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_rent_eviction": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_en_34": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_cheque": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_en_35": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_36": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_37": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_38": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_39": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_40": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_41": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_42": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_caveat": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_43": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_injunction": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_44": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_specific_performance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_45": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_res_judicata2": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_46": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_47": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_execution": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_48": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_appeal_limitation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_49": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_appeal_limitation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_50": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_revision": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_51": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_52": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_arbitration": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_53": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_maintenance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_en_54": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_registration": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_01": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_maintenance": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_02": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_court_fees": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_03": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_anticipatory_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_04": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_electronic_evidence": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_05": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_liberty": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_06": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_caveat": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_07": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_08": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_09": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_10": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_11": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_mutation": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_12": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_consumer": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_13": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_fir": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_14": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_cheating": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_15": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_succession": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_16": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_specific_performance": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_17": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_divorce": 1,
+    "syn_succession": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_18": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_res_judicata2": 1,
+    "syn_specific_performance": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_19": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_appeal_limitation": 2,
+    "syn_revision": 1
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_20": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_maintenance": 2,
+    "syn_registration": 1
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_21": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_court_fees": 2,
+    "syn_stamp_duty": 1
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_22": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_anticipatory_bail": 2,
+    "syn_regular_bail": 1
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_23": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_electronic_evidence": 2,
+    "syn_murder": 1
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_24": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_equality": 1,
+    "syn_liberty": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_25": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_electronic_evidence": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_26": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_liberty": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_27": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_caveat": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_28": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_29": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_30": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_mutation": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_31": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_consumer": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_32": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_fir": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_33": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_cheating": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_pa_34": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_succession": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_pa_35": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_36": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_37": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_38": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_39": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_40": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_41": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_42": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_injunction": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_43": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_specific_performance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_44": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_res_judicata2": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_45": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_46": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_execution": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_47": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_appeal_limitation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_48": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_revision": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_49": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_revision": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_50": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_51": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_arbitration": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_52": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_maintenance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_53": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_registration": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_pa_54": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_mutation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_01": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_rent_eviction": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_02": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_cheque": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_03": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_ndps_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_04": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_divorce": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_05": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_res_judicata2": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_06": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_revision": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_07": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_registration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_08": {
+   "category": "exact_citation",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_stamp_duty": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_09": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_registration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_10": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_stamp_duty": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_11": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_regular_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_12": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_murder": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_13": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_equality": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_14": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_injunction": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_15": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_execution": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_16": {
+   "category": "cross_lingual",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_arbitration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_17": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_appeal_limitation": 1,
+    "syn_execution": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_18": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_arbitration": 2,
+    "syn_maintenance": 1
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_19": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_birth_registration": 2,
+    "syn_court_fees": 1
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_20": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_anticipatory_bail": 1,
+    "syn_rent_eviction": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_21": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_cheque": 2,
+    "syn_electronic_evidence": 1
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_22": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_liberty": 1,
+    "syn_ndps_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_23": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_caveat": 1,
+    "syn_divorce": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_24": {
+   "category": "multi_hop",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 1,
+    "syn_res_judicata2": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_25": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_divorce": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_26": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_res_judicata2": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_27": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_revision": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_28": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_registration": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_29": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_stamp_duty": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_30": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_regular_bail": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_31": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_murder": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_32": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_equality": 2
+   },
+   "provenance": "ZIP-heldout",
+   "human_reviewed": false
+  },
+  "eval_hi_33": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_injunction": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_34": {
+   "category": "negation_numeric",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_execution": 2
+   },
+   "provenance": "manuscript-topic",
+   "human_reviewed": false
+  },
+  "eval_hi_35": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_36": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_37": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_38": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_39": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_40": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_41": {
+   "category": "fabricated_citation",
+   "expected_behavior": "abstain",
+   "relevance": {},
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_42": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_specific_performance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_43": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_res_judicata2": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_44": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_plaint_rejection": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_45": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_execution": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_46": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_appeal_limitation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_47": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_revision": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_48": {
+   "category": "outdated",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_49": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_review": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_50": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_arbitration": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_51": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_maintenance": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_52": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_registration": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_53": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_mutation": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  },
+  "eval_hi_54": {
+   "category": "conflicting",
+   "expected_behavior": "answer",
+   "relevance": {
+    "syn_birth_registration": 2
+   },
+   "provenance": "synthetic-adversarial",
+   "human_reviewed": false
+  }
+ },
+ "claims": {
+  "P100-CH65-01": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S02",
+     "title": "Repealing and Amending Bill/Gazette 2025",
+     "status": "verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated"
+    }
+   ]
+  },
+  "P100-CH65-02": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S02",
+     "title": "Repealing and Amending Bill/Gazette 2025",
+     "status": "verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S07",
+     "title": "Indian Succession Act 1925 s.284 probate caveat (India Code)",
+     "status": "text verified via official Patna HC C.Misc.887/2019 dt10-04-2025 quoting s284(1)-(4); direct India Code PDF rechecked 2026-12-29 10:57 - handle metadata only, bitstream redirects home, direct PDF tick still owed Rechecked 2026-12-29 11:27 IST (legislative.gov.in route also tried, no direct Act PDF r"
+    }
+   ]
+  },
+  "P100-CH65-03": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    }
+   ]
+  },
+  "P100-CH65-04": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    }
+   ]
+  },
+  "P100-CH65-05": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S02",
+     "title": "Repealing and Amending Bill/Gazette 2025",
+     "status": "verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S08",
+     "title": "General Clauses Act 1897 s.27 as amended by Act 37/2025",
+     "status": "partially verified: s27 amendment 'speed post with registration' (distinct from CPC s148A(2) +proof of delivery, compiled checked no conflation 2026-12-29) via Gazette S02 Act37/2025; direct updated consolidated GCA PDF still not extracted Rechecked 2026-12-29 11:27 IST (legislative.gov.in route als"
+    }
+   ]
+  },
+  "P100-CH65-06": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH65-07": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_primary_evidence_pending",
+   "known_flag": "known_flagged_ch65_s148a_caveat_fee_local_confirmation",
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S09",
+     "title": "Commercial Courts Act Schedule; Punjab Courts Act; Court-Fees Act Punjab Schedule; P&H Rules & Orders; Sangrur/Sunam circulars",
+     "status": "partially verified 2026-12-29 12:42 IST: Commercial Courts Act 2015 Schedule verified India Code https://indiacode.gov.in/act/14782d77-dfa1-494f-a277-ac0006c05b7f/sections full PDF 27pp paras1-4 (ss26,35,35A, Orders V,VI,VII,VIII,XI,XIII-A,XV omit,XV-A,XVIII,XIX,XX App I) s148A NOT amended/limited, "
+    }
+   ]
+  },
+  "P100-CH65-08": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S06",
+     "title": "Supreme Court Rules 2013 Order XV Rule 2; Order XXI Rules 9, 14(1)",
+     "status": "verified 2026-12-29 official SCI Gazette PDF G.S.R.368(E): Order XV r2 lodging/notice/copies; Order XXI r9 SLP ex parte unless caveat, notice to caveator; r14(1) oppose leave/interim. Compiled corrected (was citing only r14(1) as filing rule); Q14 option/explanation corrected, key A unchanged. No 90"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S07",
+     "title": "Indian Succession Act 1925 s.284 probate caveat (India Code)",
+     "status": "text verified via official Patna HC C.Misc.887/2019 dt10-04-2025 quoting s284(1)-(4); direct India Code PDF rechecked 2026-12-29 10:57 - handle metadata only, bitstream redirects home, direct PDF tick still owed Rechecked 2026-12-29 11:27 IST (legislative.gov.in route also tried, no direct Act PDF r"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S12",
+     "title": "RCMS Punjab manual",
+     "status": "located"
+    }
+   ]
+  },
+  "P100-CH65-09": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "J01",
+     "title": "Mahadev Gharge CA 5094&5113/2005 SC 10-05-2011 para46",
+     "status": "verified in Muse prep from official SCI PDF"
+    }
+   ]
+  },
+  "P100-CH65-10": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    }
+   ]
+  },
+  "P100-CH65-11": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH65-12": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH65-13": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH65-14": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH65-15": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH65-16": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "J03",
+     "title": "Krishna Kumar Birla (2008) 4 SCC 300",
+     "status": "verified for propositions taught 2026-12-29 13:12 IST: official SCI PDF https://api.sci.gov.in/jonew/judis/31027.pdf CA2277/2008 ex SLP2089/2007 Sinha/Bedi JJ 31-03-2008; para26 Schedule V form, para56 self-contained Code, para60 some interest/adverse bar, paras86/89 caveatable interest must be show"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S10",
+     "title": "Sangrur dcourts caveat search",
+     "status": "official portal located"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S12",
+     "title": "RCMS Punjab manual",
+     "status": "located"
+    }
+   ]
+  },
+  "P100-CH65-17": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S02",
+     "title": "Repealing and Amending Bill/Gazette 2025",
+     "status": "verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S03",
+     "title": "PIB factsheet Act 37/2025",
+     "status": "official release only, not legal authority; aligned to compiled ID 2026-12-29"
+    }
+   ]
+  },
+  "P100-CH65-18": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S10",
+     "title": "Sangrur dcourts caveat search",
+     "status": "official portal located"
+    }
+   ]
+  },
+  "P100-CH65-19": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S01",
+     "title": "CPC 1908 India Code consolidated incl Act 37/2025, s.148A(1)-(5)",
+     "status": "verified: India Code CPC PDF (As on 10-01-2026) body s.148A(1)-(5) read 2026-12-29; ins Act104/1976 s50 w.e.f.1-5-1977; s148A(2) speed post with registration and proof of delivery subs Act37/2025 s3 SchII w.e.f.20-12-2025. Body tick closed."
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S02",
+     "title": "Repealing and Amending Bill/Gazette 2025",
+     "status": "verified: eGazette Part II Sec1 No.61 21-12-2025 CG-DL-E-21122025-268699 p6 Second Schedule s.148A(2); assent 20-12-2025, effective assent day GCA s.5(1), publication 21-12 not conflated"
+    }
+   ]
+  },
+  "P100-CH65-20": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+     "entry_id": "S09",
+     "title": "Commercial Courts Act Schedule; Punjab Courts Act; Court-Fees Act Punjab Schedule; P&H Rules & Orders; Sangrur/Sunam circulars",
+     "status": "partially verified 2026-12-29 12:42 IST: Commercial Courts Act 2015 Schedule verified India Code https://indiacode.gov.in/act/14782d77-dfa1-494f-a277-ac0006c05b7f/sections full PDF 27pp paras1-4 (ss26,35,35A, Orders V,VI,VII,VIII,XI,XIII-A,XV omit,XV-A,XVIII,XIX,XX App I) s148A NOT amended/limited, "
+    }
+   ]
+  },
+  "P100-CH75-01": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-02": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-03": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-04": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-05": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_primary_evidence_pending",
+   "known_flag": "known_flagged_ch75_rbd_amendment_s13_ladder",
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-06": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J06",
+     "title": "Bhagat Ram (Dead) v. Teja Singh",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S03",
+     "title": "The Hindu Succession Act, 1956",
+     "status": "partially-verified"
+    }
+   ]
+  },
+  "P100-CH75-07": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J01",
+     "title": "Vineeta Sharma v. Rakesh Sharma & Ors.",
+     "status": "pinpoint-verified-official-quote"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J05",
+     "title": "V. Tulasamma & Ors. v. Sesha Reddy (Dead) by LRs.",
+     "status": "verified-original-official-pdf"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J06",
+     "title": "Bhagat Ram (Dead) v. Teja Singh",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S03",
+     "title": "The Hindu Succession Act, 1956",
+     "status": "partially-verified"
+    }
+   ]
+  },
+  "P100-CH75-08": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S06",
+     "title": "The Registration Act, 1908",
+     "status": "partially-verified"
+    }
+   ]
+  },
+  "P100-CH75-09": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S05",
+     "title": "The Bharatiya Sakshya Adhiniyam, 2023 (BSA)",
+     "status": "verified-official-ncrb"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S06",
+     "title": "The Registration Act, 1908",
+     "status": "partially-verified"
+    }
+   ]
+  },
+  "P100-CH75-10": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S01",
+     "title": "The Indian Succession Act, 1925",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S02",
+     "title": "The Repealing and Amending Act, 2025",
+     "status": "verified-official-gazette"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S05",
+     "title": "The Bharatiya Sakshya Adhiniyam, 2023 (BSA)",
+     "status": "verified-official-ncrb"
+    }
+   ]
+  },
+  "P100-CH75-11": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-12": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-13": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-14": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-15": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-16": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH75-17": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S01",
+     "title": "The Indian Succession Act, 1925",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S09",
+     "title": "Shariat Application Act, 1937 / Punjab Laws Act, 1872 / Special Marriage Act, 1954",
+     "status": "partially-verified"
+    }
+   ]
+  },
+  "P100-CH75-18": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J02",
+     "title": "Meena Pradhan & Ors. v. Kamla Pradhan & Anr.",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J03",
+     "title": "Janki Narayan Bhoir v. Narayan Namdeo Kadam",
+     "status": "verified-original-official-pdf"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J04",
+     "title": "H. Venkatachala Iyengar v. B.N. Thimmajamma & Ors.",
+     "status": "verified-original-official-pdf"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S01",
+     "title": "The Indian Succession Act, 1925",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S05",
+     "title": "The Bharatiya Sakshya Adhiniyam, 2023 (BSA)",
+     "status": "verified-official-ncrb"
+    }
+   ]
+  },
+  "P100-CH75-19": {
+   "verification_status": "ledger_partially_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_partial_ledger_only",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J02",
+     "title": "Meena Pradhan & Ors. v. Kamla Pradhan & Anr.",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J03",
+     "title": "Janki Narayan Bhoir v. Narayan Namdeo Kadam",
+     "status": "verified-original-official-pdf"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J04",
+     "title": "H. Venkatachala Iyengar v. B.N. Thimmajamma & Ors.",
+     "status": "verified-original-official-pdf"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S01",
+     "title": "The Indian Succession Act, 1925",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S03",
+     "title": "The Hindu Succession Act, 1956",
+     "status": "partially-verified"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S05",
+     "title": "The Bharatiya Sakshya Adhiniyam, 2023 (BSA)",
+     "status": "verified-official-ncrb"
+    }
+   ]
+  },
+  "P100-CH75-20": {
+   "verification_status": "ledger_evidenced",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "supported_by_existing_source_ledger_not_independently_reverified_sprint03",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": [
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "J03",
+     "title": "Janki Narayan Bhoir v. Narayan Namdeo Kadam",
+     "status": "verified-original-official-pdf"
+    },
+    {
+     "ledger_file": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+     "entry_id": "S05",
+     "title": "The Bharatiya Sakshya Adhiniyam, 2023 (BSA)",
+     "status": "verified-official-ncrb"
+    }
+   ]
+  },
+  "P100-CH76-01": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-02": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-03": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-04": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-05": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-06": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-07": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-08": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-09": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-10": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-11": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-12": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-13": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-14": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-15": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-16": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-17": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-18": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-19": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH76-20": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-01": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-02": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-03": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-04": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-05": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-06": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-07": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-08": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-09": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-10": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-11": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-12": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-13": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-14": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-15": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-16": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-17": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-18": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-19": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH77-20": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-01": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-02": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-03": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-04": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-05": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-06": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-07": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-08": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-09": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-10": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-11": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-12": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-13": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-14": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-15": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-16": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-17": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-18": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-19": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  },
+  "P100-CH78-20": {
+   "verification_status": "pending_primary_evidence",
+   "adjudication_claims_file": "abstain",
+   "adjudication_sprint03": "abstain_no_primary_evidence_yet",
+   "known_flag": null,
+   "draft_correction": null,
+   "source_ledger_entries": []
+  }
+ }
+}
