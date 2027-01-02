@@ -1,0 +1,61 @@
+{
+  "challenge": "lexagent_sprint08_fresh_heldout_challenge",
+  "frozen": true,
+  "frozen_at_utc": "2027-01-02T04:08:57.101491+00:00",
+  "freeze_protocol": "dataset + this manifest written and hashed before any evaluation; no tuning on challenge; post-freeze fix+rerun is a disclosed regression run, not independent",
+  "evaluation_status_at_freeze": "not_evaluated",
+  "queries": 156,
+  "per_language": {
+    "en": 52,
+    "pa": 52,
+    "hi": 52
+  },
+  "per_category": {
+    "answerable_control": 36,
+    "fabricated_citation": 18,
+    "outdated": 18,
+    "conflicting": 18,
+    "jurisdiction_mismatch": 18,
+    "missing_evidence": 18,
+    "temporal": 18,
+    "negation_numeric": 12
+  },
+  "per_category_per_language": {
+    "answerable_control": 12,
+    "fabricated_citation": 6,
+    "outdated": 6,
+    "conflicting": 6,
+    "jurisdiction_mismatch": 6,
+    "missing_evidence": 6,
+    "temporal": 6,
+    "negation_numeric": 4
+  },
+  "answer_expected": 78,
+  "abstain_expected": 78,
+  "citation_queries_answerable": 54,
+  "corpus": "Sprint06 authentic 22 docs reused unchanged (data/benchmark_auth_sprint06/corpus.jsonl)",
+  "corpus_sha256": "5adb2640190733cb6921143ee6c0013422263211aa0281e437738f40c7913bf1",
+  "leakage": {
+    "prior_sets": [
+      "data/benchmark160/dev_queries.jsonl",
+      "data/benchmark160/eval_queries.jsonl",
+      "data/benchmark_auth_sprint06/dev_queries.jsonl",
+      "data/benchmark_auth_sprint06/eval_queries.jsonl",
+      "data/fp_challenge_sprint07/challenge_queries.jsonl"
+    ],
+    "prior_queries": 458,
+    "exact_overlap_ids": [],
+    "max_token_jaccard_vs_prior": 0.75,
+    "max_jaccard_pair": {
+      "challenge_id": "s08_ch_pa_38",
+      "prior": "data/benchmark_auth_sprint06/eval_queries.jsonl:s06_eval_pa_50"
+    }
+  },
+  "human_validation": "0/156",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "sha256": {
+    "challenge_queries.jsonl": "655f6967f555fc227096c728afc621679f1e765bc5d613453f6148d9fb09914d"
+  }
+}
