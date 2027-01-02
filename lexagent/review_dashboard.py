@@ -41,7 +41,9 @@ CLI (no server needed):
 from __future__ import annotations
 
 import argparse
+import csv
 import html
+import io
 import ipaddress
 import json
 import secrets
@@ -63,6 +65,16 @@ DEFAULT_DB = ROOT_DIR / "data" / "review_dashboard.db"
 # the deployed app. static/ is unmounted and served only by this loopback
 # server, so the dashboard cannot ship with a deployment by accident.
 DASHBOARD_HTML = ROOT_DIR / "static" / "review-dashboard.html"
+# Sprint06: Pilot-500 is the review dataset (Sprint05 state minimum). A
+# Sprint06 adjudication file, when another lane lands one, is merged by
+# claim_id / pilot100_claim_id without code changes; absence is normal.
+PILOT500_CLAIMS = ROOT_DIR / "data" / "pilot500" / "claims.jsonl"
+PILOT500_RECHECK = ROOT_DIR / "data" / "pilot500" / "recheck_sprint05.json"
+SPRINT06_ADJUDICATION_CANDIDATES = (
+    ROOT_DIR / "data" / "pilot500" / "adjudication_sprint06.json",
+    ROOT_DIR / "data" / "review" / "adjudication_sprint06.json",
+    ROOT_DIR / "data" / "pilot100" / "adjudication_sprint06.json",
+)
 
 ACTIONS = ("approve", "reject", "request-evidence")
 _NOTE_REQUIRED = ("reject", "request-evidence")
@@ -165,6 +177,266 @@ def filter_claims(
                 continue
         out.append(c)
     return out
+
+
+# --------------------------------------------------------------------------
+# Sprint06: prioritized queues, bilingual explanations, Pilot-500 loading
+# --------------------------------------------------------------------------
+
+# Queue order: contradicted/outdated first (urgent), then awaiting-human-review
+# by chapter, then partially-supported, then supported. Reviewer attention
+# goes where the manuscript is known-wrong or stale before unexamined text.
+_CLASSIFICATION_RANK = {
+    "contradicted": 0, "outdated": 1, "awaiting-human-review": 2,
+    "partially-supported": 3, "supported": 4,
+}
+QUEUES = ("urgent", "awaiting", "partial", "supported")
+
+EXPLANATIONS = {
+    "contradicted": (
+        "Primary evidence contradicts this text. Review first: approve the "
+        "draft correction, reject it with a note, or request more evidence.",
+        "ਮੁੱਢਲਾ ਸਬੂਤ ਇਸ ਪਾਠ ਦਾ ਖੰਡਨ ਕਰਦਾ ਹੈ। ਪਹਿਲਾਂ ਸਮੀਖਿਆ ਕਰੋ: ਸੁਧਾਰ ਦਾ ਖਰੜਾ "
+        "ਮਨਜ਼ੂਰ ਕਰੋ, ਨੋਟ ਨਾਲ ਰੱਦ ਕਰੋ, ਜਾਂ ਹੋਰ ਸਬੂਤ ਮੰਗੋ।"),
+    "outdated": (
+        "This text was once right but the law/source has moved on. Review "
+        "early so stale law is not taught as current.",
+        "ਇਹ ਪਾਠ ਕਦੇ ਸਹੀ ਸੀ ਪਰ ਕਾਨੂੰਨ/ਸਰੋਤ ਬਦਲ ਗਿਆ ਹੈ। ਜਲਦੀ ਸਮੀਖਿਆ ਕਰੋ ਤਾਂ ਜੋ "
+        "ਪੁਰਾਣਾ ਕਾਨੂੰਨ ਮੌਜੂਦਾ ਵਜੋਂ ਨਾ ਪੜ੍ਹਾਇਆ ਜਾਵੇ।"),
+    "awaiting-human-review": (
+        "Not yet independently adjudicated. Queued by chapter; check the "
+        "evidence anchors before deciding — absence of evidence is not proof.",
+        "ਅਜੇ ਸੁਤੰਤਰ ਤੌਰ 'ਤੇ ਜਾਂਚਿਆ ਨਹੀਂ ਗਿਆ। ਅਧਿਆਇ ਅਨੁਸਾਰ ਕਤਾਰ ਵਿੱਚ ਹੈ; ਫ਼ੈਸਲੇ "
+        "ਤੋਂ ਪਹਿਲਾਂ ਸਬੂਤ ਦੇ ਹਵਾਲੇ ਵੇਖੋ — ਸਬੂਤ ਦੀ ਅਣਹੋਂਦ ਸਬੂਤ ਨਹੀਂ ਹੈ।"),
+    "partially-supported": (
+        "Some limbs are supported by primary evidence, others are not. "
+        "Decide limb by limb; a note should name the unsupported part.",
+        "ਕੁਝ ਹਿੱਸੇ ਮੁੱਢਲੇ ਸਬੂਤ ਨਾਲ ਸਮਰਥਿਤ ਹਨ, ਕੁਝ ਨਹੀਂ। ਹਿੱਸਾ-ਦਰ-ਹਿੱਸਾ ਫ਼ੈਸਲਾ "
+        "ਕਰੋ; ਨੋਟ ਵਿੱਚ ਅਸਮਰਥਿਤ ਹਿੱਸੇ ਦਾ ਨਾਂ ਲਿਖੋ।"),
+    "supported": (
+        "Primary evidence supports this text. Still human review only — "
+        "approval never publishes and never makes it Level A by itself.",
+        "ਮੁੱਢਲਾ ਸਬੂਤ ਇਸ ਪਾਠ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ। ਫਿਰ ਵੀ ਇਹ ਸਿਰਫ਼ ਮਨੁੱਖੀ ਸਮੀਖਿਆ "
+        "ਹੈ — ਮਨਜ਼ੂਰੀ ਕਦੇ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਕਰਦੀ ਅਤੇ ਆਪਣੇ-ਆਪ Level A ਨਹੀਂ ਬਣਾਉਂਦੀ।"),
+}
+_DEFAULT_EXPLANATION = (
+    "Unclassified claim. Treat as awaiting review and check evidence anchors.",
+    "ਅਵਰਗੀਕ੍ਰਿਤ ਦਾਅਵਾ। ਸਮੀਖਿਆ ਦੀ ਉਡੀਕ ਵਜੋਂ ਲਓ ਅਤੇ ਸਬੂਤ ਦੇ ਹਵਾਲੇ ਵੇਖੋ।")
+
+
+def queue_for(classification: str) -> str:
+    return {"contradicted": "urgent", "outdated": "urgent",
+            "awaiting-human-review": "awaiting",
+            "partially-supported": "partial"}.get(classification, "supported")
+
+
+def priority_key(claim: Dict[str, Any]) -> tuple:
+    """Sort key: urgent (contradicted, then outdated), awaiting by chapter…"""
+    chapter = claim.get("chapter")
+    return (_CLASSIFICATION_RANK.get(str(claim.get("classification")), 2),
+            chapter if isinstance(chapter, int) else 9999,
+            str(claim.get("claim_id") or ""))
+
+
+def annotate_claim(claim: Dict[str, Any]) -> Dict[str, Any]:
+    """Add queue/priority/bilingual explanation; force publication off."""
+    out = dict(claim)
+    classification = str(out.get("classification") or "awaiting-human-review")
+    en, pa = EXPLANATIONS.get(classification, _DEFAULT_EXPLANATION)
+    out["queue"] = queue_for(classification)
+    out["priority_rank"] = _CLASSIFICATION_RANK.get(classification, 2)
+    out["explanation_en"] = en
+    out["explanation_pa"] = pa
+    out["publication_allowed"] = False
+    return out
+
+
+def prioritized(claims: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return sorted((annotate_claim(c) for c in claims), key=priority_key)
+
+
+def queue_summary(claims: Iterable[Dict[str, Any]]) -> Dict[str, int]:
+    summary = {q: 0 for q in QUEUES}
+    for c in claims:
+        summary[queue_for(str(c.get("classification") or ""))] += 1
+    return summary
+
+
+def _records_by_id(payload: Any) -> Dict[str, Dict[str, Any]]:
+    records = (payload.get("records") or payload.get("verdicts")
+               or payload.get("claims") or payload.get("adjudications") or []) \
+        if isinstance(payload, dict) else payload
+    return {str(r.get("claim_id")): r for r in records or []
+            if isinstance(r, dict) and r.get("claim_id")}
+
+
+def load_review_claims(
+    claims_path: Path = PILOT500_CLAIMS,
+    *,
+    evidence_path: Optional[Path] = DEFAULT_EVIDENCE,
+    recheck_path: Optional[Path] = PILOT500_RECHECK,
+    adjudication_paths: Iterable[Path] = SPRINT06_ADJUDICATION_CANDIDATES,
+) -> List[Dict[str, Any]]:
+    """Load Pilot-500 claims in priority order (Sprint06 review dataset).
+
+    Merges, when present: Sprint04 primary evidence (urls/excerpts) for the
+    100 carried-forward claims, Sprint05 recheck verdicts, and any Sprint06
+    adjudication file (records keyed by claim_id, matched against both the
+    P500 id and the carried-forward P100 id). Originals are read-only and
+    ``publication_allowed`` is forced False on every record.
+    """
+    evidence = {}
+    if evidence_path is not None and Path(evidence_path).is_file():
+        evidence = _records_by_id(_read_json(Path(evidence_path)))
+    recheck = {}
+    if recheck_path is not None and Path(recheck_path).is_file():
+        recheck = _records_by_id(_read_json(Path(recheck_path)))
+    adjudication: Dict[str, Dict[str, Any]] = {}
+    for path in adjudication_paths or ():
+        if Path(path).is_file():
+            adjudication.update(_records_by_id(_read_json(Path(path))))
+
+    claims: List[Dict[str, Any]] = []
+    with Path(claims_path).open(encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            raw = json.loads(line)
+            cid, p100 = str(raw.get("claim_id") or ""), raw.get("pilot100_claim_id")
+            ev = evidence.get(str(p100), {}) if p100 else {}
+            adj = adjudication.get(cid) or (adjudication.get(str(p100), {})
+                                            if p100 else {})
+            section = raw.get("section_location") or {}
+            anchors = list(raw.get("evidence_anchors") or [])
+            adj_anchor = adj.get("evidence_anchor")
+            if isinstance(adj_anchor, dict) and adj_anchor:
+                anchors = [{
+                    "identity": adj_anchor.get("identity") or "Sprint06 anchor",
+                    "url": adj_anchor.get("url"),
+                    "anchor": ", ".join(adj_anchor.get("anchors") or [])
+                    or adj_anchor.get("anchor") or adj_anchor.get("provision"),
+                    "authority": adj_anchor.get("authority") or "primary",
+                    "publisher": adj_anchor.get("publisher"),
+                    "excerpt": adj_anchor.get("excerpt"),
+                }] + anchors
+            claims.append(annotate_claim({
+                "claim_id": cid,
+                "pilot100_claim_id": p100,
+                "chapter": raw.get("chapter"),
+                "language": raw.get("language") or "",
+                "claim_type": raw.get("claim_type") or raw.get("origin") or "",
+                "original_claim": raw.get("verbatim_text") or "",
+                "source_file": raw.get("source_file") or "",
+                "line_number": raw.get("line_number"),
+                "line_end": raw.get("line_end"),
+                "paragraph": section.get("heading")
+                if isinstance(section, dict) else section,
+                "provision": list(raw.get("provision") or []),
+                "cited_source_ids": [],
+                "verification_status": raw.get("gate0_status") or "",
+                "classification": adj.get("classification")
+                or adj.get("classification_sprint06")
+                or adj.get("adjudication") or raw.get("classification")
+                or "awaiting-human-review",
+                "evidence_tier": raw.get("evidence_tier") or "",
+                # Rich Sprint04 sources (url/excerpt/publisher) win when the
+                # claim was carried forward; otherwise the Pilot-500 anchors.
+                "primary_evidence": anchors[:1] + list(ev.get("sources") or [])
+                if adj_anchor else list(ev.get("sources") or anchors),
+                "evidence_anchors": anchors,
+                "source_ledger_entries": [],
+                "discrepancy": adj.get("rationale") or raw.get("rationale")
+                or ev.get("rationale") or "",
+                "proposed_correction": adj.get("draft_correction")
+                or adj.get("draft_correction_or_null")
+                or raw.get("draft_correction_or_null"),
+                "recheck_verdict": (recheck.get(str(p100), {}) or {}).get("verdict")
+                if p100 else None,
+                "recheck_reasoning": (recheck.get(str(p100), {}) or {}).get("reasoning")
+                if p100 else None,
+                "adjudication_sprint06": adj or None,
+                "adjudication_reason": adj.get("reason"),
+                "known_flag": raw.get("known_flag"),
+                "human_review_required": True,
+                "publication_allowed": False,
+            }))
+    return prioritized(claims)
+
+
+# --------------------------------------------------------------------------
+# Exportable reports (JSON / CSV / HTML) — local download only
+# --------------------------------------------------------------------------
+
+EXPORT_FORMATS = ("json", "csv", "html")
+_CSV_FIELDS = ("claim_id", "chapter", "queue", "priority_rank", "classification",
+               "evidence_tier", "language", "original_claim",
+               "proposed_correction", "discrepancy", "explanation_en",
+               "explanation_pa", "latest_decision_action",
+               "latest_decision_reviewer", "latest_decision_at",
+               "decision_count", "publication_allowed")
+
+
+def build_export_payload(claims: List[Dict[str, Any]],
+                         store: ReviewStore) -> Dict[str, Any]:
+    items = [claim_with_review(annotate_claim(c), store, with_history=True)
+             for c in prioritized(claims)]
+    return {
+        "exported_at": utc_now_iso(),
+        "dataset": "pilot500-review-sprint06",
+        "publication_allowed": False,
+        "approve_is_not_publish": True,
+        "queues": queue_summary(items),
+        "total": len(items),
+        "claims": items,
+        "decisions": store.all_decisions(),
+    }
+
+
+def render_export_csv(payload: Dict[str, Any]) -> str:
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=_CSV_FIELDS, extrasaction="ignore")
+    writer.writeheader()
+    for c in payload["claims"]:
+        latest = c.get("latest_decision") or {}
+        writer.writerow({**c,
+                         "latest_decision_action": latest.get("action", ""),
+                         "latest_decision_reviewer": latest.get("reviewer", ""),
+                         "latest_decision_at": latest.get("created_at", ""),
+                         "publication_allowed": "false"})
+    return buf.getvalue()
+
+
+def render_export_html(payload: Dict[str, Any]) -> str:
+    """Standalone escaped HTML report (no external assets, works offline)."""
+    sections = "".join(render_claim_detail_html(c) for c in payload["claims"])
+    queues = ", ".join(f"{k}: {v}" for k, v in payload["queues"].items())
+    return (
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        "<title>Review report / ਸਮੀਖਿਆ ਰਿਪੋਰਟ — LexAgent Sprint06</title>"
+        "<style>body{font-family:system-ui,'Noto Sans Gurmukhi',sans-serif;"
+        "margin:1rem;line-height:1.55;overflow-wrap:break-word}"
+        "article{border:1px solid #999;border-radius:.5rem;padding:1rem;"
+        "margin:1rem 0}@media (max-width:375px){body{margin:.6rem}}</style>"
+        "</head><body><h1>Review report / ਸਮੀਖਿਆ ਰਿਪੋਰਟ</h1>"
+        f"<p>Exported {_esc(payload['exported_at'])} · {payload['total']} claims "
+        f"· queues: {_esc(queues)} · <strong>Approve ≠ publish; "
+        "publication_allowed=false</strong></p>"
+        f"{sections}</body></html>")
+
+
+def render_export(payload: Dict[str, Any], fmt: str) -> tuple:
+    """Return (body_bytes, content_type, filename) for json/csv/html."""
+    if fmt == "json":
+        return (json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"),
+                "application/json; charset=utf-8", "lexagent-review-sprint06.json")
+    if fmt == "csv":
+        return (render_export_csv(payload).encode("utf-8-sig"),
+                "text/csv; charset=utf-8", "lexagent-review-sprint06.csv")
+    if fmt == "html":
+        return (render_export_html(payload).encode("utf-8"),
+                "text/html; charset=utf-8", "lexagent-review-sprint06.html")
+    raise ValueError(f"format must be one of {', '.join(EXPORT_FORMATS)}")
 
 
 # --------------------------------------------------------------------------
@@ -322,18 +594,27 @@ def render_claim_detail_html(claim: Dict[str, Any]) -> str:
         )
         for d in claim.get("audit_history") or []
     ]
+    annotated = annotate_claim(claim)
     return (
-        f"<article><h2>{_esc(claim.get('claim_id'))}</h2>"
-        f"<p>Chapter {_esc(claim.get('chapter'))} · "
+        f"<article id=\"claim-{_esc(claim.get('claim_id'))}\">"
+        f"<h2>{_esc(claim.get('claim_id'))}</h2>"
+        f"<p>Chapter {_esc(claim.get('chapter'))} · queue "
+        f"{_esc(annotated.get('queue'))} · "
         f"{_esc(claim.get('classification'))} · publication_allowed=false</p>"
-        f"<h3>Original claim / ਮੂਲ ਦਾਅਵਾ</h3><p>{_esc(claim.get('original_claim'))}</p>"
+        f"<p>{_esc(annotated.get('explanation_en'))}<br>"
+        f"<span lang=\"pa\">{_esc(annotated.get('explanation_pa'))}</span></p>"
+        "<div class=\"compare\" style=\"display:grid;"
+        "grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));"
+        "gap:1rem\">"
+        f"<section><h3>Original / ਮੂਲ ਪਾਠ</h3>"
+        f"<p>{_esc(claim.get('original_claim'))}</p></section>"
+        f"<section><h3>Proposed corrected / ਪ੍ਰਸਤਾਵਿਤ ਸੁਧਾਰਿਆ ਪਾਠ</h3>"
+        f"<p>{_esc(claim.get('proposed_correction') or '—')}</p></section></div>"
         f"<h3>Paragraph / provision</h3><p>{_esc(claim.get('paragraph'))} "
         f"line {_esc(claim.get('line_number'))}; "
         f"{_esc(', '.join(claim.get('provision') or []))}</p>"
         f"<h3>Primary evidence / ਮੁੱਢਲਾ ਸਬੂਤ</h3><ul>{''.join(evidence_items)}</ul>"
         f"<h3>Discrepancy / ਫ਼ਰਕ</h3><p>{_esc(claim.get('discrepancy'))}</p>"
-        f"<h3>Proposed correction / ਪ੍ਰਸਤਾਵਿਤ ਸੁਧਾਰ</h3>"
-        f"<p>{_esc(claim.get('proposed_correction'))}</p>"
         f"<h3>Audit history / ਆਡਿਟ ਇਤਿਹਾਸ</h3><ul>{''.join(history_items)}</ul>"
         "</article>"
     )
@@ -364,9 +645,12 @@ class _Handler(BaseHTTPRequestHandler):
         sys.stderr.write("[review-dashboard] " + (fmt % args) + "\n")
 
     # -- helpers -----------------------------------------------------------
-    def _send(self, code: int, body: bytes, content_type: str) -> None:
+    def _send(self, code: int, body: bytes, content_type: str,
+              extra_headers: Optional[Dict[str, str]] = None) -> None:
         self.send_response(code)
         self.send_header("Content-Type", content_type)
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -418,6 +702,16 @@ class _Handler(BaseHTTPRequestHandler):
             page = page.replace("__CSRF_TOKEN__", self.csrf_token)
             return self._send(200, page.encode("utf-8"),
                               "text/html; charset=utf-8")
+        if path == "/api/export":
+            fmt = (parse_qs(parsed.query).get("format") or ["json"])[0].lower()
+            try:
+                body, content_type, filename = render_export(
+                    build_export_payload(self.claims, self.store),  # type: ignore[arg-type]
+                    fmt)
+            except ValueError as exc:
+                return self._json(400, {"error": str(exc)})
+            return self._send(200, body, content_type, {
+                "Content-Disposition": f'attachment; filename="{filename}"'})
         if path == "/api/claims":
             qs = parse_qs(parsed.query)
             selected = filter_claims(
@@ -426,16 +720,21 @@ class _Handler(BaseHTTPRequestHandler):
                 chapter=(qs.get("chapter") or [""])[0],
                 search=(qs.get("search") or [""])[0],
             )
+            queue = (qs.get("queue") or [""])[0]
+            if queue:
+                selected = [c for c in selected
+                            if queue_for(str(c.get("classification"))) == queue]
             latest = self.store.latest_by_claim()  # type: ignore[union-attr]
             items = []
-            for c in selected:
-                item = dict(c)
-                item["latest_decision"] = latest.get(c["claim_id"])
-                items.append(item)
+            for c in prioritized(selected):  # urgent first, awaiting by chapter
+                c["latest_decision"] = latest.get(c["claim_id"])
+                items.append(c)
             return self._json(200, {
                 "total": len(items),
+                "queues": queue_summary(self.claims),
                 "classifications": sorted({c["classification"] for c in self.claims}),
-                "chapters": sorted({str(c["chapter"]) for c in self.claims}),
+                "chapters": sorted({str(c["chapter"]) for c in self.claims},
+                                   key=lambda v: (len(v), v)),
                 "claims": items,
             })
         if path.startswith("/api/claims/"):
@@ -487,7 +786,7 @@ def make_server(
             "authentication and must stay local-only"
         )
     handler = type("BoundReviewHandler", (_Handler,), {
-        "claims": claims if claims is not None else load_claims(),
+        "claims": claims if claims is not None else load_review_claims(),
         "store": store if store is not None else ReviewStore(),
         "csrf_token": secrets.token_urlsafe(32),
         "html_path": Path(html_path),
@@ -516,6 +815,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_list.add_argument("--classification", default="")
     p_list.add_argument("--chapter", default="")
     p_list.add_argument("--search", default="")
+    p_list.add_argument("--queue", default="", choices=("",) + QUEUES)
 
     p_show = sub.add_parser("show", help="show one claim + audit history")
     p_show.add_argument("claim_id")
@@ -529,11 +829,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_hist = sub.add_parser("history", help="audit history for one claim")
     p_hist.add_argument("claim_id")
 
-    p_export = sub.add_parser("export", help="export claims + decisions as JSON")
+    p_export = sub.add_parser("export", help="export report (json/csv/html)")
     p_export.add_argument("--out", required=True)
+    p_export.add_argument("--format", default="json", choices=EXPORT_FORMATS)
 
     args = parser.parse_args(argv)
-    claims = load_claims()
+    claims = load_review_claims()  # Pilot-500, priority order (Sprint06)
     store = ReviewStore(args.db)
     try:
         if args.cmd == "serve":
@@ -547,12 +848,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                 pass
             return 0
         if args.cmd == "list":
-            for c in filter_claims(claims, classification=args.classification,
-                                   chapter=args.chapter, search=args.search):
+            selected = [c for c in prioritized(filter_claims(
+                claims, classification=args.classification,
+                chapter=args.chapter, search=args.search))
+                if not args.queue or c["queue"] == args.queue]
+            for c in selected:
                 latest = store.history(c["claim_id"])
                 state = latest[-1]["action"] if latest else "unreviewed"
-                print(f"{c['claim_id']}\tch{c['chapter']}\t{c['classification']}"
-                      f"\t{state}\t{c['original_claim'][:90]}")
+                print(f"{c['claim_id']}\t{c['queue']}\tch{c['chapter']}"
+                      f"\t{c['classification']}\t{state}"
+                      f"\t{c['original_claim'][:90]}")
             return 0
         if args.cmd in ("show", "history", "decide"):
             claim = next((c for c in claims if c["claim_id"] == args.claim_id), None)
@@ -571,14 +876,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                                  ensure_ascii=False, indent=2))
             return 0
         if args.cmd == "export":
-            payload = {
-                "exported_at": utc_now_iso(), "publication_allowed": False,
-                "claims": [claim_with_review(c, store, with_history=True)
-                           for c in claims],
-            }
-            Path(args.out).write_text(
-                json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-            print(f"wrote {args.out} ({len(claims)} claims, "
+            body, _ct, _fn = render_export(
+                build_export_payload(claims, store), args.format)
+            Path(args.out).write_bytes(body)
+            print(f"wrote {args.out} ({args.format}, {len(claims)} claims, "
                   f"{len(store.all_decisions())} decisions, publication_allowed=false)")
             return 0
     finally:

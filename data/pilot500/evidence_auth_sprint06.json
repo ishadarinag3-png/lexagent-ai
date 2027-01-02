@@ -1,0 +1,374 @@
+{
+ "date": "2027-01-02",
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "note": "Authenticity (official bytes/hash) distinct from proposition accuracy. India Code automated access restricted, not fetched. Punjab fee/registration/copying schedules not located on punjab.gov.in/highcourtchd.gov.in recheck 2027-01-02.",
+ "register_documents": [
+  {
+   "source_id": "G0-DOC-001",
+   "document_identity": "The Code of Civil Procedure, 1908 (Act 5 of 1908), s.148A",
+   "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+   "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+   "anchors": [
+    "s.148A(1)",
+    "s.148A(2)",
+    "s.148A(3)",
+    "s.148A(5)"
+   ],
+   "authenticity_status": "pending",
+   "excerpt_sha256": "1ff6dd3a47668506df2a517fdd0e8616e7bdbdea02214fb8d42ea12a418e3a7d"
+  },
+  {
+   "source_id": "G0-DOC-002",
+   "document_identity": "The Registration Act, 1908 (Act 16 of 1908), ss.17, 49",
+   "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/70b9faf3-dbba-408c-801e-997163f6f266/content",
+   "anchors": [
+    "s.17(1)(a)-(e)",
+    "s.17(1A)",
+    "s.49",
+    "s.49 proviso"
+   ],
+   "authenticity_status": "official-primary",
+   "excerpt_sha256": "d2079af140dc8eca8cffe113f075ae75492dca33c325068156f20f5b40de15b0"
+  },
+  {
+   "source_id": "G0-DOC-003",
+   "document_identity": "The Transfer of Property Act, 1882 (Act 4 of 1882), s.53A",
+   "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/c21d342d-9d12-4e9b-a173-1052d31c1ff7/content",
+   "anchors": [
+    "s.53A"
+   ],
+   "authenticity_status": "official-primary",
+   "excerpt_sha256": "2c4283a85495e665739e0e47b3d86ccd28791039c051a8522eaa1638c085f2b4"
+  },
+  {
+   "source_id": "G0-DOC-004",
+   "document_identity": "The Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), ss.63, 170",
+   "publisher": "India Code / Ministry of Home Affairs",
+   "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+   "anchors": [
+    "s.63(1)",
+    "s.63(2)",
+    "s.63(4)",
+    "Schedule certificate Parts A/B",
+    "s.170(1)",
+    "s.170(2)"
+   ],
+   "authenticity_status": "pending",
+   "excerpt_sha256": "a9a81ab455003d8a24e834532f3d345f9d9d681103ba981e07b02be1228288f9"
+  },
+  {
+   "source_id": "G0-DOC-005",
+   "document_identity": "The Constitution of India, Arts.14, 21, 141 (edition as on 10 September 2026, amendments to 106th Amendment Act, 2023)",
+   "publisher": "Legislative Department, Ministry of Law and Justice",
+   "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf",
+   "anchors": [
+    "Art.14",
+    "Art.21",
+    "Art.141",
+    "Art.227"
+   ],
+   "authenticity_status": "pending",
+   "excerpt_sha256": "2845e54fcc749229172bb60852780bb6ec5d2fc287b0b29ef118774841cc5840"
+  },
+  {
+   "source_id": "G0-DOC-006",
+   "document_identity": "The Limitation Act, 1963 (Act 36 of 1963), s.5 and Schedule",
+   "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+   "url": "https://indiacode.gov.in/act/5e69d11a-63e7-4a63-b86f-e063bcdeaee2/details",
+   "anchors": [
+    "s.5",
+    "Schedule Art.116",
+    "Schedule Art.123",
+    "Schedule Art.124"
+   ],
+   "authenticity_status": "pending",
+   "excerpt_sha256": "2f7e1ab49bab347b683c4f9ce13b28493faa5d3c6ce3ef0b9dbb2f9557a0bdcd"
+  },
+  {
+   "source_id": "G0-DOC-007",
+   "document_identity": "The Copyright Act, 1957 (Act 14 of 1957), s.52(1)(q),(r) [as on 15 June 2026]",
+   "publisher": "India Code (DPIIT, Ministry of Commerce and Industry)",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content",
+   "anchors": [
+    "s.52(1)(q)(i)",
+    "s.52(1)(q)(ii)",
+    "s.52(1)(q)(iv)",
+    "s.52(1)(r)"
+   ],
+   "authenticity_status": "pending",
+   "excerpt_sha256": "c8c0a48dce9ad87a9b2bfa7db2b6f08fd9bb9891bd765bb3ec955562b19fd7a9"
+  },
+  {
+   "source_id": "G0-DOC-008",
+   "document_identity": "The Registration of Births and Deaths Act, 1969 (Act 18 of 1969), s.13 (as amended 2023 and 2026)",
+   "publisher": "India Code / Ministry of Home Affairs (Registrar General)",
+   "url": "https://indiacode.gov.in/",
+   "anchors": [
+    "s.13(3)",
+    "s.13(3A)",
+    "s.12",
+    "s.15",
+    "s.17"
+   ],
+   "authenticity_status": "candidate",
+   "excerpt_sha256": "90a9a086a03dd592882b7e6fe16d9ae02c8806d0280718e93ee831ee94da3d5c"
+  },
+  {
+   "source_id": "G0-DOC-009",
+   "document_identity": "The Registration of Births and Deaths (Amendment) Act, 2026 (Act 12 of 2026), Gazette Extraordinary Part II s.1 No.27 dated 6-8-2026 (CG-DL-E-06082026-275249); commencement notification S.O. 5081(E) dated 16-9-2026 (CG-DL-E-16092026-276259) appointing 1-10-2026",
+   "publisher": "Gazette of India (e-Gazette), Ministry of Home Affairs, Office of the Registrar General",
+   "url": "https://egazette.gov.in/",
+   "anchors": [
+    "s.1(2) commencement by notification",
+    "s.2 (s.13(3)/(3A))",
+    "S.O. 5081(E)"
+   ],
+   "authenticity_status": "candidate",
+   "excerpt_sha256": "de00c5acce4afad4abe4f370e257a5190b4d46b774e0d484c2a2fc75eb6f745e"
+  },
+  {
+   "source_id": "G0-DOC-010",
+   "document_identity": "The Commercial Courts Act, 2015 (Act 4 of 2016), s.16 and Schedule (amendments to CPC, 1908 for commercial disputes)",
+   "publisher": "India Code, Legislative Department",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/25c6761c-2d3c-4d0b-babf-53577c072a1a/content",
+   "anchors": [
+    "Schedule para 1 (CPC s.26 proviso)",
+    "Schedule para 2 (CPC s.35 substitution)"
+   ],
+   "authenticity_status": "official-primary",
+   "excerpt_sha256": "8feb1a4bd82a45140880ddde3d824c635e0d2191bbfacfdde99ce4613e103b00"
+  },
+  {
+   "source_id": "G0-DOC-011",
+   "document_identity": "High Court Rules and Orders, Vol.1 Ch.20 Part-B (notifications under Punjab Courts Act, 1918 ss.26, 39(3)) and Court jurisdiction note (Punjab Courts Act, 1918)",
+   "publisher": "Punjab and Haryana High Court, Chandigarh",
+   "url": "https://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol1/Chap20partBV1.pdf",
+   "anchors": [
+    "Punjab Courts Act s.26 notification 3-1-1928",
+    "s.39(3) notification 16-5-1935 as amended 23-2-1940"
+   ],
+   "authenticity_status": "pending",
+   "excerpt_sha256": "0f3ea6fb22cc86a969ed4750b65a5193c9c31ad934c070e7fc371d5b0972d8fd"
+  }
+ ],
+ "byte_hashes_sprint04": {
+  "register": "gate0_sprint04_byte_hashes",
+  "sprint": "Sprint04 Lane A",
+  "date": "2027-01-02",
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "publication_allowed": false,
+  "note": "Actual-byte SHA-256 values are distinct from Sprint03 excerpt hashes in source_register.json. Downloaded bytes were not committed; only metadata/hashes recorded. A byte hash proves what was fetched on the date, not Level A authenticity, counsel approval, or reuse permission.",
+  "entries": [
+   {
+    "entry_id": "BH-001",
+    "register_doc": "G0-DOC-005 Constitution of India (as on 10-9-2026)",
+    "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf",
+    "status": "captured",
+    "sha256_actual_bytes": "c2e0f5f7a670d362038190d6792a688a37c25b3918b62f924cb7fe7444ae2608",
+    "byte_count": 3389876,
+    "content_type": "application/pdf",
+    "retrieval_date": "2027-01-02",
+    "method": "single curl fetch, max 5 MiB, official domain; bytes held in /tmp only, deleted after hashing, NOT committed",
+    "identity_note": "HTTP 200; %PDF-1.7; 402 pages; title page: 'THE CONSTITUTION OF INDIA [As on 10th September, 2026]', Government of India, Ministry of Law and Justice, Legislative Department; preface: amendments up to 106th Amendment Act 2023. PDF metadata Title 'Constitution of India_ 20 MAY 2026 (final).pdf' differs from title-page date - recorded, title page governs identity. Last-Modified 2026-10-15.",
+    "hash_scope": "SHA-256 of actual fetched bytes (not excerpt text)",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-002",
+    "register_doc": "G0-SRC-LEGISLATIVE terms page",
+    "url": "https://www.legislative.gov.in/policies",
+    "status": "captured",
+    "sha256_actual_bytes": "ad623e4e3f1277015e92a095da05e11989d66029c3e2395964c7b0ef4ac3f936",
+    "byte_count": 8352,
+    "content_type": "text/html; charset=utf-8",
+    "retrieval_date": "2027-01-02",
+    "method": "single curl fetch, max 5 MiB, official domain; bytes held in /tmp only, deleted after hashing, NOT committed",
+    "identity_note": "HTTP 200. HTML shell (JS-rendered); terms text captured via browser.open. Hash is of shell bytes served 2027-01-02 and will change with site builds.",
+    "hash_scope": "SHA-256 of actual fetched bytes (not excerpt text)",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-003",
+    "register_doc": "G0-SRC-LEGISLATIVE robots.txt",
+    "url": "https://www.legislative.gov.in/robots.txt",
+    "status": "captured",
+    "sha256_actual_bytes": "1cbdbc6504be7abe1267d01d7f565bfcfe5851ba3f6a3754d1d61c8f8a2c6aa3",
+    "byte_count": 25,
+    "content_type": "text/plain (inferred)",
+    "retrieval_date": "2027-01-02",
+    "method": "single curl fetch, max 5 MiB, official domain; bytes held in /tmp only, deleted after hashing, NOT committed",
+    "identity_note": "Content: 'User-agent: *\\nAllow: /' - single-page/document fetches not disallowed by robots.",
+    "hash_scope": "SHA-256 of actual fetched bytes (not excerpt text)",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-004",
+    "register_doc": "G0-DOC-009 RBD (Amendment) Act 12 of 2026, Gazette CG-DL-E-06082026-275249",
+    "url": "https://egazette.gov.in/WriteReadData/2026/275249.pdf",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "Direct official PDF URL located via search index, which reproduces Gazette text (Part II-Section 1, No.27, 6 Aug 2026, s.13(3)/(3A) substitution). curl single fetch 2027-01-02: HTTP 000, exit 52 empty reply, 0 bytes. Identity corroborated at search-index level only; byte hash owed via permitted channel.",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-005",
+    "register_doc": "G0-DOC-001 CPC 1908 s.148A (India Code)",
+    "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "Not fetched: India Code Terms of Use prohibit automated access without express written permission and limit download/print to personal non-commercial use. No direct official CPC PDF URL located in search. Byte hash requires written permission or a counsel-approved manual channel; claimed 2025 s.148A(2) amendment remains unverified.",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-006",
+    "register_doc": "G0-DOC-002 Registration Act 1908 (India Code PDF)",
+    "url": "https://indiacode.gov.in/server/api/core/bitstreams/70b9faf3-dbba-408c-801e-997163f6f266/content",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "Not fetched for same India Code automated-access prohibition (BH-005). Sprint03 excerpt-level official-primary status unchanged; no byte hash claimed.",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-007",
+    "register_doc": "G0-DOC-011 P&H HC Rules Vol.1 Ch.20 Part-B PDF",
+    "url": "https://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol1/Chap20partBV1.pdf",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "curl single fetch 2027-01-02: HTTP 000, exit 52 empty reply, 0 bytes.",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-008",
+    "register_doc": "G0-SRC-EGAZETTE About page",
+    "url": "https://egazette.gov.in/Aboutus.aspx",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "curl: HTTP 000, exit 52 empty reply, 0 bytes. Text captured via browser.open instead.",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-009",
+    "register_doc": "G0-SRC-PUNJAB-GOV copyright page",
+    "url": "https://punjab.gov.in/copyrights/",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "curl: HTTP 000, exit 52 empty reply, 0 bytes. Text captured via browser.open (crawl 2026-08-12).",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-010",
+    "register_doc": "G0-SRC-PHHC disclaimer",
+    "url": "https://new.phhc.gov.in/disclaimer",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "curl: HTTP 000, exit 52 empty reply, 0 bytes. Text captured via browser.open (crawl 2026-12-21).",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-011",
+    "register_doc": "G0-SRC-INDIACODE terms page",
+    "url": "https://indiacode.gov.in/info/term-of-use",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "Not curl-fetched: terms prohibit automated access without express written permission. browser.open returned only consent line; terms text via search index.",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   },
+   {
+    "entry_id": "BH-012",
+    "register_doc": "G0-SRC-SCI copyright policy",
+    "url": "https://scr.sci.gov.in/scrsearch/?p=pdf_search/footerlinks/cp",
+    "status": "blocked",
+    "sha256_actual_bytes": null,
+    "byte_count": null,
+    "content_type": null,
+    "retrieval_date": "2027-01-02",
+    "blocked_evidence": "browser.open failed 2027-01-02 (upstream fetch failed, no HTTP status) and was not retried through any tool. Terms text via search index only.",
+    "hash_scope": "no bytes fetched; no hash claimed",
+    "level_a_claim": false,
+    "publication_allowed": false
+   }
+  ],
+  "summary": {
+   "entries": 12,
+   "captured": 3,
+   "blocked": 9
+  }
+ },
+ "blocked": [
+  {
+   "item": "Punjab court-fee/caveat schedule",
+   "status": "not-located",
+   "sources_checked": [
+    "punjab.gov.in"
+   ]
+  },
+  {
+   "item": "Punjab registration fee schedule/forms",
+   "status": "not-located",
+   "sources_checked": [
+    "punjab.gov.in"
+   ]
+  },
+  {
+   "item": "Current Punjab district copying charges",
+   "status": "not-located",
+   "sources_checked": [
+    "highcourtchd.gov.in"
+   ]
+  },
+  {
+   "item": "India Code automated corpus fetch",
+   "status": "restricted-terms",
+   "sources_checked": [
+    "indiacode.nic.in terms Sprint04"
+   ]
+  }
+ ]
+}

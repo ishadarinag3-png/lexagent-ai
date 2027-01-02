@@ -1,0 +1,524 @@
+{
+ "blockers": [
+  "Owner stop 2027-01-01: extraction loop disabled; resume only on owner word",
+  "Ch79 Part A submitted-not-retrieved; Gemini sign-in must be restored by owner, then retrieve from history, never resubmit",
+  "Sim language sign-off pending for Ch65/Ch75-Ch78 (language-signed 0/4 each); source-verified 0/4 each on gate basis",
+  "340/500 pilot claims awaiting human review; human-approved corrections 0; Gate 0 OPEN; Level A 0; publication_allowed=false",
+  "Punjab-local fee/form/schedule evidence repeatedly not located on official sources (pilot evidence gaps)",
+  "Criminal V5 repository selection for the Muse GitHub App remains owner-pending; noted only here, no Civil-Criminal cross-database connection made or implied"
+ ],
+ "claim_pool": {
+  "eligible_per_1000_words": 14.5,
+  "kind": "counted-eligible-lines",
+  "method": "COUNTED (not estimated) eligible-line pool in the 5 compiled manuscripts only: a line counts if stripped length is 80-650 chars, it is not a heading/table/blockquote/MCQ-option line, and it contains a statutory/fee/citation reference token (section/Order/Rule/Act/Article/CPC/BSA/BNSS/fee/Rs/rupee-sign/SCC/AIR, English or Punjabi equivalents, or a [Snn]/[Jnn] ledger anchor). Unique = deduplicated on whitespace-normalised lowercased text. This is a claim-density proxy denominator defined by this method; it is NOT a count of all legal propositions in the manuscripts, and no density is extrapolated to unextracted chapters or the website.",
+  "per_chapter": [
+   {
+    "chapter": 65,
+    "eligible_lines": 365,
+    "pilot500_sampled": 100,
+    "unique_eligible": 365
+   },
+   {
+    "chapter": 75,
+    "eligible_lines": 468,
+    "pilot500_sampled": 100,
+    "unique_eligible": 468
+   },
+   {
+    "chapter": 76,
+    "eligible_lines": 430,
+    "pilot500_sampled": 100,
+    "unique_eligible": 430
+   },
+   {
+    "chapter": 77,
+    "eligible_lines": 336,
+    "pilot500_sampled": 100,
+    "unique_eligible": 334
+   },
+   {
+    "chapter": 78,
+    "eligible_lines": 388,
+    "pilot500_sampled": 100,
+    "unique_eligible": 388
+   }
+  ],
+  "total_eligible_lines": 1987,
+  "total_manuscript_bytes": 1573717,
+  "total_manuscript_words": 136922,
+  "total_unique_eligible": 1985
+ },
+ "date": "2027-01-02",
+ "discrepancies": {
+  "contradicted": 1,
+  "draft_corrections_in_pilot500": 10,
+  "draft_corrections_rechecked_sprint05": {
+   "confirm": 6,
+   "revise": 4,
+   "withdraw": 0
+  },
+  "human_approved_corrections": 0,
+  "note": "Sprint06 adjudicated subset 160 of 500; absence of discrepancy flag is not verification.",
+  "outdated": 2,
+  "partially_supported": 143
+ },
+ "drive_outline_docs_not_counted": {
+  "chapters_named": [
+   86,
+   87,
+   88,
+   89,
+   90,
+   95,
+   96,
+   99
+  ],
+  "documents": 11,
+  "reason": "Outline-size Google Docs, no Neon High provenance on record; unsuitable as manuscripts"
+ },
+ "extraction_coverage": {
+  "ch79": "Part A submitted exactly once 2026-12-30 under Neon High, sign-in lost, answer not retrieved; generated 0/4; do not resubmit; retrieve from history only after owner sign-in restored and owner says resume",
+  "ch80": "not started",
+  "chapter_percent": 4.24,
+  "extracted_chapter_numbers": [
+   65,
+   75,
+   76,
+   77,
+   78
+  ],
+  "extracted_chapters": 5,
+  "extracted_installments": 20,
+  "installment_percent": 4.24,
+  "loop_status": "stopped 2027-01-01 by owner; not resumed",
+  "phases_fully_complete": 0,
+  "phases_planned": 14,
+  "planned_chapters": 118,
+  "planned_installments": 472
+ },
+ "extrapolation_pilot_to_website": false,
+ "gate0_status": "OPEN",
+ "human_approved_corrections": 0,
+ "lane": "D",
+ "level_a_count": 0,
+ "manuscripts": [
+  {
+   "bytes": 269290,
+   "chapter": 65,
+   "language_signed_parts": 0,
+   "lines": 1323,
+   "note": "Phase closed for sequencing only on flagged-excluded basis; language sign-off pending",
+   "parts_extracted": 4,
+   "phase": 7,
+   "sha256_prefix": "060847b5e588",
+   "source_verified_parts": 0,
+   "words_unicode_tokens": 24414
+  },
+  {
+   "bytes": 377961,
+   "chapter": 75,
+   "language_signed_parts": 0,
+   "lines": 1962,
+   "parts_extracted": 4,
+   "phase": 8,
+   "sha256_prefix": "b0f22b32f37c",
+   "source_verified_parts": 0,
+   "words_unicode_tokens": 32517
+  },
+  {
+   "bytes": 400592,
+   "chapter": 76,
+   "language_signed_parts": 0,
+   "lines": 1845,
+   "parts_extracted": 4,
+   "phase": 8,
+   "sha256_prefix": "071f7b1bf0ef",
+   "source_verified_parts": 0,
+   "words_unicode_tokens": 33457
+  },
+  {
+   "bytes": 267790,
+   "chapter": 77,
+   "language_signed_parts": 0,
+   "lines": 1473,
+   "parts_extracted": 4,
+   "phase": 8,
+   "sha256_prefix": "01c8d89c7172",
+   "source_verified_parts": 0,
+   "words_unicode_tokens": 25147
+  },
+  {
+   "bytes": 258084,
+   "chapter": 78,
+   "language_signed_parts": 0,
+   "lines": 1305,
+   "parts_extracted": 4,
+   "phase": 8,
+   "sha256_prefix": "e072dbcd70db",
+   "source_verified_parts": 0,
+   "words_unicode_tokens": 21387
+  }
+ ],
+ "planned_phases": [
+  {
+   "chapter_count": 1,
+   "chapters": [
+    65
+   ],
+   "phase": 7,
+   "status": "closed-for-sequencing-only"
+  },
+  {
+   "chapter_count": 6,
+   "chapters": [
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ],
+   "phase": 8,
+   "status": "partial-4-of-6-extracted"
+  },
+  {
+   "chapter_count": 5,
+   "chapters": [
+    86,
+    87,
+    88,
+    89,
+    90
+   ],
+   "phase": 9,
+   "status": "not-started-outline-docs-only-in-drive"
+  },
+  {
+   "chapter_count": 6,
+   "chapters": [
+    91,
+    93,
+    94,
+    95,
+    96,
+    99
+   ],
+   "phase": 10,
+   "status": "not-started-outline-docs-only-in-drive"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "phase": 11,
+   "status": "not-started-in-sequence-pre-sequential-raw-ch101-105-exists"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120
+   ],
+   "phase": 12,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+   ],
+   "phase": 13,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140
+   ],
+   "phase": 14,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150
+   ],
+   "phase": 15,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160
+   ],
+   "phase": 16,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170
+   ],
+   "phase": 17,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180
+   ],
+   "phase": 18,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190
+   ],
+   "phase": 19,
+   "status": "not-started"
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200
+   ],
+   "phase": 20,
+   "status": "not-started"
+  }
+ ],
+ "pre_sequential_phase11_raw": {
+  "chapters": [
+   {
+    "bytes": 671235,
+    "chapter": 101,
+    "files": 8,
+    "flagged_files": 0
+   },
+   {
+    "bytes": 661636,
+    "chapter": 102,
+    "files": 9,
+    "flagged_files": 1
+   },
+   {
+    "bytes": 642478,
+    "chapter": 103,
+    "files": 9,
+    "flagged_files": 3
+   },
+   {
+    "bytes": 641232,
+    "chapter": 104,
+    "files": 9,
+    "flagged_files": 1
+   },
+   {
+    "bytes": 477709,
+    "chapter": 105,
+    "files": 7,
+    "flagged_files": 2,
+    "note": "Unit 7 Parts B-C missing"
+   }
+  ],
+  "counted_in_extraction_coverage": false,
+  "total_bytes": 3094290,
+  "total_files": 42,
+  "total_flagged_files": 7
+ },
+ "publication_allowed": false,
+ "repo": "lexagent-ai",
+ "repo_head": "0dc584b",
+ "schema_version": 1,
+ "sources": [
+  {
+   "access": "read-ok",
+   "finding": "Compiled Neon High manuscripts for Ch65, Ch75, Ch76, Ch77, Ch78 only (Parts A-D each), plus queue master instructions Phases 09-20, Ch79 Part A prompt (preparation, not Gemini material), and draft-upload copies identical in size to compiled manuscripts. No other compiled Civil chapter manuscripts locally.",
+   "id": "local_civil",
+   "path": "~/workspace/civil-law-practice-academy/"
+  },
+  {
+   "access": "read-ok",
+   "finding": "Pre-sequential Phase 11 raw units for Ch101-105 (42 files, 3094290 bytes, 7 flagged fallback/low requiring regeneration; Ch105 missing Unit 7 Parts B-C) and research/prompt workstreams for later phases. Raw units are not compiled manuscripts, carry flagged parts, and are excluded from extraction credit; reconcile only when Phase 11 is reached in sequence.",
+   "id": "local_legal_practice_academy",
+   "path": "~/workspace/legal-practice-academy/"
+  },
+  {
+   "access": "read-ok-listing-only",
+   "finding": "Compiled Ch65/Ch75-Ch78 at sizes matching local manuscripts, Parts A-D raw for Ch75-Ch78 and Ch65 parts, ledgers/assessments/reviews, QUEUE-ORDER copies, plus 11 small Google Docs (approx 3.2-7.1 KB) naming Ch86 Parts A-B, Ch87, Ch88, Ch89, Ch90, Ch95 Part D, Ch96 (+Part A), Ch99 (+Part A). Those outline-size docs have no Neon High provenance on record and are unsuitable as chapter manuscripts; not counted as extracted.",
+   "folder": "Muse civil extraction from gemimi",
+   "id": "google_drive",
+   "items_listed": 58
+  },
+  {
+   "access": "read-ok",
+   "branch": "content-drafts/ch65-ch75-78-unpublished",
+   "branch_head": "341aecddcd954a52f0b523805f78ca9b0be77690",
+   "finding": "content-drafts/ holds exactly the 5 compiled manuscripts (sizes matching local) plus README-DRAFT-STATUS.md (draft/unpublished, gates pending, do not publish). Branch also contains pre-existing civil-practice/phase-03 and phase-04 content JS, which is website material outside this inventory's manuscript scope and was not audited or extrapolated from.",
+   "id": "github_civil_repo",
+   "repo": "ishadarinag3-png/Consolidated-and-good-ai-studio"
+  },
+  {
+   "access": "read-ok",
+   "finding": "Phases 07-20 sequential plan: 118 chapters, 4 installments each = 472 installments. Loop stopped 2027-01-01 by owner; not resumed by this lane.",
+   "id": "queue_plan",
+   "path": "~/workspace/civil-law-practice-academy/queue/QUEUE-ORDER.md"
+  }
+ ],
+ "sprint": "06",
+ "verification_coverage": {
+  "adjudicated_claims": 160,
+  "adjudicated_percent_of_sample": 32.0,
+  "adjudicated_percent_of_unique_eligible_pool": 8.06,
+  "awaiting_human_review": 340,
+  "by_classification": {
+   "awaiting-human-review": 340,
+   "contradicted": 1,
+   "outdated": 2,
+   "partially-supported": 143,
+   "supported": 14,
+   "unsupported": 0
+  },
+  "by_evidence_tier": {
+   "ledger-only": 94,
+   "not-located": 326,
+   "primary-located": 80
+  },
+  "dataset": "data/pilot500 Sprint06 adjudication, Ch65/Ch75-Ch78",
+  "note": "Pilot-only rates. No extrapolation to the full manuscripts beyond the stated eligible-line denominator, to unextracted chapters, or to any website.",
+  "per_chapter_classification": [
+   {
+    "chapter": 65,
+    "awaiting-human-review": 36,
+    "contradicted": 0,
+    "outdated": 0,
+    "partially-supported": 56,
+    "supported": 8
+   },
+   {
+    "chapter": 75,
+    "awaiting-human-review": 83,
+    "contradicted": 0,
+    "outdated": 0,
+    "partially-supported": 15,
+    "supported": 2
+   },
+   {
+    "chapter": 76,
+    "awaiting-human-review": 78,
+    "contradicted": 1,
+    "outdated": 0,
+    "partially-supported": 18,
+    "supported": 3
+   },
+   {
+    "chapter": 77,
+    "awaiting-human-review": 60,
+    "contradicted": 0,
+    "outdated": 0,
+    "partially-supported": 40,
+    "supported": 0
+   },
+   {
+    "chapter": 78,
+    "awaiting-human-review": 83,
+    "contradicted": 0,
+    "outdated": 2,
+    "partially-supported": 14,
+    "supported": 1
+   }
+  ],
+  "sampled_claims": 500,
+  "sampled_percent_of_unique_eligible_pool": 25.19
+ }
+}

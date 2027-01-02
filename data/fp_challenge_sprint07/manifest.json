@@ -1,0 +1,31 @@
+{
+  "challenge": "lexagent_sprint07_fp_challenge",
+  "frozen": true,
+  "queries": 72,
+  "per_language": {
+    "en": 24,
+    "pa": 24,
+    "hi": 24
+  },
+  "per_category": {
+    "fabricated_citation": 6,
+    "outdated": 9,
+    "wrong_jurisdiction": 9,
+    "negation": 9,
+    "numeric": 9,
+    "temporal": 9,
+    "near_match_missing": 9,
+    "answerable_control": 12
+  },
+  "abstain_expected": 42,
+  "answer_expected": 30,
+  "corpus": "Sprint06 authentic 22 docs (register/fixture excerpts); no new corpus docs",
+  "disjoint_from": "Sprint06 dev36/eval156, frozen162 dev36/eval162 (normalised query text, asserted at build)",
+  "human_validation": "0/72",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "sha256": {
+    "challenge_queries.jsonl": "286d75781688c03d801d6966b788cf5320dd54048d9457b416cf01eb30113928"
+  }
+}
