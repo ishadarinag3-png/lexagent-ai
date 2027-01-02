@@ -75,7 +75,7 @@ def _expansion_fns():
 
 
 def expand_runtime_query(query: str) -> Dict[str, Any]:
-    """Dictionary (PA/HI<->EN) + Gurmukhi<->Devanagari transliteration expansion.
+    """Dictionary (PA/HI<->EN) + Sprint 11 terms + Gurmukhi<->Devanagari expansion.
 
     Original query stays verbatim at the front; equivalents are appended.
     On any import/runtime failure the original query is returned unchanged
@@ -83,23 +83,28 @@ def expand_runtime_query(query: str) -> Dict[str, Any]:
     """
     original = query or ""
     try:
-        dictionary_expand, transliterate_expand = _expansion_fns()
-        expanded = transliterate_expand(dictionary_expand(original, reverse=True))
-        return {
-            "original": original,
-            "expanded": expanded,
-            "applied": expanded != original,
-            "components": ["dictionary_expand_sprint05", "transliteration_sprint04"],
-            "error": "",
-        }
-    except Exception as exc:  # fail safe to unexpanded retrieval
-        return {
-            "original": original,
-            "expanded": original,
-            "applied": False,
-            "components": [],
-            "error": redact_secrets(str(exc))[:200],
-        }
+        from lexagent.retrieval_sprint11 import expand_query_v3
+
+        return expand_query_v3(original)
+    except Exception:
+        try:
+            dictionary_expand, transliterate_expand = _expansion_fns()
+            expanded = transliterate_expand(dictionary_expand(original, reverse=True))
+            return {
+                "original": original,
+                "expanded": expanded,
+                "applied": expanded != original,
+                "components": ["dictionary_expand_sprint05", "transliteration_sprint04"],
+                "error": "",
+            }
+        except Exception as exc:  # fail safe to unexpanded retrieval
+            return {
+                "original": original,
+                "expanded": original,
+                "applied": False,
+                "components": [],
+                "error": redact_secrets(str(exc))[:200],
+            }
 
 
 # ------------------------------------------------------- citation rerank
@@ -240,8 +245,18 @@ def safeguard_decision(
         decision = ("abstain" if "abstain" in (base.get("decision"),
                                                v2.get("decision"))
                     else base.get("decision", "abstain"))
+        # Sprint11: reliability v3 safeguards (native-script citations, Order
+        # word-boundary, full-tuple cross-ref grounding, structural
+        # contradictions, temporal/authority brackets, 15-state jurisdiction).
+        # Strictly downgrade-only here to preserve Sprint 10 parity invariants.
+        from lexagent.reliability_sprint11 import decide_v3
+
+        v3 = decide_v3(query, ranked, docs_by_id, docs=list(docs_by_id.values()))
+        reasons = sorted(set(reasons) | {f"v3:{r}" for r in (v3.get("reasons") or [])})
+        if v3.get("decision") == "abstain":
+            decision = "abstain"
         return {**base, "decision": decision, "reasons": reasons,
-                "safeguard_layers": ["sprint07", "sprint10_v2"],
+                "safeguard_layers": ["sprint07", "sprint10_v2", "sprint11_v3"],
                 "publication_allowed": False}
     except Exception as exc:
         return {
@@ -320,13 +335,19 @@ class LegalRuntimePipeline:
         )
         return audit_id
 
-    def _graph_evidence(self, text: str, route: Dict[str, Any]) -> Dict[str, Any]:
+    def _graph_evidence(self, text: str, route: Dict[str, Any], seed_docs: Sequence[str] = ()) -> Dict[str, Any]:
         if not route["use_graph"]:
             return {"enabled": True, "consulted": False, "route": route, "references": [],
-                    "treatments": [], "impacted_chapters": [], "publication_allowed": False}
+                    "treatments": [], "impacted_chapters": [], "multihop": None, "publication_allowed": False}
         # Reuse the verifier's bounded traversal/treatment collection.
         out = self.verifier._graph_evidence(text, as_of_date="2027-01-01")
         out["route"] = route
+        try:
+            from lexagent.graph_sprint11 import multihop_evidence_pack
+
+            out["multihop"] = multihop_evidence_pack(text, seed_docs=seed_docs, max_hops=2)
+        except Exception as exc:
+            out["multihop"] = {"error": redact_secrets(str(exc))[:160], "reached": [], "treatment_edges_used": 0, "publication_allowed": False}
         return out
 
     # -- search ----------------------------------------------------------
@@ -336,6 +357,7 @@ class LegalRuntimePipeline:
         route = graph_route_decision(query)
         sufficiency = safeguard_decision(query, hits)
         emb_status = str(hits[0].get("embedding_status", "")) if hits else "no_hits"
+        seed_docs = [str(h.get("doc_id") or h.get("id") or "") for h in hits[:5] if h.get("doc_id") or h.get("id")]
         audit_id = self._audit(
             kind="search", text=query, decision=sufficiency["decision"],
             reasons=sufficiency["reasons"], route=route, expansion=expansion,
@@ -347,7 +369,7 @@ class LegalRuntimePipeline:
             "evidence_only": bool(kwargs.get("evidence_only", True)),
             "sufficiency": sufficiency,
             "graph_route": route,
-            "graph_evidence": self._graph_evidence(query, route),
+            "graph_evidence": self._graph_evidence(query, route, seed_docs=seed_docs),
             "expansion": {k: expansion[k] for k in ("applied", "components", "error")},
             "embedding": self.embedding_status(),
             "audit_id": audit_id,
