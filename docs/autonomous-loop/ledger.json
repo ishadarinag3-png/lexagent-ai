@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "project": "lexagent-ai",
+  "branch": "feat/advanced-legal-intelligence-research",
+  "base_commit": "170266543d05961caaccfeec02b960c533b04e9a",
+  "publication_allowed": false,
+  "gate0": "open",
+  "max_attempts": 5,
+  "forbidden_actions": [
+    "production_merge",
+    "deployment",
+    "paid_billing",
+    "live_api_call",
+    "credential_change",
+    "iam_change",
+    "schedule_resumption",
+    "website_publication",
+    "permission_letter_dispatch"
+  ],
+  "tasks": [
+    {
+      "id": "LOOP-001",
+      "title": "Install autonomous loop ledger/state machine + seed backlog",
+      "lane": "muse",
+      "priority": 1,
+      "acceptance_criteria": [
+        "loop module+tests pass",
+        "ledger validates",
+        "progress renders"
+      ],
+      "blockers": [],
+      "state": "completed",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {
+        "regression": "passed",
+        "security": "passed",
+        "resources_cost": "passed",
+        "retrieval": "not_applicable",
+        "legal_evidence": "not_applicable",
+        "citation_accuracy": "not_applicable",
+        "fp_fn": "not_applicable",
+        "independent_review": "passed"
+      },
+      "history": [
+        {
+          "at": "2027-01-02T17:43:37.801665+00:00",
+          "from": "pending",
+          "to": "selected",
+          "note": ""
+        },
+        {
+          "at": "2027-01-02T17:43:37.801673+00:00",
+          "from": "selected",
+          "to": "in_progress",
+          "note": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709093+00:00",
+          "from": "in_progress",
+          "to": "validating",
+          "note": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709122+00:00",
+          "event": "gate",
+          "gate": "regression",
+          "result": "passed",
+          "receipt": "871 passed full pre-fix; targeted 7 post-fix; verify-audit exit0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709131+00:00",
+          "event": "gate",
+          "gate": "security",
+          "result": "passed",
+          "receipt": "871 passed full pre-fix; targeted 7 post-fix; verify-audit exit0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709137+00:00",
+          "event": "gate",
+          "gate": "resources_cost",
+          "result": "passed",
+          "receipt": "871 passed full pre-fix; targeted 7 post-fix; verify-audit exit0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709143+00:00",
+          "event": "gate",
+          "gate": "retrieval",
+          "result": "not_applicable",
+          "receipt": "loop infra only",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709149+00:00",
+          "event": "gate",
+          "gate": "legal_evidence",
+          "result": "not_applicable",
+          "receipt": "loop infra only",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709153+00:00",
+          "event": "gate",
+          "gate": "citation_accuracy",
+          "result": "not_applicable",
+          "receipt": "loop infra only",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709158+00:00",
+          "event": "gate",
+          "gate": "fp_fn",
+          "result": "not_applicable",
+          "receipt": "loop infra only",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:46:50.709163+00:00",
+          "event": "gate",
+          "gate": "independent_review",
+          "result": "passed",
+          "receipt": "review FAIL then fixes, adversarial 7 passed",
+          "reviewer": "independent-review-lane"
+        },
+        {
+          "at": "2027-01-02T17:46:50.709198+00:00",
+          "from": "validating",
+          "to": "completed",
+          "note": "iteration1"
+        }
+      ]
+    },
+    {
+      "id": "LOOP-002",
+      "title": "Iteration 2: highest-priority unblocked Muse-lane improvement (selected from ledger)",
+      "lane": "muse",
+      "priority": 2,
+      "acceptance_criteria": [
+        "criteria defined before editing in ledger",
+        "targeted+full regression pass",
+        "benchmark receipt",
+        "independent review"
+      ],
+      "blockers": [],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [
+        "LOOP-001"
+      ],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "LEGAL-001",
+      "title": "Proposition-level verification: 160 awaiting (Sprint13; 162 Sprint10) + 318 partial Civil claims",
+      "lane": "muse",
+      "priority": 10,
+      "acceptance_criteria": [
+        "primary evidence anchors",
+        "no anchor-only promotion",
+        "originals preserved"
+      ],
+      "blockers": [
+        "Punjab fee schedules not located",
+        "India Code automated-access restriction"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "LEGAL-002",
+      "title": "Taxonomy denominator decision package (145 non-propositional / 355 substantive)",
+      "lane": "muse",
+      "priority": 11,
+      "acceptance_criteria": [
+        "dual denominator reported",
+        "nothing deleted"
+      ],
+      "blockers": [
+        "Babbu decision owed"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "GRAPH-001",
+      "title": "Graph destination-document capture for verified edges; re-measure delta",
+      "lane": "muse",
+      "priority": 12,
+      "acceptance_criteria": [
+        "lawful docs only",
+        "frozen ablation",
+        "optional if delta 0"
+      ],
+      "blockers": [
+        "source permissions"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "EVAL-001",
+      "title": "Safeguard generalisation: FP reduction dev-only + fresh frozen challenge",
+      "lane": "muse",
+      "priority": 13,
+      "acceptance_criteria": [
+        "no tuning on challenge",
+        "FP/FN reported"
+      ],
+      "blockers": [
+        "human validation 0"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "RET-001",
+      "title": "Colab embeddings BGE-M3/E5-Large/Qwen + cross-encoder reranker genuine benchmark",
+      "lane": "antigravity",
+      "priority": 20,
+      "acceptance_criteria": [
+        "genuine execution receipts",
+        "RAM/latency"
+      ],
+      "blockers": [
+        "Colab availability",
+        "PR52/54 colab_embeddings conflict"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "LIVE-001",
+      "title": "Live agent activation with billing/credential binding",
+      "lane": "chatgpt",
+      "priority": 21,
+      "acceptance_criteria": [
+        "fresh preflight on integrated SHA",
+        "Babbu approval"
+      ],
+      "blockers": [
+        "billing proof",
+        "owner approval"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "GATE0-001",
+      "title": "Gate 0 counsel Q01-Q14 + permission letters decision",
+      "lane": "counsel",
+      "priority": 30,
+      "acceptance_criteria": [
+        "counsel opinion",
+        "Babbu dispatch approval"
+      ],
+      "blockers": [
+        "letters unsent"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "HUMAN-001",
+      "title": "Sim language/legal sign-off + blind review",
+      "lane": "sim",
+      "priority": 31,
+      "acceptance_criteria": [
+        "human review receipts"
+      ],
+      "blockers": [
+        "review 0/500"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    },
+    {
+      "id": "ACADEMY-001",
+      "title": "Ch79 retrieval / Academy resume / V5 repo selection decisions",
+      "lane": "babbu",
+      "priority": 32,
+      "acceptance_criteria": [
+        "owner action"
+      ],
+      "blockers": [
+        "loop stopped by owner"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
+    }
+  ],
+  "iterations": [
+    {
+      "number": 1,
+      "task_id": "LOOP-001",
+      "result": "completed after review FAIL->fix",
+      "commit": "pending",
+      "tests": "871 full pre-fix; 7 targeted post-fix",
+      "ci": "pending push",
+      "at": "2027-01-02T17:46:50.709204+00:00"
+    }
+  ],
+  "checkpoint": {
+    "last_validated_commit": "pending",
+    "next_task_id": "LOOP-002",
+    "updated_at": "2027-01-02T17:46:50.709364+00:00"
+  }
+}

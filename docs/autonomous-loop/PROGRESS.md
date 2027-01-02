@@ -1,0 +1,34 @@
+# LexAgent Autonomous Loop — Progress
+
+Branch: `feat/advanced-legal-intelligence-research` · Gate 0: **open** · publication_allowed: **False**
+Checkpoint: `pending` · Next: `LOOP-002`
+
+| ID | Pri | Lane | State | Attempts | Task |
+|---|---|---|---|---|---|
+| LOOP-001 | 1 | muse | completed | 0 | Install autonomous loop ledger/state machine + seed backlog |
+| LOOP-002 | 2 | muse | pending | 0 | Iteration 2: highest-priority unblocked Muse-lane improvement (selected from ledger) |
+| LEGAL-001 | 10 | muse | pending | 0 | Proposition-level verification: 160 awaiting (Sprint13; 162 Sprint10) + 318 partial Civil claims |
+| LEGAL-002 | 11 | muse | pending | 0 | Taxonomy denominator decision package (145 non-propositional / 355 substantive) |
+| GRAPH-001 | 12 | muse | pending | 0 | Graph destination-document capture for verified edges; re-measure delta |
+| EVAL-001 | 13 | muse | pending | 0 | Safeguard generalisation: FP reduction dev-only + fresh frozen challenge |
+| RET-001 | 20 | antigravity | pending | 0 | Colab embeddings BGE-M3/E5-Large/Qwen + cross-encoder reranker genuine benchmark |
+| LIVE-001 | 21 | chatgpt | pending | 0 | Live agent activation with billing/credential binding |
+| GATE0-001 | 30 | counsel | pending | 0 | Gate 0 counsel Q01-Q14 + permission letters decision |
+| HUMAN-001 | 31 | sim | pending | 0 | Sim language/legal sign-off + blind review |
+| ACADEMY-001 | 32 | babbu | pending | 0 | Ch79 retrieval / Academy resume / V5 repo selection decisions |
+
+## Iterations
+
+- Iteration 1: LOOP-001 — completed after review FAIL->fix — commit `pending` — tests: 871 full pre-fix; 7 targeted post-fix — CI: pending push
+
+## Blockers
+
+- LEGAL-001: Punjab fee schedules not located; India Code automated-access restriction
+- LEGAL-002: Babbu decision owed
+- GRAPH-001: source permissions
+- EVAL-001: human validation 0
+- RET-001: Colab availability; PR52/54 colab_embeddings conflict
+- LIVE-001: billing proof; owner approval
+- GATE0-001: letters unsent
+- HUMAN-001: review 0/500
+- ACADEMY-001: loop stopped by owner
