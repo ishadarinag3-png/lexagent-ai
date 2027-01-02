@@ -1,0 +1,135 @@
+{
+ "date": "2027-01-02",
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "level_a_count": 0,
+ "note": "Excerpt SHA-256 is hash of stored excerpt text only, not official document bytes. Search-index excerpts labelled; India Code not automated-fetched and India Code search snippets (PLRA, CPA Tenth Schedule) not relied on.",
+ "sources": {
+  "S10-UTL-SMA": {
+   "identity": "Special Marriage Act, 1954 ss.15,21,21A, official UT Lakshadweep (pearlnet.utl.gov.in) reproduction; India Code NOT fetched",
+   "publisher": "UT Lakshadweep Administration (official reproduction)",
+   "url": "https://pearlnet.utl.gov.in/fileUploads/specialmarriage act.pdf?tok=udshdjsfddsdhj",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such; central-Act text, Punjab state-amendment check still owed",
+   "anchors": {
+    "s.21": "21. Succession to property of parties married under Act - Notwithstanding any restrictions contained in the Indian Succession Act, 1925, with respect to its application to members of certain communities, succession to the property of any person whose marriage is solemnized under this Act and to the property of the issue of such marriage shall be regulated by the provisions of the said Act and for the purposes of this section that Act shall have effect as if chapter III of Part V (special Rules for Parsi Intestates) had been omitted therefrom.",
+    "s.21A": "21A. Special provision in certain cases - Where the marriage is solemnized under this Act of any person who professes the Hindu, Buddhist, Sikh or Jaina religion with a person who professes the Hindu, Buddhist, Sikh or Jaina religion, section 19 and section 21 shall not apply and so much of section 20 as creates a disability shall also not apply."
+   },
+   "excerpt_sha256": {
+    "s.21": "e2fe55e0a75c5601124a627ce62498427af2f3a43827056ecc7b777d6386799c",
+    "s.21A": "ca5a766a2bdbaa82f9e1bc980c759bb9478b79472eefaac70565fe4d4647d927"
+   }
+  },
+  "S10-SCI-WILL-MIND": {
+   "identity": "SCI H. Venkatachala Iyengar, Civil Appeal No.18 of 1955, judgment 13-11-1958 (1959 SCR Supl.(1) 426 as shown in excerpt)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/458.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such",
+   "anchors": {
+    "sound disposing mind": "the testator at the relevant time was in a sound and disposing state of mind, that he understood the nature and effect of the dispositions and put his signature to the document of his own free will"
+   },
+   "excerpt_sha256": {
+    "sound disposing mind": "381ceee18533d07e6ca7877660dc6b6c08a5bcb8a4409343f5cd0b90b639e184"
+   }
+  },
+  "S10-SCI-VINEETA": {
+   "identity": "SCI order 05-09-2023 in Civil Appeal No.5633 of 2023 quoting Vineeta Sharma v Rakesh Sharma (2020) 9 SCC 1 para 137.1-137.3",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/2018/32601/32601_2018_13_25_46734_Order_05-Sep-2023.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such; later SCI order quoting operative part, not original judgment PDF",
+   "anchors": {
+    "para137.1-137.3": "137.1. The provisions contained in substituted Section 6 of the Hindu Succession Act, 1956 confer status of coparcener on the daughter born before or after the amendment in the same manner as son with same rights and liabilities. 137.3. Since the right in coparcenary is by birth, it is not necessary that father coparcener should be living as on 9-9-2005."
+   },
+   "excerpt_sha256": {
+    "para137.1-137.3": "39780e188c635aededacc098dcdfa096aea57945407433fa9d99db4d15565ce8"
+   }
+  },
+  "S10-SCI-PLRA34": {
+   "identity": "SCI Civil Appeal No.1058 of 2009 quoting Punjab Land Revenue Act s.34(1),(3); India Code result NOT used",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/33820.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such; ss.35/36/44/45/158 text still not located",
+   "anchors": {
+    "PLRA s.34(1),(3)": "34. (1) Any person acquiring, by inheritance, purchase, mortgage, gift or otherwise, any right in an estate is a landowner, assignee of land revenue or tenant having a right of occupancy, shall report his acquisition of the right to the patwari of the estate. (3) The patwari shall enter in his register of mutations every report made to him under sub-section (1) or sub-section (2)"
+   },
+   "excerpt_sha256": {
+    "PLRA s.34(1),(3)": "4cca5fe897be58f3060cfaf13f63f138aeb6758a890c1995062e37045d7673d2"
+   }
+  },
+  "S10-SCI-SURAJBHAN": {
+   "identity": "SCI SLP(C) No.13146/2021 order 06-09-2021 summarising Suraj Bhan v Financial Commissioner (2007) 6 SCC 186 para 6.1",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/2021/17825/17825_2021_43_17_29827_Order_06-Sep-2021.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such; original Suraj Bhan PDF/exact para still not located",
+   "anchors": {
+    "Suraj Bhan proposition": "In the case of Suraj Bhan v. Financial Commissioner, (2007) 6 SCC 186, it is observed and held by this Court that an entry in revenue records does not confer title on a person whose name appears in record-of-rights. Entries in the revenue records or jamabandi have only fiscal purpose, i.e., payment of land revenue, and no ownership is conferred on the basis of such entries. It is further observed that so far as the title of the property is concerned, it can only be decided by a competent civil court."
+   },
+   "excerpt_sha256": {
+    "Suraj Bhan proposition": "78e6e301931ab3c0f7fa901d48f03ae5cb70164686b1f58642582e83da6a0f33"
+   }
+  },
+  "S10-UTL-REG-DEPOSIT": {
+   "identity": "Registration Act, 1908 Part IX ss.42-44, official UT Lakshadweep (pearlnet.utl.gov.in) reproduction; India Code NOT fetched",
+   "publisher": "UT Lakshadweep Administration (official reproduction)",
+   "url": "https://pearlnet.utl.gov.in/fileUploads/Registration Rule - 1908.pdf?tok=dj442jd3ds9249",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such; Punjab state-amendment check still owed",
+   "anchors": {
+    "s.42": "42. Deposit of Wills - Any testator may, either personally or by duly authorised agent, deposit with any Registrar his will in a sealed cover superscribed with the name of the testator and that of his agent (if any) and with a statement of the nature of the document.",
+    "s.43": "43. Procedure on deposit of Wills (1) On receiving such cover, the Registrar, if satisfied that the person presenting the same for deposit is the testator or his agent, shall transcribe in his Register-book No.5 the superscription aforesaid ... (2) The Registrar shall then place and retain the sealed cover in his fireproof box."
+   },
+   "excerpt_sha256": {
+    "s.42": "fe59d74f02f1563b6470f908f0e1583c4e433939bee530c19f4cb833bc6a2995",
+    "s.43": "211b423c74e5a935194d72fd076eadac3374b88132c2551412d9bb597d07fe87"
+   }
+  },
+  "S10-WBREG-S45": {
+   "identity": "Registration Act, 1908 s.45, West Bengal Registration Directorate (wbregistration.gov.in) reproduction",
+   "publisher": "West Bengal Registration Directorate (official reproduction)",
+   "url": "https://wbregistration.gov.in/(S(dgybboo13nmyuyl5q45csvnd))/writereaddata\\TheRegistrationAct.pdf",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such; session-style URL as returned by search; Punjab state-amendment check still owed",
+   "anchors": {
+    "s.45": "45. Proceedings on death of depositor.-(1) If, on the death of a testator who has deposited a sealed cover under section 42, application be made to the Registrar who holds it in deposit to open the same, and if the Registrar is satisfied that the testator is dead, he shall, in the applicant presence, open the cover, and, at the applicant expense, cause a true copy of the contents thereof to be made and filed in his Book No. 3. (2) When such true copy has been filed, the Registrar shall redeposit the original will."
+   },
+   "excerpt_sha256": {
+    "s.45": "ff9e598ebb7734834b4f4ef4e7a6b2a11615ed97d0cd9baba2b2b18a1d30b4b0"
+   }
+  },
+  "S10-BCKERALA-BCI": {
+   "identity": "Bar Council of Kerala official page reproducing BCI Rules Part VI Chapter II Standards of Professional Conduct and Etiquette, Preamble and Duty to Court Rules 1-7 (excerpt)",
+   "publisher": "Bar Council of Kerala",
+   "url": "https://barcouncilkerala.org/professional-etiquette",
+   "retrieval_date": "2027-01-02",
+   "access_note": "search-index excerpt read; labelled as such; BCI official PDF/exact sub-rule verification still owed (CH65-N076 stays awaiting)",
+   "anchors": {
+    "Preamble": "Standards of Professional Conduct and Etiquette - Part VI chapter II - Bar council of India Rules (Rules under Section 49(1)(c) of the Advocates Act). PREAMBLE: An advocate shall, at all times, comport himself in a manner befitting his status as an officer of the Court, a privileged member of the community, and a gentleman"
+   },
+   "excerpt_sha256": {
+    "Preamble": "b330ca637b3dc84bf113069e2c2546555e184e77b2bf7ec592384082347def5d"
+   }
+  }
+ },
+ "fee_recheck": {
+  "date": "2027-01-02",
+  "result": "not-located-on-identified-official-Punjab-source",
+  "detail": "Punjab court-fee/registration-fee/district copying schedules re-searched. Rejected: unidentified-jurisdiction district court-fee PDF on cdnbbsr.s3waas.gov.in (caveat/vakalatnama figures shown but court/state/date not identified in excerpt - must not be used for Punjab), secondary calculators (askjustis/lawtrend/juniorlawyer/slideshare) incl. Court Fees (Punjab Second Amendment) Act 2009 slabs - no official Gazette/schedule text located, stay-of-scale question unresolved on primary source, Pakistan Punjab fee news (wrong country). No figures invented; fee-blocked claims stay awaiting."
+ },
+ "not_located_attempts": [
+  "PLRA ss.35/36/44/45/158 text: still not located on lawful non-India-Code primary source (s.34 only, via SCI quote); N025/N026/N070 and s.36 limbs stay awaiting/unanchored.",
+  "Registration Act s.18(e) clause text: still not located; deposit ss.42-45 now anchored via official UT/WB reproductions, s.46 not excerpt-captured.",
+  "BNSS s.96 operative text: NCRB index heading only again; conditions unanchored, CH77-N022 stays partial.",
+  "Consumer Protection Act ss.34(2)/38 section text: Gazette Act 35 of 2019 identity located via Mizoram gov reproduction, but s.34/38 text not excerpt-captured; secondary section text rejected; CH76-N026 stays awaiting. State Commission Rule 4 still not located.",
+  "Rajnesh v Neha (2021) 2 SCC 324 official SCI PDF: not located in search (secondary only, rejected); CH76-N047 stays awaiting; reaffirmation dates in claim unverified.",
+  "eCourts filing portal feature list (e-Sign/online fee/video oath): official feature page not located in search; CH76-N030 stays awaiting. No CAPTCHA/sign-in attempted.",
+  "CH65-09 citation [2011] 8 SCR 829 / (2011) 6 SCC 321: secondary identification only (Mahadev Govind Gharge), no official SCI text located; stays awaiting, identity not asserted.",
+  "BCI Rules official PDF/exact sub-rule numbers: Kerala Bar Council reproduction anchors Preamble only; CH65-N076 stays awaiting.",
+  "ISA s.5 lex situs, HSA consolidated text, SMA Punjab amendment check, Shariat Punjab amendment check: still owed/abstain.",
+  "Punjab fees/forms/copying schedules: see fee_recheck."
+ ],
+ "partial_contradicted_outdated_recheck": "Contradicted 2 and outdated 5 carried forward unchanged, no new primary evidence displacing Sprint09. Partial 308: 2 gained SMA anchor (CH75-17, CH75-N007), 0 promoted; all 317 partial now owe proposition-level verification + human review."
+}

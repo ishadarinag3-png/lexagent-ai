@@ -233,7 +233,8 @@ document.getElementById("export-json").addEventListener("click",()=>{
     "application/json");
 });
 document.getElementById("export-csv").addEventListener("click",()=>{
-  const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csvCell=v=>{let s=String(v??"");if(/^\s*[=+\-@]/.test(s)||/^[\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+  const esc=csvCell;  // CSV formula-injection guard (Sprint10 Lane D, closes P2-3 residual)
   const rows=[["claim_id","action","reviewer","note","created_at","publication_allowed"].join(",")];
   for(const d of decisions())rows.push([d.claim_id,d.action,d.reviewer,d.note,d.created_at,"false"].map(esc).join(","));
   download("lexagent-review-decisions-sprint06.csv",rows.join("\n"),"text/csv");

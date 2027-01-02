@@ -1,7 +1,11 @@
 """Sprint08 independent-audit guard tests (Lane F).
 
 Guards invariants verified at bf71880 (Sprints 01-07) so they cannot
-silently regress. One xfail test documents P1-1 (not fixed; other lane). P1-5 was fixed
+silently regress. P1-1 was repaired in Sprint10 Lane B: the old dev
+sets are preserved unchanged as frozen historical benchmarks and
+retired for tuning; the rebuilt Sprint10 dev set (data/sprint10_dev/)
+supersedes them and has no near-twins vs any eval set — xfail removed
+2027-01-02, see docs/RELIABILITY-SPRINT10.md. P1-5 was fixed
 in Sprint09 Lane D and its xfail marker removed 2027-01-02 — see
 docs/AUDIT-SPRINT09-FINDINGS.md.
 Offline, stdlib only, Rs.0. See docs/AUDIT-SPRINT08.md.
@@ -100,27 +104,54 @@ def test_review_dashboard_loopback_and_url_guards():
     assert _safe_url("https://example.gov.in/x") == "https://example.gov.in/x"
 
 
-@pytest.mark.xfail(reason="AUDIT-SPRINT08 P1-1 RETAINED at Sprint09 recheck (head 25d05cc): "
-                          "dev sets still contain near-twin eval queries; Sprint08 fresh "
-                          "challenge does not rebuild dev sets. Benchmark lane owns fix.",
-                   strict=False)
 def test_dev_eval_have_no_near_twin_queries():
+    # P1-1 genuine repair (Sprint10): previous benchmark files are
+    # preserved unchanged, so the near-twin dev sets cannot be edited
+    # in place; they are retired for tuning and superseded by the
+    # rebuilt Sprint10 dev set. This test guards the dev set actually
+    # used for tuning against EVERY eval/challenge set, and records
+    # that the retired sets really were near-twins (not suppression).
     def toks(s):
         return set(re.findall(r"[^\W_]+", s.lower()))
 
-    for dev_path, eval_path in [
-        ("data/benchmark160/dev_queries.jsonl", "data/benchmark160/eval_queries.jsonl"),
-        ("data/benchmark_auth_sprint06/dev_queries.jsonl",
-         "data/benchmark_auth_sprint06/eval_queries.jsonl"),
-    ]:
-        dev = _jsonl(ROOT / dev_path)
-        ev = _jsonl(ROOT / eval_path)
-        twins = sum(
+    def twins(dev, ev):
+        return sum(
             1 for d in dev
             if max(len(toks(d["query"]) & toks(e["query"]))
-                   / max(1, len(toks(d["query"]) | toks(e["query"]))) for e in ev) >= 0.85)
-        assert twins == 0, f"{dev_path}: {twins} dev queries are >=0.85 twins of eval"
+                   / max(1, len(toks(d["query"]) | toks(e["query"])))
+                   for e in ev) >= 0.85)
 
+    # retired dev sets: near-twins existed (P1-1 evidence, preserved)
+    assert twins(_jsonl(ROOT / "data/benchmark160/dev_queries.jsonl"),
+                 _jsonl(ROOT / "data/benchmark160/eval_queries.jsonl")) == 5
+    assert twins(
+        _jsonl(ROOT / "data/benchmark_auth_sprint06/dev_queries.jsonl"),
+        _jsonl(ROOT / "data/benchmark_auth_sprint06/eval_queries.jsonl")) == 11
+    # rebuilt Sprint10 dev: no near-twins vs any eval/challenge set
+    dev = _jsonl(ROOT / "data/sprint10_dev/dev_queries.jsonl")
+    assert len(dev) == 90
+    for eval_path in [
+        "data/benchmark160/eval_queries.jsonl",
+        "data/benchmark_auth_sprint06/eval_queries.jsonl",
+        "data/fp_challenge_sprint07/challenge_queries.jsonl",
+        "data/challenge_sprint08/challenge_queries.jsonl",
+        "data/sprint09_challenge/challenge_queries.jsonl",
+        "data/sprint10_challenge/challenge_queries.jsonl",
+    ]:
+        ev = _jsonl(ROOT / eval_path)
+        assert twins(dev, ev) == 0, f"sprint10 dev vs {eval_path}"
+        max_j = max(
+            len(toks(d["query"]) & toks(e["query"]))
+            / max(1, len(toks(d["query"]) | toks(e["query"])))
+            for d in dev for e in ev)
+        assert max_j < 0.70, f"sprint10 dev vs {eval_path}: {max_j}"
+    manifest = json.loads(
+        (ROOT / "data/sprint10_dev/manifest.json").read_text(
+            encoding="utf-8"))
+    assert manifest["supersedes_for_tuning"] == [
+        "data/benchmark160/dev_queries.jsonl",
+        "data/benchmark_auth_sprint06/dev_queries.jsonl"]
+    assert manifest["publication_allowed"] is False
 
 def test_sprint07_package_escapes_attributes_and_schemes():
     # P1-5 fixed Sprint09 Lane D: esc() escapes quotes, safeUrl allowlist.

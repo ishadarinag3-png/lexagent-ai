@@ -209,16 +209,40 @@ def safeguard_decision(
     """
     ranked = [(h["id"], float(h.get("scores", {}).get("hybrid", 0.0))) for h in hits]
     docs_by_id = {
-        h["id"]: {"citation": h.get("citation", ""), "text": h.get("text", "")}
+        h["id"]: {"id": h["id"], "citation": h.get("citation", ""),
+                  "section_ref": h.get("section_ref", ""),
+                  "text": h.get("text", "")}
         for h in hits
     }
     try:
         from lexagent.verification_safeguards_sprint07 import decide_safeguarded
 
-        return decide_safeguarded(
+        base = decide_safeguarded(
             query, ranked, docs_by_id,
             citation_guard=lambda _q: bool(citation_suspicious),
         )
+        # Sprint10: reliability v2 safeguards (dev-validated, challenge
+        # FP30 disclosed -- downgrade-only, never upgrades an abstain).
+        from lexagent.reliability_sprint10 import decide_v2
+
+        v2 = decide_v2(query, ranked, docs_by_id,
+                       docs=list(docs_by_id.values()))
+        reasons = sorted(set(base.get("reasons") or [])
+                         | {f"v2:{r}" for r in (v2.get("reasons") or [])})
+        # Sprint10 runtime gap fix: parenthesised reporter citations
+        # "(2099) 6 SCC 186" evade the benchmark reporter regex; corpus
+        # hits here are statutes, so any reporter citation is unverified.
+        if re.search(r"\(\s*(?:19|20|21)\d{2}\s*\)\s*\d+\s+"
+                     r"(?:SCC|AIR|INSC|SCR)\b", query or "", re.I):
+            reasons = sorted(set(reasons) | {
+                "v2:fabricated_citation:reporter_citation_no_judgment_in_corpus"})
+            v2 = {**v2, "decision": "abstain"}
+        decision = ("abstain" if "abstain" in (base.get("decision"),
+                                               v2.get("decision"))
+                    else base.get("decision", "abstain"))
+        return {**base, "decision": decision, "reasons": reasons,
+                "safeguard_layers": ["sprint07", "sprint10_v2"],
+                "publication_allowed": False}
     except Exception as exc:
         return {
             "decision": "abstain",

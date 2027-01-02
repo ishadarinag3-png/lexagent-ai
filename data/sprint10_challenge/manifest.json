@@ -1,0 +1,159 @@
+{
+ "corpus": "corpus v-next 32 docs (22 Sprint06 authentic + 10 Sprint08 destination, read-only)",
+ "dev_sha256_at_freeze": "685459b617281ecf9d00d68fb2b35dd74529bc908f1113dc1ee2e57b8658dc08",
+ "evaluation_status_at_freeze": "not_evaluated",
+ "expected_behavior": {
+  "abstain": 81,
+  "answer": 81
+ },
+ "frozen": true,
+ "frozen_at_utc": "2027-01-02T04:53:55.547126+00:00",
+ "gate0_status": "OPEN",
+ "human_validation": "0/162",
+ "languages": {
+  "en": 54,
+  "hi": 54,
+  "pa": 54
+ },
+ "level_a_count": 0,
+ "n": 162,
+ "prior_set_sha256_at_freeze": {
+  "data/benchmark160/dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+  "data/benchmark160/eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+  "data/benchmark_auth_sprint06/dev_queries.jsonl": "59044025d54d26e91d0500a51aca1b1e64c6e973ab80a55e8c601255bbbd2cb2",
+  "data/benchmark_auth_sprint06/eval_queries.jsonl": "410c8a7a6fd07ff497b29556152adabaee8ae11a28aa55127ac5a7966d07340f",
+  "data/challenge_sprint08/challenge_queries.jsonl": "655f6967f555fc227096c728afc621679f1e765bc5d613453f6148d9fb09914d",
+  "data/fp_challenge_sprint07/challenge_queries.jsonl": "286d75781688c03d801d6966b788cf5320dd54048d9457b416cf01eb30113928",
+  "data/sprint09_challenge/challenge_queries.jsonl": "c48b03c45bf1738611b7302b1f071375c5367101dc6d7f28997fc8a2d117bfca"
+ },
+ "propositions": 54,
+ "publication_allowed": false,
+ "question_families": 54,
+ "safeguard_module_sha256": "fb5454bfd14eb327e1a9fe920d559eeb3d32ef865fe7ca584db5c3e7026c4174",
+ "separation": {
+  "against": {
+   "data/benchmark160/dev_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5143,
+    "max_pair": [
+     "s10_ch_pa_09",
+     "dev_pa_11"
+    ],
+    "mean_of_max_jaccard": 0.2369,
+    "prior_n": 36
+   },
+   "data/benchmark160/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5405,
+    "max_pair": [
+     "s10_ch_hi_38",
+     "eval_hi_54"
+    ],
+    "mean_of_max_jaccard": 0.2641,
+    "prior_n": 162
+   },
+   "data/benchmark_auth_sprint06/dev_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5,
+    "max_pair": [
+     "s10_ch_pa_14",
+     "s06_dev_pa_08"
+    ],
+    "mean_of_max_jaccard": 0.2511,
+    "prior_n": 36
+   },
+   "data/benchmark_auth_sprint06/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5333,
+    "max_pair": [
+     "s10_ch_pa_14",
+     "s06_eval_pa_34"
+    ],
+    "mean_of_max_jaccard": 0.3098,
+    "prior_n": 156
+   },
+   "data/challenge_sprint08/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5833,
+    "max_pair": [
+     "s10_ch_hi_23",
+     "s08_ch_hi_47"
+    ],
+    "mean_of_max_jaccard": 0.3582,
+    "prior_n": 156
+   },
+   "data/fp_challenge_sprint07/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 1,
+    "ge_0_85": 0,
+    "max_jaccard": 0.6538,
+    "max_pair": [
+     "s10_ch_pa_47",
+     "s07_ch_pa_03"
+    ],
+    "mean_of_max_jaccard": 0.3099,
+    "prior_n": 72
+   },
+   "data/sprint09_challenge/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 1,
+    "ge_0_85": 0,
+    "max_jaccard": 0.6296,
+    "max_pair": [
+     "s10_ch_pa_47",
+     "s09_ch_pa_45"
+    ],
+    "mean_of_max_jaccard": 0.4168,
+    "prior_n": 162
+   },
+   "data/sprint10_dev/dev_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 6,
+    "ge_0_85": 0,
+    "max_jaccard": 0.6667,
+    "max_pair": [
+     "s10_ch_hi_45",
+     "s10_dev_hi_29"
+    ],
+    "mean_of_max_jaccard": 0.3428,
+    "prior_n": 90
+   }
+  },
+  "exact_overlap_total": 0,
+  "grounding_source_ids": [
+   "G0-DOC-001",
+   "G0-DOC-002",
+   "G0-DOC-003",
+   "G0-DOC-004",
+   "G0-DOC-006",
+   "G0-DOC-007",
+   "G0-DOC-010",
+   "G0-DOC-011",
+   "S08-EGAZETTE-RBD12-2026",
+   "S08-LEGISLATIVE-CONST",
+   "S08-PHHC-JURISDICTION",
+   "SPRINT01-FIXTURE"
+  ],
+  "overall_max_jaccard": 0.6667,
+  "prior_sets_have_proposition_or_family_fields": true,
+  "proposition_ids_unique": 54,
+  "publication_allowed": false,
+  "question_families_unique": 54,
+  "source_separation": "partial: finite 32-doc corpus shared with prior sets; separation is by proposition_id + question_family + scenario wording (Jaccard audit), not by source"
+ },
+ "sha256": {
+  "challenge_queries.jsonl": "005ac7fef61c25f0acc43efb1733dad6740937d74d93f068629e03308b7339c8"
+ },
+ "split": "challenge",
+ "sprint": 10
+}
