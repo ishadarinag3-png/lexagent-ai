@@ -52,6 +52,7 @@ class ModelResult:
     text: str = ""
     tokens_in: int = 0
     tokens_out: int = 0
+    tokens_thinking: int = 0
     estimated_cost_inr: float = 0.0
     latency_ms: float = 0.0
     inference_type: str = "live_llm"  # "live_llm" | "blocked_pii" | "blocked_quota" | "unconfigured" | "error"
@@ -550,6 +551,7 @@ class ModelRouter:
                     "finish_reason": candidate.get("finishReason"),
                     "tokens_in": int(usage.get("promptTokenCount", 0)),
                     "tokens_out": int(usage.get("candidatesTokenCount", 0)) + int(usage.get("thoughtsTokenCount", 0)),
+                    "tokens_thinking": int(usage.get("thoughtsTokenCount", 0)),
                     "response_id": str(data.get("responseId") or resp.headers.get("x-request-id") or ""),
                     "model_version": str(data.get("modelVersion") or spec.model),
                 }
@@ -625,6 +627,8 @@ class ModelRouter:
         retries_per_provider: int = 1,
         enforce_pii_guard: bool = True,
         reasoning_max_tokens: Optional[int] = None,
+        pinned_model: Optional[str] = None,
+        allow_fallback: bool = True,
     ) -> ModelResult:
         # Defense-in-depth: never allow test-only transport hooks outside mock mode.
         if self.custom_transport is not None and self.settings.execution_mode != "mock":
@@ -655,6 +659,30 @@ class ModelRouter:
                 )
 
         candidates = self._select_candidates(capability)
+        if pinned_model:
+            candidates = [c for c in candidates if c.model == pinned_model]
+            if not candidates:
+                usage = self.daily_usage()
+                if usage["total_tokens"] >= self.settings.daily_token_cap or usage["calls"] >= self.settings.daily_request_cap:
+                    return ModelResult(
+                        ok=False,
+                        provider="none",
+                        model=pinned_model,
+                        inference_type="blocked_quota",
+                        blocked_reason="daily_request_cap" if usage["calls"] >= self.settings.daily_request_cap else "daily_token_cap",
+                        error_code="daily_cap_exceeded",
+                        error=f"Daily free-tier cap reached ({usage['total_tokens']}/{self.settings.daily_token_cap} tokens, {usage['calls']}/{self.settings.daily_request_cap} requests).",
+                    )
+                return ModelResult(
+                    ok=False,
+                    provider="none",
+                    model=pinned_model,
+                    inference_type="unconfigured",
+                    error_code="pinned_model_unavailable",
+                    error=f"Pinned model '{pinned_model}' is not eligible or configured; fallback suppressed.",
+                )
+        if not allow_fallback and len(candidates) > 1:
+            candidates = candidates[:1]
         if not candidates:
             usage = self.daily_usage()
             if usage["total_tokens"] >= self.settings.daily_token_cap or usage["calls"] >= self.settings.daily_request_cap:
@@ -716,6 +744,7 @@ class ModelRouter:
                     lat_ms = round((time.monotonic() - t0) * 1000.0, 2)
                     tin = int(raw.get("tokens_in", 0)) or est_in
                     tout = int(raw.get("tokens_out", 0)) or max(0, attempt_max)
+                    tthink = int(raw.get("tokens_thinking", 0))
                     cost = round(((tin + tout) / 1000.0) * spec.cost_per_1k_inr, 6)
                     if self.settings.free_tier_only and cost > 0:
                         raise RuntimeError("Blocked non-zero cost call under ₹0 budget lock")
@@ -743,6 +772,7 @@ class ModelRouter:
                         text=redact_secrets(text),
                         tokens_in=tin,
                         tokens_out=tout,
+                        tokens_thinking=tthink,
                         estimated_cost_inr=cost,
                         latency_ms=lat_ms,
                         inference_type="live_llm",
