@@ -104,6 +104,9 @@ def _check_live_prerequisites(
         blockers.append("real_dispatch_must_be_false")
     if env.get("LEXAGENT_PHASE1_READY") != "true":
         blockers.append("LEXAGENT_PHASE1_READY_not_true")
+    expected_sha = env.get("EXPECTED_SHA", "").strip()
+    if not expected_sha or env.get("LEXAGENT_PHASE1_AUTHORIZED_SHA", "").strip() != expected_sha:
+        blockers.append("LEXAGENT_PHASE1_AUTHORIZED_SHA_mismatch")
     if env.get("LEXAGENT_CONFIRMED_FREE_PROJECT_NUMBER") != AUTHORIZED_PROJECT_NUMBER:
         blockers.append("authorized_project_number_mismatch")
     if env.get("LEXAGENT_SMOKE_MODEL") != PINNED_MODEL:
@@ -294,6 +297,8 @@ async def run_phase1_controlled(
         handoffs.append({"msg_id": chief_msg_id, "from": "chief-supervisor", "to": "resource-cost-manager", "result_sha256": chief_hash})
         if not chief_res.ok:
             return _final_payload("stopped_chief_failed", is_genuine_live, emergency_stop_result, receipts, handoffs, router, auditor_detected=False)
+        if router.daily_usage()["total_tokens"] >= MAX_TOTAL_TOKENS:
+            return _final_payload("stopped_actual_token_cap_exceeded", is_genuine_live, emergency_stop_result, receipts, handoffs, router, auditor_detected=False)
 
         # --- Agent 2: resource-cost-manager (receives Chief output + real ledger + synthetic defect) ---
         cost_task = next(t for t in queue.list_tasks(parent_id=run_id) if t["assigned_agent"] == "resource-cost-manager")
@@ -353,6 +358,8 @@ async def run_phase1_controlled(
         })
         if not cost_res.ok:
             return _final_payload("stopped_cost_failed", is_genuine_live, emergency_stop_result, receipts, handoffs, router, auditor_detected=False)
+        if router.daily_usage()["total_tokens"] >= MAX_TOTAL_TOKENS:
+            return _final_payload("stopped_actual_token_cap_exceeded", is_genuine_live, emergency_stop_result, receipts, handoffs, router, auditor_detected=False)
 
         # --- Agent 3: independent-auditor (receives both outputs + real SHA-256 handoff evidence) ---
         queue.ready_tasks(parent_id=run_id)

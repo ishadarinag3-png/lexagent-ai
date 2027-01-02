@@ -192,8 +192,12 @@ def run_preflight(
 def _write_reset_marker(path: Path, env: Dict[str, str], reason: str) -> None:
     payload = {
         "readiness_reset_required": True,
-        "variable_to_reset": "LEXAGENT_PHASE1_READY",
-        "reset_value": "false",
+        "readiness_reset_verified": False,
+        "readiness_reset_proof_note": (
+            "Local marker is a reminder only; NOT proof that GitHub Actions "
+            "variable LEXAGENT_PHASE1_READY was reset or LEXAGENT_PHASE1_AUTHORIZED_SHA was cleared."
+        ),
+        "variables_to_reset": ["LEXAGENT_PHASE1_READY=false", "LEXAGENT_PHASE1_AUTHORIZED_SHA="],
         "reason": reason,
         "consumed_sha": env.get("GITHUB_SHA", ""),
         "run_id": env.get("GITHUB_RUN_ID", ""),
@@ -214,6 +218,7 @@ async def run_live(
     try:
         expected_sha = env.get("EXPECTED_SHA", "").strip()
         github_sha = env.get("GITHUB_SHA", "").strip()
+        authorized_sha = env.get("LEXAGENT_PHASE1_AUTHORIZED_SHA", "").strip()
         if not re.fullmatch(r"[0-9a-f]{40}", expected_sha) or github_sha != expected_sha:
             reset_reason = "immutable_sha_mismatch"
             return {
@@ -222,6 +227,19 @@ async def run_live(
                 "live_agents_verified_count": 0,
                 "requests_used": 0,
                 "total_tokens": 0,
+                "readiness_reset_verified": False,
+                "publication_allowed": False,
+                "real_dispatch_enabled": False,
+            }
+        if env.get("LEXAGENT_PHASE1_READY") != "true" or authorized_sha != expected_sha:
+            reset_reason = "stale_or_missing_commit_bound_readiness"
+            return {
+                "ok": False,
+                "status": "blocked_readiness_not_authorized_for_sha",
+                "live_agents_verified_count": 0,
+                "requests_used": 0,
+                "total_tokens": 0,
+                "readiness_reset_verified": False,
                 "publication_allowed": False,
                 "real_dispatch_enabled": False,
             }
@@ -268,6 +286,10 @@ async def run_live(
                 "tokens_reserved": guard.tokens_reserved,
             }
             result["immutable_sha"] = github_sha
+            result["readiness_reset_verified"] = False
+            result["readiness_reset_proof_note"] = (
+                "Local marker is a reminder only; NOT proof that GitHub variable LEXAGENT_PHASE1_READY was reset."
+            )
             receipt_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
             return result
     finally:

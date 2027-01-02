@@ -75,7 +75,13 @@ def test_phase1_workflow_preserves_all_security_restrictions():
     assert "github.run_attempt == 1" in wf
     assert wf.count("environment: lexagent-isolated-smoke") == 2
     assert "vars.LEXAGENT_PHASE1_READY == 'true'" in wf
+    assert "vars.LEXAGENT_PHASE1_AUTHORIZED_SHA == inputs.expected_sha" in wf
+    assert '[[ "$PHASE1_AUTHORIZED_SHA" == "$EXPECTED_SHA" ]]' in wf
     assert '[[ "$GITHUB_SHA" == "$EXPECTED_SHA" ]]' in wf
+    assert "for page in range(1, 11):" in wf
+    assert "total_count > 1000" in wf
+    assert "concurrent phase1_live dispatch detected" in wf
+    assert "NOT proof that GitHub variables were reset" in wf
     assert "providers/github-phase1" in wf
     assert "google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77" in wf
     assert "access_token_lifetime: 300s" in wf
@@ -163,7 +169,7 @@ def test_preflight_zero_generation_and_fail_closed():
     )["ok"] is False
 
 
-def test_live_runner_blocks_sha_mismatch_and_always_writes_reset_marker(tmp_path: Path):
+def test_live_runner_blocks_sha_mismatch_stale_readiness_and_marks_unverified_reset(tmp_path: Path):
     mod = _load_runner()
     receipt = tmp_path / "phase1_receipt.json"
     marker = tmp_path / "phase1_reset_marker.json"
@@ -176,8 +182,24 @@ def test_live_runner_blocks_sha_mismatch_and_always_writes_reset_marker(tmp_path
     assert out["ok"] is False
     assert out["status"] == "blocked_immutable_sha_mismatch"
     assert out["requests_used"] == 0
+    assert out["readiness_reset_verified"] is False
     assert marker.exists()
     m = json.loads(marker.read_text(encoding="utf-8"))
     assert m["readiness_reset_required"] is True
-    assert m["variable_to_reset"] == "LEXAGENT_PHASE1_READY"
-    assert m["reset_value"] == "false"
+    assert m["readiness_reset_verified"] is False
+    assert "NOT proof" in m["readiness_reset_proof_note"]
+
+    # Matching SHA with stale/forgotten flag bound to an earlier SHA MUST fail closed.
+    marker2 = tmp_path / "phase1_reset_marker2.json"
+    env_stale = {
+        "EXPECTED_SHA": "a" * 40,
+        "GITHUB_SHA": "a" * 40,
+        "GITHUB_RUN_ID": "1000",
+        "LEXAGENT_PHASE1_READY": "true",
+        "LEXAGENT_PHASE1_AUTHORIZED_SHA": "d" * 40,
+    }
+    out_stale = asyncio.run(mod.run_live(env_stale, receipt_path=tmp_path / "r2.json", reset_marker_path=marker2))
+    assert out_stale["ok"] is False
+    assert out_stale["status"] == "blocked_readiness_not_authorized_for_sha"
+    assert out_stale["requests_used"] == 0
+    assert out_stale["readiness_reset_verified"] is False
