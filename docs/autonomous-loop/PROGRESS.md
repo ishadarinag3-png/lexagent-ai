@@ -1,7 +1,7 @@
 # LexAgent Autonomous Loop — Progress
 
 Branch: `feat/advanced-legal-intelligence-research` · Gate 0: **open** · publication_allowed: **False**
-Checkpoint: `ca48beb` · Next: `GRAPH-VAL-003`
+Checkpoint: `6a8cad4` · Next: `GRAPH-VAL-004`
 
 | ID | Pri | Lane | State | Attempts | Task |
 |---|---|---|---|---|---|
@@ -9,7 +9,8 @@ Checkpoint: `ca48beb` · Next: `GRAPH-VAL-003`
 | LOOP-002 | 2 | muse | quarantined | 0 | Iteration 2: downgrade-only reasoning safeguard (contradiction/temporal/proviso/citation) as standalone layer, no runtime_pipeline edit (PR54 overlap) |
 | GRAPH-VAL-001 | 3 | muse | completed | 0 | Graph schema/typed-edge validation + integrity census (warn-only) |
 | GRAPH-VAL-002 | 4 | muse | completed | 0 | Graph source_id register cross-check + verified-edge evidence_url gap census (warn-only) |
-| GRAPH-VAL-003 | 5 | muse | in_progress | 0 | GW01 anchor-overlap check: edge anchor vs register anchors for 10 excerpt-present edges + 041/042 register-entry draft package (no register mutation) |
+| GRAPH-VAL-003 | 5 | muse | completed | 0 | GW01 anchor-overlap check: edge anchor vs register anchors for 10 excerpt-present edges + 041/042 register-entry draft package (no register mutation) |
+| GRAPH-VAL-004 | 6 | muse | pending | 0 | Anchor-overlap census for remaining 13 verified edges with evidence_url + GW08 009 disposition proposal (warn-only, no register mutation) |
 | LEGAL-001 | 10 | muse | pending | 0 | Proposition-level verification: 160 awaiting (Sprint13; 162 Sprint10) + 318 partial Civil claims |
 | LEGAL-002 | 11 | muse | pending | 0 | Taxonomy denominator decision package (145 non-propositional / 355 substantive) |
 | GRAPH-001 | 12 | muse | pending | 0 | Graph destination-document capture for verified edges; re-measure delta |
@@ -26,6 +27,7 @@ Checkpoint: `ca48beb` · Next: `GRAPH-VAL-003`
 - Iteration 2: LOOP-002 — quarantined negative result, criteria not met — commit `5bc9e1b` — tests: 877 passed full; 13 targeted — CI: pending push
 - Iteration 3: GRAPH-VAL-001 — completed after review FAIL->fix (2 defects) — commit `cfeb682` — tests: 885 passed +3 subtests full; 6 targeted; verify-audit exit0 — CI: success run 53340266786 at ab1b976
 - Iteration 4: GRAPH-VAL-002 — completed after review PASS+4 minor fixes — commit `ca48beb` — tests: 890 passed+3 subtests local (1 pre-existing local-env failure); 12 targeted; verify-audit exit0 — CI: success run 53345672784 at ca48beb
+- Iteration 5: GRAPH-VAL-003 — completed after adversarial review 2 fixes (spawn unavailable depth2) — commit `6a8cad4` — tests: 898 passed+3 subtests local (1 pre-existing local-env failure on clean HEAD too); 20 targeted; verify-audit exit0 — CI: success run 53346324557 at 6a8cad4 (PR55 draft)
 
 ## Blockers
 
