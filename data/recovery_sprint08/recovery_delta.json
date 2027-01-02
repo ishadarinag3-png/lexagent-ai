@@ -1,0 +1,1081 @@
+{
+ "baseline": "data/recovery_sprint07/recovery_inventory.json (Sprint07, 2027-01-02)",
+ "blockers": [
+  "Civil loop stopped 2027-01-01; resume only on Babbu's explicit word.",
+  "Ch79 Part A inaccessible/unretrieved behind lost Gemini sign-in; never resubmit, no replacement generation.",
+  "Sim language sign-off + Babbu length/legal direction + source verification pending; Gate 0 OPEN, Level A 0.",
+  "99 missing + 8 outline-only + 5 pre-sequential incomplete chapters have no compliant manuscript; generation requires resumed loop in sequence."
+ ],
+ "chapters": [
+  {
+   "chapter": 65,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 7
+  },
+  {
+   "chapter": 75,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 76,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 77,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 78,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 79,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Part A submitted exactly once 2026-12-30 Neon High, sign-in lost, unretrieved/inaccessible; generated 0/4; do not resubmit, retrieve from history only after owner restores sign-in and says resume",
+   "phase": 8
+  },
+  {
+   "chapter": 80,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 8
+  },
+  {
+   "chapter": 86,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 87,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 88,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 89,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 90,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 91,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 10
+  },
+  {
+   "chapter": 93,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 10
+  },
+  {
+   "chapter": 94,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 10
+  },
+  {
+   "chapter": 95,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 10
+  },
+  {
+   "chapter": 96,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 10
+  },
+  {
+   "chapter": 99,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 10
+  },
+  {
+   "chapter": 101,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 102,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 103,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 104,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 105,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 106,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 107,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 108,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 109,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 110,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 111,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 112,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 113,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 114,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 115,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 116,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 117,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 118,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 119,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 120,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 121,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 122,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 123,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 124,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 125,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 126,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 127,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 128,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 129,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 130,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 131,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 132,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 133,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 134,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 135,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 136,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 137,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 138,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 139,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 140,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 141,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 142,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 143,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 144,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 145,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 146,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 147,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 148,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 149,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 150,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 151,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 152,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 153,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 154,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 155,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 156,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 157,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 158,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 159,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 160,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 161,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 162,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 163,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 164,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 165,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 166,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 167,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 168,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 169,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 170,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 171,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 172,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 173,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 174,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 175,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 176,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 177,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 178,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 179,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 180,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 181,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 182,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 183,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 184,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 185,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 186,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 187,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 188,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 189,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 190,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 191,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 192,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 193,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 194,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 195,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 196,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 197,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 198,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 199,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 200,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  }
+ ],
+ "civil_loop_status": "stopped 2027-01-01 by owner; NOT resumed in Sprint08; no Gemini generation/extraction; Ch79 Part A never resubmitted",
+ "classification_counts_chapters": {
+  "completed_extraction": 5,
+  "incomplete": 6,
+  "missing": 99,
+  "outline_only": 8
+ },
+ "classification_counts_installments_chapter_level": {
+  "completed_extraction": 20,
+  "incomplete": 24,
+  "missing": 396,
+  "outline_only": 32
+ },
+ "completed_chapters": [
+  65,
+  75,
+  76,
+  77,
+  78
+ ],
+ "date": "2027-01-02",
+ "delta_since_sprint07": {
+  "github_draft_branch": {
+   "branch": "content-drafts/ch65-ch75-78-unpublished",
+   "changed": false,
+   "head_sprint07": "341aecddcd954a52f0b523805f78ca9b0be77690",
+   "head_sprint08": "341aecddcd954a52f0b523805f78ca9b0be77690",
+   "method": "GitHub connector call-read-tool list_commits (read-only); head commit 2026-12-31T18:35:57Z unchanged",
+   "repo": "ishadarinag3-png/Consolidated-and-good-ai-studio"
+  },
+  "google_drive_extraction_folder": {
+   "added_or_changed": 0,
+   "folder_actual_name": "Muse civil extraction from gemimi",
+   "items_sprint07": 58,
+   "items_sprint08": 58,
+   "latest_modified_time": "2026-12-31T17:14:28.495Z",
+   "method": "Drive connector files list (listing/metadata only, no download/modification); compared name+size+md5Checksum+modifiedTime multiset to Sprint07 drive_extraction_folder_items; exact match",
+   "removed_or_changed": 0
+  },
+  "google_drive_searches": [
+   {
+    "query": "name contains CH-79 / Ch79 / Chapter 79",
+    "result": "0 files"
+   },
+   {
+    "query": "name contains CH-80 / CH-86 / civil extraction",
+    "result": "only known outline-size CH-86 Part A/B docs (3335/5206 bytes, 2026-12-31) + extraction folder + CH86-89-Verification-Records.md (3403 bytes, modified 2027-01-01, outside extraction folder, pre-Sprint07, verification record not a manuscript, zero credit)"
+   },
+   {
+    "query": "modifiedTime > 2027-01-01 (Drive-wide, newest first)",
+    "result": "newest items are LexAgent checkpoint/report JSON/MD artefacts (2027-01-01/02), no Civil Academy manuscript; none counted, Civil/Criminal not mixed"
+   }
+  ],
+  "local": {
+   "bytes": 35955930,
+   "changed_size_or_sha256": 0,
+   "dirs": [
+    "~/workspace/civil-law-practice-academy",
+    "~/workspace/legal-practice-academy"
+   ],
+   "files_sprint07": 210,
+   "files_sprint08": 210,
+   "latest_local_mtime": "2026-12-31T18:36:18+05:30 (approx, local filesystem)",
+   "method": "re-hashed all 210 files (SHA256) and compared path+bytes+sha256 to data/recovery_sprint07/local_files_manifest.csv; exact match",
+   "new_paths": 0,
+   "removed_paths": 0
+  },
+  "new_accessible_material_found": false,
+  "reclassifications": []
+ },
+ "denominators": {
+  "chapters": 118,
+  "installments": 472,
+  "installments_per_chapter": 4,
+  "phases": 14
+ },
+ "evidence_notes": [
+  "Completed = extraction only (Ch65/Ch75-78 Parts A-D Neon High 4/4 each, 20/472); source-verified 0/4 and language-signed 0/4 per chapter; phases fully complete 0/14; nothing publishable.",
+  "Incomplete: Ch79 (Part A submitted once 2026-12-30 Neon High, sign-in lost, unretrieved, generated 0/4, 1 inaccessible installment) + Ch101-105 pre-sequential raw (42 unit files, 7 flagged fallback/low, Ch105 Unit 7 Parts B-C missing, zero credit).",
+  "Outline-only: Ch86-90/95/96/99, 11 outline-size Drive docs ~3.3-7.1KB, no Neon High provenance, zero credit, not manuscripts.",
+  "Missing: 99 chapters / 396 installments, no manuscript in searched authorised sources; no substitute generated or counted as recovered.",
+  "Duplicate/inaccessible as primary chapter class: 0/0 (file-level duplicates and Ch79 Part A inaccessibility carried from Sprint07, unchanged)."
+ ],
+ "gate0_status": "OPEN",
+ "inaccessible_installments": [
+  {
+   "chapter": 79,
+   "generated_credit": 0,
+   "part": "A",
+   "status": "submitted-once-2026-12-30-neon-high-sign-in-lost-unretrieved"
+  }
+ ],
+ "incomplete_chapters": [
+  79,
+  101,
+  102,
+  103,
+  104,
+  105
+ ],
+ "lane": "D",
+ "level_a_count": 0,
+ "manuscripts_copied_into_repo": false,
+ "missing_chapters_count": 99,
+ "outline_only_chapters": [
+  86,
+  87,
+  88,
+  89,
+  90,
+  95,
+  96,
+  99
+ ],
+ "owner_actions": [
+  "Ch79: follow docs/CH79-RETRIEVAL-INSTRUCTIONS-OWNER.md - restore sign-in via Secure Vault password update or phone approval (never password in chat), re-verify Babbu Shergill / Pro / Neon + High on screen, retrieve submitted-once Part A from Gemini history, do NOT resubmit; report back per checklist; only resume loop on explicit owner word.",
+  "Decide Sim language sign-off path for Ch65/Ch75-78 and Babbu length/legal direction for Ch75-78 (gates 0/4 each); Gate 0 stays OPEN, Level A 0, publication_allowed=false until closed.",
+  "Outline-only Ch86-90/95/96/99: disposition decision only when Phases 09-10 reached in sequence; zero credit meanwhile.",
+  "Pre-sequential Ch101-105: reconcile/regenerate flagged units only at Phase 11 in sequence after explicit resume.",
+  "No other owner action unlocks new material: local/Drive/GitHub delta since Sprint07 is zero."
+ ],
+ "phases_fully_complete": 0,
+ "publication_allowed": false,
+ "repo_head_at_start": "bf71880ad951b199c80fd06bedafe8651e2b11e4",
+ "schema_version": 1,
+ "sprint": "08"
+}
