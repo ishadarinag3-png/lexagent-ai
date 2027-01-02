@@ -1,0 +1,4116 @@
+{
+ "blockers": [
+  "Civil loop stopped 2027-01-01: resume only on owner word; this lane did no generation/extraction",
+  "Ch79 Part A inaccessible/unretrieved: owner must restore Gemini sign-in (Secure Vault password update or phone approval, never in chat), re-verify Neon High, retrieve submitted chat from history; never resubmit",
+  "Sim language sign-off pending Ch65/Ch75-78 (0/4 each); Babbu length/legal direction Ch75-78 pending; source-verification gates open",
+  "Gate 0 OPEN, Level A 0, publication_allowed=false; draft branch is unpublished and must stay so until gates close",
+  "Outline-only Drive docs (Ch86-90/95/96/99) have no Neon High provenance: zero credit, owner decision needed on disposition when those phases are reached",
+  "Pre-sequential Ch101-105 raw has 7 flagged fallback/low units and Ch105 Unit 7 Parts B-C missing: reconcile/regenerate only when Phase 11 reached in sequence after owner resume"
+ ],
+ "branch": "feat/agentic-hybrid-graphrag-integration",
+ "chapters": [
+  {
+   "chapter": 65,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 7
+  },
+  {
+   "chapter": 75,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 76,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 77,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 78,
+   "classification": "completed_extraction",
+   "installments_completed": 4,
+   "installments_planned": 4,
+   "note": "Parts A-D extracted Neon High 4/4; source-verified/language-signed gates still 0/4 (Ch65 flagged-excluded closure for sequencing only); phases fully complete 0/14",
+   "phase": 8
+  },
+  {
+   "chapter": 79,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Part A submitted exactly once 2026-12-30 Neon High, sign-in lost, unretrieved/inaccessible; generated 0/4; do not resubmit, retrieve from history only after owner restores sign-in and says resume",
+   "phase": 8
+  },
+  {
+   "chapter": 80,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 8
+  },
+  {
+   "chapter": 86,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 87,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 88,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 89,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 90,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 9
+  },
+  {
+   "chapter": 91,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 10
+  },
+  {
+   "chapter": 93,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 10
+  },
+  {
+   "chapter": 94,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 10
+  },
+  {
+   "chapter": 95,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 10
+  },
+  {
+   "chapter": 96,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 10
+  },
+  {
+   "chapter": 99,
+   "classification": "outline_only",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Outline-size Drive Google Doc(s) only, no Neon High provenance; not a manuscript, zero credit",
+   "phase": 10
+  },
+  {
+   "chapter": 101,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 102,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 103,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 104,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 105,
+   "classification": "incomplete",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "Pre-sequential raw units exist locally (7-unit scheme, not Parts A-D); flagged fallback/low units present except Ch101; Ch105 Unit 7 Parts B-C missing; reconcile at Phase 11, zero extraction credit",
+   "phase": 11
+  },
+  {
+   "chapter": 106,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 107,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 108,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 109,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 110,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 11
+  },
+  {
+   "chapter": 111,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 112,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 113,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 114,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 115,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 116,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 117,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 118,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 119,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 120,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 12
+  },
+  {
+   "chapter": 121,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 122,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 123,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 124,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 125,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 126,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 127,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 128,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 129,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 130,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 13
+  },
+  {
+   "chapter": 131,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 132,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 133,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 134,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 135,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 136,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 137,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 138,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 139,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 140,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 14
+  },
+  {
+   "chapter": 141,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 142,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 143,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 144,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 145,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 146,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 147,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 148,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 149,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 150,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 15
+  },
+  {
+   "chapter": 151,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 152,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 153,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 154,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 155,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 156,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 157,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 158,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 159,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 160,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 16
+  },
+  {
+   "chapter": 161,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 162,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 163,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 164,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 165,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 166,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 167,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 168,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 169,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 170,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 17
+  },
+  {
+   "chapter": 171,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 172,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 173,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 174,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 175,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 176,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 177,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 178,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 179,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 180,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 18
+  },
+  {
+   "chapter": 181,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 182,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 183,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 184,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 185,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 186,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 187,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 188,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 189,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 190,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 19
+  },
+  {
+   "chapter": 191,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 192,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 193,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 194,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 195,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 196,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 197,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 198,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 199,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  },
+  {
+   "chapter": 200,
+   "classification": "missing",
+   "installments_completed": 0,
+   "installments_planned": 4,
+   "note": "No manuscript located in searched authorized sources",
+   "phase": 20
+  }
+ ],
+ "civil_loop_status": "stopped 2027-01-01 by owner; recovery/inventory only, not resumed; no Gemini generation/extraction; no replacement generated as recovered",
+ "classification_counts_chapters": {
+  "completed_extraction": 5,
+  "incomplete": 6,
+  "missing": 99,
+  "outline_only": 8
+ },
+ "classification_counts_installments_chapter_level": {
+  "completed_extraction": 20,
+  "incomplete": 24,
+  "missing": 396,
+  "outline_only": 32
+ },
+ "classification_notes": {
+  "completed_extraction": "extraction complete 4/4 only; NOT phase-complete, NOT source-verified/language-signed (0/4 each), NOT publishable",
+  "duplicate": "0 chapters classified duplicate as primary status; duplicate copies counted at file level in duplicate_groups",
+  "inaccessible": "0 chapters solely inaccessible as primary status; 1 installment (Ch79 Part A) inaccessible/unretrieved within incomplete",
+  "incomplete": "Ch79 submitted-unretrieved + Ch101-105 pre-sequential raw (unmapped 7-unit scheme, zero credit)",
+  "missing": "no manuscript in searched authorized sources",
+  "outline_only": "chapter-level: 8 chapters named by 11 outline-size Drive docs; installment count 32 is chapter x4 accounting, not 32 documents"
+ },
+ "compiled_manuscripts_local_canonical": [
+  {
+   "bytes": 269290,
+   "chapter": 65,
+   "gurmukhi_char_share_of_alpha": 0.5234,
+   "gurmukhi_chars": 56834,
+   "kind": "compiled_manuscript",
+   "lines": 1324,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "sha256": "060847b5e588003d9426d54fae7b31f4e40c29655164dd5ada66eb234ef1f7a8",
+   "source": "local_civil",
+   "words_unicode_tokens": 24414
+  },
+  {
+   "bytes": 377961,
+   "chapter": 75,
+   "gurmukhi_char_share_of_alpha": 0.6829,
+   "gurmukhi_chars": 91805,
+   "kind": "compiled_manuscript",
+   "lines": 1963,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "sha256": "b0f22b32f37c082b798344a395341aa6aa7eb9410516a6a0464f4f8bf23fda57",
+   "source": "local_civil",
+   "words_unicode_tokens": 32517
+  },
+  {
+   "bytes": 400592,
+   "chapter": 76,
+   "gurmukhi_char_share_of_alpha": 0.7067,
+   "gurmukhi_chars": 100339,
+   "kind": "compiled_manuscript",
+   "lines": 1846,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "sha256": "071f7b1bf0effd4d657842e8a035cd86a4cfdd5efe6d3f272ae59d20f1ee065f",
+   "source": "local_civil",
+   "words_unicode_tokens": 33457
+  },
+  {
+   "bytes": 267790,
+   "chapter": 77,
+   "gurmukhi_char_share_of_alpha": 0.5137,
+   "gurmukhi_chars": 57159,
+   "kind": "compiled_manuscript",
+   "lines": 1474,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "sha256": "01c8d89c717235da2562803379d2970c948fc1c8c57e74def3e37ba0b7615809",
+   "source": "local_civil",
+   "words_unicode_tokens": 25147
+  },
+  {
+   "bytes": 258084,
+   "chapter": 78,
+   "gurmukhi_char_share_of_alpha": 0.6787,
+   "gurmukhi_chars": 63878,
+   "kind": "compiled_manuscript",
+   "lines": 1306,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "sha256": "e072dbcd70db68a11abfea3fab901e92711237bff4724b10f40e216c019a4a7d",
+   "source": "local_civil",
+   "words_unicode_tokens": 21387
+  }
+ ],
+ "date": "2027-01-02",
+ "denominators": {
+  "chapters": 118,
+  "confirmation": [
+   "~/memory/topics/legal-practice-academy.md: Phases 07-20, 118 chapters, 472 parts, 20/472, phases fully complete 0/14",
+   "~/workspace/civil-law-practice-academy/queue/QUEUE-ORDER.md: Phase07 Ch65(1)+Phase08 Ch75-80(6)+Phase09 Ch86-90(5)+Phase10 Ch91,93,94,95,96,99(6)+Phases11-20 Ch101-200(100)=118; queued after 07-08 =111",
+   "docs/CIVIL-COVERAGE-INVENTORY-SPRINT06.md + data/coverage_sprint06/coverage_inventory.json: planned_phases sum 118, 118x4=472, eligible unique claims 1985"
+  ],
+  "installments": 472,
+  "installments_per_chapter": 4,
+  "phases": 14
+ },
+ "drive_extraction_folder_items": [
+  {
+   "bytes": 4970,
+   "md5_checksum": "91de1948e4efd1920724e1f8aec01856",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T04:05:13.203Z",
+   "name": "CH-65-assessment.json"
+  },
+  {
+   "bytes": 269290,
+   "md5_checksum": "0b71c8d7408428410d6f83ce1c996685",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-31T05:32:53.564Z",
+   "name": "CH-65-complete-compiled-neon-high.md"
+  },
+  {
+   "bytes": 76177,
+   "md5_checksum": "1d13a9f50151dd8989a316706d3271a6",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-28T09:00:10.671Z",
+   "name": "CH-65-part-A-compiled-neon-high.md"
+  },
+  {
+   "bytes": 122468,
+   "md5_checksum": "4b2f05b2cb9e68818dfcda69a5ed7da1",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-28T09:00:08.939Z",
+   "name": "CH-65-part-A-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 41296,
+   "md5_checksum": "d240c0a3c580a136d0eeb05cf54b6fc9",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-28T09:00:11.903Z",
+   "name": "CH-65-part-B-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 43751,
+   "md5_checksum": "1457000170613fa7af6e06efa35a4ba3",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-28T09:02:45.361Z",
+   "name": "CH-65-part-C-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 90032,
+   "md5_checksum": "101302830643ab8d9ca635c3f81b2c7b",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-28T09:07:43.294Z",
+   "name": "CH-65-part-D-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 41276,
+   "md5_checksum": "0fad9b4426e24386af34a00b174cf2e1",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:00:50.895Z",
+   "name": "CH-65-review-report.md"
+  },
+  {
+   "bytes": 12168,
+   "md5_checksum": "62d52811cab9223f23bb8051b43d4ffd",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T07:59:24.716Z",
+   "name": "CH-65-source-ledger.json"
+  },
+  {
+   "bytes": 4057,
+   "md5_checksum": "2a9fe7427bda569f6e48288d9c113068",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T10:31:40.302Z",
+   "name": "CH-75-assessment.json"
+  },
+  {
+   "bytes": 377961,
+   "md5_checksum": "2c994774da85fa6edb7af0c918331d32",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-31T12:04:28.521Z",
+   "name": "CH-75-complete-compiled-neon-high.md"
+  },
+  {
+   "bytes": 29100,
+   "md5_checksum": "7508224309a21ba06a514723b53ad8da",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-31T12:04:35.825Z",
+   "name": "CH-75-not-located-inventory.md"
+  },
+  {
+   "bytes": 110498,
+   "md5_checksum": "ae2e0b4088bc0f1e4df13d7f9275d6f5",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:11:48.133Z",
+   "name": "CH-75-part-A-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 70608,
+   "md5_checksum": "26d15f90df0d96039a20e3b096bcb7dc",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:16:01.725Z",
+   "name": "CH-75-part-B-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 82477,
+   "md5_checksum": "7297ba2cf5341ab568afc715858f29f4",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:19:43.201Z",
+   "name": "CH-75-part-C-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 107890,
+   "md5_checksum": "c941397976e1c39071500691a6df1e76",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:24:12.404Z",
+   "name": "CH-75-part-D-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 14130,
+   "md5_checksum": "90b37e33f4f247476c16e24fd1c1d56b",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T11:43:46.720Z",
+   "name": "CH-75-review-report.md"
+  },
+  {
+   "bytes": 3196,
+   "md5_checksum": "f59b3a0ee9576becdd160084433c2beb",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:17:42.613Z",
+   "name": "CH-75-review-report.md"
+  },
+  {
+   "bytes": 10952,
+   "md5_checksum": "c6c62a44a38afcfe3deb16602acb2571",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T11:43:44.307Z",
+   "name": "CH-75-source-checks.md"
+  },
+  {
+   "bytes": 13866,
+   "md5_checksum": "69fef90afb161b32f28bab1550977820",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T11:58:11.158Z",
+   "name": "CH-75-source-ledger.json"
+  },
+  {
+   "bytes": 3916,
+   "md5_checksum": "7f80aa171a246c1c47ea00e8bbd294b5",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T10:45:25.668Z",
+   "name": "CH-76-assessment.json"
+  },
+  {
+   "bytes": 400592,
+   "md5_checksum": "d69d9a2217b200504a29ee3c61a34275",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T10:45:18.148Z",
+   "name": "CH-76-complete-compiled-neon-high.md"
+  },
+  {
+   "bytes": 113746,
+   "md5_checksum": "1191fdf0364c36968e502ed73a2b62b4",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:31:10.041Z",
+   "name": "CH-76-part-A-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 113267,
+   "md5_checksum": "d4601f99cec9048a564d80e443e6ace0",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:36:52.905Z",
+   "name": "CH-76-part-B-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 76606,
+   "md5_checksum": "183e1054c1a185ea8b8e77993835c91f",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:41:14.146Z",
+   "name": "CH-76-part-C-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 96840,
+   "md5_checksum": "4f8b3d00a00a76350d2c627303c11b35",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:45:50.418Z",
+   "name": "CH-76-part-D-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 12137,
+   "md5_checksum": "f14b24047fb56fdbf91c4d54c918c3ac",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T10:45:20.624Z",
+   "name": "CH-76-review-report.md"
+  },
+  {
+   "bytes": 11747,
+   "md5_checksum": "ba60372f78bf0714283b1465d60e3bb3",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T10:45:24.207Z",
+   "name": "CH-76-source-ledger.json"
+  },
+  {
+   "bytes": 3909,
+   "md5_checksum": "d119e768be0473f3cc6fef67ee93d9eb",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T10:58:38.881Z",
+   "name": "CH-77-assessment.json"
+  },
+  {
+   "bytes": 267790,
+   "md5_checksum": "50be681d66cfc344de370a114cbea81b",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T10:58:33.520Z",
+   "name": "CH-77-complete-compiled-neon-high.md"
+  },
+  {
+   "bytes": 49267,
+   "md5_checksum": "65cb9144d92fa13a96adbadecbfbdc3c",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:51:16.915Z",
+   "name": "CH-77-part-A-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 64013,
+   "md5_checksum": "70bc867fdb0fa6ad83eaccaf8ee10cc7",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:55:15.866Z",
+   "name": "CH-77-part-B-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 71809,
+   "md5_checksum": "00568170c401578a25c1a0ad7baf6106",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:58:49.222Z",
+   "name": "CH-77-part-C-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 82152,
+   "md5_checksum": "317b39365bca839f47737c269387706c",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T09:03:03.671Z",
+   "name": "CH-77-part-D-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 5933,
+   "md5_checksum": "ebdfe33c09605e4ce0a2c39263bc1d57",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T10:58:35.855Z",
+   "name": "CH-77-review-report.md"
+  },
+  {
+   "bytes": 6629,
+   "md5_checksum": "fad78e8de13a6db80f66be7bc45e7706",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T10:58:37.301Z",
+   "name": "CH-77-source-ledger.json"
+  },
+  {
+   "bytes": 3744,
+   "md5_checksum": "2a5204e4e57ccd57e3cd1fb51c0e4978",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T11:13:10.671Z",
+   "name": "CH-78-assessment.json"
+  },
+  {
+   "bytes": 258084,
+   "md5_checksum": "0981fce43278a3116b48c0a05ea3e3e2",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T11:13:03.507Z",
+   "name": "CH-78-complete-compiled-neon-high.md"
+  },
+  {
+   "bytes": 50610,
+   "md5_checksum": "7016947e4fb7022e92ecb5d3cf169bee",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T09:09:03.218Z",
+   "name": "CH-78-part-A-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 76693,
+   "md5_checksum": "0b0f761b60b05b69e87dcdc7415945f2",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T09:16:09.104Z",
+   "name": "CH-78-part-B-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 63596,
+   "md5_checksum": "06e0a0ac078a3ca426970ea12a908228",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T09:48:41.556Z",
+   "name": "CH-78-part-C-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 67650,
+   "md5_checksum": "48f1e3ac11b6b43ea78cb89e0a0d3125",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T09:57:32.166Z",
+   "name": "CH-78-part-D-original-gemini-neon-high.md"
+  },
+  {
+   "bytes": 3539,
+   "md5_checksum": "f22b990fc48d9b696ef0cf0805f4b304",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T11:13:05.697Z",
+   "name": "CH-78-review-report.md"
+  },
+  {
+   "bytes": 3023,
+   "md5_checksum": "ed9db930bf5c01072adbad872ef6ce9c",
+   "mime_type": "application/json",
+   "modified_time": "2026-12-29T11:13:09.146Z",
+   "name": "CH-78-source-ledger.json"
+  },
+  {
+   "bytes": 3335,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T17:00:50.118Z",
+   "name": "CH-86-part-A-original-gemini.md"
+  },
+  {
+   "bytes": 5206,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T17:02:51.628Z",
+   "name": "CH-86-part-B-original-gemini.md"
+  },
+  {
+   "bytes": 6356,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T17:09:42.721Z",
+   "name": "CH-87-complete-compiled.md"
+  },
+  {
+   "bytes": 5396,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T17:09:42.970Z",
+   "name": "CH-88-complete-compiled.md"
+  },
+  {
+   "bytes": 4902,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T17:09:44.041Z",
+   "name": "CH-89-complete-compiled.md"
+  },
+  {
+   "bytes": 4437,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T17:14:28.495Z",
+   "name": "CH-90-complete-compiled.md"
+  },
+  {
+   "bytes": 7105,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T11:22:29.001Z",
+   "name": "CH-95-part-D-original-gemini.md"
+  },
+  {
+   "bytes": 5306,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T16:55:22.505Z",
+   "name": "CH-96-complete-compiled.md"
+  },
+  {
+   "bytes": 5356,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T16:55:10.283Z",
+   "name": "CH-96-part-A-original-gemini.md"
+  },
+  {
+   "bytes": 3254,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T16:59:12.200Z",
+   "name": "CH-99-complete-compiled.md"
+  },
+  {
+   "bytes": 4372,
+   "md5_checksum": null,
+   "mime_type": "application/vnd.google-apps.document",
+   "modified_time": "2026-12-31T16:59:02.016Z",
+   "name": "CH-99-part-A-original-gemini.md"
+  },
+  {
+   "bytes": 3346,
+   "md5_checksum": "af5c81ff8a897d09a58f59d4ae010bfe",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-28T13:40:16.906Z",
+   "name": "ch65-word-count-reconciled-and-length-decision.md"
+  },
+  {
+   "bytes": 24225,
+   "md5_checksum": "cc81ee9316573b7f52ed1d1cc63de46e",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T11:58:09.109Z",
+   "name": "QUEUE-ORDER.md"
+  },
+  {
+   "bytes": 6386,
+   "md5_checksum": "3289bbcf663123aece8d73c72b6e2575",
+   "mime_type": "text/markdown",
+   "modified_time": "2026-12-29T08:36:38.685Z",
+   "name": "QUEUE-ORDER.md"
+  }
+ ],
+ "drive_other_civil_folder_items": {
+  "civil_04": [
+   {
+    "bytes": 252074,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-07T06:02:16.980Z",
+    "name": "First Civil practice"
+   },
+   {
+    "bytes": 80434,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-14T16:01:54.445Z",
+    "name": "Legal Practice Academy — Phase 05: Jurisdiction and Maintainability (Chapters 41–50)"
+   },
+   {
+    "bytes": 82290,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-14T16:01:45.124Z",
+    "name": "Legal Practice Academy — Phase 06: Limitation, Court Fees and Valuation (Chapters 51–60)"
+   },
+   {
+    "bytes": 606660,
+    "md5_checksum": "820a4919d49bfd33fccf9d12d961e88d",
+    "mime_type": "application/pdf",
+    "modified_time": "2026-12-17T07:23:22.326Z",
+    "name": "Phase 05 — Jurisdiction and Maintainability (Chapter 50, Final Exam & Master Report)"
+   },
+   {
+    "bytes": 29999,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-08T09:17:49.737Z",
+    "name": "Phase 1-2 Legal Audit"
+   },
+   {
+    "bytes": 125574,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-07T17:27:55.494Z",
+    "name": "Phase 4 civil law"
+   },
+   {
+    "bytes": 2139531,
+    "md5_checksum": "59fbaea1894d46adcd704ed47327575e",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-07T17:37:39.478Z",
+    "name": "Phase 4 civil law.docx"
+   },
+   {
+    "bytes": 154289,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-08T04:27:46.899Z",
+    "name": "Phase 4.5 civil law"
+   },
+   {
+    "bytes": 137625,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-07T17:48:28.690Z",
+    "name": "Phase 4.5 civil law"
+   },
+   {
+    "bytes": 764020,
+    "md5_checksum": "840f65750cf7af86c783ad2b8fd62f17",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-07T17:48:42.445Z",
+    "name": "Phase 4.5 civil law.docx"
+   },
+   {
+    "bytes": 1024,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-14T15:45:44.410Z",
+    "name": "Phase 5 com"
+   },
+   {
+    "bytes": 348407,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-08T14:17:54.584Z",
+    "name": "Phase 6 - civil law"
+   },
+   {
+    "bytes": 995849,
+    "md5_checksum": "585e2bf5f47e976a08043e14bebec1ee",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-08T14:18:45.227Z",
+    "name": "Phase 6 - civil law.docx"
+   },
+   {
+    "bytes": 78579,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-08T14:33:47.051Z",
+    "name": "Phase 7 civil law"
+   },
+   {
+    "bytes": 960952,
+    "md5_checksum": "a0f0c662286f7f3a542824166ec0bf54",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-08T07:28:55.174Z",
+    "name": "Phase5  -41 civil law.docx"
+   },
+   {
+    "bytes": 297610,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-07T06:01:05.798Z",
+    "name": "Second Civil practice"
+   },
+   {
+    "bytes": 225742,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-07T16:58:01.567Z",
+    "name": "Thirds phase civil law"
+   }
+  ],
+  "consolidated_civil": [
+   {
+    "bytes": 3205518,
+    "md5_checksum": "4a2a23917ba7626556ed2b8a8a5b68f0",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-08T04:30:49.867Z",
+    "name": "Civil_Practice_Phase_03_Premium_Illustrated.docx"
+   },
+   {
+    "bytes": 884620,
+    "md5_checksum": "7ab0366ee44d1e39c3d66aefcd2bbd2d",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-07T06:03:35.843Z",
+    "name": "First Civil practice.docx"
+   },
+   {
+    "bytes": 896449,
+    "md5_checksum": "f4fc925926ebdb023976748eeb9c9852",
+    "mime_type": "application/octet-stream",
+    "modified_time": "2026-12-14T15:45:27.969Z",
+    "name": "O3KVQPJ0EK8M"
+   },
+   {
+    "bytes": 749708,
+    "md5_checksum": "9d86d1fab020cab4a711cc1be5ecb398",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-08T04:30:39.123Z",
+    "name": "Phase 4 civil law.docx"
+   },
+   {
+    "bytes": 764020,
+    "md5_checksum": "840f65750cf7af86c783ad2b8fd62f17",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-08T04:30:42.004Z",
+    "name": "Phase 4.5 civil law.docx"
+   },
+   {
+    "bytes": null,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.folder",
+    "modified_time": "2026-12-14T16:23:41.259Z",
+    "name": "Phase6"
+   },
+   {
+    "bytes": 245400,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-17T07:46:35.856Z",
+    "name": "Phase7"
+   },
+   {
+    "bytes": 386706,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-17T11:26:25.241Z",
+    "name": "Phase9"
+   },
+   {
+    "bytes": 2221179,
+    "md5_checksum": "d3a9cc3a94058fe077951d329246e29d",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-07T06:04:27.599Z",
+    "name": "Second Civil practice.docx"
+   },
+   {
+    "bytes": 869958,
+    "md5_checksum": "78f1806ed5f7000b1cefe321e52f4005",
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "modified_time": "2026-12-08T04:30:44.725Z",
+    "name": "Thirds phase civil law.docx"
+   }
+  ],
+  "phase5_civil": [
+   {
+    "bytes": 310657,
+    "md5_checksum": null,
+    "mime_type": "application/vnd.google-apps.document",
+    "modified_time": "2026-12-08T07:28:11.107Z",
+    "name": "Phase5  -41 civil law"
+   }
+  ]
+ },
+ "duplicate_file_copies_extra": 5,
+ "duplicate_groups": [
+  {
+   "copies": [
+    "civil-law-practice-academy/draft-upload/content-drafts/CH-65-complete-compiled-neon-high.md",
+    "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md"
+   ],
+   "sha256": "060847b5e588003d9426d54fae7b31f4e40c29655164dd5ada66eb234ef1f7a8"
+  },
+  {
+   "copies": [
+    "civil-law-practice-academy/draft-upload/content-drafts/CH-75-complete-compiled-neon-high.md",
+    "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md"
+   ],
+   "sha256": "b0f22b32f37c082b798344a395341aa6aa7eb9410516a6a0464f4f8bf23fda57"
+  },
+  {
+   "copies": [
+    "civil-law-practice-academy/draft-upload/content-drafts/CH-76-complete-compiled-neon-high.md",
+    "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md"
+   ],
+   "sha256": "071f7b1bf0effd4d657842e8a035cd86a4cfdd5efe6d3f272ae59d20f1ee065f"
+  },
+  {
+   "copies": [
+    "civil-law-practice-academy/draft-upload/content-drafts/CH-77-complete-compiled-neon-high.md",
+    "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md"
+   ],
+   "sha256": "01c8d89c717235da2562803379d2970c948fc1c8c57e74def3e37ba0b7615809"
+  },
+  {
+   "copies": [
+    "civil-law-practice-academy/draft-upload/content-drafts/CH-78-complete-compiled-neon-high.md",
+    "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md"
+   ],
+   "sha256": "e072dbcd70db68a11abfea3fab901e92711237bff4724b10f40e216c019a4a7d"
+  }
+ ],
+ "eligible_unique_claims_sprint06": 1985,
+ "gate0_status": "OPEN",
+ "inaccessible_installments": [
+  {
+   "chapter": 79,
+   "generated_credit": 0,
+   "part": "A",
+   "status": "submitted-once-2026-12-30-neon-high-sign-in-lost-unretrieved"
+  }
+ ],
+ "lane": "A",
+ "level_a_count": 0,
+ "local_file_inventory": [
+  {
+   "bytes": 269290,
+   "gurmukhi_char_share_of_alpha": 0.5234,
+   "gurmukhi_chars": 56834,
+   "kind": "compiled_manuscript",
+   "lines": 1324,
+   "path": "civil-law-practice-academy/draft-upload/content-drafts/CH-65-complete-compiled-neon-high.md",
+   "sha256": "060847b5e588003d9426d54fae7b31f4e40c29655164dd5ada66eb234ef1f7a8",
+   "source": "local_civil",
+   "words_unicode_tokens": 24414
+  },
+  {
+   "bytes": 377961,
+   "gurmukhi_char_share_of_alpha": 0.6829,
+   "gurmukhi_chars": 91805,
+   "kind": "compiled_manuscript",
+   "lines": 1963,
+   "path": "civil-law-practice-academy/draft-upload/content-drafts/CH-75-complete-compiled-neon-high.md",
+   "sha256": "b0f22b32f37c082b798344a395341aa6aa7eb9410516a6a0464f4f8bf23fda57",
+   "source": "local_civil",
+   "words_unicode_tokens": 32517
+  },
+  {
+   "bytes": 400592,
+   "gurmukhi_char_share_of_alpha": 0.7067,
+   "gurmukhi_chars": 100339,
+   "kind": "compiled_manuscript",
+   "lines": 1846,
+   "path": "civil-law-practice-academy/draft-upload/content-drafts/CH-76-complete-compiled-neon-high.md",
+   "sha256": "071f7b1bf0effd4d657842e8a035cd86a4cfdd5efe6d3f272ae59d20f1ee065f",
+   "source": "local_civil",
+   "words_unicode_tokens": 33457
+  },
+  {
+   "bytes": 267790,
+   "gurmukhi_char_share_of_alpha": 0.5137,
+   "gurmukhi_chars": 57159,
+   "kind": "compiled_manuscript",
+   "lines": 1474,
+   "path": "civil-law-practice-academy/draft-upload/content-drafts/CH-77-complete-compiled-neon-high.md",
+   "sha256": "01c8d89c717235da2562803379d2970c948fc1c8c57e74def3e37ba0b7615809",
+   "source": "local_civil",
+   "words_unicode_tokens": 25147
+  },
+  {
+   "bytes": 258084,
+   "gurmukhi_char_share_of_alpha": 0.6787,
+   "gurmukhi_chars": 63878,
+   "kind": "compiled_manuscript",
+   "lines": 1306,
+   "path": "civil-law-practice-academy/draft-upload/content-drafts/CH-78-complete-compiled-neon-high.md",
+   "sha256": "e072dbcd70db68a11abfea3fab901e92711237bff4724b10f40e216c019a4a7d",
+   "source": "local_civil",
+   "words_unicode_tokens": 21387
+  },
+  {
+   "bytes": 382,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "draft_upload_copy",
+   "lines": 7,
+   "path": "civil-law-practice-academy/draft-upload/content-drafts/README-DRAFT-STATUS.md",
+   "sha256": "8c3986593b22416ef2eec6cf568cb1515af354ee0f0c10fe7b8a24e3ed41ceb7",
+   "source": "local_civil",
+   "words_unicode_tokens": 53
+  },
+  {
+   "bytes": 50771,
+   "gurmukhi_char_share_of_alpha": 0.0005,
+   "gurmukhi_chars": 20,
+   "kind": "queue_or_master_instruction",
+   "lines": 270,
+   "path": "civil-law-practice-academy/phases-07-08/MASTER-INSTRUCTION-phases-07-08.md",
+   "sha256": "a857e528bdfdc028156f98a2b09a249a3f9a67b12d53dbea012155a25b5fa051",
+   "source": "local_civil",
+   "words_unicode_tokens": 6510
+  },
+  {
+   "bytes": 4970,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 203,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-assessment.json",
+   "sha256": "f182706f35b210e0f0e2b4bab895b74969bb601f1abe4a02dad46c0caaceb3f3",
+   "source": "local_civil",
+   "words_unicode_tokens": 331
+  },
+  {
+   "bytes": 27221,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 341,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-claude-source-verification-prep.md",
+   "sha256": "e2021bf54002440c2b3b7cc04f7c09c7264af627fb5c359e9de3c7844fb1113b",
+   "source": "local_civil",
+   "words_unicode_tokens": 4293
+  },
+  {
+   "bytes": 269290,
+   "gurmukhi_char_share_of_alpha": 0.5234,
+   "gurmukhi_chars": 56834,
+   "kind": "compiled_manuscript",
+   "lines": 1324,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+   "sha256": "060847b5e588003d9426d54fae7b31f4e40c29655164dd5ada66eb234ef1f7a8",
+   "source": "local_civil",
+   "words_unicode_tokens": 24414
+  },
+  {
+   "bytes": 29562,
+   "gurmukhi_char_share_of_alpha": 0.4679,
+   "gurmukhi_chars": 5912,
+   "kind": "flagged_auto_quarantine",
+   "lines": 263,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-original-gemini-parts-AUTO-FLAGGED.md",
+   "sha256": "499082a1feffed76fc5a8276b18e6fc2c02036e14089a4933ef2e50a3f0de55b",
+   "source": "local_civil",
+   "words_unicode_tokens": 2911
+  },
+  {
+   "bytes": 76177,
+   "gurmukhi_char_share_of_alpha": 0.5957,
+   "gurmukhi_chars": 17467,
+   "kind": "other",
+   "lines": 331,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-part-A-compiled-neon-high.md",
+   "sha256": "e1b998aca1d8f4c4c3f69c401fd1fb727092b81a39709bd19f8dcc1474f643a8",
+   "source": "local_civil",
+   "words_unicode_tokens": 6610
+  },
+  {
+   "bytes": 122468,
+   "gurmukhi_char_share_of_alpha": 0.5672,
+   "gurmukhi_chars": 27294,
+   "kind": "raw_part",
+   "lines": 512,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-part-A-original-gemini-neon-high.md",
+   "sha256": "0522e8674a6f4e5d4c806a45d497c0ad156e3cf230fdb979ede102f436a70125",
+   "source": "local_civil",
+   "words_unicode_tokens": 10765
+  },
+  {
+   "bytes": 121804,
+   "gurmukhi_char_share_of_alpha": 0.5732,
+   "gurmukhi_chars": 27294,
+   "kind": "other",
+   "lines": 502,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-part-A-raw-neon-high-extracted.txt",
+   "sha256": "846875a7fc1bd4a9f326253c95bfd868152f19143a570ac9d7d2eac48cc28e18",
+   "source": "local_civil",
+   "words_unicode_tokens": 10683
+  },
+  {
+   "bytes": 41296,
+   "gurmukhi_char_share_of_alpha": 0.5666,
+   "gurmukhi_chars": 9239,
+   "kind": "raw_part",
+   "lines": 203,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-part-B-original-gemini-neon-high.md",
+   "sha256": "7dcc8c68f5e8c46c036243e07571917214460523a1a9e5b8de12470862b3fbc3",
+   "source": "local_civil",
+   "words_unicode_tokens": 3548
+  },
+  {
+   "bytes": 43751,
+   "gurmukhi_char_share_of_alpha": 0.3491,
+   "gurmukhi_chars": 6997,
+   "kind": "raw_part",
+   "lines": 254,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-part-C-original-gemini-neon-high.md",
+   "sha256": "31d0c7d5e3719068c4fae79d16cdd65401cfa25afee65ca20ac842813f07d63d",
+   "source": "local_civil",
+   "words_unicode_tokens": 4379
+  },
+  {
+   "bytes": 90032,
+   "gurmukhi_char_share_of_alpha": 0.5761,
+   "gurmukhi_chars": 20085,
+   "kind": "raw_part",
+   "lines": 525,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-part-D-original-gemini-neon-high.md",
+   "sha256": "064c70c5fb41653c35afdb26eb3333394e46db2e9bc3f748f8b382467afe4735",
+   "source": "local_civil",
+   "words_unicode_tokens": 7922
+  },
+  {
+   "bytes": 41276,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 217,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-review-report.md",
+   "sha256": "fb299425f9b5ad2a4ffe208e465ec403c3770572d5130d8c3fe176c20d946c48",
+   "source": "local_civil",
+   "words_unicode_tokens": 5580
+  },
+  {
+   "bytes": 12168,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 101,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-source-ledger.json",
+   "sha256": "0d779fea46589a9b20b48a22aa7e4cb5633a255bde43e7cf9541e07decf5a5c5",
+   "source": "local_civil",
+   "words_unicode_tokens": 1478
+  },
+  {
+   "bytes": 19255,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 110,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-77-claude-source-verification-prep.md",
+   "sha256": "27caa78dec56d3f433d86af0557ca118c3f2500cf29464741e5793018500b061",
+   "source": "local_civil",
+   "words_unicode_tokens": 2601
+  },
+  {
+   "bytes": 4057,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 141,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-assessment.json",
+   "sha256": "c68d4cfaef96549e5e443d47ceabe3dec45efdd7219a0563a0e8d741413c494a",
+   "source": "local_civil",
+   "words_unicode_tokens": 343
+  },
+  {
+   "bytes": 528,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 11,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-assessment.template.json",
+   "sha256": "bec11b3d31a5f278cacbc7337b09bdf36be217292f1ab46bd38f0fd3deb30494",
+   "source": "local_civil",
+   "words_unicode_tokens": 55
+  },
+  {
+   "bytes": 12772,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 126,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-audit-checklist.md",
+   "sha256": "6271d4916cd444ea93f0a3e75404263d44a4ee42a6379bdcde32b3efee6623ce",
+   "source": "local_civil",
+   "words_unicode_tokens": 1881
+  },
+  {
+   "bytes": 377961,
+   "gurmukhi_char_share_of_alpha": 0.6829,
+   "gurmukhi_chars": 91805,
+   "kind": "compiled_manuscript",
+   "lines": 1963,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+   "sha256": "b0f22b32f37c082b798344a395341aa6aa7eb9410516a6a0464f4f8bf23fda57",
+   "source": "local_civil",
+   "words_unicode_tokens": 32517
+  },
+  {
+   "bytes": 29100,
+   "gurmukhi_char_share_of_alpha": 0.5305,
+   "gurmukhi_chars": 5869,
+   "kind": "gate_artefact",
+   "lines": 87,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-not-located-inventory.md",
+   "sha256": "1000e184f67b7d14d31b06f7d3aa3d9769ae4629e89320f8adaf249499f446cd",
+   "source": "local_civil",
+   "words_unicode_tokens": 3029
+  },
+  {
+   "bytes": 110498,
+   "gurmukhi_char_share_of_alpha": 0.7224,
+   "gurmukhi_chars": 28157,
+   "kind": "raw_part",
+   "lines": 581,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-part-A-original-gemini-neon-high.md",
+   "sha256": "db0237cf6128d28fcbc74af8d6c1306e45da3edd68ed9566ce78a5a1229ac998",
+   "source": "local_civil",
+   "words_unicode_tokens": 9142
+  },
+  {
+   "bytes": 70608,
+   "gurmukhi_char_share_of_alpha": 0.7961,
+   "gurmukhi_chars": 18725,
+   "kind": "raw_part",
+   "lines": 329,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-part-B-original-gemini-neon-high.md",
+   "sha256": "31da4c39e0b55029fda052194f21b2b813d60ed614c853b1b7a2bf774fe87773",
+   "source": "local_civil",
+   "words_unicode_tokens": 5733
+  },
+  {
+   "bytes": 82477,
+   "gurmukhi_char_share_of_alpha": 0.4957,
+   "gurmukhi_chars": 16920,
+   "kind": "raw_part",
+   "lines": 564,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-part-C-original-gemini-neon-high.md",
+   "sha256": "4d0a38856d29015a19a49146844f607fb39d6e845ea86d991bad46f4d352048b",
+   "source": "local_civil",
+   "words_unicode_tokens": 7859
+  },
+  {
+   "bytes": 107890,
+   "gurmukhi_char_share_of_alpha": 0.7594,
+   "gurmukhi_chars": 27451,
+   "kind": "raw_part",
+   "lines": 522,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-part-D-original-gemini-neon-high.md",
+   "sha256": "91a1ee510713a5f38d877bcdc567658e41d861628b745e67b3fc35754ef1e3e2",
+   "source": "local_civil",
+   "words_unicode_tokens": 9337
+  },
+  {
+   "bytes": 16463,
+   "gurmukhi_char_share_of_alpha": 0.0016,
+   "gurmukhi_chars": 18,
+   "kind": "gate_artefact",
+   "lines": 107,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-review-report.md",
+   "sha256": "16adcc91416f8c2ddcdd12a8951d9fdb580229c8d5a169d36dcca761f330076e",
+   "source": "local_civil",
+   "words_unicode_tokens": 2261
+  },
+  {
+   "bytes": 922,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 14,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-review-report.template.md",
+   "sha256": "66a81a83b1b2233d437ce54b0f0e7f58e89f81050de11a283bf83edddf069097",
+   "source": "local_civil",
+   "words_unicode_tokens": 129
+  },
+  {
+   "bytes": 21384,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 135,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-checks.md",
+   "sha256": "e5e0994d875c8a3705d2e9d31af587eb34954721fab728eda8b8930b712a692f",
+   "source": "local_civil",
+   "words_unicode_tokens": 2779
+  },
+  {
+   "bytes": 16991,
+   "gurmukhi_char_share_of_alpha": 0.0674,
+   "gurmukhi_chars": 605,
+   "kind": "gate_artefact",
+   "lines": 245,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.json",
+   "sha256": "f3f78347dab978e8197734085d1a6440bff524022b3a952c21e46a9be6660407",
+   "source": "local_civil",
+   "words_unicode_tokens": 2069
+  },
+  {
+   "bytes": 1425,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 22,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-source-ledger.template.json",
+   "sha256": "cc1341ccf8ae4fa02cf89c93d0a64425be98cb66d2d91d9451cf79f39c3914c3",
+   "source": "local_civil",
+   "words_unicode_tokens": 157
+  },
+  {
+   "bytes": 3916,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 135,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-assessment.json",
+   "sha256": "28cf358f5a6bc7799d26684be2313c2595a50418ddea9281beca7dbabdd8435a",
+   "source": "local_civil",
+   "words_unicode_tokens": 344
+  },
+  {
+   "bytes": 400592,
+   "gurmukhi_char_share_of_alpha": 0.7067,
+   "gurmukhi_chars": 100339,
+   "kind": "compiled_manuscript",
+   "lines": 1846,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+   "sha256": "071f7b1bf0effd4d657842e8a035cd86a4cfdd5efe6d3f272ae59d20f1ee065f",
+   "source": "local_civil",
+   "words_unicode_tokens": 33457
+  },
+  {
+   "bytes": 113746,
+   "gurmukhi_char_share_of_alpha": 0.7596,
+   "gurmukhi_chars": 29984,
+   "kind": "raw_part",
+   "lines": 484,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-part-A-original-gemini-neon-high.md",
+   "sha256": "af5c6312a35af483cfdca02aea348cef78684496503e9e621c472737b310723e",
+   "source": "local_civil",
+   "words_unicode_tokens": 9089
+  },
+  {
+   "bytes": 113267,
+   "gurmukhi_char_share_of_alpha": 0.7597,
+   "gurmukhi_chars": 29564,
+   "kind": "raw_part",
+   "lines": 536,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-part-B-original-gemini-neon-high.md",
+   "sha256": "f217ab14be0b1551f72efd7a9dda0903f2b02b55f2df95a88b652b7acabceae4",
+   "source": "local_civil",
+   "words_unicode_tokens": 9140
+  },
+  {
+   "bytes": 76606,
+   "gurmukhi_char_share_of_alpha": 0.5372,
+   "gurmukhi_chars": 16515,
+   "kind": "raw_part",
+   "lines": 398,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-part-C-original-gemini-neon-high.md",
+   "sha256": "b1406ce5ce57617194a40c641b6d252868eb82f74ff076da36b591ca7c26624b",
+   "source": "local_civil",
+   "words_unicode_tokens": 7025
+  },
+  {
+   "bytes": 96840,
+   "gurmukhi_char_share_of_alpha": 0.7404,
+   "gurmukhi_chars": 24276,
+   "kind": "raw_part",
+   "lines": 489,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-part-D-original-gemini-neon-high.md",
+   "sha256": "12f147b59eaf5be3b806c455872b4e00001de00d7bdfe08e65b01c32539fa4eb",
+   "source": "local_civil",
+   "words_unicode_tokens": 8203
+  },
+  {
+   "bytes": 12137,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 83,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-review-report.md",
+   "sha256": "24fda1c33ce9e52b9984656c7890835b747d2c24b6ee7b9d30b58fd4670db481",
+   "source": "local_civil",
+   "words_unicode_tokens": 1586
+  },
+  {
+   "bytes": 11747,
+   "gurmukhi_char_share_of_alpha": 0.2705,
+   "gurmukhi_chars": 1469,
+   "kind": "gate_artefact",
+   "lines": 134,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-source-ledger.json",
+   "sha256": "71b77f3ce34bbbd3aa33e6e73af000c527b719d6b6f3c2813a724f0b3321d587",
+   "source": "local_civil",
+   "words_unicode_tokens": 1095
+  },
+  {
+   "bytes": 3909,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 137,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-assessment.json",
+   "sha256": "cf526ae34a404285eb84e835ea5887af8fe47a45a16eb528320c3cc0930a6caf",
+   "source": "local_civil",
+   "words_unicode_tokens": 337
+  },
+  {
+   "bytes": 267790,
+   "gurmukhi_char_share_of_alpha": 0.5137,
+   "gurmukhi_chars": 57159,
+   "kind": "compiled_manuscript",
+   "lines": 1474,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+   "sha256": "01c8d89c717235da2562803379d2970c948fc1c8c57e74def3e37ba0b7615809",
+   "source": "local_civil",
+   "words_unicode_tokens": 25147
+  },
+  {
+   "bytes": 49267,
+   "gurmukhi_char_share_of_alpha": 0.5269,
+   "gurmukhi_chars": 10704,
+   "kind": "raw_part",
+   "lines": 344,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-part-A-original-gemini-neon-high.md",
+   "sha256": "526e1afec47f5815e6df10f95b2af45ccf88b795ba5448de2396d0eb83863878",
+   "source": "local_civil",
+   "words_unicode_tokens": 4434
+  },
+  {
+   "bytes": 64013,
+   "gurmukhi_char_share_of_alpha": 0.5607,
+   "gurmukhi_chars": 14358,
+   "kind": "raw_part",
+   "lines": 282,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-part-B-original-gemini-neon-high.md",
+   "sha256": "ec16b8b98487662f596635f9549567f9f528d1f198bbbb507303c6a2658bd11c",
+   "source": "local_civil",
+   "words_unicode_tokens": 5833
+  },
+  {
+   "bytes": 71809,
+   "gurmukhi_char_share_of_alpha": 0.4174,
+   "gurmukhi_chars": 13645,
+   "kind": "raw_part",
+   "lines": 447,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-part-C-original-gemini-neon-high.md",
+   "sha256": "f8048054b3d9e8598e426611d5fdd152b7bba9b2dff0827451235ee9818beefb",
+   "source": "local_civil",
+   "words_unicode_tokens": 7226
+  },
+  {
+   "bytes": 82152,
+   "gurmukhi_char_share_of_alpha": 0.5713,
+   "gurmukhi_chars": 18452,
+   "kind": "raw_part",
+   "lines": 446,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-part-D-original-gemini-neon-high.md",
+   "sha256": "4c2e962829a269fecf1d067eeb6a6fb92a8ac2a94e6b308d638ee176405af636",
+   "source": "local_civil",
+   "words_unicode_tokens": 7588
+  },
+  {
+   "bytes": 5933,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 44,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-review-report.md",
+   "sha256": "c991b2c5ba5b483aced69527a837839a2f0d47f028a282e40d5d8b2e0169ce82",
+   "source": "local_civil",
+   "words_unicode_tokens": 805
+  },
+  {
+   "bytes": 6629,
+   "gurmukhi_char_share_of_alpha": 0.0487,
+   "gurmukhi_chars": 184,
+   "kind": "gate_artefact",
+   "lines": 108,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-source-ledger.json",
+   "sha256": "829da9694120f24019dec000ecc8a873e06cc8fa7952d27f3369c7f4bb5b05a4",
+   "source": "local_civil",
+   "words_unicode_tokens": 635
+  },
+  {
+   "bytes": 3744,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 136,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-assessment.json",
+   "sha256": "33611d195190d74b1ce79df8aa5f85178de67e9d0767d032a24ea322d7901cd9",
+   "source": "local_civil",
+   "words_unicode_tokens": 319
+  },
+  {
+   "bytes": 258084,
+   "gurmukhi_char_share_of_alpha": 0.6787,
+   "gurmukhi_chars": 63878,
+   "kind": "compiled_manuscript",
+   "lines": 1306,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+   "sha256": "e072dbcd70db68a11abfea3fab901e92711237bff4724b10f40e216c019a4a7d",
+   "source": "local_civil",
+   "words_unicode_tokens": 21387
+  },
+  {
+   "bytes": 50610,
+   "gurmukhi_char_share_of_alpha": 0.6768,
+   "gurmukhi_chars": 12684,
+   "kind": "raw_part",
+   "lines": 279,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-part-A-original-gemini-neon-high.md",
+   "sha256": "2b707aecc957a0be5932393a10fe23aab0afc318fe289cc48eee01b58ff339f2",
+   "source": "local_civil",
+   "words_unicode_tokens": 4148
+  },
+  {
+   "bytes": 76693,
+   "gurmukhi_char_share_of_alpha": 0.7139,
+   "gurmukhi_chars": 19383,
+   "kind": "raw_part",
+   "lines": 336,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-part-B-original-gemini-neon-high.md",
+   "sha256": "2a59b304c84c6320232d8da385c3fd1b3860b3cdbcd590158570a5d34852e5a2",
+   "source": "local_civil",
+   "words_unicode_tokens": 6126
+  },
+  {
+   "bytes": 63596,
+   "gurmukhi_char_share_of_alpha": 0.6009,
+   "gurmukhi_chars": 14767,
+   "kind": "raw_part",
+   "lines": 313,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-part-C-original-gemini-neon-high.md",
+   "sha256": "67e87ef448b65e2a2428957e459a99b394a0da5e018585983f98682d081a5f90",
+   "source": "local_civil",
+   "words_unicode_tokens": 5596
+  },
+  {
+   "bytes": 67650,
+   "gurmukhi_char_share_of_alpha": 0.7078,
+   "gurmukhi_chars": 17044,
+   "kind": "raw_part",
+   "lines": 433,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-part-D-original-gemini-neon-high.md",
+   "sha256": "27ab8c7953fd07fe988bcfd7a34b1cbaca7097d4ed4f69c8d177d73b6743dbd3",
+   "source": "local_civil",
+   "words_unicode_tokens": 5588
+  },
+  {
+   "bytes": 3539,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 12,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-review-report.md",
+   "sha256": "715dc1744d0aaa74a60805a11bfbb83594572f625c50bb8b2439fa9b8cc4935a",
+   "source": "local_civil",
+   "words_unicode_tokens": 452
+  },
+  {
+   "bytes": 3023,
+   "gurmukhi_char_share_of_alpha": 0.0085,
+   "gurmukhi_chars": 16,
+   "kind": "gate_artefact",
+   "lines": 56,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-source-ledger.json",
+   "sha256": "eeeef0b7d4bc14ab88e17fb324bc9f933aa2b13e6e7080970b55fdffe0171ba9",
+   "source": "local_civil",
+   "words_unicode_tokens": 297
+  },
+  {
+   "bytes": 7497,
+   "gurmukhi_char_share_of_alpha": 0.0035,
+   "gurmukhi_chars": 20,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 41,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/prompts/CH-75-prompt-part-B.md",
+   "sha256": "1399bba95dcfff0523d6fa3324078ce585001722f9de5e2150c9abd09e367355",
+   "source": "local_civil",
+   "words_unicode_tokens": 1064
+  },
+  {
+   "bytes": 2570,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 17,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/prompts/CH-75-prompt-part-C.md",
+   "sha256": "739a5bfca4cede96080e7ce098595c351be3dd0d70407249d494b87cc6b8efea",
+   "source": "local_civil",
+   "words_unicode_tokens": 353
+  },
+  {
+   "bytes": 2106,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 23,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/prompts/CH-75-prompt-part-D.md",
+   "sha256": "19703db23dec1438a70ca168ebd66e9d0ce4c30200ce7271155f5003a102ed5f",
+   "source": "local_civil",
+   "words_unicode_tokens": 281
+  },
+  {
+   "bytes": 5853,
+   "gurmukhi_char_share_of_alpha": 0.0044,
+   "gurmukhi_chars": 20,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 26,
+   "path": "civil-law-practice-academy/phases-07-08/PHASE-08/prompts/CH-79-prompt-part-A.md",
+   "sha256": "6892fc97dbb29cb0ff835fabf37c9e8f451c11f6d1eca9de8da2a4d31a8c23a1",
+   "source": "local_civil",
+   "words_unicode_tokens": 803
+  },
+  {
+   "bytes": 35232,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 651,
+   "path": "civil-law-practice-academy/phases-07-08/lanes/agent1-architecture-audit.md",
+   "sha256": "5cd93b76b3f25d9043f67d5167a0e5e4841516d243d02cd8a0278425e23d6210",
+   "source": "local_civil",
+   "words_unicode_tokens": 4494
+  },
+  {
+   "bytes": 11281,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 201,
+   "path": "civil-law-practice-academy/phases-07-08/lanes/agent2-development-report.md",
+   "sha256": "443ebf078657595fcedc9873ebdcf360873103f4d8d77d6775464d3b97583e29",
+   "source": "local_civil",
+   "words_unicode_tokens": 1461
+  },
+  {
+   "bytes": 38686,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 279,
+   "path": "civil-law-practice-academy/phases-07-08/lanes/agent4-integration-blueprint.md",
+   "sha256": "4d5b9e0bd52124e78964db2ccfa5c6abe8760d54b462a8a94c69e790aaf518a5",
+   "source": "local_civil",
+   "words_unicode_tokens": 5152
+  },
+  {
+   "bytes": 11369,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 72,
+   "path": "civil-law-practice-academy/phases-07-08/lanes/agent5-independent-audit.md",
+   "sha256": "a34ced46db8886e04818573ed95c9a33a62f7dfc4236d48c279789dda7767ba0",
+   "source": "local_civil",
+   "words_unicode_tokens": 1707
+  },
+  {
+   "bytes": 1744,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "gate_artefact",
+   "lines": 11,
+   "path": "civil-law-practice-academy/phases-07-08/lanes/knight-king-claude-assessment.md",
+   "sha256": "d955aa75f74f2f637244f9d774ba758504d25141e0371e4b682c66b2e06661e3",
+   "source": "local_civil",
+   "words_unicode_tokens": 177
+  },
+  {
+   "bytes": 7055,
+   "gurmukhi_char_share_of_alpha": 0.0036,
+   "gurmukhi_chars": 20,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 36,
+   "path": "civil-law-practice-academy/phases-07-08/prompts/CH-65-gemini-prompt-part-A.md",
+   "sha256": "40584de0f413437952a10b185b0bfef45d9bd08f4023960d61cce55d89dd9ab1",
+   "source": "local_civil",
+   "words_unicode_tokens": 884
+  },
+  {
+   "bytes": 98246,
+   "gurmukhi_char_share_of_alpha": 0.8947,
+   "gurmukhi_chars": 28274,
+   "kind": "other",
+   "lines": 248,
+   "path": "civil-law-practice-academy/phases-07-08/tools/fixtures/synthetic-complete-chapter.md",
+   "sha256": "79f474c1d0da93cd957ab07e59c52a9a20a2ccbfb692ccaec220096893cfd420",
+   "source": "local_civil",
+   "words_unicode_tokens": 7878
+  },
+  {
+   "bytes": 16626,
+   "kind": "other",
+   "path": "civil-law-practice-academy/phases-07-08/tools/validate_chapter_bundle.py",
+   "sha256": "51b984e030a8a93f857392fec7a92cc4a5e3c8d70af2909fa1497624ce0a89d4",
+   "source": "local_civil"
+  },
+  {
+   "bytes": 52779,
+   "gurmukhi_char_share_of_alpha": 0.0005,
+   "gurmukhi_chars": 20,
+   "kind": "queue_or_master_instruction",
+   "lines": 282,
+   "path": "civil-law-practice-academy/queue/MASTER-Phases-09-10.md",
+   "sha256": "4229c62db85809eeadfbf74877d8c8651938eb184552938231bc74079cb1e15f",
+   "source": "local_civil",
+   "words_unicode_tokens": 6769
+  },
+  {
+   "bytes": 55955,
+   "gurmukhi_char_share_of_alpha": 0.0004,
+   "gurmukhi_chars": 20,
+   "kind": "queue_or_master_instruction",
+   "lines": 309,
+   "path": "civil-law-practice-academy/queue/MASTER-Phases-11-12.md",
+   "sha256": "86997b9362ef09723f696709d345b184a589319477d36b2a87f24264fe1f5993",
+   "source": "local_civil",
+   "words_unicode_tokens": 7146
+  },
+  {
+   "bytes": 54305,
+   "gurmukhi_char_share_of_alpha": 0.0005,
+   "gurmukhi_chars": 20,
+   "kind": "queue_or_master_instruction",
+   "lines": 309,
+   "path": "civil-law-practice-academy/queue/MASTER-Phases-13-14.md",
+   "sha256": "f6a028976a7402822c730412b2e59e81e8bcdbd3da940e09a19b3f6f3ba92610",
+   "source": "local_civil",
+   "words_unicode_tokens": 6869
+  },
+  {
+   "bytes": 54067,
+   "gurmukhi_char_share_of_alpha": 0.0005,
+   "gurmukhi_chars": 20,
+   "kind": "queue_or_master_instruction",
+   "lines": 309,
+   "path": "civil-law-practice-academy/queue/MASTER-Phases-15-16.md",
+   "sha256": "188a39133bfe458ea855bc3ac146633907d669c49c631a9bead90fcbb71ef4aa",
+   "source": "local_civil",
+   "words_unicode_tokens": 6895
+  },
+  {
+   "bytes": 54562,
+   "gurmukhi_char_share_of_alpha": 0.0005,
+   "gurmukhi_chars": 20,
+   "kind": "queue_or_master_instruction",
+   "lines": 309,
+   "path": "civil-law-practice-academy/queue/MASTER-Phases-17-18.md",
+   "sha256": "2b5b74e712766a748f2cebeb94396df5b66a0613c465b8963dd1f6ffbd61f193",
+   "source": "local_civil",
+   "words_unicode_tokens": 6986
+  },
+  {
+   "bytes": 56496,
+   "gurmukhi_char_share_of_alpha": 0.0004,
+   "gurmukhi_chars": 20,
+   "kind": "queue_or_master_instruction",
+   "lines": 309,
+   "path": "civil-law-practice-academy/queue/MASTER-Phases-19-20.md",
+   "sha256": "1a471c7bd23701bfa4a04216966f3bfb7662d263e29a55eef692d70a52141a73",
+   "source": "local_civil",
+   "words_unicode_tokens": 7153
+  },
+  {
+   "bytes": 49914,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "queue_or_master_instruction",
+   "lines": 171,
+   "path": "civil-law-practice-academy/queue/QUEUE-ORDER.md",
+   "sha256": "303eee480d1e75ddd95f3cc373b4218a2d52977ec2411a0176bfd7e486ba70ef",
+   "source": "local_civil",
+   "words_unicode_tokens": 6810
+  },
+  {
+   "bytes": 50073,
+   "gurmukhi_char_share_of_alpha": 0.0126,
+   "gurmukhi_chars": 465,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 301,
+   "path": "legal-practice-academy/gemini-distillation-prompt-library.md",
+   "sha256": "a5b60f28f1bd7a8d96af61112c781c5bd3e4479a630030426f239494a059eaa5",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6730
+  },
+  {
+   "bytes": 133901,
+   "gurmukhi_char_share_of_alpha": 0.2411,
+   "gurmukhi_chars": 18374,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 814,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-part-1-gemini-neon-high.txt",
+   "sha256": "2ed0e304dbba83cad840881f45d8d453c70930bcf4711d901c07f028a1e9d26e",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 14482
+  },
+  {
+   "bytes": 64627,
+   "gurmukhi_char_share_of_alpha": 0.2537,
+   "gurmukhi_chars": 9054,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 289,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-part-2-unit-3-gemini-neon-high.txt",
+   "sha256": "f30e99857328ffa52248395a04382f0a4ce9d3a0a5949e2023f31790226168c2",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7190
+  },
+  {
+   "bytes": 75562,
+   "gurmukhi_char_share_of_alpha": 0.3487,
+   "gurmukhi_chars": 13036,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 427,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-unit-4-gemini-neon-high.txt",
+   "sha256": "155fa3cdc63c8b26040b25a56626fb463835c87b76061bac55d811bea996c444",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7787
+  },
+  {
+   "bytes": 89632,
+   "gurmukhi_char_share_of_alpha": 0.3523,
+   "gurmukhi_chars": 15505,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 415,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-unit-5-gemini-neon-high.txt",
+   "sha256": "32987b0a6b054761a38d1fbccca0bf365282e38ecfdbeb1c9da55fca575f1d02",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 9216
+  },
+  {
+   "bytes": 70529,
+   "gurmukhi_char_share_of_alpha": 0.3521,
+   "gurmukhi_chars": 12485,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 311,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-unit-6-gemini-neon-high.txt",
+   "sha256": "b3d46e44bc2e29fec993df6d893f260502793e3532a345f6b1c5d2dea625946a",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7087
+  },
+  {
+   "bytes": 90945,
+   "gurmukhi_char_share_of_alpha": 0.3558,
+   "gurmukhi_chars": 15913,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 726,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-unit-7-part-a-gemini-neon-high.txt",
+   "sha256": "56eb31283006427d869bb3e72389378b2b69e4271592c84b1e94ab9641543df5",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 9418
+  },
+  {
+   "bytes": 76506,
+   "gurmukhi_char_share_of_alpha": 0.325,
+   "gurmukhi_chars": 12816,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 158,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-unit-7-part-b-gemini-neon-high.txt",
+   "sha256": "8cf948c0d244c7716551158b78fcd8bdd66b5b03d1280903188c02d32008fd61",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8054
+  },
+  {
+   "bytes": 69533,
+   "gurmukhi_char_share_of_alpha": 0.2788,
+   "gurmukhi_chars": 10425,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 278,
+   "path": "legal-practice-academy/phase-11/raw/chapter-101-unit-7-part-c-gemini-neon-high.txt",
+   "sha256": "30a4936d33a6ac1e37da09a2c6b9c91b186f9bf136d74fb9f8d32613e3a0692d",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7403
+  },
+  {
+   "bytes": 62047,
+   "gurmukhi_char_share_of_alpha": 0.2396,
+   "gurmukhi_chars": 8266,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 296,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-1-gemini-neon-high.txt",
+   "sha256": "cd42628228e42014b2a64abd1fa4149091d79a2f3f528d1ac14793e597d7e87c",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7184
+  },
+  {
+   "bytes": 62095,
+   "gurmukhi_char_share_of_alpha": 0.3124,
+   "gurmukhi_chars": 9968,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 348,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-2-gemini-neon-high.txt",
+   "sha256": "4e2403b707a3431ead8a4c9b08dfea1940958fc0273361702f61c8cc0772b16b",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6688
+  },
+  {
+   "bytes": 63449,
+   "gurmukhi_char_share_of_alpha": 0.3346,
+   "gurmukhi_chars": 10573,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 213,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-3-gemini-neon-high.txt",
+   "sha256": "43f4d045a3b0d6c627cf51196f729b31f50213764104894b040fd183f865a101",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6773
+  },
+  {
+   "bytes": 70193,
+   "gurmukhi_char_share_of_alpha": 0.3396,
+   "gurmukhi_chars": 11754,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 383,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-4-gemini-neon-high.txt",
+   "sha256": "3d281d71e666f8f7595d1d5cff6e67c7e30935ef2f0176bbf0a707c1e6527a14",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7510
+  },
+  {
+   "bytes": 82704,
+   "gurmukhi_char_share_of_alpha": 0.3184,
+   "gurmukhi_chars": 13180,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 401,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-5-gemini-neon-high.txt",
+   "sha256": "230c308d60fbf1306e0d4bb99fae115e5cc4dca96d6fb3cc63808070d8eda1c5",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8934
+  },
+  {
+   "bytes": 72438,
+   "gurmukhi_char_share_of_alpha": 0.3306,
+   "gurmukhi_chars": 12008,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 327,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-6-gemini-neon-high.txt",
+   "sha256": "08ca017fa3418d4f8cc8b5dd6eea0daee7b1bf4a6e49ff9a0716aed776858b18",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7860
+  },
+  {
+   "bytes": 97237,
+   "gurmukhi_char_share_of_alpha": 0.3167,
+   "gurmukhi_chars": 15451,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 586,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-7-part-a-HELIUM-FALLBACK-regenerate.txt",
+   "sha256": "9f37bb1dae0dd3da64abeaf1006bbab7a0c80f592b7ad901394757990a0b292a",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 10887
+  },
+  {
+   "bytes": 72555,
+   "gurmukhi_char_share_of_alpha": 0.3186,
+   "gurmukhi_chars": 11705,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 238,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-7-part-b-gemini-neon-high.txt",
+   "sha256": "e99fde3f186ecddd6aeac5b9755faa9a38ad51c628840d6b596dd9afa895af91",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7881
+  },
+  {
+   "bytes": 78918,
+   "gurmukhi_char_share_of_alpha": 0.3023,
+   "gurmukhi_chars": 12187,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 372,
+   "path": "legal-practice-academy/phase-11/raw/chapter-102-unit-7-part-c-gemini-neon-high.txt",
+   "sha256": "52fa99049cf17d726c4466d92575279735472ccbdd823cd330e250260a4df02f",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8440
+  },
+  {
+   "bytes": 58916,
+   "gurmukhi_char_share_of_alpha": 0.2173,
+   "gurmukhi_chars": 7080,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 386,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-1-HELIUM-FALLBACK-regenerate.txt",
+   "sha256": "08e2016aeb9b79680c79455bbc85aedd0942441e3246989642aad08437459166",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7130
+  },
+  {
+   "bytes": 55916,
+   "gurmukhi_char_share_of_alpha": 0.2497,
+   "gurmukhi_chars": 7488,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 325,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-2-HELIUM-FALLBACK-regenerate.txt",
+   "sha256": "e670d4522a92ce170e32520e5ee6f5a2b71bf0742302e9f45bc5261dac0836e0",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6604
+  },
+  {
+   "bytes": 58891,
+   "gurmukhi_char_share_of_alpha": 0.3058,
+   "gurmukhi_chars": 9124,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 188,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-3-gemini-neon-high.txt",
+   "sha256": "e4015fdfc57296d404579b520bde44629d24c27583e0232a015700db4b7f897e",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6507
+  },
+  {
+   "bytes": 69345,
+   "gurmukhi_char_share_of_alpha": 0.2894,
+   "gurmukhi_chars": 10321,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 350,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-4-gemini-neon-high.txt",
+   "sha256": "98f6432ecc5b16598dcb2e3799913a398d8baf3605099c64569d964dd7518b81",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7774
+  },
+  {
+   "bytes": 80235,
+   "gurmukhi_char_share_of_alpha": 0.2806,
+   "gurmukhi_chars": 11562,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 413,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-5-HELIUM-FALLBACK-regenerate.txt",
+   "sha256": "9c46c9fd91428818b5f14b70cf86af624cfe23339ec4bff767b913a228313a70",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 9064
+  },
+  {
+   "bytes": 71873,
+   "gurmukhi_char_share_of_alpha": 0.3171,
+   "gurmukhi_chars": 11575,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 318,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-6-gemini-neon-high.txt",
+   "sha256": "cc5e16f0c8468c4becbb5e311dc1bbeae7b1f1accdf2d8c369c6899cef108af4",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7609
+  },
+  {
+   "bytes": 93861,
+   "gurmukhi_char_share_of_alpha": 0.301,
+   "gurmukhi_chars": 14177,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 554,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-7-part-a-gemini-neon-high.txt",
+   "sha256": "ee0be3c017bbdef7a27fe50d5fbedf3f1cf22dc28bcf1407b3c6977acb7dfbe4",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 10866
+  },
+  {
+   "bytes": 73402,
+   "gurmukhi_char_share_of_alpha": 0.2789,
+   "gurmukhi_chars": 10685,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 240,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-7-part-b-gemini-neon-high.txt",
+   "sha256": "fa9a5c85f91ddf98f122ff93c895d366860d6a630290c2f2ff6b1d05661b8efb",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8287
+  },
+  {
+   "bytes": 80039,
+   "gurmukhi_char_share_of_alpha": 0.2909,
+   "gurmukhi_chars": 11829,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 344,
+   "path": "legal-practice-academy/phase-11/raw/chapter-103-unit-7-part-c-gemini-neon-high.txt",
+   "sha256": "9f287b7eff685acd5ac7b503137d1bd3d103db2d39285b7543bad82b88271123",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8925
+  },
+  {
+   "bytes": 68244,
+   "gurmukhi_char_share_of_alpha": 0.235,
+   "gurmukhi_chars": 8777,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 360,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-1-gemini-neon-high.txt",
+   "sha256": "a1256856b24a0a890cc2264d79a44fccf92bbe19c30881d3147028ec7a5f6309",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7691
+  },
+  {
+   "bytes": 58691,
+   "gurmukhi_char_share_of_alpha": 0.2482,
+   "gurmukhi_chars": 7928,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 330,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-2-gemini-neon-high.txt",
+   "sha256": "367f3ba5e5f78b8500694f12250a93e1b209d22846f1b05e6742990f34e6640a",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6722
+  },
+  {
+   "bytes": 59363,
+   "gurmukhi_char_share_of_alpha": 0.2895,
+   "gurmukhi_chars": 8881,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 156,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-3-gemini-neon-high.txt",
+   "sha256": "5a62da805221c5feaf9efae39fe25e9d04ec37e32939f20be9ba6402c829c0d6",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6381
+  },
+  {
+   "bytes": 60697,
+   "gurmukhi_char_share_of_alpha": 0.2572,
+   "gurmukhi_chars": 8305,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 282,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-4-gemini-neon-high.txt",
+   "sha256": "cdbc8625e50bec5f39015515434e17feb21a2a9afe69d05e18981ff212c84624",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6754
+  },
+  {
+   "bytes": 75353,
+   "gurmukhi_char_share_of_alpha": 0.2862,
+   "gurmukhi_chars": 10882,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 374,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-5-gemini-neon-high.txt",
+   "sha256": "8b4143467bb01560e88765c0b9f22ebf77b133f89ccc1f90c1b0cf3a2b2d2ff6",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8247
+  },
+  {
+   "bytes": 72303,
+   "gurmukhi_char_share_of_alpha": 0.2959,
+   "gurmukhi_chars": 10984,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 282,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-6-gemini-neon-high.txt",
+   "sha256": "33ee3c92838f1f8422630163f39dea267a56f22cb049287f4a1fe1b51d885dc1",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7771
+  },
+  {
+   "bytes": 95256,
+   "gurmukhi_char_share_of_alpha": 0.2787,
+   "gurmukhi_chars": 13594,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 772,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-7-part-a-HELIUM-FALLBACK-regenerate.txt",
+   "sha256": "1267d21a673b41a75693d70f4270865789038e45c3f9907f17dd68e68de24e31",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 10822
+  },
+  {
+   "bytes": 70341,
+   "gurmukhi_char_share_of_alpha": 0.2641,
+   "gurmukhi_chars": 9718,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 256,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-7-part-b-gemini-neon-high.txt",
+   "sha256": "023aed92e98f07abce04807c7ef2e0446f0fd04ec0ecd05d0330190cabedf325",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7895
+  },
+  {
+   "bytes": 80984,
+   "gurmukhi_char_share_of_alpha": 0.2795,
+   "gurmukhi_chars": 11514,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 292,
+   "path": "legal-practice-academy/phase-11/raw/chapter-104-unit-7-part-c-gemini-neon-high.txt",
+   "sha256": "6b9892d97fbdd17ecdfff92a3fd14c8170f6d3db36d151bad53561d9370da16b",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8918
+  },
+  {
+   "bytes": 65142,
+   "gurmukhi_char_share_of_alpha": 0.2216,
+   "gurmukhi_chars": 7991,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 346,
+   "path": "legal-practice-academy/phase-11/raw/chapter-105-unit-1-gemini-neon-high.txt",
+   "sha256": "a98b0ef5476cd3a5eac304983850c082e2b2ee782ec28c5ccfa7033b2c394d90",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7503
+  },
+  {
+   "bytes": 62838,
+   "gurmukhi_char_share_of_alpha": 0.2835,
+   "gurmukhi_chars": 9335,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 282,
+   "path": "legal-practice-academy/phase-11/raw/chapter-105-unit-2-gemini-neon-high.txt",
+   "sha256": "f902e04311eca93c8dcfc276fbec22b2b2da37ce241d147f3f3381e31310124d",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6804
+  },
+  {
+   "bytes": 60886,
+   "gurmukhi_char_share_of_alpha": 0.31,
+   "gurmukhi_chars": 9631,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 178,
+   "path": "legal-practice-academy/phase-11/raw/chapter-105-unit-3-gemini-neon-high.txt",
+   "sha256": "2ea67c2211f2ac67a4918a3fd287fbb92bd179beb73729cd0ac85de06f5c80af",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6505
+  },
+  {
+   "bytes": 63694,
+   "gurmukhi_char_share_of_alpha": 0.2796,
+   "gurmukhi_chars": 9344,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 283,
+   "path": "legal-practice-academy/phase-11/raw/chapter-105-unit-4-gemini-neon-high.txt",
+   "sha256": "82611a33682d56d960200a18c95416ff15647af8cc87ae755f2707f77b960d2f",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7062
+  },
+  {
+   "bytes": 74160,
+   "gurmukhi_char_share_of_alpha": 0.2535,
+   "gurmukhi_chars": 10008,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 368,
+   "path": "legal-practice-academy/phase-11/raw/chapter-105-unit-5-gemini-neon-high.txt",
+   "sha256": "f50d635457a4d785c28b74ba987ba8d3467a442c9ae203ef85e916473cfc5659",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8464
+  },
+  {
+   "bytes": 57716,
+   "gurmukhi_char_share_of_alpha": 0.2911,
+   "gurmukhi_chars": 8750,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 234,
+   "path": "legal-practice-academy/phase-11/raw/chapter-105-unit-6-NEON-LOW-regenerate.txt",
+   "sha256": "f3a472f691c860b2c83fb1e774289c922c7a66907e593cafb585b7563af5b529",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6242
+  },
+  {
+   "bytes": 93273,
+   "gurmukhi_char_share_of_alpha": 0.2804,
+   "gurmukhi_chars": 13547,
+   "kind": "pre_sequential_raw_unit",
+   "lines": 760,
+   "path": "legal-practice-academy/phase-11/raw/chapter-105-unit-7-part-a-NEON-LOW-regenerate.txt",
+   "sha256": "0ac076e5ce7505cb2da0c05bb0726e30ef27bade97c43044e3396a38bfcd2764",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 10574
+  },
+  {
+   "bytes": 43870,
+   "gurmukhi_char_share_of_alpha": 0.0037,
+   "gurmukhi_chars": 117,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 696,
+   "path": "legal-practice-academy/phase-11/workstreams/agent-c-ch101-correction-prompts.md",
+   "sha256": "3f4a70963c76ea287030ab8f205a0e887af36fdcfcee8f73842c5c9b82b45719",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6297
+  },
+  {
+   "bytes": 321323,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 1304,
+   "path": "legal-practice-academy/phase-11/workstreams/agent1-gemini-prompt-pack.md",
+   "sha256": "4dcdfbf75787a907b3b4e19444f5b0e0d57a193971d49cc2c6a2322825f2231b",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 43809
+  },
+  {
+   "bytes": 35078,
+   "gurmukhi_char_share_of_alpha": 0.0022,
+   "gurmukhi_chars": 52,
+   "kind": "other",
+   "lines": 263,
+   "path": "legal-practice-academy/phase-11/workstreams/agent10-qa-ch101-units1-3.md",
+   "sha256": "2ec1020f8ce25a92fd211ccd6f7f72a49f1601fbe690547dd6bb81c0185116a2",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 4881
+  },
+  {
+   "bytes": 26618,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 150,
+   "path": "legal-practice-academy/phase-11/workstreams/agent2-verification-ch102-105.md",
+   "sha256": "be8286a763d116178ef401f1f3f4b575191a8d4d3e7af7eba61afbf3cf6bd4f3",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 3891
+  },
+  {
+   "bytes": 39177,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 225,
+   "path": "legal-practice-academy/phase-11/workstreams/agent3-verification-ch106-110.md",
+   "sha256": "7c54910d3c44d074a15f46236db33ddd75a181eba60c667b69bc3eee0cdba357",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 5139
+  },
+  {
+   "bytes": 212921,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/index.html",
+   "sha256": "c30cf320f18c40f207f95d09668c5562398dcb1805832144a536bde3c31e1279",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 1414,
+   "gurmukhi_char_share_of_alpha": 0.0519,
+   "gurmukhi_chars": 28,
+   "kind": "other",
+   "lines": 61,
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/render_report.json",
+   "sha256": "773d9a61572616393ecf0774dd077094d78a86fb1b3398916d24b69d07def22d",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 134
+  },
+  {
+   "bytes": 89546,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-01.png",
+   "sha256": "802a8d93eb4aaba0479aeaaa28259724c768506b2c14f944d1b775f8299dbb22",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 238939,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-02.png",
+   "sha256": "b79076706d610b07d524fffed52f6cfcaf45bcf406a34bffb4e14f15379422b7",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 302725,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-03.png",
+   "sha256": "b3383db381da12e608ced7c6f4cd9617f6e7faeebdb93f62acb37d0484354696",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 402123,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-04.png",
+   "sha256": "1e337d5612e6913046a010f332efeab94dfc98e2a9ffb6843497901619f003bf",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 430834,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-05.png",
+   "sha256": "083310f4c7d594b926388c95249293aef092f13cef0390901bce0915fa8a5c13",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 453376,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-06.png",
+   "sha256": "b968b89823f634159c7633346e012fdbbb81ae0910c492c3f7ac467e74c5651b",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 291706,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-07.png",
+   "sha256": "4ccf8f68b76e33d9a70bd307d8ecd2e50202c1dcf2c1ee3b19ab59ed5371963e",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 352666,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-08.png",
+   "sha256": "076c066e779d7abb3c864ecb739f9feb66687daa2ec49018fcae2ee317482cf2",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 396784,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-09.png",
+   "sha256": "dea2f7ad4b1e159850d2f4866f268284fe4ee8753eb78ef6240db9e71d36b574",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 387031,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-10.png",
+   "sha256": "14dd739d7a43f4d87b2c08ffd38ca1b7d0599f42851473de2d492293722cf0de",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 382406,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-11.png",
+   "sha256": "e73413247707a62cbbe4bd006574a6ecf9e851bf4e901860595ac6cd1b44be89",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 421811,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-12.png",
+   "sha256": "57ddb6ffbee119288ffeeed5e24cb05e2c0429428984a833b9d24d7b60e04dae",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 406986,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-13.png",
+   "sha256": "11e51e768b805b903d28e8c8e199a70b805a5838b886b8534b4056860c843206",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 391339,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-14.png",
+   "sha256": "0b4d1ee2bfecd31138797d4b8db9b39d0453c5b940ef09dca8ab842694244942",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 431627,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-15.png",
+   "sha256": "a00e859aa4a373639aebb83e5705f4b21c11746d8a693ed22cadb3f7c569180a",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 402626,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-16.png",
+   "sha256": "aeb6327d98258eb7eced5a8068253debc2fc68c99126542d9c61a8005ea77aaa",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 426418,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-17.png",
+   "sha256": "990624b780a5b74b32b8d1c9c5fe36e9cd72ec35293c1f4fa76b383f811bd1c0",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 316233,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-18.png",
+   "sha256": "56429f86124caa70d2ed396949596e4e1b75ab27ad0d6e06aa5a3656c1099512",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 337240,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-19.png",
+   "sha256": "461a05ee5d2dd3f305b40bf33f4efab4573d8c0aed32e5397d858dd96d392a19",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 292336,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-20.png",
+   "sha256": "cda5cc5f14539623ca325a966fbffd2f836e461e340cadde2264ec70a8317f64",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 329558,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-21.png",
+   "sha256": "ffd27dc28ca323202fa5458d491851a1a9ec75814f99a704c3dc085dde2ab14d",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 358394,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-22.png",
+   "sha256": "1904d108ae7c5bcaf583f9474a0a9099c9d0694599f3a213036cffad9d92468f",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 388797,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-23.png",
+   "sha256": "00b12b13a9f6eb942262a7f0f30369b805f7578b90291c906adcf52359c2d233",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 449694,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-24.png",
+   "sha256": "02a3933b885e29401da3ae7ea6cb591e70004b7aace934a31e12ef1e55d9c68e",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 379455,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-25.png",
+   "sha256": "d8dec168b2200118a4894a5401518aa6f9035c0344791d6ce4bbf7ffa5f43f88",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 474778,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-26.png",
+   "sha256": "343d7613e1e0d4139a1b895ccd84e68146a64dfc150a5e0e0778a8969e98fe0c",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 478781,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-27.png",
+   "sha256": "6f3957426983518e68eb2f61427f473a074e70d76df5281476acb8f7735babf2",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 437092,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-28.png",
+   "sha256": "c5ff4f48a4204c87ce2ec4520c901a7caf869b2ebad43af5d1b3481be31e0123",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 394737,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-29.png",
+   "sha256": "3e7c7b717aba77dbfc609b47369ad2fcd97abc5c2f2d94fd9b476b5aafe58c93",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 484402,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-30.png",
+   "sha256": "193fb9d8f1e7dc981448fd07e3dad8d3ad9d82079d29e0d21fa7ea8ede4fa125",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 506779,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-31.png",
+   "sha256": "ed44cdc3957c2e639b51c8391225f7552a97f0423b72903f67d64eebb8ad5010",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 448374,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-32.png",
+   "sha256": "1bbe80b42efd9f5cdb973746290f56d58bb4d10045d8a42813be619cbca965ab",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 347272,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-33.png",
+   "sha256": "1c144a267484f2ceab1116d07c2ab83394aff3fe32506eee2ecbaf094c683790",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 403520,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-34.png",
+   "sha256": "04c180ada13675be0d20e662bc461699c9e6dd37f3fd887584240b8640d28964",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 447315,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-35.png",
+   "sha256": "79c9e18e74f126d9c2aae64b0f1084b7c567e30c908f98e83336b7afb17cea28",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 67502,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-36.png",
+   "sha256": "3dc1c4d6513cc9f7194342c42f46cec60c379a8d99d7724baf6ff745a54e758f",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 279523,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-37.png",
+   "sha256": "766ba9fa5112428871ac2fec81cd7a3ff0abdbb86caf78651f648a58cab87460",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 300883,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-38.png",
+   "sha256": "3514f0749796a229e635f906c2cbb041428360f65a5d62a55e1685be9b17fd01",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 271197,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-39.png",
+   "sha256": "e9d4dbfaf422ed40ffc345f1d7826033855b8f6887d2b76c42d146fe07a2fa1a",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 432873,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-40.png",
+   "sha256": "4bcb5ce1b0d3f6a1096135f7eabaa221ac3fee96bec2fa59ce2a6e6c0304a522",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 460279,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-41.png",
+   "sha256": "edc902a2d628f195e8059433e5b5e700f692e1dcf1ec517d9b77b8df1192ce2f",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 452780,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-42.png",
+   "sha256": "ee642279781d8aa5c8611f789281ba4b94cf5a1291cdc9c734f0ac123db72b19",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 457823,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-43.png",
+   "sha256": "92745ab4e6453307735a085d86ebf4367643ba0c501ad1b3da230e97e52c3055",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 440489,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-44.png",
+   "sha256": "c5bf4f675eedf5348bcf85d86459d63639d5a808142ffe318298f1659dd2d0c1",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 419870,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-45.png",
+   "sha256": "206d967b05c25c02df236f14b47e008b0206384ea7cf5d5a65f88deb2b39f50b",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 422522,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-46.png",
+   "sha256": "1d453160417603044c986b81ad95f58ff373b367b71d1204c5eee7d7edbd14de",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 383669,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-47.png",
+   "sha256": "551914c6a428effb70de016fe27d8f07546f86c4606760e2980a95a16f0b5f35",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 414411,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-48.png",
+   "sha256": "1a053365e7101ab0ac0b3d597ad6f6d4a73d3613343075a2789eb6f10ec30d3b",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 528403,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-49.png",
+   "sha256": "72abf563bbc24b5ef8d5965d6105baafe7ef7440b8bb687c2a520f7f5f4827af",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 519707,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-50.png",
+   "sha256": "1ce1eeea81472db733fa21b11f1cce5c51e70e61144971ebf100920c190850a3",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 411348,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-51.png",
+   "sha256": "8c15f6ce82fdc8c3103a52e3053d2c6095df9598deb9990c45b15a5f0b33f41c",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 143845,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/.src/validate/page-52.png",
+   "sha256": "667ff967304542aa498590eb24686fb705293790e2cfc338df3b89d165edd4c2",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 10183,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/build_proof.py",
+   "sha256": "92c784461c246a8f044fb8b73f9324450648dcbb95967b6171dd1ad207c6113d",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 916736,
+   "kind": "other",
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/chapter-101-units-1-3-DRAFT-PROOF.pdf",
+   "sha256": "470381d363783a4d39d4fb039aff735792f762a9eb69147827a36fb44134683b",
+   "source": "local_legal_practice"
+  },
+  {
+   "bytes": 196800,
+   "gurmukhi_char_share_of_alpha": 0.248,
+   "gurmukhi_chars": 27428,
+   "kind": "other",
+   "lines": 1095,
+   "path": "legal-practice-academy/phase-11/workstreams/agent4-pdf-proof/chapter-101-units-1-3-cleaned-source.md",
+   "sha256": "e642f43d28848e59af5accafdbfbec9a19846f243deceba17415ebaf112a9a8c",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 21403
+  },
+  {
+   "bytes": 41356,
+   "gurmukhi_char_share_of_alpha": 0.0273,
+   "gurmukhi_chars": 680,
+   "kind": "gate_artefact",
+   "lines": 309,
+   "path": "legal-practice-academy/phase-11/workstreams/agent5-ledger-and-continuity.md",
+   "sha256": "ad34bf313afd7c500380969f6e19d20ed3eed7b7106024508b2f8516755ce039",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6675
+  },
+  {
+   "bytes": 567882,
+   "gurmukhi_char_share_of_alpha": 0.0245,
+   "gurmukhi_chars": 10461,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 1581,
+   "path": "legal-practice-academy/phase-12/workstreams/agent6-gemini-prompt-pack.md",
+   "sha256": "0d464c0b5416d1090a38acee7239e0ec355956fd1d9a7b7ae44300f51b864ecd",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 74104
+  },
+  {
+   "bytes": 17080,
+   "gurmukhi_char_share_of_alpha": 0.0039,
+   "gurmukhi_chars": 48,
+   "kind": "other",
+   "lines": 118,
+   "path": "legal-practice-academy/phase-12/workstreams/verification-ch111-115.md",
+   "sha256": "e395cf87805f742d6a7906d488c609d78e7bea9f1e01808bd781c5e3905235f3",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 2367
+  },
+  {
+   "bytes": 169269,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 1232,
+   "path": "legal-practice-academy/phase-12/workstreams/verification-ch116-120.md",
+   "sha256": "8b6b9fd410f1488e21bb52e098226aaf750b01bdb918dda4fdae940a65b19ce8",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 24829
+  },
+  {
+   "bytes": 32240,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 243,
+   "path": "legal-practice-academy/phase-12/workstreams/verification-ch116-section.md",
+   "sha256": "533993c5923d9f5d9911f1996bc8a942b3e69aa138e76287ae979df0f6487d34",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 4858
+  },
+  {
+   "bytes": 26026,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 188,
+   "path": "legal-practice-academy/phase-12/workstreams/verification-ch117-section.md",
+   "sha256": "1b93d920c3ac5df6cb4a52a15ea2ca1f08e9785617f978656981b2cf18e64671",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 3930
+  },
+  {
+   "bytes": 20859,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 140,
+   "path": "legal-practice-academy/phase-12/workstreams/verification-ch118-section.md",
+   "sha256": "6e4aa93b4e578d2aad06011b70794c63ea132ba5a3eae1a86875194f4e0cd950",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 3019
+  },
+  {
+   "bytes": 35440,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 174,
+   "path": "legal-practice-academy/phase-12/workstreams/verification-ch119-section.md",
+   "sha256": "08677221e25aa482af2de77dd7b906520166f4580dcd112cb4b04da0fe4d6ccd",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 5038
+  },
+  {
+   "bytes": 51173,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 414,
+   "path": "legal-practice-academy/phase-12/workstreams/verification-ch120-section.md",
+   "sha256": "ae1f27071958d43e818800e9aab601566de2c30113c2152cb1e7d9cd7afc5618",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7442
+  },
+  {
+   "bytes": 1051097,
+   "gurmukhi_char_share_of_alpha": 0.0109,
+   "gurmukhi_chars": 8780,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 3772,
+   "path": "legal-practice-academy/phases-13-14/workstreams/agent7-gemini-prompt-pack.md",
+   "sha256": "be8250071c01830da46766a4f276be5ce524452f52c87e9f122764d32ccd6fb0",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 135132
+  },
+  {
+   "bytes": 35690,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 249,
+   "path": "legal-practice-academy/phases-13-14/workstreams/research-ch121-125-section.md",
+   "sha256": "4031c21bba5d4de7eca019d19a689dc3d23ad98378b566c559165edc8c89a653",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 5001
+  },
+  {
+   "bytes": 58434,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 282,
+   "path": "legal-practice-academy/phases-13-14/workstreams/research-ch126-130-section.md",
+   "sha256": "928b355330cc29ca902d3effef0d270fda42b8c24f98f3aa0c029a7ef05b8836",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 8447
+  },
+  {
+   "bytes": 51677,
+   "gurmukhi_char_share_of_alpha": 0.0026,
+   "gurmukhi_chars": 100,
+   "kind": "other",
+   "lines": 310,
+   "path": "legal-practice-academy/phases-13-14/workstreams/research-ch131-135-section.md",
+   "sha256": "19de719f31f034ff2b4dc043675501decfea9a0b893520b2fcadeb5749754889",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7322
+  },
+  {
+   "bytes": 51962,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 938,
+   "path": "legal-practice-academy/phases-13-14/workstreams/research-ch136-140-section.md",
+   "sha256": "39b771c141581a7f8c8e48cee2698db60353cc0e3a0c815515c5f85dec877f72",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7570
+  },
+  {
+   "bytes": 198645,
+   "gurmukhi_char_share_of_alpha": 0.0007,
+   "gurmukhi_chars": 100,
+   "kind": "other",
+   "lines": 1799,
+   "path": "legal-practice-academy/phases-13-14/workstreams/research-distillation-ch121-140.md",
+   "sha256": "a6fed5cd61ca5c1c172e3324fb144406409e497cd24cdd415a5adcdd76e8a622",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 28451
+  },
+  {
+   "bytes": 845970,
+   "gurmukhi_char_share_of_alpha": 0.011,
+   "gurmukhi_chars": 7146,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 2351,
+   "path": "legal-practice-academy/phases-15-16/workstreams/agent8-gemini-prompt-pack.md",
+   "sha256": "ae37d97512819fa71d82c992941b524b8c22a925f58ee2a0734e4b88aff5a51c",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 110022
+  },
+  {
+   "bytes": 29776,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 199,
+   "path": "legal-practice-academy/phases-15-16/workstreams/research-R2a-ch141-145.md",
+   "sha256": "fd795ef02542cd98cbda3492f0c31c538cff3f4779ce4b94d717e70d0747136a",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 4279
+  },
+  {
+   "bytes": 38312,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 250,
+   "path": "legal-practice-academy/phases-15-16/workstreams/research-R2b-ch146-150.md",
+   "sha256": "50453b95378e81a6cafbff3040fcf3c8dd4fa23960d5d508e4406f28e81da535",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 5701
+  },
+  {
+   "bytes": 43014,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 582,
+   "path": "legal-practice-academy/phases-15-16/workstreams/research-R2c-ch151-155.md",
+   "sha256": "5ef15de2a5aa256faf60c9c4b4d1cae07622db6aa8bea1edea69a76be69eddd8",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 6135
+  },
+  {
+   "bytes": 28570,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 185,
+   "path": "legal-practice-academy/phases-15-16/workstreams/research-R2d-ch156-160.md",
+   "sha256": "e04f79949eb2ebcc48e2a5eff4bce6eb74ab0db5feb7fc463f7b8b86849fd471",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 4117
+  },
+  {
+   "bytes": 145523,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 1259,
+   "path": "legal-practice-academy/phases-15-16/workstreams/research-distillation-ch141-160.md",
+   "sha256": "a5e0cca61b8278987196d5194ae0d3e81ecc2298c6712ede04c3f258bb25acad",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 21066
+  },
+  {
+   "bytes": 1228279,
+   "gurmukhi_char_share_of_alpha": 0.0089,
+   "gurmukhi_chars": 8354,
+   "kind": "prompt_preparation_not_manuscript",
+   "lines": 2986,
+   "path": "legal-practice-academy/phases-17-18/workstreams/agent9-gemini-prompt-pack.md",
+   "sha256": "4dbeef9515656ad53e0ea0ca33627fb2a1205d6a8f42690d0d9a7f5c3efe0160",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 162153
+  },
+  {
+   "bytes": 35395,
+   "gurmukhi_char_share_of_alpha": 0.0019,
+   "gurmukhi_chars": 48,
+   "kind": "other",
+   "lines": 196,
+   "path": "legal-practice-academy/phases-17-18/workstreams/research-ch161-164-section.md",
+   "sha256": "8a132cdcb4e5c0e201950e666d475737d3ec15b2efc5c36eb942f732e96900a9",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 5064
+  },
+  {
+   "bytes": 43343,
+   "gurmukhi_char_share_of_alpha": 0.0026,
+   "gurmukhi_chars": 83,
+   "kind": "other",
+   "lines": 198,
+   "path": "legal-practice-academy/phases-17-18/workstreams/research-ch165-168-section.md",
+   "sha256": "15982ef13d6b62f233e4318c021e7ed456205ad0650a027d205ad2719c24244a",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 5672
+  },
+  {
+   "bytes": 49686,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 304,
+   "path": "legal-practice-academy/phases-17-18/workstreams/research-ch169-172-section.md",
+   "sha256": "791e16b170ffcc215a22e6e2bf984a15ab63db4e813121ecea0317016b93128a",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 7245
+  },
+  {
+   "bytes": 61561,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 402,
+   "path": "legal-practice-academy/phases-17-18/workstreams/research-ch173-176-section.md",
+   "sha256": "35399ebc258f84e6b460d1ec9302732e5063f5be6212d3494397f5a51a7c778b",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 9414
+  },
+  {
+   "bytes": 32785,
+   "gurmukhi_char_share_of_alpha": 0.0,
+   "gurmukhi_chars": 0,
+   "kind": "other",
+   "lines": 193,
+   "path": "legal-practice-academy/phases-17-18/workstreams/research-ch177-180-section.md",
+   "sha256": "f5dabedb2ea64a1d0c96cf6f76b81d941de6684465977937940399115879d66b",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 4977
+  },
+  {
+   "bytes": 224728,
+   "gurmukhi_char_share_of_alpha": 0.0008,
+   "gurmukhi_chars": 131,
+   "kind": "other",
+   "lines": 1326,
+   "path": "legal-practice-academy/phases-17-18/workstreams/research-distillation-ch161-180.md",
+   "sha256": "118a9ef94958604bc1eafbe5c2dc175e2805f0e72fc52b1999d08a50e6e4401e",
+   "source": "local_legal_practice",
+   "words_unicode_tokens": 32641
+  }
+ ],
+ "local_totals": {
+  "by_kind": {
+   "compiled_manuscript": 10,
+   "draft_upload_copy": 1,
+   "flagged_auto_quarantine": 1,
+   "gate_artefact": 22,
+   "other": 94,
+   "pre_sequential_raw_unit": 42,
+   "prompt_preparation_not_manuscript": 12,
+   "queue_or_master_instruction": 8,
+   "raw_part": 20
+  },
+  "by_source": {
+   "local_civil": {
+    "bytes": 5900851,
+    "files": 77
+   },
+   "local_legal_practice": {
+    "bytes": 30055079,
+    "files": 133
+   }
+  },
+  "bytes": 35955930,
+  "files": 210
+ },
+ "manuscripts_copied_into_repo": false,
+ "phases_fully_complete": 0,
+ "planned_phases": [
+  {
+   "chapter_count": 1,
+   "chapters": [
+    65
+   ],
+   "phase": 7
+  },
+  {
+   "chapter_count": 6,
+   "chapters": [
+    75,
+    76,
+    77,
+    78,
+    79,
+    80
+   ],
+   "phase": 8
+  },
+  {
+   "chapter_count": 5,
+   "chapters": [
+    86,
+    87,
+    88,
+    89,
+    90
+   ],
+   "phase": 9
+  },
+  {
+   "chapter_count": 6,
+   "chapters": [
+    91,
+    93,
+    94,
+    95,
+    96,
+    99
+   ],
+   "phase": 10
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "phase": 11
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120
+   ],
+   "phase": 12
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+   ],
+   "phase": 13
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140
+   ],
+   "phase": 14
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150
+   ],
+   "phase": 15
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160
+   ],
+   "phase": 16
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170
+   ],
+   "phase": 17
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180
+   ],
+   "phase": 18
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190
+   ],
+   "phase": 19
+  },
+  {
+   "chapter_count": 10,
+   "chapters": [
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200
+   ],
+   "phase": 20
+  }
+ ],
+ "publication_allowed": false,
+ "repo_head_at_start": "bfba072",
+ "schema_version": 1,
+ "sources": [
+  {
+   "access": "read-ok",
+   "files": 77,
+   "id": "local_civil",
+   "path": "~/workspace/civil-law-practice-academy/ (phases-07-08, queue, draft-upload)"
+  },
+  {
+   "access": "read-ok",
+   "files": 133,
+   "id": "local_legal_practice",
+   "path": "~/workspace/legal-practice-academy/ (pre-sequential Phase 11 raw Ch101-105 + workstreams)"
+  },
+  {
+   "access": "read-ok-listing",
+   "finding": "GOAL/cron/run-log records only; no additional manuscripts",
+   "id": "local_goals",
+   "path": "~/workspace/goals/{legal-practice-academy-civil-law-phases-11-18-pdfs,civil-law-practice-academy-phases-07-20-autonomous-sequential-extraction}/"
+  },
+  {
+   "access": "read-ok-listing-only",
+   "compiled_size_match_local": true,
+   "finding": "58 items: compiled+raw Ch65/Ch75-78, gate artefacts, 2 QUEUE-ORDER copies (duplicate name, different sizes), 11 outline-size Google Docs Ch86/87/88/89/90/95/96/99; no download needed - sizes/md5 metadata suffice, local canonical copies hashed",
+   "folder_actual_name": "Muse civil extraction from gemimi",
+   "folder_requested": "muse civil extraction from gemimi",
+   "id": "google_drive_extraction_folder",
+   "items": 58
+  },
+  {
+   "access": "read-ok-listing-only",
+   "finding": "Older Phase 1-9 / consolidated Civil material (Google Docs/DOCX/PDF, several same-size duplicates); outside Phases 07-20 chapter mapping as inventoried, not counted toward 118/472, not downloaded",
+   "folders": {
+    "04 - 2026-12-06 to 17 | Civil Law & Legal Practice Phases": 17,
+    "Consolidated civil practice": 10,
+    "Phase 5 civil law": 1
+   },
+   "id": "google_drive_other_civil_folders"
+  },
+  {
+   "access": "read-ok",
+   "branch": "content-drafts/ch65-ch75-78-unpublished",
+   "branch_head": "341aecddcd954a52f0b523805f78ca9b0be77690",
+   "files": [
+    {
+     "bytes": 269290,
+     "git_blob_sha": "484a06a1b819b50ec4ff660f6f50aaca74857d07",
+     "name": "CH-65-complete-compiled-neon-high.md"
+    },
+    {
+     "bytes": 377961,
+     "git_blob_sha": "25ebddc068bc5a72fccbd3904319f34bd134c7fa",
+     "name": "CH-75-complete-compiled-neon-high.md"
+    },
+    {
+     "bytes": 400592,
+     "git_blob_sha": "2d6fc667cf757daab292f998748968f1fca7cd16",
+     "name": "CH-76-complete-compiled-neon-high.md"
+    },
+    {
+     "bytes": 267790,
+     "git_blob_sha": "2cac2efd2152fdd243555ba51735586d33fdcdd9",
+     "name": "CH-77-complete-compiled-neon-high.md"
+    },
+    {
+     "bytes": 258084,
+     "git_blob_sha": "023b19a1c6136af33776e69d568c0ab86a8552e9",
+     "name": "CH-78-complete-compiled-neon-high.md"
+    },
+    {
+     "bytes": 382,
+     "git_blob_sha": "5b995af32d912a09a560da10928967d057d72811",
+     "name": "README-DRAFT-STATUS.md"
+    }
+   ],
+   "finding": "content-drafts/ = 5 compiled manuscripts at local-matching sizes + README-DRAFT-STATUS.md (382 bytes); draft/unpublished only, no website modification",
+   "id": "github_civil_draft_branch",
+   "repo": "ishadarinag3-png/Consolidated-and-good-ai-studio"
+  }
+ ],
+ "sprint": "07"
+}
