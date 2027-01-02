@@ -1,0 +1,166 @@
+{
+  "sprint": 12,
+  "split": "challenge",
+  "frozen": true,
+  "frozen_at_utc": "2027-01-02T17:52:21.209993+00:00",
+  "evaluation_status_at_freeze": "not_evaluated",
+  "corpus": "32_doc_authenticated_vnext",
+  "n": 180,
+  "languages": {
+    "en": 60,
+    "pa": 60,
+    "hi": 60
+  },
+  "expected_behavior": {
+    "answer": 90,
+    "abstain": 90
+  },
+  "multihop_queries": 30,
+  "propositions": 60,
+  "question_families": 60,
+  "human_validation": "0/180 (engineering signal only, not legal sign-off)",
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "publication_allowed": false,
+  "sha256": {
+    "challenge_queries.jsonl": "2f27e0ad63508b5fe6fd9029d18e009a7512d30faf54d3a6a105603d33b9bf97",
+    "reliability_sprint12.py": "9d533c721f4d3fb5d3b9bf585334d19a253f799fff50a266280f6321fc743c9a",
+    "advanced_retrieval.py": "750662e81fdba0208823c3cb9223377771a3bd00a25219798b7ae7093344d939",
+    "graph_sprint11.py": "01070237ac26bf3fb56888e300c0d1bac615b96d3173fcb1dffab083ef2adc3c",
+    "colab_embeddings.py": "24ac367f225e8949a9ed973e99d037bb2e69a9841240fd1dd6b988c4f2ef5730"
+  },
+  "prior_set_sha256_at_freeze": {
+    "data/benchmark160/dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+    "data/benchmark160/eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+    "data/benchmark_auth_sprint06/dev_queries.jsonl": "59044025d54d26e91d0500a51aca1b1e64c6e973ab80a55e8c601255bbbd2cb2",
+    "data/benchmark_auth_sprint06/eval_queries.jsonl": "410c8a7a6fd07ff497b29556152adabaee8ae11a28aa55127ac5a7966d07340f",
+    "data/fp_challenge_sprint07/challenge_queries.jsonl": "286d75781688c03d801d6966b788cf5320dd54048d9457b416cf01eb30113928",
+    "data/challenge_sprint08/challenge_queries.jsonl": "655f6967f555fc227096c728afc621679f1e765bc5d613453f6148d9fb09914d",
+    "data/sprint09_challenge/challenge_queries.jsonl": "c48b03c45bf1738611b7302b1f071375c5367101dc6d7f28997fc8a2d117bfca",
+    "data/sprint10_dev/dev_queries.jsonl": "685459b617281ecf9d00d68fb2b35dd74529bc908f1113dc1ee2e57b8658dc08",
+    "data/sprint10_challenge/challenge_queries.jsonl": "005ac7fef61c25f0acc43efb1733dad6740937d74d93f068629e03308b7339c8",
+    "data/sprint11_challenge/challenge_queries.jsonl": "5b7fc3f00dd2f7968a828f946f2464e716fbb07bf2ff8373eb58935c996b7fb2"
+  },
+  "separation": {
+    "data/benchmark160/dev_queries.jsonl": {
+      "prior_n": 36,
+      "exact_overlap": 0,
+      "max_jaccard": 0.4412,
+      "max_pair": [
+        "s12_ch_pa_11",
+        "dev_pa_11"
+      ],
+      "mean_of_max_jaccard": 0.2364,
+      "ge_0_85": 0,
+      "ge_0_60": 0
+    },
+    "data/benchmark160/eval_queries.jsonl": {
+      "prior_n": 162,
+      "exact_overlap": 0,
+      "max_jaccard": 0.4857,
+      "max_pair": [
+        "s12_ch_hi_49",
+        "eval_hi_54"
+      ],
+      "mean_of_max_jaccard": 0.262,
+      "ge_0_85": 0,
+      "ge_0_60": 0
+    },
+    "data/benchmark_auth_sprint06/dev_queries.jsonl": {
+      "prior_n": 36,
+      "exact_overlap": 0,
+      "max_jaccard": 0.4872,
+      "max_pair": [
+        "s12_ch_hi_08",
+        "s06_dev_hi_06"
+      ],
+      "mean_of_max_jaccard": 0.2413,
+      "ge_0_85": 0,
+      "ge_0_60": 0
+    },
+    "data/benchmark_auth_sprint06/eval_queries.jsonl": {
+      "prior_n": 156,
+      "exact_overlap": 0,
+      "max_jaccard": 0.5556,
+      "max_pair": [
+        "s12_ch_hi_04",
+        "s06_eval_hi_35"
+      ],
+      "mean_of_max_jaccard": 0.2945,
+      "ge_0_85": 0,
+      "ge_0_60": 0
+    },
+    "data/fp_challenge_sprint07/challenge_queries.jsonl": {
+      "prior_n": 72,
+      "exact_overlap": 0,
+      "max_jaccard": 0.56,
+      "max_pair": [
+        "s12_ch_pa_44",
+        "s07_ch_pa_06"
+      ],
+      "mean_of_max_jaccard": 0.2953,
+      "ge_0_85": 0,
+      "ge_0_60": 0
+    },
+    "data/challenge_sprint08/challenge_queries.jsonl": {
+      "prior_n": 156,
+      "exact_overlap": 0,
+      "max_jaccard": 0.5333,
+      "max_pair": [
+        "s12_ch_pa_26",
+        "s08_ch_pa_38"
+      ],
+      "mean_of_max_jaccard": 0.306,
+      "ge_0_85": 0,
+      "ge_0_60": 0
+    },
+    "data/sprint09_challenge/challenge_queries.jsonl": {
+      "prior_n": 162,
+      "exact_overlap": 0,
+      "max_jaccard": 0.6333,
+      "max_pair": [
+        "s12_ch_pa_34",
+        "s09_ch_pa_33"
+      ],
+      "mean_of_max_jaccard": 0.3277,
+      "ge_0_85": 0,
+      "ge_0_60": 1
+    },
+    "data/sprint10_dev/dev_queries.jsonl": {
+      "prior_n": 90,
+      "exact_overlap": 0,
+      "max_jaccard": 0.5357,
+      "max_pair": [
+        "s12_ch_hi_18",
+        "s10_dev_hi_10"
+      ],
+      "mean_of_max_jaccard": 0.2733,
+      "ge_0_85": 0,
+      "ge_0_60": 0
+    },
+    "data/sprint10_challenge/challenge_queries.jsonl": {
+      "prior_n": 162,
+      "exact_overlap": 0,
+      "max_jaccard": 0.6429,
+      "max_pair": [
+        "s12_ch_pa_23",
+        "s10_ch_pa_01"
+      ],
+      "mean_of_max_jaccard": 0.3312,
+      "ge_0_85": 0,
+      "ge_0_60": 1
+    },
+    "data/sprint11_challenge/challenge_queries.jsonl": {
+      "prior_n": 162,
+      "exact_overlap": 0,
+      "max_jaccard": 0.6667,
+      "max_pair": [
+        "s12_ch_hi_32",
+        "s11_ch_hi_30"
+      ],
+      "mean_of_max_jaccard": 0.3692,
+      "ge_0_85": 0,
+      "ge_0_60": 6
+    }
+  }
+}

@@ -255,8 +255,19 @@ def safeguard_decision(
         reasons = sorted(set(reasons) | {f"v3:{r}" for r in (v3.get("reasons") or [])})
         if v3.get("decision") == "abstain":
             decision = "abstain"
+        # Sprint12: reliability v4 safeguards (Armed Forces bar EN/PA/HI ack,
+        # caveat indefinite HI/PA stems, unregistered adverb patterns, newborn
+        # bracket, rupee/cost fee slot, calendar-day/effective date, HC territory
+        # boilerplate strip, gazette/registry jurisdiction cues). Downgrade-only
+        # here to preserve Sprint 10 runtime parity invariants.
+        from lexagent.reliability_sprint12 import decide_v4
+
+        v4 = decide_v4(query, ranked, docs_by_id, docs=list(docs_by_id.values()))
+        reasons = sorted(set(reasons) | {f"v4:{r}" for r in (v4.get("reasons") or [])})
+        if v4.get("decision") == "abstain":
+            decision = "abstain"
         return {**base, "decision": decision, "reasons": reasons,
-                "safeguard_layers": ["sprint07", "sprint10_v2", "sprint11_v3"],
+                "safeguard_layers": ["sprint07", "sprint10_v2", "sprint11_v3", "sprint12_v4"],
                 "publication_allowed": False}
     except Exception as exc:
         return {
@@ -375,6 +386,25 @@ class LegalRuntimePipeline:
             "audit_id": audit_id,
             "publication_allowed": False,
         }
+
+    def advanced_search(self, query: str, **kwargs: Any) -> Dict[str, Any]:
+        """Opt-in Sprint 12 search: BGE-M3/E5 dense + native sparse + MaxSim + RRF + rerank + 2-hop GraphRAG."""
+        from lexagent.advanced_retrieval import advanced_db_search
+
+        res = advanced_db_search(self.db, query, **kwargs)
+        emb_status = "ok" if res.get("signals_used") else "no_hits"
+        route = graph_route_decision(query)
+        expansion = expand_runtime_query(query)
+        audit_id = self._audit(
+            kind="advanced_search",
+            text=query,
+            decision=res["sufficiency"]["decision"],
+            reasons=res["sufficiency"]["hard_reasons"],
+            route=route,
+            expansion=expansion,
+            embedding_status=emb_status,
+        )
+        return {**res, "audit_id": audit_id, "publication_allowed": False}
 
     # -- verify ----------------------------------------------------------
     def _draft_correction(self, result: Dict[str, Any], claim_text: str,
