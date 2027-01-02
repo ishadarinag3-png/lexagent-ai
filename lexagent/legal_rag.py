@@ -233,6 +233,14 @@ class HybridLegalRAG:
         from lexagent.legal_embeddings import SubwordDenseEmbedder, ensure_embeddings_schema
 
         self.db = db
+        # Sprint09 e5 adapter fail-closed at construction: an embedder
+        # without the embed()/model_name contract falls back to the local
+        # subword embedder (labelled, never silently claimed neural).
+        if embedder is not None and not (callable(getattr(embedder, "embed", None)) and getattr(embedder, "model_name", None)):
+            embedder = None
+            self.embedder_status = "invalid_embedder_fallback_subword"
+        else:
+            self.embedder_status = "ok"
         self.embedder = embedder or SubwordDenseEmbedder()
         ensure_legal_engine_schema(db)
         ensure_embeddings_schema(db)
@@ -240,14 +248,19 @@ class HybridLegalRAG:
     def _index_vec(self, chunk_id: str, doc_id: str, collection: str, text: str) -> None:
         from lexagent.legal_embeddings import index_chunk_embedding
 
-        index_chunk_embedding(
-            self.db,
-            chunk_id=chunk_id,
-            doc_id=doc_id,
-            collection=collection,
-            text=text,
-            embedder=self.embedder,
-        )
+        try:
+            index_chunk_embedding(
+                self.db,
+                chunk_id=chunk_id,
+                doc_id=doc_id,
+                collection=collection,
+                text=text,
+                embedder=self.embedder,
+            )
+        except Exception:
+            # Dense indexing failure must not lose the authoritative chunk;
+            # sparse retrieval still serves it (fail-closed dense).
+            self.embedder_status = "dense_index_unavailable_fail_closed"
 
     def add_document_chunks(
         self,
@@ -562,12 +575,33 @@ def _patched_search(
         exp_info = expand_multilingual_query(query)
         if exp_info["script"] != "en":
             eff_query = str(exp_info["expanded"])
+        # Sprint09 runtime integration: validated Sprint05 dictionary
+        # (PA/HI<->EN) + Sprint04 Gurmukhi<->Devanagari transliteration
+        # expansion, applied to every runtime search (not only eval).
+        # Original terms stay first; failure leaves eff_query unchanged.
+        try:
+            from lexagent.runtime_pipeline import expand_runtime_query
+
+            eff_query = str(expand_runtime_query(eff_query)["expanded"])
+        except Exception:
+            pass
 
     q_tokens = tokenize_multilingual(eff_query)
     q_cites = {re.sub(r"\s+", " ", c).lower() for c in _CITATION_EXTRACT_RE.findall(eff_query)}
     q_sec_nums = _extract_section_numbers(eff_query)
     q_acts = _act_tokens(eff_query)
-    q_vec = self.embedder.embed(eff_query)
+    # Sprint09 e5/dense fail-closed: a broken/unavailable neural adapter
+    # (or non-finite/wrong-shaped vector) disables dense scoring only;
+    # sparse FTS/TF-IDF/exact retrieval continues and models never mix.
+    embedding_status = "ok"
+    try:
+        _raw_vec = self.embedder.embed(eff_query)
+        q_vec = [float(x) for x in _raw_vec]  # type: ignore[arg-type]
+        if not q_vec or not all(math.isfinite(x) for x in q_vec):
+            raise ValueError("non-finite or empty query vector")
+    except Exception:
+        q_vec = []
+        embedding_status = "dense_unavailable_fail_closed"
     q_norm = math.sqrt(sum(map(_op.mul, q_vec, q_vec))) or 1.0
     q_vec_u = tuple(x / q_norm for x in q_vec)
 
@@ -624,7 +658,9 @@ def _patched_search(
         cache[ckey] = cached_entry
     _, loaded_ids, loaded_vecs, np_mat, dims_seen = cached_entry
     q_len = len(q_vec_u)
-    if loaded_ids and dims_seen == q_len:
+    if q_len and loaded_ids and dims_seen != q_len:
+        embedding_status = "stored_dims_mismatch_fail_closed"
+    if loaded_ids and dims_seen == q_len and q_len:
         if np_mat is not None:
             import numpy as _np  # type: ignore[import-not-found]
 
@@ -683,9 +719,15 @@ def _patched_search(
         sem_s = _cosine_tfidf(q_tokens, docs_tokens[r["id"]], idf)
         if r["id"] in vec_scores:
             dense_s = vec_scores[r["id"]]
+        elif q_vec:
+            try:
+                v_fb = self.embedder.embed(f"{r['citation']} {r['section_ref']} {r['text']}")
+                dense_s = max(0.0, cosine_similarity(q_vec, [float(x) for x in v_fb])) if len(v_fb) == len(q_vec) else 0.0
+            except Exception:
+                dense_s = 0.0
+                embedding_status = "dense_unavailable_fail_closed"
         else:
-            v_fb = self.embedder.embed(f"{r['citation']} {r['section_ref']} {r['text']}")
-            dense_s = max(0.0, cosine_similarity(q_vec, v_fb))
+            dense_s = 0.0
         hier_s = round(min(1.0, max(0.0, int(r["hierarchy_rank"]) / 100.0)), 4)
         if is_neural:
             total = round(0.24 * exact_cite + 0.16 * exact_sec + 0.14 * bm25_s + 0.08 * sem_s + 0.34 * dense_s + 0.04 * hier_s, 4)
@@ -698,7 +740,8 @@ def _patched_search(
             item["authenticity_confirmed"] = bool(r["authenticity_confirmed"])
             item["has_proviso"] = bool(proviso_re.search(r["text"]))
             item["is_toc"] = toc_flag
-            item["embedding_backend"] = self.embedder.model_name
+            item["embedding_backend"] = getattr(self.embedder, "model_name", type(self.embedder).__name__)
+            item["embedding_status"] = embedding_status
             item["neural_transformer"] = is_neural
             item["scores"] = {
                 "exact_citation": exact_cite,
@@ -711,6 +754,19 @@ def _patched_search(
             }
             scored.append(item)
     scored.sort(key=lambda x: -x["scores"]["hybrid"])
+    # Sprint09 citation-aware rerank (Sprint05 validated): pin exact
+    # citation, demote explicit supersedes/overrules targets.
+    try:
+        demoted_refs = [
+            r["to_ref"] for r in self.db.query_all(
+                "SELECT to_ref FROM citation_edges WHERE relation IN ('supersedes','overrules')"
+            )
+        ]
+        from lexagent.runtime_pipeline import citation_rerank_hits
+
+        scored = citation_rerank_hits(scored, query, demoted_refs)
+    except Exception:
+        pass
     top = scored[: max(1, min(limit, 50))]
     if context_window > 0:
         win = min(context_window, 2)

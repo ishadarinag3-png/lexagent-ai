@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from lexagent.config import Settings
-from lexagent.legal_agent_bridge import run_coordinated_claim_verification
+from lexagent.runtime_pipeline import LegalRuntimePipeline
 from lexagent.legal_rag import TRANSITION_MAP, HybridLegalRAG, ensure_legal_engine_schema, lookup_transition
 from lexagent.legal_sources import (
     approved_registry_hosts,
@@ -175,6 +175,13 @@ def install_legal_engine_routes(
     rag = HybridLegalRAG(rt["db"])
     proposer = build_router_proposer(rt)
     verifier = IndependentLegalVerifier(rag, rt["db"], async_proposer_fn=proposer)
+    # Sprint09: search+verify run through the runtime pipeline facade
+    # (dictionary/transliteration expansion, citation rerank, selective
+    # graph, FP safeguards, draft correction + audit).  Deterministic
+    # proposer by default -- no live LLM fires on these routes; the
+    # router proposer above is untouched and still reported in ai-status
+    # / used by missions until the owner separately authorises live use.
+    pipeline = LegalRuntimePipeline(rt["db"], rag=rag)
     corrections = CorrectionStore(rt["db"])
     missions = LegalMissionRunner(rt["db"], verifier)
     corpus_dir = Path(settings.data_dir) / "corpus"
@@ -196,6 +203,10 @@ def install_legal_engine_routes(
             "shared_budget_reserve_attached": bool(router and router.shared_reserve is not None),
             "free_tier_only": bool(settings.free_tier_only),
             "proposer_callback_wired": verifier.async_proposer_fn is not None,
+            "runtime_pipeline": "sprint09_deterministic_default",
+            "verify_live_llm_default": False,
+            "embedding": pipeline.embedding_status(),
+            "publication_allowed": False,
             "daily_usage": router.daily_usage() if router else {},
         }
 
@@ -275,7 +286,7 @@ def install_legal_engine_routes(
     @app.post("/api/legal-engine/search")
     def api_le_search(body: LegalSearchRequest, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         try:
-            hits = rag.search(
+            return pipeline.search(
                 body.query,
                 collection=body.collection,
                 evidence_only=body.evidence_only,
@@ -288,7 +299,6 @@ def install_legal_engine_routes(
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
-        return {"hits": hits, "evidence_only": body.evidence_only, "count": len(hits)}
 
     @app.get("/api/legal-engine/transitions")
     def api_le_transitions(act: str = "", section: str = "", _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
@@ -298,9 +308,7 @@ def install_legal_engine_routes(
 
     @app.post("/api/legal-engine/claims/verify")
     async def api_le_verify_claim(body: LegalClaimVerifyRequest, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
-        return await run_coordinated_claim_verification(
-            rt["db"],
-            verifier,
+        return await pipeline.verify_claim_async(
             claim_text=body.claim_text,
             category=body.category,
             jurisdiction=body.jurisdiction,
