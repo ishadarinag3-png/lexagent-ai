@@ -10,10 +10,13 @@ Never circumvents CAPTCHAs, TLS verification, or access controls.
 from __future__ import annotations
 
 import hashlib
+import html
 import io
 import json
+import os
 import re
 import shutil
+import tempfile
 from dataclasses import asdict, dataclass
 from datetime import date
 from html.parser import HTMLParser
@@ -23,9 +26,13 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 
 import httpx
 from pypdf import PdfReader
+from pypdf.errors import PdfReadError
 
 from lexagent.config import Settings
 from lexagent.db import Database, new_id, utc_now_iso
+from lexagent.evidence_integrity import (
+    DOC_KINDS, MAX_DOCUMENT_BYTES, bounded_text, check_hash, check_source, clean_payload, seal_document,
+)
 from lexagent.legal_research import CAPTCHA_MARKERS, _pdf_offset
 from lexagent.pdf_signature import signature_report
 from lexagent.security import (
@@ -498,7 +505,7 @@ def _collection_for_ingest(
     requested: str,
     is_non_enacted: bool = False,
 ) -> str:
-    if not injection_safe:
+    if not injection_safe or requested == "quarantined":
         return "quarantined"
     if requested == "academy_content":
         return "academy_content"
@@ -512,8 +519,24 @@ def _store_original(corpus_dir: Path, raw_bytes: bytes, ext: str) -> Tuple[Path,
     corpus_dir.mkdir(parents=True, exist_ok=True)
     digest = sha256_bytes(raw_bytes)
     target = corpus_dir / f"{digest}.{ext}"
+    # Publish a complete file atomically, including under concurrent uploads.
     if not target.exists():
-        target.write_bytes(raw_bytes)
+        fd, name = tempfile.mkstemp(prefix=".ingest-", dir=corpus_dir)
+        try:
+            with os.fdopen(fd, "wb") as dest:
+                dest.write(raw_bytes)
+                dest.flush()
+                os.fsync(dest.fileno())
+            try:
+                os.link(name, target)
+            except FileExistsError:
+                pass
+        finally:
+            Path(name).unlink()
+    if target.is_symlink() or not target.is_file() or target.stat().st_size != len(raw_bytes):
+        raise ValueError("Stored original does not match incoming bytes.")
+    if sha256_bytes(target.read_bytes()) != digest:
+        raise ValueError("Stored original does not match incoming bytes.")
     return target, digest
 
 
@@ -615,6 +638,19 @@ def extract_pdf_pages_bounded(
     }
 
 
+def _strict_json_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON property.")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value):
+    raise ValueError("Non-finite JSON value.")
+
+
 def ingest_primary_bytes(
     db: Database,
     corpus_dir: Path,
@@ -638,18 +674,55 @@ def ingest_primary_bytes(
     ocr_max_pages: int = 10,
     max_pdf_pages: Optional[int] = None,
     pdf_page_offset: int = 0,
+    expected_sha256: str | None = None,
 ) -> Dict[str, Any]:
     """Ingest untouched primary bytes into the Legal RAG store with deduplication & versioning."""
     from lexagent.legal_rag import ensure_legal_engine_schema
 
-    ensure_legal_engine_schema(db)
+    from lexagent.legal_rag import COLLECTIONS
+
+    if type(raw_bytes) is not bytes or not 0 < len(raw_bytes) <= MAX_DOCUMENT_BYTES:
+        raise ValueError("Invalid document size.")
+    if type(verified_official_origin) is not bool:
+        raise ValueError("Invalid origin flag.")
+    check_source(source_code, official_url, require_url=verified_official_origin)
+    verified_official_origin = verified_official_origin and source_code in REGISTRY_BY_CODE
+    for value, size, required in (
+        (title, 300, True), (jurisdiction, 40, True), (citation, 120, False),
+        (case_number, 120, False), (publication_date, 32, False), (effective_date, 32, False),
+    ):
+        bounded_text(value, size, required=required)
+    if doc_kind not in DOC_KINDS or collection not in COLLECTIONS:
+        raise ValueError("Invalid document kind or collection.")
     ext = file_ext.lower().lstrip(".")
     if ext not in {"pdf", "html", "txt", "json"}:
-        raise ValueError(f"Unsupported format '.{ext}'.")
-    raw_path, digest = _store_original(corpus_dir, raw_bytes, ext)
-    existing_exact = db.query_one("SELECT id, collection, version, title FROM legal_documents WHERE sha256 = ?", (digest,))
-    if existing_exact:
-        return {"ok": True, "duplicate": True, "duplicate_reason": "exact_sha256", "doc_id": existing_exact["id"], "sha256": digest, "collection": existing_exact["collection"]}
+        raise ValueError("Unsupported document format.")
+    digest = sha256_bytes(raw_bytes)
+    if expected_sha256 is not None:
+        check_hash(expected_sha256)
+        if expected_sha256 != digest:
+            raise ValueError("Document SHA-256 does not match.")
+    decoded = ""
+    if ext == "pdf":
+        if not raw_bytes.lstrip().startswith(b"%PDF-"):
+            raise ValueError("Invalid PDF header.")
+    else:
+        try:
+            decoded = raw_bytes.decode("utf-8-sig").strip()
+            bounded_text(decoded, MAX_DOCUMENT_BYTES, required=True)
+            if ext == "json":
+                data = json.loads(decoded, object_pairs_hook=_strict_json_pairs, parse_constant=_reject_json_constant)
+                if not isinstance(data, (dict, list)):
+                    raise ValueError("JSON document requires an object or array.")
+            if ext == "html" and not re.match(r"<(?:!doctype\s+html\b|[a-z])", decoded, re.I):
+                raise ValueError("Invalid HTML document.")
+        except (UnicodeError, RecursionError):
+            raise ValueError("Invalid document encoding or nesting.") from None
+    ensure_legal_engine_schema(db)
+    existing_exact = db.query_one("SELECT id, collection FROM legal_documents WHERE sha256 = ?", (digest,))
+    if existing_exact and (not verified_official_origin or expected_sha256 is None):
+        return {"ok": True, "duplicate": True, "duplicate_reason": "exact_sha256", "doc_id": existing_exact["id"],
+                "sha256": digest, "collection": existing_exact["collection"]}
 
     trimmed_digest = ""
     page_texts: List[Tuple[int, str]] = []
@@ -660,7 +733,12 @@ def ingest_primary_bytes(
     sig: Dict[str, Any] = {}
     leading_ws = 0
     if ext == "pdf":
-        parsed = extract_pdf_pages_bounded(raw_bytes, page_offset=pdf_page_offset, max_pages=max_pdf_pages)
+        try:
+            parsed = extract_pdf_pages_bounded(raw_bytes, page_offset=pdf_page_offset, max_pages=max_pdf_pages)
+        except (PdfReadError, ValueError, RecursionError) as exc:
+            raise ValueError("Malformed or unsupported PDF.") from exc
+        if not parsed["pages"]:
+            raise ValueError("PDF has no pages in the requested extraction window.")
         page_texts = parsed["pages"]
         full_text = parsed["full_text"]
         ocr_required = parsed["ocr_required"]
@@ -677,11 +755,16 @@ def ingest_primary_bytes(
                 ocr_required = False
         sig = signature_report(raw_bytes)
     else:
-        full_text = raw_bytes.decode("utf-8", errors="replace").strip()
+        full_text = decoded
         page_texts = [(1, full_text)]
 
+    raw_path, _ = _store_original(corpus_dir.resolve(), raw_bytes, ext)
     scan = scan_untrusted_text(full_text)
-    injection_safe = bool(scan.safe)
+    active_html = ext == "html" and re.search(r"<\s*(?:script|iframe|object|embed|svg)\b", full_text, re.I)
+    scan_text = html.unescape(full_text) if ext == "html" else full_text
+    if ext == "json":
+        scan_text = json.dumps(data, ensure_ascii=False)
+    injection_safe = scan.safe and not active_html and clean_payload(title, citation, scan_text)
     non_enacted = is_bill_or_draft(doc_kind, title)
     final_collection = _collection_for_ingest(
         injection_safe=injection_safe,
@@ -692,10 +775,6 @@ def ingest_primary_bytes(
     )
 
     canonical_key = re.sub(r"[^a-z0-9]+", "-", f"{source_code}-{citation or title}-{publication_date}".lower()).strip("-")[:140]
-    prev = db.query_one("SELECT id, version FROM legal_documents WHERE canonical_key = ? ORDER BY version DESC LIMIT 1", (canonical_key,))
-    version = (int(prev["version"]) + 1) if prev else 1
-    supersedes_id = prev["id"] if prev else ""
-
     if doc_kind in {"statute", "constitution", "gazette", "manual", "rules", "bill", "proposed_bill", "draft_bill", "draft_rules"}:
         chunks = chunk_by_sections(page_texts)
     else:
@@ -719,28 +798,72 @@ def ingest_primary_bytes(
     }
 
     with db.transaction() as conn:
+        existing = conn.execute(
+            "SELECT d.*, m.doc_id AS sealed, q.doc_id AS quarantined FROM legal_documents d "
+            "LEFT JOIN legal_evidence_manifests m ON m.doc_id = d.id "
+            "LEFT JOIN legal_evidence_quarantine q ON q.doc_id = d.id WHERE d.sha256 = ?", (digest,),
+        ).fetchone()
+        if existing:
+            # An explicitly checksum-pinned, registered-source re-extraction can
+            # replace discovery or a matching legacy row. It never trusts old indexed text.
+            replace_existing = (
+                expected_sha256 == digest and final_collection == "authoritative_source" and
+                not existing["quarantined"] and existing["injection_safe"] and existing["integrity_ok"] and
+                (existing["collection"] == "unverified_discovery" or
+                 (existing["collection"] == "authoritative_source" and not existing["sealed"] and
+                  existing["source_code"] == source_code and existing["official_url"] == official_url and
+                  existing["canonical_key"] == canonical_key))
+            )
+            if not replace_existing:
+                return {"ok": True, "duplicate": True, "duplicate_reason": "exact_sha256", "doc_id": existing["id"],
+                        "sha256": digest, "collection": existing["collection"]}
+            doc_id = existing["id"]
+            conn.execute("DELETE FROM legal_chunks_fts WHERE doc_id = ?", (doc_id,))
+            conn.execute("DELETE FROM legal_chunks WHERE doc_id = ?", (doc_id,))
+            conn.execute("DELETE FROM legal_evidence_manifests WHERE doc_id = ?", (doc_id,))
+        prev = conn.execute(
+            "SELECT id, version FROM legal_documents WHERE canonical_key = ? AND collection = ? AND id != ? "
+            "ORDER BY version DESC LIMIT 1", (canonical_key, final_collection, doc_id),
+        ).fetchone()
+        version = int(prev["version"]) + 1 if prev else 1
+        supersedes_id = prev["id"] if prev and not existing else ""
+        if existing and existing["collection"] == "authoritative_source":
+            # Re-extracting older bytes must not rewrite the timeline.
+            version = existing["version"]
+            historical_parent = conn.execute(
+                "SELECT id FROM legal_documents WHERE id = ? AND canonical_key = ? "
+                "AND collection = 'authoritative_source' AND version < ?",
+                (existing["supersedes_id"], canonical_key, version),
+            ).fetchone()
+            supersedes_id = historical_parent["id"] if historical_parent else ""
+        fields = (
+            "id", "canonical_key", "sha256", "trimmed_sha256", "source_code", "official_url", "title", "doc_kind",
+            "collection", "jurisdiction", "citation", "case_number", "publication_date", "effective_date",
+            "retrieved_at", "version", "supersedes_id", "raw_path", "integrity_ok", "authenticity_confirmed",
+            "injection_safe", "ocr_required", "hierarchy_rank", "treatment_status", "signature_json", "meta_json",
+        )
+        updates = ", ".join(f"{field}=excluded.{field}" for field in fields if field not in {"id", "sha256"})
         conn.execute(
-            "INSERT INTO legal_documents ("
-            "id, canonical_key, sha256, trimmed_sha256, source_code, official_url, title, doc_kind, "
-            "collection, jurisdiction, citation, case_number, publication_date, effective_date, "
-            "retrieved_at, version, supersedes_id, raw_path, integrity_ok, authenticity_confirmed, "
-            "injection_safe, ocr_required, hierarchy_rank, treatment_status, signature_json, meta_json"
-            ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            f"INSERT INTO legal_documents ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)}) "
+            f"ON CONFLICT(id) DO UPDATE SET {updates}",
             (
                 doc_id, canonical_key, digest, trimmed_digest, source_code, official_url,
-                redact_secrets(title)[:300], doc_kind, final_collection, jurisdiction,
-                citation[:120], case_number[:120], publication_date[:32], effective_date[:32],
-                now, version, supersedes_id, str(raw_path), 1, 0,
-                1 if injection_safe else 0, 1 if ocr_required else 0, hierarchy,
+                redact_secrets(title), doc_kind, final_collection, jurisdiction,
+                citation, case_number, publication_date, effective_date, now, version, supersedes_id,
+                str(raw_path), 1, 0, int(injection_safe), int(ocr_required), hierarchy,
                 "unknown_incomplete", json.dumps(sig), json.dumps(meta),
             ),
         )
         from lexagent.legal_embeddings import EMBEDDINGS_SCHEMA_SQL, SubwordDenseEmbedder, pack_vector
 
         conn.execute(EMBEDDINGS_SCHEMA_SQL)
+        if existing:
+            conn.execute("DELETE FROM legal_chunk_embeddings WHERE doc_id = ?", (doc_id,))
         embedder = rag.embedder if (rag is not None and hasattr(rag, "embedder")) else SubwordDenseEmbedder()
         vec_texts = [f"{citation} {ch['section_ref']} {redact_secrets(ch['text'])}".strip() for ch in chunks]
-        if hasattr(embedder, "embed_batch"):
+        if final_collection == "quarantined":
+            vecs = [None] * len(chunks)
+        elif hasattr(embedder, "embed_batch"):
             vecs = embedder.embed_batch(vec_texts)
         else:
             vecs = [embedder.embed(vt) for vt in vec_texts]
@@ -752,16 +875,18 @@ def ingest_primary_bytes(
                 "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 (cid, doc_id, final_collection, ch["chunk_type"], ch["section_ref"], ch.get("paragraph_no"), ch["page_no"], jurisdiction, effective_date[:32], hierarchy, safe_txt),
             )
-            conn.execute(
-                "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
-                (cid, doc_id, final_collection, jurisdiction, f"{citation} {ch['section_ref']}".strip(), safe_txt),
-            )
-            conn.execute(
-                "INSERT OR REPLACE INTO legal_chunk_embeddings (chunk_id, doc_id, collection, model_name, dims, neural_transformer, vec_blob, created_at) "
-                "VALUES (?,?,?,?,?,?,?,?)",
-                (cid, doc_id, final_collection, embedder.model_name, len(vec), 1 if embedder.neural_transformer else 0, pack_vector(vec), now),
-            )
-    if rag is not None and supersedes_id:
+            if final_collection != "quarantined":
+                conn.execute(
+                    "INSERT INTO legal_chunks_fts (id, doc_id, collection, jurisdiction, section_ref, text) VALUES (?,?,?,?,?,?)",
+                    (cid, doc_id, final_collection, jurisdiction, f"{citation} {ch['section_ref']}".strip(), safe_txt),
+                )
+                conn.execute(
+                    "INSERT OR REPLACE INTO legal_chunk_embeddings (chunk_id, doc_id, collection, model_name, dims, neural_transformer, vec_blob, created_at) "
+                    "VALUES (?,?,?,?,?,?,?,?)",
+                    (cid, doc_id, final_collection, embedder.model_name, len(vec), 1 if embedder.neural_transformer else 0, pack_vector(vec), now),
+                )
+        seal_document(db, conn, doc_id, "approved_source_pipeline" if verified_official_origin else "owner_upload")
+    if rag is not None and not existing and supersedes_id and final_collection == "authoritative_source":
         rag.record_citation_edge(doc_id, supersedes_id, "supersedes", verified_by="ingestion_pipeline")
     return {
         "ok": True,

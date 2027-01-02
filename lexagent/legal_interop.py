@@ -17,6 +17,9 @@ import json
 from typing import Any, Dict, List, Optional
 
 from lexagent.db import Database, new_id, utc_now_iso
+from lexagent.evidence_integrity import (
+    DOC_KINDS, bounded_text, check_hash, check_reference, check_source, clean_payload, digest, seal_document,
+)
 from lexagent.legal_rag import COLLECTIONS, ensure_legal_engine_schema
 from lexagent.security import redact_secrets, scan_untrusted_text
 
@@ -66,13 +69,17 @@ def export_evidence_bundle(db: Database, *, collection: str = "authoritative_sou
         "SELECT id, canonical_key, sha256, source_code, official_url, title, doc_kind, collection, "
         "jurisdiction, citation, publication_date, effective_date, version, supersedes_id, "
         "integrity_ok, authenticity_confirmed, injection_safe, ocr_required, treatment_status, meta_json "
-        "FROM legal_documents WHERE collection = ? ORDER BY retrieved_at DESC LIMIT ?",
+        "FROM legal_documents WHERE collection = ? AND NOT EXISTS "
+        "(SELECT 1 FROM legal_evidence_quarantine q WHERE q.doc_id = legal_documents.id) "
+        "ORDER BY retrieved_at DESC LIMIT ?",
         (collection, max(1, min(limit, 1000))),
     )
     records: List[Dict[str, Any]] = []
     for d in docs:
         meta = json.loads(d.get("meta_json") or "{}")
-        uid = compute_canonical_uid(d["source_code"], d["citation"], d["sha256"])
+        claimed = meta.get("claimed_document_sha256")
+        wire_sha = claimed if d["canonical_key"].startswith("interop-") and claimed else d["sha256"]
+        uid = compute_canonical_uid(d["source_code"], d["citation"], wire_sha)
         records.append({
             "schema_version": SCHEMA_VERSION,
             "canonical_uid": uid,
@@ -82,7 +89,7 @@ def export_evidence_bundle(db: Database, *, collection: str = "authoritative_sou
             "title": d["title"],
             "doc_kind": d["doc_kind"],
             "official_url": d["official_url"],
-            "sha256": d["sha256"],
+            "sha256": wire_sha,
             "neutral_citation": d["citation"] or "unavailable",
             "decision_date": d["publication_date"],
             "effective_date": d["effective_date"],
@@ -90,9 +97,10 @@ def export_evidence_bundle(db: Database, *, collection: str = "authoritative_sou
             "version": int(d["version"] or 1),
             "ocr_required": bool(d["ocr_required"]),
             "ocr_engine": meta.get("ocr_engine", ""),
-            "integrity_ok": bool(d["integrity_ok"]),
+            "integrity_ok": False,
+            "integrity_verification": "not_checked_on_export",
             "integrity_only_not_authenticity": True,
-            "authenticity_confirmed": bool(d["authenticity_confirmed"]),
+            "authenticity_confirmed": False,
             "subsequent_treatment": d["treatment_status"] or "unknown_incomplete",
             "publication_allowed": False,
         })
@@ -116,9 +124,10 @@ def import_evidence_bundle(
     ensure_legal_engine_schema(db)
     if bundle.get("schema_version") != SCHEMA_VERSION:
         raise ValueError(f"Unsupported schema_version '{bundle.get('schema_version')}' (expected '{SCHEMA_VERSION}').")
-    records = bundle.get("records") or []
-    if not isinstance(records, list):
-        raise ValueError("Bundle 'records' must be a list.")
+    records = bundle.get("records")
+    if not isinstance(records, list) or len(records) > 500:
+        raise ValueError("Bundle requires a list of up to 500 records.")
+    default_origin = bounded_text(bundle.get("origin_engine", "external"), 60, required=True)
 
     imported = 0
     duplicates = 0
@@ -127,37 +136,68 @@ def import_evidence_bundle(
     results: List[Dict[str, Any]] = []
     now = utc_now_iso()
 
-    for rec in records[:500]:
-        if not isinstance(rec, dict):
+    for rec in records:
+        try:
+            if not isinstance(rec, dict):
+                raise ValueError
+            if (rec.get("schema_version", SCHEMA_VERSION) != SCHEMA_VERSION or
+                    rec.get("publication_allowed", False) is not False or
+                    rec.get("authenticity_confirmed", False) is not False or
+                    rec.get("collection", "unverified_discovery") not in ("unverified_discovery", "quarantined")):
+                raise ValueError
+            sha = rec.get("sha256")
+            check_hash(sha)
+            src = rec.get("source_code")
+            url = rec.get("official_url", "")
+            check_source(src, url)
+            title = bounded_text(rec.get("title"), 300, required=True)
+            kind = rec.get("doc_kind")
+            if kind not in DOC_KINDS:
+                raise ValueError
+            cite = bounded_text(rec.get("neutral_citation", ""), 120)
+            cite = "" if cite == "unavailable" else cite
+            uid = compute_canonical_uid(src, cite, sha)
+            if rec.get("canonical_uid", uid) != uid:
+                raise ValueError
+            for field, size, default in (
+                ("jurisdiction", 40, "India"), ("case_number", 120, ""),
+                ("decision_date", 32, ""), ("effective_date", 32, ""),
+                ("origin_engine", 60, default_origin), ("inference_type", 60, "external_unverified"),
+                ("model_id", 80, ""), ("response_id", 120, ""),
+            ):
+                bounded_text(rec.get(field, default), size, required=bool(default))
+            spans = rec.get("evidence_spans", [])
+            if not isinstance(spans, list) or len(spans) > 20:
+                raise ValueError
+            for span in spans:
+                if not isinstance(span, dict):
+                    raise ValueError
+                bounded_text(span.get("quote"), 4000, required=True)
+                bounded_text(span.get("section_ref", ""), 120)
+                check_reference(span.get("page_no"))
+                check_reference(span.get("paragraph_no"))
+        except (ValueError, TypeError):
             rejected += 1
+            results.append({"status": "rejected_invalid_schema"})
             continue
-        sha = str(rec.get("sha256") or "").strip().lower()
-        src = str(rec.get("source_code") or "").strip().upper()[:40]
-        title = redact_secrets(str(rec.get("title") or "")).strip()[:300]
-        if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha) or not src or not title:
-            rejected += 1
-            results.append({"status": "rejected_invalid_schema", "title": title[:80]})
-            continue
-        # Deduplicate strictly on SHA-256 (avoids re-downloading or duplicating records!)
-        existing = db.query_one("SELECT id, collection FROM legal_documents WHERE sha256 = ?", (sha,))
+        # A claimed original checksum cannot reserve a primary document's identity.
+        bundle_sha = digest({"namespace": "external_bundle", "canonical_uid": uid})
+        existing = db.query_one("SELECT id FROM legal_documents WHERE sha256 = ?", (bundle_sha,))
         if existing:
             duplicates += 1
             results.append({"status": "duplicate_skipped", "doc_id": existing["id"], "sha256": sha})
             continue
-        cite = str(rec.get("neutral_citation") or "")
-        if cite == "unavailable":
-            cite = ""
-        uid = compute_canonical_uid(src, cite, sha)
-        spans = rec.get("evidence_spans") or []
-        span_text = " ".join(str(s.get("quote") or "") for s in spans if isinstance(s, dict))
-        scan = scan_untrusted_text(f"{title}\n{span_text}")
-        target_col = "unverified_discovery" if scan.safe else "quarantined"
-        if not scan.safe:
+        span_text = "\n".join(f"{span.get('section_ref', '')} {span['quote']}" for span in spans)
+        scan = scan_untrusted_text(f"{title}\n{cite}\n{span_text}")
+        safe = scan.safe and clean_payload(title, cite, span_text)
+        target_col = "quarantined" if not safe else rec.get("collection", "unverified_discovery")
+        if target_col == "quarantined":
             quarantined += 1
         doc_id = new_id("ldoc")
         meta = {
             "canonical_uid": uid,
-            "origin_engine": str(rec.get("origin_engine") or "external")[:60],
+            "claimed_document_sha256": sha,
+            "origin_engine": rec.get("origin_engine", default_origin),
             "inference_type": str(rec.get("inference_type") or "external_unverified")[:60],
             "model_id": str(rec.get("model_id") or "")[:80],
             "response_id": str(rec.get("response_id") or "")[:120],
@@ -165,6 +205,12 @@ def import_evidence_bundle(
             "publication_allowed": False,
         }
         with db.transaction() as conn:
+            existing = conn.execute("SELECT id FROM legal_documents WHERE sha256 = ?", (bundle_sha,)).fetchone()
+            if existing:
+                duplicates += 1
+                quarantined -= int(target_col == "quarantined")
+                results.append({"status": "duplicate_skipped", "doc_id": existing["id"], "sha256": sha})
+                continue
             conn.execute(
                 "INSERT INTO legal_documents ("
                 "id, canonical_key, sha256, trimmed_sha256, source_code, official_url, title, doc_kind, collection, "
@@ -174,12 +220,12 @@ def import_evidence_bundle(
                 (
                     doc_id,
                     f"interop-{uid[:16]}",
-                    sha,
+                    bundle_sha,
                     "",
                     src,
                     str(rec.get("official_url") or "")[:500],
-                    title,
-                    str(rec.get("doc_kind") or "judgment")[:32],
+                    redact_secrets(title),
+                    kind,
                     target_col,
                     str(rec.get("jurisdiction") or "India")[:40],
                     cite[:120],
@@ -187,12 +233,12 @@ def import_evidence_bundle(
                     str(rec.get("decision_date") or "")[:32],
                     str(rec.get("effective_date") or "")[:32],
                     now,
-                    1 if scan.safe else 0,
-                    str(rec.get("subsequent_treatment") or "unknown_incomplete")[:40],
+                    int(safe),
+                    "unknown_incomplete",
                     json.dumps(meta),
                 ),
             )
-            if spans and scan.safe:
+            if target_col != "quarantined":
                 for i, sp in enumerate(spans[:20], start=1):
                     q = redact_secrets(str(sp.get("quote") or "")).strip()
                     if not q:
@@ -204,6 +250,7 @@ def import_evidence_bundle(
                         "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                         (cid, doc_id, target_col, "paragraph", sec_ref, sp.get("paragraph_no"), sp.get("page_no"), str(rec.get("jurisdiction") or "India")[:40], str(rec.get("effective_date") or "")[:32], 10, q),
                     )
+            seal_document(db, conn, doc_id, "external_bundle")
         imported += 1
         results.append({"status": f"imported_{target_col}", "doc_id": doc_id, "canonical_uid": uid, "sha256": sha})
 

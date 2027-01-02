@@ -21,7 +21,6 @@ from lexagent.config import Settings
 from lexagent.runtime_pipeline import LegalRuntimePipeline
 from lexagent.legal_rag import TRANSITION_MAP, HybridLegalRAG, ensure_legal_engine_schema, lookup_transition
 from lexagent.legal_sources import (
-    approved_registry_hosts,
     ingest_primary_bytes,
     probe_registry_source,
     source_registry_view,
@@ -32,7 +31,6 @@ from lexagent.legal_verifier import (
     LegalMissionRunner,
     dashboard_snapshot,
 )
-from lexagent.security import SecurityError, validate_outbound_url
 
 MAX_IMPORT_BYTES = 15 * 1024 * 1024
 
@@ -232,6 +230,7 @@ def install_legal_engine_routes(
         jurisdiction: str = Form("India"),
         citation: str = Form(""),
         effective_date: str = Form(""),
+        expected_sha256: str | None = Form(None),
         _owner: str = Depends(require_owner),
     ) -> Dict[str, Any]:
         """Authorized manual document import for geo/TLS/CAPTCHA-blocked official portals."""
@@ -240,11 +239,6 @@ def install_legal_engine_routes(
         if ext not in {"pdf", "txt", "html", "json"}:
             raise HTTPException(status_code=400, detail="Only .pdf, .txt, .html, or .json files are accepted.")
         clean_url = official_url.strip()
-        if clean_url:
-            try:
-                validate_outbound_url(clean_url, approved_registry_hosts(settings), resolve_dns=False)
-            except SecurityError as exc:
-                raise HTTPException(status_code=400, detail=f"Invalid official source URL: {exc}")
         chunks: List[bytes] = []
         total = 0
         while True:
@@ -264,16 +258,17 @@ def install_legal_engine_routes(
                 rt["db"],
                 corpus_dir,
                 raw,
-                source_code=source_code.strip().upper()[:32] or "MANUAL_AUTH",
+                source_code=source_code.strip().upper() or "MANUAL_AUTH",
                 official_url=clean_url,
-                title=(title.strip() or name)[:300],
-                doc_kind=doc_kind.strip().lower()[:32] or "statute",
-                jurisdiction=jurisdiction.strip()[:40] or "India",
-                citation=citation.strip()[:120],
-                effective_date=effective_date.strip()[:32],
+                title=title.strip() or name,
+                doc_kind=doc_kind.strip().lower() or "statute",
+                jurisdiction=jurisdiction.strip() or "India",
+                citation=citation.strip(),
+                effective_date=effective_date.strip(),
                 file_ext=ext,
-                collection="unverified_discovery" if not clean_url else "authoritative_source",
-                verified_official_origin=bool(clean_url),
+                collection="unverified_discovery",
+                verified_official_origin=False,
+                expected_sha256=expected_sha256,
                 rag=rag,
             )
         except ValueError as exc:

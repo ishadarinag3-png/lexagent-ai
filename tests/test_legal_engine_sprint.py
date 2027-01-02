@@ -355,12 +355,19 @@ def test_legal_engine_api_ai_status_and_manual_import(tmp_path: Path, monkeypatc
         files={"file": ("cpc.txt", clean_bytes, "text/plain")},
     )
     assert ok2.status_code == 200
-    assert ok2.json()["collection"] == "authoritative_source"
+    assert ok2.json()["collection"] == "unverified_discovery"
 
     sr = client.post(
         "/api/legal-engine/search",
         headers=headers,
         json={"query": "Rejection of plaint", "proviso_only": True, "context_window": 1},
+    )
+    assert sr.status_code == 200 and sr.json()["count"] == 0
+    sr = client.post(
+        "/api/legal-engine/search",
+        headers=headers,
+        json={"query": "Rejection of plaint", "proviso_only": True, "context_window": 1,
+              "collection": "unverified_discovery", "evidence_only": False},
     )
     assert sr.status_code == 200
     assert sr.json()["count"] >= 1

@@ -318,6 +318,17 @@ class Database:
             finally:
                 conn.close()
 
+    @contextmanager
+    def read_snapshot(self) -> Iterator[sqlite3.Connection]:
+        """Read a consistent WAL snapshot without acquiring the writer lock."""
+        conn = self._connect()
+        try:
+            conn.execute("PRAGMA query_only=ON")
+            conn.execute("BEGIN")
+            yield conn
+        finally:
+            conn.close()
+
     def execute(self, sql: str, params: tuple[Any, ...] = ()) -> None:
         with self._lock:
             conn = self._connect()
