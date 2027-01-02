@@ -1,0 +1,47 @@
+{
+  "benchmark": "lexagent_sprint06_authentic",
+  "frozen": true,
+  "eval_queries": 156,
+  "dev_queries": 36,
+  "corpus_docs": 22,
+  "per_language_eval": {
+    "en": 52,
+    "pa": 52,
+    "hi": 52
+  },
+  "per_category_eval": {
+    "exact_citation": 18,
+    "difficult_terminology": 24,
+    "paraphrase": 24,
+    "amendment": 18,
+    "temporal": 18,
+    "conflicting": 12,
+    "multi_hop": 18,
+    "fabricated_citation": 12,
+    "abstention": 12
+  },
+  "answerable_eval": 132,
+  "abstain_eval": 24,
+  "corpus_authenticity": {
+    "pending": 13,
+    "official-primary": 7,
+    "fixture_public_text": 2
+  },
+  "corpus_labels": {
+    "authentic_register_excerpt": 20,
+    "authentic_fixture_public_text": 2
+  },
+  "corpus_rule": "every doc text is an exact substring of a Gate0 register excerpt (sha256 re-verified) or Sprint01 fixture Art.14/21 public text; G0-DOC-008/009 (no verbatim excerpt) and G0-DOC-005 (headings only) contribute no doc",
+  "query_authorship": "authored by Sprint06 Lane B agent; templated category frames over authored EN/PA/HI topic phrases",
+  "human_validation": "0/156",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "sha256": {
+    "corpus.jsonl": "5adb2640190733cb6921143ee6c0013422263211aa0281e437738f40c7913bf1",
+    "eval_queries.jsonl": "410c8a7a6fd07ff497b29556152adabaee8ae11a28aa55127ac5a7966d07340f",
+    "dev_queries.jsonl": "59044025d54d26e91d0500a51aca1b1e64c6e973ab80a55e8c601255bbbd2cb2",
+    "graph_sprint06.json": "db57fc9bf961785e1fc1d16b97573a93367ef350e65a9e27412029ab69408bbd"
+  },
+  "note": "Dev/eval disjoint by id and normalised query text; thresholds calibrated on dev only; eval not used for tuning. Small corpus: recall@10 is inflated by construction."
+}
