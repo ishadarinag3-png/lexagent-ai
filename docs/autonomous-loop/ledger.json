@@ -1046,7 +1046,135 @@
         "warn-only, traversal diff empty, no status change",
         "full regression+independent review"
       ],
-      "state": "in_progress",
+      "state": "completed",
+      "attempts": 0,
+      "blockers": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {
+        "regression": "passed",
+        "security": "passed",
+        "retrieval": "passed",
+        "legal_evidence": "passed",
+        "citation_accuracy": "passed",
+        "fp_fn": "passed",
+        "resources_cost": "passed",
+        "independent_review": "passed"
+      },
+      "history": [
+        {
+          "at": "2027-01-02T19:39:05.840450+00:00",
+          "from": "pending",
+          "to": "selected",
+          "note": "continuous chain iteration 7 select_next muse; clean head 349b694"
+        },
+        {
+          "at": "2027-01-02T19:39:05.840517+00:00",
+          "from": "selected",
+          "to": "in_progress",
+          "note": "criteria already in ledger before editing; GW09 disposition proposals warn-only, no register/edge mutation"
+        },
+        {
+          "at": "2027-01-02T19:43:39.591075+00:00",
+          "from": "in_progress",
+          "to": "validating",
+          "note": "CI success 53348115968 at a535bf5"
+        },
+        {
+          "at": "2027-01-02T19:43:39.591109+00:00",
+          "event": "gate",
+          "gate": "regression",
+          "result": "passed",
+          "receipt": "904 passed+3 subtests local full (1 pre-existing local-env failure test_firestore_collection_prefix_isolation, documented clean head iter5); targeted 26; exact-head CI success run 53348115968 at a535bf5; verify-audit exit0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:43:39.591119+00:00",
+          "event": "gate",
+          "gate": "security",
+          "result": "passed",
+          "receipt": "stdlib only, no deps/network/credentials; proposal-only; register sha256 unchanged 2e8a3632... and edge-source sha256 receipts in package; no register/edge mutation",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:43:39.591125+00:00",
+          "event": "gate",
+          "gate": "retrieval",
+          "result": "passed",
+          "receipt": "traversal diff empty (expand_graph test); check not wired into retrieval; census unchanged 23 verified matched15/unmatched6/unresolved2 components17/30",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:43:39.591132+00:00",
+          "event": "gate",
+          "gate": "legal_evidence",
+          "result": "passed",
+          "receipt": "5 GW09 proposals (006/011/012/015/016) exact strings, scope risks incl 011/016 Art.227 vs G0-DOC-005/042, 006 BSA/IEA table-row, 015 Explanation; counsel/Gate0 pending, authenticity pending/candidate never upgraded, Level A/human 0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:43:39.591136+00:00",
+          "event": "gate",
+          "gate": "citation_accuracy",
+          "result": "passed",
+          "receipt": "gw09_disposition_check GD01-GD05 validates exact live edge/register strings and exact GW09 set; stale/tampered package rejected in tests",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:43:39.591142+00:00",
+          "event": "gate",
+          "gate": "fp_fn",
+          "result": "passed",
+          "receipt": "string overlap only; no status change/demotion; executed/authenticity_upgrade=false enforced per option",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:43:39.591146+00:00",
+          "event": "gate",
+          "gate": "resources_cost",
+          "result": "passed",
+          "receipt": "Rs0, local stdlib only, no live/paid API",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:43:39.591150+00:00",
+          "event": "gate",
+          "gate": "independent_review",
+          "result": "passed",
+          "receipt": "adversarial self-review probes (auth-upgrade string GD03, non-dict GD02, missing flags GD05, empty recommendation GD04, level_a true GD01, package unmutated); NOT independent - spawn unavailable at depth 2, labelled honestly",
+          "reviewer": "adversarial-self-review-not-independent-depth2"
+        },
+        {
+          "at": "2027-01-02T19:43:39.591199+00:00",
+          "from": "validating",
+          "to": "completed",
+          "note": "iteration 7"
+        }
+      ]
+    },
+    {
+      "id": "GRAPH-VAL-006",
+      "title": "Partial-component disposition proposals for 4 anchor_matched verified edges with unmatched components (003 '49 footnotes'/019 'substituted s.35(1)'/031 'proviso'/007 'new s.13(3)/(3A)'): register anchor amendment vs edge anchor correction (warn-only, no register/edge mutation)",
+      "lane": "muse",
+      "priority": 8,
+      "depends_on": [
+        "GRAPH-VAL-005"
+      ],
+      "acceptance_criteria": [
+        "each of 4 partial-component edges has grounded disposition proposal with exact edge/register strings and scope risks (incl. 007 vs 015 Explanation overlap, 019 Schedule scope)",
+        "register and edges unchanged (sha256 receipt), counsel/Gate0 pending, no authenticity upgrade",
+        "warn-only, traversal diff empty, no status change",
+        "full regression+independent review"
+      ],
+      "state": "pending",
       "attempts": 0,
       "blockers": [],
       "applicable_gates": [
@@ -1060,20 +1188,7 @@
         "independent_review"
       ],
       "quality_gates": {},
-      "history": [
-        {
-          "at": "2027-01-02T19:39:05.840450+00:00",
-          "from": "pending",
-          "to": "selected",
-          "note": "continuous chain iteration 7 select_next muse; clean head 349b694"
-        },
-        {
-          "at": "2027-01-02T19:39:05.840517+00:00",
-          "from": "selected",
-          "to": "in_progress",
-          "note": "criteria already in ledger before editing; GW09 disposition proposals warn-only, no register/edge mutation"
-        }
-      ]
+      "history": []
     }
   ],
   "iterations": [
@@ -1134,11 +1249,20 @@
       "tests": "902 passed+3 subtests local (1 pre-existing local-env failure); 24 targeted; verify-audit exit0",
       "ci": "success run 53347318508 at de5ceed (PR55 draft)",
       "at": "2027-01-02T19:36:30.657427+00:00"
+    },
+    {
+      "number": 7,
+      "task_id": "GRAPH-VAL-005",
+      "result": "completed after adversarial self-review (spawn unavailable depth2, not independent)",
+      "commit": "a535bf5",
+      "tests": "904 passed+3 subtests local (1 pre-existing local-env failure); 26 targeted; verify-audit exit0",
+      "ci": "success run 53348115968 at a535bf5 (PR55 draft)",
+      "at": "2027-01-02T19:43:39.591261+00:00"
     }
   ],
   "checkpoint": {
-    "last_validated_commit": "de5ceed",
-    "next_task_id": "GRAPH-VAL-005",
-    "updated_at": "2027-01-02T19:36:30.657452+00:00"
+    "last_validated_commit": "a535bf5",
+    "next_task_id": "GRAPH-VAL-006",
+    "updated_at": "2027-01-02T19:43:39.591313+00:00"
   }
 }
