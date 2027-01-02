@@ -1,0 +1,300 @@
+{
+ "date": "2027-01-02",
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "level_a_count": 0,
+ "note": "Excerpt SHA-256 is hash of stored excerpt text only, not official document bytes. Search-index excerpts labelled as such; Gazette Act 37/2025 and BSA NCRB page read directly via text fetch.",
+ "sources": {
+  "S08-GAZ-RA2025": {
+   "identity": "Repealing and Amending Act, 2025 (Act 37 of 2025), Gazette Extraordinary Part II s.1 No.61, 21-12-2025, CG-DL-E-21122025-268699; assent 20-12-2025; ss.1-4 + Second Schedule read in full",
+   "publisher": "e-Gazette of India, Legislative Department",
+   "url": "https://egazette.gov.in/WriteReadData/2025/268699.pdf",
+   "retrieval_date": "2027-01-02",
+   "page_crawled": "2026-04-16",
+   "anchors": {
+    "assent": "Act 37 of 2025 received Presidential assent 20-12-2025, published Gazette Part II s.1 No.61 dated 21-12-2025, CG-DL-E-21122025-268699. No separate commencement clause in ss.1-4 as read.",
+    "s.3": "3. Enactments specified in the Second Schedule are amended to the extent and in the manner mentioned in the fourth column thereof.",
+    "s.4": "4. Savings: Act shall not affect validity/invalidity/effect/consequences of anything already done or suffered, or any right/title/obligation/liability already acquired, accrued or incurred, or any remedy or proceeding in respect thereof.",
+    "CPC s.148A(2)": "Second Schedule (CPC 1908): in s.148A(2), for 'registered post, acknowledgement due' substitute 'speed post with registration and proof of delivery'.",
+    "CPC Order V/XXI/XXXIX": "Second Schedule: Order V r.9(3)-(5), Order XXI r.1(2) postal wording substituted with speed post with registration and proof of delivery; Order XXXIX r.3 proviso cl.(a) 'registered post' -> 'speed post with registration'.",
+    "ISA ss.3/213/370": "Second Schedule (ISA 1925): (i) s.3(1) figures ', 213' omitted; (ii) section 213 shall be omitted; (iii) s.370(1) words substituted so certificate bar refers to letters of administration; s.370(2)(b) omitted."
+   },
+   "excerpt_sha256": {
+    "assent": "0e2098e1b6856d7a76ed18fa5acb946fa35d6fd9195301a8955584ef6f949809",
+    "s.3": "4ffa1b3780fe8b83333e85a9467c44bedb612c5aca392ff45d6c3df1af8cf187",
+    "s.4": "31106b7697455af3b35fa606fa1bc1c84cc121b4476ac33e625b156e22e55a3c",
+    "CPC s.148A(2)": "77358a37a861aa76226009ba41a13889a4a756b93b5659e718f05a234893988e",
+    "CPC Order V/XXI/XXXIX": "3ac5a36c6b6bdc55c879ea635ec7c26532f5d7aa4188b6cf7c44b826d70ed1ae",
+    "ISA ss.3/213/370": "1c88d8f2a42179c308ada0e0c703bcb9d6ff9ecc50bc963f639c6d4c0b4c158c"
+   }
+  },
+  "S08-BSA-NCRB": {
+   "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), official MHA/NCRB reproduction; excerpts read ss.1, 28, 141, 168, 169, 170 (Sprint07 read ss.2,3,39(2),56-93)",
+   "publisher": "National Crime Records Bureau, Ministry of Home Affairs",
+   "url": "https://www.ncrb.mha.gov.in/uploads/SankalanPortal/ChaptersBSA.html",
+   "retrieval_date": "2027-01-02",
+   "page_crawled": "2027-01-01",
+   "anchors": {
+    "s.1": "1(1) Bharatiya Sakshya Adhiniyam, 2023; 1(2) applies to all judicial proceedings in or before any Court including Courts-martial, not affidavits nor arbitrator proceedings; 1(3) commencement on Gazette-notified date.",
+    "s.28": "28. Entries in books of account, including electronic form, regularly kept in course of business are relevant whenever they refer to a matter into which the Court has to inquire, but shall not alone be sufficient evidence to charge any person with liability.",
+    "s.141": "141(1) Judge may ask party proposing evidence how alleged fact, if proved, would be relevant; shall admit if relevant and not otherwise. 141(2)-(3) conditional admissibility / order of proof.",
+    "s.168": "168. Judge may ask any question considered necessary, in any form, at any time, of any witness or parties, and order production of any document/thing; judgment must be based on facts declared relevant and duly proved; limits in second proviso (ss.127-136, 151-152, primary evidence).",
+    "s.169": "169. Improper admission/rejection of evidence shall not of itself be ground for new trial or reversal if independently sufficient evidence justified decision or rejected evidence ought not to have varied it.",
+    "s.170": "170(1) Indian Evidence Act, 1872 repealed. 170(2) application/trial/inquiry/investigation/proceeding/appeal pending immediately before commencement dealt with under IEA 1872 as if BSA had not come into force."
+   },
+   "excerpt_sha256": {
+    "s.1": "a4b45d17421a6294f20e8526fae4ab98f6c31971f1e1f0f049719c34e800b92c",
+    "s.28": "d2b2b797cf5edc62e307e8e3850f8b8de283a8a1c752745524382cda807a48d9",
+    "s.141": "669d4e86372267136e705db0d8b7139a87d4bedf86f1f3ce6221b697e82f4985",
+    "s.168": "adae6c55b4c9524b39b33ddfd40210b278f4217a793021cf98c78a3a26dc3431",
+    "s.169": "b895fdd34ebc2fa741f3d22170bd35d79a8d3a124ba0e2c4259ee08e04832ec8",
+    "s.170": "f1d59bf348f18bbf6bfe938aa961512bae4c8cc472d20fec72fba157ff63be52"
+   }
+  },
+  "S08-BSA-COMMENCEMENT": {
+   "identity": "MHA Notification S.O. 849(E) dated 23-02-2024 under BSA s.1(3), Gazette CG-DL-E-24022024-252352, as republished in Odisha Gazette Extraordinary No.1275, 30-06-2024 (official State Gazette republication; central Gazette PDF itself not directly opened)",
+   "publisher": "Odisha Gazette (republishing MHA notification)",
+   "url": "https://ia800801.us.archive.org/33/items/in.gazette.odisha_egaz.2024-06-30.extraordinary-522/extraordinary-522.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "S.O.849(E)": "S.O. 849(E), 23-02-2024: Central Government appoints 1st July 2024 as date on which BSA 2023 (47 of 2023) provisions shall come into force."
+   },
+   "excerpt_sha256": {
+    "S.O.849(E)": "8e078886cb249d3d8e954c0ded867745ad66228f72d8befa6c960976d27478da"
+   }
+  },
+  "S08-BNSS-SCI-94-193": {
+   "identity": "Supreme Court judgment 2025 INSC 909 quoting BNSS ss.94(1) and 193(3) (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/2022/37889/37889_2022_6_6_62404_Judgement_16-Jul-2025.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "BNSS s.94(1)": "94(1) Court/officer in charge of police station considering production of document, electronic communication including communication devices likely to contain digital evidence, or other thing necessary/desirable for investigation/inquiry/trial/proceeding may issue summons or written order (physical/electronic) to person in whose possession/power it is believed to be, to attend and produce or produce it.",
+    "BNSS s.193(3)": "193(3)(i) police report on completion of investigation stating inter alia (i) the sequence of custody in case of electronic device."
+   },
+   "excerpt_sha256": {
+    "BNSS s.94(1)": "1f60c4ac0d07151a6f3e02e1ac3838a84e253fbc4ca34e33457e3599643a81eb",
+    "BNSS s.193(3)": "151405ba9af1024a9daaeadc8bd61d5862b238f1ae4c19e5e3d1f068a8c6de98"
+   }
+  },
+  "S08-BNSS105-MPHC": {
+   "identity": "Madhya Pradesh High Court order M.Cr.C. No.52351-2025 dated 09-12-2025 quoting BNSS s.105 (search-index excerpt read)",
+   "publisher": "Madhya Pradesh High Court",
+   "url": "https://mphc.gov.in/upload/indore/MPHCIND/2025/MCRC/52351/MCRC_52351_2025_Order_09-12-2025.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "BNSS s.105": "105. Search of place / taking possession of property, article or thing under Chapter VII or s.185, including list of things seized and signing by witnesses, shall be recorded through audio-video electronic means preferably mobile phone; police officer shall without delay forward recording to District/Subdivisional/Judicial Magistrate first class."
+   },
+   "excerpt_sha256": {
+    "BNSS s.105": "cf3e38672ea9559e8192e4c8f4ef29ef79b3bc4fad3fee6bb76084335157d7d7"
+   }
+  },
+  "S08-BNSS230-SCI": {
+   "identity": "Supreme Court judgment 2026 INSC 666 (court-hosted copy, MP State Judicial Academy) quoting BNSS s.230 (search-index excerpt read)",
+   "publisher": "Supreme Court of India (hosted mphc.gov.in)",
+   "url": "https://mpsja.mphc.gov.in/Joti/pdf/LU/13835_2026_4_1507_71905_Judgement_01-Jul-2026.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "BNSS s.230": "230. Police-report case: Magistrate shall without delay, in no case beyond fourteen days from production/appearance of accused, furnish free of cost to accused and victim (if represented by advocate) copy of police report and other listed documents."
+   },
+   "excerpt_sha256": {
+    "BNSS s.230": "e40cb31bc97d80cd0b14c10cafe5c64a0b6814d33e1be47a3d2e294131462e1e"
+   }
+  },
+  "S08-BNSS329-SOP": {
+   "identity": "Official SOP/commentary on new criminal laws (gov.in s3waas) quoting BNSS s.329(1)/(4)(g) (search-index excerpt read; not the Gazette text)",
+   "publisher": "Government of India SOP (cdnbbsr.s3waas.gov.in)",
+   "url": "https://cdnbbsr.s3waas.gov.in/s3ae1eaa32d10b6c886981755d579fb4d8/uploads/2024/07/202407012142619704.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "BNSS s.329": "329(1) document purporting to be report under hand of Government scientific expert to whom section applies, on matter/thing duly submitted for examination/analysis/report in proceeding under BNSS, may be used as evidence in inquiry/trial/other proceeding; 329(4)(g) other scientific expert specified/certified by State/Central Government notification."
+   },
+   "excerpt_sha256": {
+    "BNSS s.329": "d4daa40cef652823bdb2fce7e01374c8fa01cbed706238574357558f163662d1"
+   }
+  },
+  "S08-SCI-HSA6": {
+   "identity": "Vineeta Sharma v Rakesh Sharma (2020) 9 SCC 1, operative paras 137.1-137.3 as quoted in SCI Civil Appeal 5633/2023 order 05-09-2023 (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/2018/32601/32601_2018_13_25_46734_Order_05-Sep-2023.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "HSA s.6": "137.1 substituted s.6 HSA confers coparcener status on daughter born before/after amendment same as son; 137.2 rights claimable w.e.f. 9-9-2005 with s.6(1) savings for disposition/alienation/partition/testamentary disposition before 20-12-2004; 137.3 right by birth, father need not be living on 9-9-2005."
+   },
+   "excerpt_sha256": {
+    "HSA s.6": "0bff2459d7edb4c3650889230457463e8ac9f663cfbaa58561891234920ed8ac"
+   }
+  },
+  "S08-SCI-HSA8": {
+   "identity": "SCI Civil Appeal 2535/2009 quoting HSA s.8 in full (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/34302.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "HSA s.8": "8. Property of male Hindu dying intestate devolves (a) firstly Class I Schedule heirs; (b) secondly Class II; (c) thirdly agnates; (d) lastly cognates."
+   },
+   "excerpt_sha256": {
+    "HSA s.8": "930e6072ddf89796c8e90bd6924c4487e5ebc8ff2b56559765f8bd065064416d"
+   }
+  },
+  "S08-SCI-HSA14": {
+   "identity": "SCI Civil Appeals 5063-5065/2005 quoting HSA s.14(1)-(2) and summarising life-interest vs pre-existing right (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/40179.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "HSA s.14": "14(1) property possessed by female Hindu, acquired before/after commencement, held as full owner not limited owner. 14(2) s.14(1) does not apply to property acquired by gift/will/instrument/decree/award prescribing restricted estate. Judgment: life interest by will/gift does not crystallise into absolute ownership; ss.14(2)/30 would be otiose otherwise."
+   },
+   "excerpt_sha256": {
+    "HSA s.14": "dee3c1ff9f3b0d9000c44c5a7ee9b230d63597bb968b4910848102747ca76044"
+   }
+  },
+  "S08-SCI-HSA2": {
+   "identity": "SCI judgment 01-05-1991 recording HSA s.2 application (judgment paraphrase, search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/12733.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "HSA s.2": "Judgment records Act applicable by s.2 not only to Hindus by religion but also Buddhists, Jains, Sikhs and any person not Muslim, Christian, Parsi or Jew; s.2(3) 'Hindu' read accordingly (paraphrase, not full statutory text)."
+   },
+   "excerpt_sha256": {
+    "HSA s.2": "6e788b8402befd1f2b34d20e03ecd6989f38e13bef34abf1e9826b929ef8c692"
+   }
+  },
+  "S08-SCI-ISA-WILL": {
+   "identity": "SCI 2025 INSC 388, Civil Appeal 4312/2025, para 11.2 summarising ISA ss.2(h), 59, 61, 62, 63 (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "http://api.sci.gov.in/supremecourt/2022/39383/39383_2022_13_1503_60392_Judgement_24-Mar-2025.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "ISA s.2(h)": "Will defined s.2(h): legal declaration of intention of testator to be given effect after his death, with respect to his property.",
+    "ISA s.59": "59: every person of sound mind, not being a minor, may dispose of property by will.",
+    "ISA s.61": "61 states circumstances under which a will is void (judgment summary only; full text not read).",
+    "ISA s.63": "63: will signed by testator or mark affixed, or signed by other person in his presence/under direction; attested by at least two witnesses in testator presence, witnessing execution or receiving acknowledgement; witnesses need not attest at same time."
+   },
+   "excerpt_sha256": {
+    "ISA s.2(h)": "ea065a80c3e036c55376e3d19a1e7d397230f5c9d15833b3d56faa57f1db25d0",
+    "ISA s.59": "2807122e68b71adbd26452a64f84f9573788daecc7594e2c2cfc26a3f68f27c6",
+    "ISA s.61": "2881008f79e00791763d3bb0b05619db4d78d8cf2737a71e9262019433242ad5",
+    "ISA s.63": "57bedce88f256b923b2e22610e691e9bbeeebc2e662924c213e9fcb3f21a04ae"
+   }
+  },
+  "S08-SCI-ISA222": {
+   "identity": "SCI Civil Appeal 6257/2009 quoting ISA s.222 (search-index excerpt read; Special Marriage Act s.21 appears there only as recorded submission, not relied on)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/35482.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "ISA s.222": "222(1) Probate shall be granted only to an executor appointed by the Will. (2) Appointment may be expressed or by necessary implication."
+   },
+   "excerpt_sha256": {
+    "ISA s.222": "b8295026dcc57ebd9972ccf1c0b0dca3f8fd6cae73c0144b68fec35fa0fa30a1"
+   }
+  },
+  "S08-SCI-ISA284": {
+   "identity": "Krishna Kumar Birla v Rajendra Singh Lodha, Civil Appeal 2277/2008, on ISA s.284 caveatable interest (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/31027.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "ISA s.284": "Question: caveatable interest within meaning of ISA 1925; judgment records s.284 phraseology = real interest caveator could derive in estate if probate refused (as summarised from High Court holdings discussed)."
+   },
+   "excerpt_sha256": {
+    "ISA s.284": "b5ee20c29e4356a7a03820909f02712c357dea06e37db11a990352654347fcfa"
+   }
+  },
+  "S08-SCI-ISA67": {
+   "identity": "SCI judgment 09-05-1956 (1956 SCR 591) headnote on ISA s.67 (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/731.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "ISA s.67": "Bequest in favour of wife of attesting witness held void by operation of s.67 ISA (headnote; full statutory text not read)."
+   },
+   "excerpt_sha256": {
+    "ISA s.67": "6575c546ae1f220702ef4c34e4b791f72b20270dcb766698007d4f019b5aefdf"
+   }
+  },
+  "S08-SCI-ISA370": {
+   "identity": "SCI SLP(C) 12766/1999 recording s.370 succession certificate petition for debts and securities (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/17421.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "ISA s.370": "Petition under s.370 ISA for succession certificate in respect of debts and securities left by deceased (National Savings Certificates, deposits, savings bank)."
+   },
+   "excerpt_sha256": {
+    "ISA s.370": "e9b2e360ed4dd7b711040822be3003bdc34975ea61cfd10f7200d03e17fe2657"
+   }
+  },
+  "S08-SCI-CPC16-20": {
+   "identity": "SCI Civil Appeal 673/2014 extracting CPC ss.16 and 20 (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/41151.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "CPC s.16": "16. Suits for recovery/partition/mortgage/other right or interest/compensation re immovable property, or recovery of movable property under distraint/attachment, instituted in Court within local limits where property situate; proviso personal-obedience alternative.",
+    "CPC s.20": "20. Other suits instituted where defendant resides/carries on business/works for gain, or cause of action arises (excerpt partial)."
+   },
+   "excerpt_sha256": {
+    "CPC s.16": "fb60dfcd63657820f8b3c36fd6e59c43fac2dee709db95ce7460736b652c8a66",
+    "CPC s.20": "e77ebbd5c429130bb3be154d38ad7c6a1e4052e151ac3457d8e0559d13207d99"
+   }
+  },
+  "S08-SCI-CPC15": {
+   "identity": "Harshad Chiman Lal Modi, Appeal (Civil) 2726/2000, 26-09-2005, summarising CPC ss.15-20 (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/27202.pdf?ref=legal-wires.com",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "CPC s.15": "Judgment summary: s.15 requires suitor to institute suit in court of lowest grade competent to try it; s.16 immovable-property suits where property situate."
+   },
+   "excerpt_sha256": {
+    "CPC s.15": "ca242c132bc0ff4a30bb6730842cdfe8d7c8438abdea2aa93ad90600f63c09cf"
+   }
+  },
+  "S08-SCI-CPC141": {
+   "identity": "SCI Civil Appeal 2619/2002 quoting CPC s.141 with Explanation (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/37571.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "CPC s.141": "141. Suit procedure followed as far as applicable in all proceedings in Court of civil jurisdiction. Explanation: 'proceedings' includes Order IX proceedings, does not include any proceeding under Article 226."
+   },
+   "excerpt_sha256": {
+    "CPC s.141": "79196dde51ec29364b4fde3f36102ff879bf8974bd17d4ee9f732c9763666c92"
+   }
+  },
+  "S08-SCI-MUTATION": {
+   "identity": "Jitendra Singh v State of MP, SLP(C) 13146/2021 order 06-09-2021, summarising Balwant Singh/Suraj Bhan on mutation (search-index excerpt read)",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/supremecourt/2021/17825/17825_2021_43_17_29827_Order_06-Sep-2021.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "mutation-fiscal": "Mutation entry does not confer right/title/interest; revenue entry only for fiscal purpose (land revenue collection); neither creates nor extinguishes title, no presumptive value on title; title decided by competent civil court."
+   },
+   "excerpt_sha256": {
+    "mutation-fiscal": "0f8876e055e262fb56db1dc1843d1e52c38e4fcce3115e61508b1901151d998b"
+   }
+  }
+ },
+ "fee_recheck": {
+  "date": "2027-01-02",
+  "result": "not-located",
+  "detail": "Punjab court-fee schedule, Punjab registration-fee table and district copying charges searched on punjab.gov.in / highcourtchd.gov.in 2027-01-02. Results: Pondicherry Revenue citizen charter hosted on rcms.punjab.gov.in (wrong jurisdiction, rejected), individual e-registration receipt, RCMS dashboard average fee, Gram Nyayalaya Rules 2010 fees (wrong forum for district civil copying/court-fee schedule), secondary calculators/tables with no official copy reached. No figures invented; fee-blocked claims stay awaiting."
+ },
+ "not_located_attempts": [
+  "Consolidated HSA/ISA/CPC official text outside India Code: not located; SCI judgments quoting provisions used instead, labelled paraphrase where applicable.",
+  "Shariat Application Act 1937 s.2 agricultural-land carve-out text: not located in SCI excerpts read; claims stay awaiting.",
+  "Special Marriage Act ss.21/21A text: only recorded counsel submission in SCI excerpt; not relied on, claims stay awaiting.",
+  "Registration Act s.18(e) will clause and ss.42-46 deposit text: only general s.18 optional-registration summary located; clause text not located, claims stay awaiting.",
+  "Punjab Land Revenue Act ss.34-36/44/45/158 text: not located on Punjab Govt/P&H excerpts read; mutation-fiscal proposition anchored via SCI instead.",
+  "Punjab court-fee/registration-fee/district copying schedules: not located (see fee_recheck).",
+  "BNSS ss.96/329 full Gazette text: s.96 not located; s.329 via official SOP quotation only."
+ ],
+ "partial_contradicted_outdated_recheck": {
+  "partially_supported_247": "38 partial claims gained an additional Sprint08 primary anchor; 0 promoted to supported.",
+  "contradicted_2": "CH76-18 and CH76-N017 stand (Bankers' Books Gazette s.9(1)-(3) only, Sprint07). No new contradicted found in Sprint08 anchors.",
+  "outdated_2": "CH78-04/08 stand outdated; BSA ss.28/141/168/169/170 now also located, inventory tailoring still owed."
+ }
+}

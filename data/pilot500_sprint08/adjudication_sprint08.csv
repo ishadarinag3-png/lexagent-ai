@@ -1,0 +1,501 @@
+claim_id,chapter,language,classification_before_sprint08,classification_sprint08,reason_sprint08,evidence_source_sprint08,evidence_anchors_sprint08,publication_allowed,level_a
+P500-CH65-01,65,en,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-02,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-ISA284,ISA s.284,False,False
+P500-CH65-03,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-04,65,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-05,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-06,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-07,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-08,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-09,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-10,65,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-11,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-12,65,en,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-13,65,en,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-14,65,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-15,65,en,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-16,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-17,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,s.4,False,False
+P500-CH65-18,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-CPC16-20,CPC s.16,False,False
+P500-CH65-19,65,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-20,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-01,75,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-02,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-03,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-ISA-WILL,ISA s.63,False,False
+P500-CH75-04,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-05,75,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-06,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-07,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-08,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-09,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-10,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,ISA ss.3/213/370;assent,False,False
+P500-CH75-11,75,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-12,75,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-13,75,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-14,75,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-15,75,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-16,75,en,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-ISA-WILL,ISA s.63,False,False
+P500-CH75-17,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-18,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,ISA ss.3/213/370;assent,False,False
+P500-CH75-19,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-HSA14,HSA s.14,False,False
+P500-CH75-20,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-01,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-02,76,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-NCRB,s.28,False,False
+P500-CH76-03,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-04,76,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-05,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-06,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-07,76,en,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-08,76,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-09,76,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BNSS-SCI-94-193,BNSS s.94(1),False,False
+P500-CH76-10,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-11,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-12,76,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-13,76,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-14,76,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-15,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-16,76,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-17,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-18,76,pa,contradicted,contradicted,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-19,76,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-20,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-01,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-02,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-03,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-COMMENCEMENT,S.O.849(E),False,False
+P500-CH77-04,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-COMMENCEMENT,S.O.849(E),False,False
+P500-CH77-05,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-06,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BNSS-SCI-94-193,BNSS s.94(1),False,False
+P500-CH77-07,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-COMMENCEMENT,S.O.849(E),False,False
+P500-CH77-08,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-09,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-10,77,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-11,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-12,77,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-13,77,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-14,77,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-15,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-16,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BNSS329-SOP,BNSS s.329,False,False
+P500-CH77-17,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-18,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-19,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-20,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-01,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-02,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-03,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-04,78,pa,outdated,outdated,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-05,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-06,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-07,78,pa,supported,supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-08,78,pa,outdated,outdated,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-09,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-10,78,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-11,78,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-12,78,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-13,78,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-14,78,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-15,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-16,78,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-17,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-18,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-19,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-20,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N001,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N002,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N003,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N004,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N005,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N006,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N007,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N008,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N009,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N010,65,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N011,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N012,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N013,65,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N014,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N015,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N016,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N017,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N018,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N019,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N020,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N021,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N022,65,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-CPC16-20,CPC s.16,False,False
+P500-CH65-N023,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N024,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N025,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N026,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N027,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N028,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N029,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N030,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N031,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N032,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N033,65,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N034,65,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N035,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N036,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N037,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N038,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N039,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N040,65,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N041,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N042,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N043,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N044,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N045,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N046,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N047,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N048,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N049,65,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-GAZ-RA2025,s.4,False,False
+P500-CH65-N050,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N051,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N052,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N053,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N054,65,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA284,ISA s.284,False,False
+P500-CH65-N055,65,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-CPC16-20,CPC s.16,False,False
+P500-CH65-N056,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N057,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N058,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N059,65,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N060,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N061,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N062,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N063,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N064,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-CPC141,CPC s.141,False,False
+P500-CH65-N065,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N066,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N067,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N068,65,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-GAZ-RA2025,CPC s.148A(2),False,False
+P500-CH65-N069,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N070,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N071,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N072,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N073,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N074,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N075,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N076,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N077,65,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N078,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N079,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH65-N080,65,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N001,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA2,HSA s.2,False,False
+P500-CH75-N002,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N003,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N004,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA-WILL,ISA s.2(h),False,False
+P500-CH75-N005,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-HSA6,HSA s.6,False,False
+P500-CH75-N006,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N007,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N008,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N009,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA222,ISA s.222,False,False
+P500-CH75-N010,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N011,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N012,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA67,ISA s.67,False,False
+P500-CH75-N013,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N014,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N015,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N016,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N017,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA6,HSA s.6,False,False
+P500-CH75-N018,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA8,HSA s.8,False,False
+P500-CH75-N019,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-HSA14,HSA s.14,False,False
+P500-CH75-N020,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA14,HSA s.14,False,False
+P500-CH75-N021,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N022,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA370,ISA s.370,False,False
+P500-CH75-N023,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N024,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N025,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N026,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N027,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N028,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-GAZ-RA2025,ISA ss.3/213/370;assent,False,False
+P500-CH75-N029,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N030,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N031,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-GAZ-RA2025,ISA ss.3/213/370;assent,False,False
+P500-CH75-N032,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-ISA-WILL,ISA s.63,False,False
+P500-CH75-N033,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA6,HSA s.6,False,False
+P500-CH75-N034,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N035,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N036,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N037,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N038,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N039,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N040,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N041,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N042,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N043,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N044,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA-WILL,ISA s.61,False,False
+P500-CH75-N045,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA6,HSA s.6,False,False
+P500-CH75-N046,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA14,HSA s.14,False,False
+P500-CH75-N047,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N048,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N049,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N050,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N051,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N052,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N053,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N054,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N055,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA-WILL,ISA s.59,False,False
+P500-CH75-N056,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-GAZ-RA2025,ISA ss.3/213/370;assent,False,False
+P500-CH75-N057,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA-WILL,ISA s.63,False,False
+P500-CH75-N058,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-MUTATION,mutation-fiscal,False,False
+P500-CH75-N059,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N060,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N061,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-ISA222,ISA s.222,False,False
+P500-CH75-N062,75,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-SCI-ISA-WILL,ISA s.63,False,False
+P500-CH75-N063,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N064,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N065,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N066,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N067,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N068,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-MUTATION,mutation-fiscal,False,False
+P500-CH75-N069,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-GAZ-RA2025,ISA ss.3/213/370;assent,False,False
+P500-CH75-N070,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N071,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N072,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-HSA14,HSA s.14,False,False
+P500-CH75-N073,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N074,75,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N075,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-SCI-MUTATION,mutation-fiscal,False,False
+P500-CH75-N076,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N077,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N078,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH75-N079,75,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-GAZ-RA2025,ISA ss.3/213/370;assent,False,False
+P500-CH75-N080,75,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N001,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N002,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N003,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N004,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N005,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N006,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N007,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N008,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N009,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N010,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N011,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N012,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N013,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N014,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N015,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N016,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N017,76,pa,contradicted,contradicted,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N018,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N019,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N020,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N021,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N022,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N023,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N024,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N025,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N026,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N027,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N028,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N029,76,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.28,False,False
+P500-CH76-N030,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N031,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N032,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N033,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N034,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N035,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N036,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N037,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N038,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N039,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N040,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N041,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N042,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N043,76,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N044,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N045,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N046,76,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.28,False,False
+P500-CH76-N047,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N048,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N049,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N050,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N051,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N052,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N053,76,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N054,76,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N055,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N056,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N057,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N058,76,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BNSS-SCI-94-193,BNSS s.94(1),False,False
+P500-CH76-N059,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N060,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N061,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N062,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N063,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N064,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N065,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N066,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N067,76,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.28,False,False
+P500-CH76-N068,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N069,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N070,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N071,76,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-NCRB,s.28,False,False
+P500-CH76-N072,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N073,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N074,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N075,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N076,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N077,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N078,76,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N079,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH76-N080,76,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N001,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N002,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N003,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N004,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N005,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N006,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N007,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N008,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N009,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N010,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.170,False,False
+P500-CH77-N011,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N012,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N013,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N014,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N015,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N016,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N017,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N018,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-NCRB,s.170,False,False
+P500-CH77-N019,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N020,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N021,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N022,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N023,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BNSS-SCI-94-193,BNSS s.193(3),False,False
+P500-CH77-N024,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BNSS329-SOP,BNSS s.329,False,False
+P500-CH77-N025,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.1,False,False
+P500-CH77-N026,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N027,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-COMMENCEMENT,S.O.849(E),False,False
+P500-CH77-N028,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N029,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BNSS230-SCI,BNSS s.230,False,False
+P500-CH77-N030,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N031,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N032,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N033,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N034,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BNSS105-MPHC,BNSS s.105,False,False
+P500-CH77-N035,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N036,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N037,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N038,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N039,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N040,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-NCRB,s.170,False,False
+P500-CH77-N041,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.141,False,False
+P500-CH77-N042,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N043,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.169,False,False
+P500-CH77-N044,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N045,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.168,False,False
+P500-CH77-N046,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N047,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N048,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N049,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N050,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N051,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N052,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-NCRB,s.141,False,False
+P500-CH77-N053,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N054,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N055,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N056,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N057,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N058,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N059,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N060,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N061,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N062,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N063,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N064,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N065,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N066,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N067,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N068,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N069,77,pa,awaiting-human-review,partially-supported,sprint08-primary-anchor-match-max-partially-supported-human-review-owed,S08-BSA-COMMENCEMENT,S.O.849(E),False,False
+P500-CH77-N070,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N071,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N072,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N073,77,pa,partially-supported,partially-supported,sprint08-additional-primary-anchor-partial-stands-no-promotion,S08-BSA-NCRB,s.170,False,False
+P500-CH77-N074,77,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N075,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N076,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N077,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N078,77,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N079,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH77-N080,77,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N001,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N002,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N003,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N004,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N005,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N006,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N007,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N008,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N009,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N010,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N011,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N012,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N013,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N014,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N015,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N016,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N017,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N018,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N019,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N020,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N021,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N022,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N023,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N024,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N025,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N026,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N027,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N028,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N029,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N030,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N031,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N032,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N033,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N034,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N035,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N036,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N037,78,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N038,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N039,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N040,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N041,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N042,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N043,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N044,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N045,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N046,78,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N047,78,en,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N048,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N049,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N050,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N051,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N052,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N053,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N054,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N055,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N056,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N057,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N058,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N059,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N060,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N061,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N062,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N063,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N064,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N065,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N066,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N067,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N068,78,en,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N069,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N070,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N071,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N072,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N073,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N074,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N075,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N076,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N077,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N078,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N079,78,pa,partially-supported,partially-supported,carried-forward-sprint07-no-new-primary-anchor,,,False,False
+P500-CH78-N080,78,pa,awaiting-human-review,awaiting-human-review,carried-forward-sprint07-no-new-primary-anchor,,,False,False
