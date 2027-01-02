@@ -17,7 +17,7 @@ import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
 from lexagent.db import Database, new_id
 from lexagent.security import hash_token
@@ -266,22 +266,37 @@ def list_sessions(db: Database, *, current_session_id: str = "", include_revoked
     return [public_session_view(r, current_id=current_session_id) for r in rows]
 
 
-def verify_csrf(session_row: Dict[str, Any], header_token: Optional[str], *, origin: Optional[str], referer: Optional[str], host: Optional[str]) -> bool:
+def verify_csrf(session_row: Dict[str, Any], header_token: Optional[str], *, origin: Optional[str], referer: Optional[str], host: Optional[str], scheme: str = "https") -> bool:
     """Validate X-CSRF-Token in constant time + enforce same-origin when Origin/Referer is present."""
     if session_row.get("_used_prev"):
         return False
     expected = str(session_row.get("csrf_token") or "")
     if not expected or not header_token:
         return False
-    if not hmac.compare_digest(header_token.strip(), expected):
+    if not header_token.isascii() or not hmac.compare_digest(header_token.strip(), expected):
         return False
-    if host:
-        req_host = host.split(":", 1)[0].lower()
-        for hdr in (origin, referer):
-            if hdr:
-                parsed = urlparse(hdr)
-                if parsed.hostname and parsed.hostname.lower() != req_host:
-                    return False
+    if not host or scheme not in ("https", "http"):
+        return False
+
+    def authority(value: str, *, bare: bool):
+        if not value.isascii() or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value):
+            raise ValueError
+        parsed = urlsplit(value)
+        if (parsed.scheme != scheme or not parsed.hostname or parsed.username is not None
+                or parsed.netloc.endswith(":") or "\\" in value or "#" in value
+                or (bare and value.lower() != f"{scheme}://{parsed.netloc.lower()}")):
+            raise ValueError
+        port = parsed.port
+        return parsed.hostname, port if port is not None else (443 if scheme == "https" else 80)
+
+    try:
+        expected_origin = authority(f"{scheme}://{host}", bare=True)
+        if origin is not None and authority(origin, bare=True) != expected_origin:
+            return False
+        if referer is not None and authority(referer, bare=False) != expected_origin:
+            return False
+    except ValueError:
+        return False
     return True
 
 

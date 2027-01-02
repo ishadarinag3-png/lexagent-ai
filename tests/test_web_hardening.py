@@ -21,7 +21,7 @@ def test_inline_script_is_blocked_and_the_app_does_not_need_it(tmp_settings):
 def test_spoofed_forwarded_entries_cannot_dodge_the_login_limit(tmp_settings):
     app = client(tmp_settings, trust_proxy=True)
     codes = [app.post("/api/auth/login", json={"token": "wrong-token-000000000000"},
-                      headers={"x-forwarded-for": f"10.0.0.{i}, 203.0.113.9"}).status_code for i in range(12)]
+                      headers={"x-forwarded-proto": "https", "x-forwarded-for": f"10.0.0.{i}, 203.0.113.9"}).status_code for i in range(12)]
     assert codes[:10] == [401] * 10 and codes[10:] == [429] * 2
 
 

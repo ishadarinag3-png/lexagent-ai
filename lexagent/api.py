@@ -266,7 +266,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         if request.url.scheme == "https":
             return True
         if getattr(s, "trust_proxy", False):
-            proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+            if len(request.headers.getlist("x-forwarded-proto")) != 1:
+                return False
+            proto = request.headers.get("x-forwarded-proto", "").strip().lower()
             return proto == "https"
         return False
 
@@ -397,14 +399,32 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         kwargs.pop("replace_token", None)
         return globals()[name](rt["db"], *args, **kwargs)
 
+    def _hosted():
+        return _require_shared_owner_sessions() or s.trust_proxy
+
+    def _require_secure_transport(request: Request):
+        if _hosted() and not _is_https(request):
+            raise HTTPException(status_code=403, detail="HTTPS required for credentials.")
+
+    def _valid_csrf(request, session):
+        if any(len(request.headers.getlist(name)) > 1 for name in ("host", "origin", "referer", "x-csrf-token")):
+            return False
+        return verify_csrf(
+            session, request.headers.get("x-csrf-token"),
+            origin=request.headers.get("origin"), referer=request.headers.get("referer"),
+            host=request.headers.get("host"), scheme="https" if _is_https(request) else request.url.scheme,
+        )
+
     def _authenticate_request(request: Request, authorization: Optional[str]) -> tuple[str, Optional[Dict[str, Any]]]:
         """Return (auth_method, session_row). auth_method is 'bearer' | 'cookie' | 'none'."""
         bearer = _extract_bearer(authorization)
+        if bearer:
+            _require_secure_transport(request)
         if bearer and verify_owner_token(bearer, s):
             return "bearer", None
         cookie_tok = request.cookies.get(SESSION_COOKIE_NAME, "")
         if cookie_tok:
-            if (_require_shared_owner_sessions() or rt.get("firestore_sync") is not None) and not _is_https(request):
+            if (_hosted() or rt.get("firestore_sync") is not None) and not _is_https(request):
                 raise HTTPException(status_code=403, detail="HTTPS required for owner sessions.")
             sess = _session_op("resolve_session", cookie_tok)
             if sess is not None:
@@ -425,13 +445,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             raise HTTPException(status_code=401, detail="Owner authentication required for privileged operations.")
         if method == "cookie" and sess is not None:
             if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
-                if not verify_csrf(
-                    sess,
-                    request.headers.get("x-csrf-token"),
-                    origin=request.headers.get("origin"),
-                    referer=request.headers.get("referer"),
-                    host=request.headers.get("host"),
-                ):
+                if not _valid_csrf(request, sess):
                     rt["db"].append_event("cybersecurity", "csrf_blocked", f"Blocked cookie mutation without valid CSRF token on {request.url.path}.")
                     raise HTTPException(status_code=403, detail="CSRF validation failed. Refresh and retry.")
             request.state.session_row = sess
@@ -462,7 +476,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     def _scoped_check(request: Request, bearer: str, scope: str) -> bool:
         """Shared scoped-token gate: verify + rate limit + audit (all scopes)."""
-        if not bearer or not verify_scoped_token(bearer, s, scope):
+        if not bearer:
+            return False
+        _require_secure_transport(request)
+        if _hosted() and not (getattr(s, f"{scope}_token_expires_at", "") or "").strip():
+            return False
+        if not verify_scoped_token(bearer, s, scope):
             return False
         now_m = time.monotonic()
         key = f"{scope}:{hash_token(bearer)[:16]}:{_client_ip(request)}"
@@ -606,7 +625,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/auth/login")
     async def api_auth_login(body: LoginRequest, request: Request, response: Response) -> Dict[str, Any]:
-        if (_require_shared_owner_sessions() or rt.get("firestore_sync") is not None) and not _is_https(request):
+        if (_hosted() or rt.get("firestore_sync") is not None) and not _is_https(request):
             raise HTTPException(status_code=403, detail="HTTPS required for owner login.")
         client_ip = _client_ip(request)
         now_m = time.monotonic()
@@ -650,13 +669,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     async def api_auth_logout(request: Request, response: Response, authorization: Optional[str] = Header(default=None)) -> Dict[str, Any]:
         method, sess = _authenticate_request(request, authorization)
         if method == "cookie" and sess is not None:
-            if not verify_csrf(
-                sess,
-                request.headers.get("x-csrf-token"),
-                origin=request.headers.get("origin"),
-                referer=request.headers.get("referer"),
-                host=request.headers.get("host"),
-            ):
+            if not _valid_csrf(request, sess):
                 raise HTTPException(status_code=403, detail="CSRF validation failed.")
             _session_op("revoke_session", sess["id"], reason="owner_logout")
             rt["db"].append_event("cybersecurity", "session_revoked", f"Owner logged out device {sess['device_label']}.", {"session_id": sess["id"]})
@@ -690,6 +703,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/auth/sessions/{session_id}/revoke")
     async def api_auth_revoke_device(session_id: str, request: Request, response: Response, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        _check_recent_owner(request)
         ok = _session_op("revoke_session", session_id, reason="owner_device_revoked")
         if not ok:
             raise HTTPException(status_code=404, detail="Session not found.")
@@ -703,6 +717,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.post("/api/auth/logout-all")
     async def api_auth_logout_all(request: Request, response: Response, _owner: str = Depends(require_owner)) -> Dict[str, Any]:
+        _check_recent_owner(request)
         count = _session_op("revoke_all_sessions", reason="logout_all_devices")
         rt["db"].append_event("cybersecurity", "sessions_revoked_all", f"Revoked all {count} active owner device sessions.")
         await asyncio.to_thread(_flush_firestore_early)
@@ -1783,7 +1798,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         owner: str = Depends(require_owner),
     ) -> Dict[str, Any]:
         response.headers["Cache-Control"] = "no-store"
-        if (_require_shared_owner_sessions() or rt.get("firestore_sync") is not None) and not _is_https(request):
+        if (_hosted() or rt.get("firestore_sync") is not None) and not _is_https(request):
             raise HTTPException(status_code=400, detail="HTTPS is required to save API credentials.")
         provider = req.provider.strip().lower()
         if provider not in SUPPORTED_PROVIDERS:
@@ -1820,7 +1835,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         owner: str = Depends(require_owner),
     ) -> Dict[str, Any]:
         response.headers["Cache-Control"] = "no-store"
-        if (_require_shared_owner_sessions() or rt.get("firestore_sync") is not None) and not _is_https(request):
+        if (_hosted() or rt.get("firestore_sync") is not None) and not _is_https(request):
             raise HTTPException(status_code=400, detail="HTTPS is required to modify API credentials.")
         pid = provider.strip().lower()
         if pid not in SUPPORTED_PROVIDERS:

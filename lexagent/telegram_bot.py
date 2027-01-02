@@ -41,35 +41,34 @@ class TelegramBotController:
     async def handle_update(self, update: Dict[str, Any]) -> Dict[str, Any]:
         """Process a Telegram Update dict securely; reject any unauthorized user silently & audit-log."""
         cb = update.get("callback_query")
-        if cb:
-            sender = (cb.get("from") or {}).get("id")
-            if not verify_telegram_user(sender, self.settings):
-                self.db.append_event("cybersecurity", "telegram_unauthorized", f"Rejected callback from unauthorized user {sender}")
-                return {"ok": False, "authorized": False, "reply": "Unauthorized"}
-            data = str(cb.get("data", ""))
-            return await self._handle_callback(data, str(sender))
-
-        msg = update.get("message") or {}
-        sender = (msg.get("from") or {}).get("id")
-        chat_id = (msg.get("chat") or {}).get("id")
-        if not verify_telegram_user(sender, self.settings):
-            self.db.append_event("cybersecurity", "telegram_unauthorized", f"Rejected message from unauthorized user {sender}")
+        envelope = cb if cb is not None else update.get("message")
+        envelope = envelope if isinstance(envelope, dict) else {}
+        user = envelope.get("from")
+        sender = user.get("id") if isinstance(user, dict) else None
+        msg = envelope.get("message") if cb is not None else envelope
+        chat = msg.get("chat") if isinstance(msg, dict) else None
+        if (type(sender) is not int or sender <= 0 or not verify_telegram_user(sender, self.settings)
+                or not isinstance(chat, dict) or chat.get("type") != "private"
+                or type(chat.get("id")) is not int or chat["id"] != sender):
+            self.db.append_event("cybersecurity", "telegram_unauthorized", "Rejected non-owner or non-private update")
             return {"ok": False, "authorized": False, "reply": "Unauthorized"}
+        chat_id = sender
+        if cb is not None:
+            result = await self._handle_callback(str(cb.get("data", "")), str(sender))
+            return {**result, "chat_id": chat_id}
 
         text = str(msg.get("text", "")).strip()
         reply = await self._dispatch_command(text, actor=f"telegram:{sender}")
         return {"ok": True, "authorized": True, "chat_id": chat_id, "reply": redact_secrets(reply)}
 
     async def _handle_callback(self, data: str, sender: str) -> Dict[str, Any]:
-        if data.startswith("approve:"):
-            aid = data.split(":", 1)[1].strip()
-            res = self.queue.decide_approval(aid, "approved", decided_by=f"telegram:{sender}", note="Approved via Telegram")
-            return {"ok": bool(res), "authorized": True, "reply": f"Approval {aid}: approved" if res else f"Approval {aid} not found"}
-        if data.startswith("reject:"):
-            aid = data.split(":", 1)[1].strip()
-            res = self.queue.decide_approval(aid, "rejected", decided_by=f"telegram:{sender}", note="Rejected via Telegram")
-            return {"ok": bool(res), "authorized": True, "reply": f"Approval {aid}: rejected" if res else f"Approval {aid} not found"}
+        if data.startswith(("approve:", "reject:")):
+            return {"ok": False, "authorized": True, "reply": self._dashboard_decision()}
         return {"ok": False, "authorized": True, "reply": "Unknown callback action."}
+
+    def _dashboard_decision(self) -> str:
+        self.db.append_event("cybersecurity", "telegram_decision_deferred", "Owner dashboard review required")
+        return "Review and decide this request in the authenticated owner dashboard."
 
     async def _dispatch_command(self, text: str, actor: str) -> str:
         if not text:
@@ -90,7 +89,7 @@ class TelegramBotController:
                 "/pause — pause all agent execution\n"
                 "/resume — resume execution\n"
                 "/stop — emergency stop\n"
-                "/approve <id> | /reject <id> — owner approvals\n"
+                "Review approvals in the owner dashboard\n"
                 "/report — summary progress report"
             )
         if cmd == "/status":
@@ -107,16 +106,8 @@ class TelegramBotController:
         if cmd == "/stop":
             self.db.set_control_mode("emergency_stop", actor, "Emergency stop via Telegram")
             return "EMERGENCY STOP ACTIVATED. All task dispatch halted."
-        if cmd == "/approve":
-            if not arg:
-                return "Usage: /approve <approval_id>"
-            res = self.queue.decide_approval(arg, "approved", decided_by=actor, note="Approved via Telegram")
-            return f"Approved {arg}." if res else f"Approval '{arg}' not found."
-        if cmd == "/reject":
-            if not arg:
-                return "Usage: /reject <approval_id>"
-            res = self.queue.decide_approval(arg, "rejected", decided_by=actor, note="Rejected via Telegram")
-            return f"Rejected {arg}." if res else f"Approval '{arg}' not found."
+        if cmd in ("/approve", "/reject"):
+            return self._dashboard_decision()
         if cmd == "/run":
             out = await self.chief.execute_instruction(
                 "Run health check, security audit, legal source probe, and ₹0 cost audit",
