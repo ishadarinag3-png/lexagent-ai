@@ -663,7 +663,7 @@
       "depends_on": [
         "GRAPH-VAL-001"
       ],
-      "state": "pending",
+      "state": "in_progress",
       "attempts": 0,
       "applicable_gates": [
         "regression",
@@ -676,7 +676,20 @@
         "independent_review"
       ],
       "quality_gates": {},
-      "history": []
+      "history": [
+        {
+          "at": "2027-01-02T19:14:25.395366+00:00",
+          "from": "pending",
+          "to": "selected",
+          "note": "scheduled iteration 4 (expedited 2027-01-03); AC already in ledger"
+        },
+        {
+          "at": "2027-01-02T19:14:25.395421+00:00",
+          "from": "selected",
+          "to": "in_progress",
+          "note": "warn-only source cross-check; no status/traversal change"
+        }
+      ]
     }
   ],
   "iterations": [

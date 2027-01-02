@@ -34,6 +34,16 @@ Warnings (reported, not violations): verified edge without
 evidence_url; pair downgrading a verified edge to candidate;
 one edge_id mapped to multiple doc pairs.
 
+Iteration 4 (GRAPH-VAL-002) adds a warn-only source cross-check:
+every edge ``source_id`` is resolved against the Gate 0 register
+(``data/gate0/source_register.json``) or flagged with a reason
+(GW04 unresolved/non-register id; GW05 verified edge whose register
+entry is not official-primary; GW06 evidence_url differs from the
+register URL -- often a more specific official page, not verified
+here). GW01 verified edges without evidence_url are classified as
+register-excerpt-backed vs a true gap. Nothing is backfilled,
+promoted or demoted: classification only, Gate 0 stays OPEN.
+
     python -m lexagent.graph_validation --census   # JSON, exit 0 warn-only
     python -m lexagent.graph_validation --census --strict  # exit 1 if violations
 """
@@ -56,6 +66,7 @@ CORPUS_SOURCES = (
     "data/benchmark_auth_sprint06/corpus.jsonl",
     "data/graph_sprint08/destination_corpus.jsonl",
 )
+REGISTER_SOURCE = "data/gate0/source_register.json"
 
 REQUIRED_FIELDS = ("edge_id", "from", "to", "relation",
                    "relation_family", "status")
@@ -217,9 +228,129 @@ def load_existing_graph(repo: Path = REPO):
     return edges, pairs, doc_ids
 
 
+def source_cross_check(edges: Sequence[Dict[str, Any]],
+                       register_docs: Sequence[Dict[str, Any]]
+                       ) -> Dict[str, Any]:
+    """Warn-only: resolve each edge source_id against the Gate 0 register.
+
+    Pure and non-mutating. A resolved id is NOT a licence, counsel
+    approval or Level A claim -- register authenticity/counsel/Gate 0
+    states are reported verbatim so a verified edge resting on a
+    pending/candidate register entry stays visible (GW05).
+    """
+    register: Dict[Any, Dict[str, Any]] = {}
+    warnings: List[Dict[str, str]] = []
+    for doc in register_docs:
+        if not isinstance(doc, dict) or not doc.get("source_id"):
+            warnings.append(_violation(
+                "GW07", "<register>", "malformed register entry ignored"))
+            continue
+        if doc["source_id"] in register:
+            warnings.append(_violation(
+                "GW07", str(doc["source_id"]),
+                "duplicate register source_id; first entry kept, "
+                "later entry ignored (no authenticity upgrade)"))
+            continue
+        register[doc["source_id"]] = doc
+    rows: List[Dict[str, Any]] = []
+    for edge in edges:
+        eid = str(edge.get("edge_id") or "<missing>")
+        sid = edge.get("source_id")
+        if sid is not None and not isinstance(sid, str):
+            sid = str(sid)
+        if isinstance(sid, str):
+            sid = sid.strip() or None
+        doc = register.get(sid) if sid else None
+        if not sid:
+            resolution, reason = "missing_source_id", "edge has no source_id"
+        elif doc is None:
+            resolution = "unresolved_non_register_id"
+            reason = (f"source_id {sid!r} is not a Gate 0 register entry; "
+                      "register entry required before Gate 0 reliance")
+        else:
+            resolution, reason = "resolved_register", ""
+        url = edge.get("evidence_url") or None
+        register_url = (doc or {}).get("url") or None
+        if url and register_url:
+            url_class = ("present_matches_register_url" if url == register_url
+                         else "present_differs_from_register_url")
+        elif url:
+            url_class = ("present_register_url_missing" if doc is not None
+                         else "present_unresolved_source")
+        elif register_url:
+            url_class = "absent_register_url_available"
+        elif doc is not None:
+            url_class = "absent_no_register_url"
+        else:
+            url_class = "absent_unresolved_source"
+        gw01_class = None
+        if edge.get("status") == "verified" and not url:
+            if doc is not None and str(doc.get("excerpt") or "").strip() \
+                    and register_url:
+                gw01_class = "register_excerpt_present"
+            elif doc is not None:
+                gw01_class = "register_entry_missing_excerpt_or_url"
+            else:
+                gw01_class = "unresolved_gap"
+        if resolution != "resolved_register":
+            warnings.append(_violation("GW04", eid, reason))
+        if edge.get("status") == "verified" and doc is not None \
+                and doc.get("authenticity_status") != "official-primary":
+            warnings.append(_violation(
+                "GW05", eid,
+                f"verified edge rests on register {sid} with "
+                f"authenticity_status={doc.get('authenticity_status')!r} "
+                "(not official-primary); no demotion, human/Gate 0 "
+                "review required"))
+        if url_class == "present_differs_from_register_url":
+            warnings.append(_violation(
+                "GW06", eid,
+                "evidence_url differs from register URL (may be a more "
+                "specific official page; equivalence not verified here)"))
+        rows.append({
+            "edge_id": eid, "status": edge.get("status"), "source_id": sid,
+            "resolution": resolution, "reason": reason,
+            "register_authenticity": (doc or {}).get("authenticity_status"),
+            "register_counsel_review": (doc or {}).get(
+                "counsel_review_status"),
+            "register_gate0_status": (doc or {}).get("gate0_status"),
+            "evidence_url_class": url_class, "gw01_class": gw01_class,
+        })
+    used = {r["source_id"] for r in rows}
+    return {
+        "mode": "warn_only",
+        "register_source": REGISTER_SOURCE,
+        "register_documents": len(register_docs),
+        "edges_checked": len(rows),
+        "by_resolution": dict(sorted(Counter(
+            r["resolution"] for r in rows).items())),
+        "by_status_and_authenticity": dict(sorted(Counter(
+            f"{r['status']}/{r['register_authenticity'] or 'unresolved'}"
+            for r in rows).items())),
+        "evidence_url_classes": dict(sorted(Counter(
+            r["evidence_url_class"] for r in rows).items())),
+        "gw01_classes": dict(sorted(Counter(
+            r["gw01_class"] for r in rows if r["gw01_class"]).items())),
+        "unused_register_documents": sorted(
+            str(s) for s in register if s not in used),
+        "warnings": warnings,
+        "warnings_by_rule": dict(sorted(Counter(
+            w["rule"] for w in warnings).items())),
+        "rows": rows,
+    }
+
+
+def load_register_docs(repo: Path = REPO) -> List[Dict[str, Any]]:
+    register = json.loads(
+        (repo / REGISTER_SOURCE).read_text(encoding="utf-8"))
+    return list(register.get("documents") or [])
+
+
 def census(repo: Path = REPO) -> Dict[str, Any]:
     edges, pairs, doc_ids = load_existing_graph(repo)
     report = validate_graph(edges, pairs, doc_ids)
+    report["source_cross_check"] = source_cross_check(
+        edges, load_register_docs(repo))
     report["census"] = {
         "total_edges": len(edges),
         "edges_by_status": dict(sorted(Counter(

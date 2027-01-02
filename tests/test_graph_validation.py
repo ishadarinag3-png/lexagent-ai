@@ -103,3 +103,87 @@ def test_warn_mode_traversal_diff_empty_and_no_mutation():
     after = expand_graph(ranked, "linked provision", verified_pairs)
     assert before == after
     assert edges == edges_before and pairs == pairs_before
+
+
+# --- GRAPH-VAL-002: source_id register cross-check (warn-only) ---
+from lexagent.graph_validation import load_register_docs, source_cross_check
+
+
+def _doc(sid="G0-DOC-001", authenticity="official-primary", **over):
+    doc = {"source_id": sid, "authenticity_status": authenticity,
+           "counsel_review_status": "pending",
+           "gate0_status": "open_blocked_pending_counsel",
+           "url": "https://example.gov.in/x", "excerpt": "verbatim excerpt"}
+    doc.update(over)
+    return doc
+
+
+def test_cross_check_clean_resolved_no_warnings():
+    report = source_cross_check([clean_edge(source_id="G0-DOC-001")], [_doc()])
+    assert report["by_resolution"] == {"resolved_register": 1}
+    assert report["warnings"] == []
+    assert report["rows"][0]["evidence_url_class"] == \
+        "present_matches_register_url"
+
+
+def test_cross_check_unresolved_and_missing_flagged_with_reason():
+    edges = [clean_edge(source_id="S08-EXAMPLE"),
+             clean_edge(edge_id="T-002", source_id="")]
+    report = source_cross_check(edges, [_doc()])
+    assert report["by_resolution"] == {
+        "missing_source_id": 1, "unresolved_non_register_id": 1}
+    assert [w["rule"] for w in report["warnings"]] == ["GW04", "GW04"]
+    assert all(r["reason"] for r in report["rows"])
+
+
+def test_cross_check_verified_on_pending_register_is_gw05_not_demoted():
+    edge = clean_edge(source_id="G0-DOC-001")
+    report = source_cross_check([edge], [_doc(authenticity="pending")])
+    assert [w["rule"] for w in report["warnings"]] == ["GW05"]
+    assert edge["status"] == "verified"  # warn-only: no status change
+
+
+def test_cross_check_gw01_classification():
+    backed = clean_edge(source_id="G0-DOC-001", evidence_url="")
+    gap = clean_edge(edge_id="T-002", source_id="S08-X", evidence_url="")
+    bare = clean_edge(edge_id="T-003", source_id="G0-DOC-002",
+                      evidence_url="")
+    report = source_cross_check(
+        [backed, gap, bare],
+        [_doc(), _doc("G0-DOC-002", excerpt="", url="")])
+    assert report["gw01_classes"] == {
+        "register_entry_missing_excerpt_or_url": 1,
+        "register_excerpt_present": 1, "unresolved_gap": 1}
+
+
+def test_cross_check_real_graph_census():
+    edges, pairs, doc_ids = load_existing_graph()
+    before = copy.deepcopy(edges)
+    report = source_cross_check(edges, load_register_docs())
+    assert edges == before  # no mutation
+    assert report["edges_checked"] == 42
+    assert report["register_documents"] == 11
+    assert report["by_resolution"] == {
+        "resolved_register": 40, "unresolved_non_register_id": 2}
+    # Honest headline: only 13/23 verified edges rest on an
+    # official-primary register entry; 8 pending/candidate, 2 unresolved.
+    assert report["by_status_and_authenticity"] == {
+        "candidate/candidate": 2, "candidate/pending": 17,
+        "verified/candidate": 2, "verified/official-primary": 13,
+        "verified/pending": 6, "verified/unresolved": 2}
+    # All 10 GW01 edges are register-excerpt-backed, none a true gap;
+    # presence only (not anchor/proposition support); no backfill.
+    assert report["gw01_classes"] == {"register_excerpt_present": 10}
+    assert report["warnings_by_rule"] == {"GW04": 2, "GW05": 8, "GW06": 6}
+    assert report["unused_register_documents"] == ["G0-DOC-003"]
+    unresolved = [r["edge_id"] for r in report["rows"]
+                   if r["resolution"] != "resolved_register"]
+    assert unresolved == ["G0-GRAPH-041", "G0-GRAPH-042"]
+
+
+def test_cross_check_duplicate_register_cannot_upgrade_authenticity():
+    docs = [_doc(authenticity="pending"), _doc(authenticity="official-primary"),
+            "malformed"]
+    report = source_cross_check([clean_edge(source_id=" G0-DOC-001 ")], docs)
+    assert [w["rule"] for w in report["warnings"]] == ["GW07", "GW07", "GW05"]
+    assert report["rows"][0]["register_authenticity"] == "pending"

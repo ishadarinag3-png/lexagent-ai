@@ -1,0 +1,730 @@
+{
+  "mode": "warn_only",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "edges_checked": 42,
+  "pairs_checked": 20,
+  "violations": [],
+  "warnings": [
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-003",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-009",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-018",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-019",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-023",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-024",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-031",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-032",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-033",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-038",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW02",
+      "subject": "G0-GRAPH-012",
+      "detail": "pair downgrades verified edge to candidate (allowed, sensitivity only)"
+    },
+    {
+      "rule": "GW03",
+      "subject": "G0-GRAPH-007",
+      "detail": "edge_id mapped to 2 doc pairs"
+    }
+  ],
+  "violations_by_rule": {},
+  "warnings_by_rule": {
+    "GW01": 10,
+    "GW02": 1,
+    "GW03": 1
+  },
+  "source_cross_check": {
+    "mode": "warn_only",
+    "register_source": "data/gate0/source_register.json",
+    "register_documents": 11,
+    "edges_checked": 42,
+    "by_resolution": {
+      "resolved_register": 40,
+      "unresolved_non_register_id": 2
+    },
+    "by_status_and_authenticity": {
+      "candidate/candidate": 2,
+      "candidate/pending": 17,
+      "verified/candidate": 2,
+      "verified/official-primary": 13,
+      "verified/pending": 6,
+      "verified/unresolved": 2
+    },
+    "evidence_url_classes": {
+      "absent_register_url_available": 26,
+      "present_differs_from_register_url": 6,
+      "present_matches_register_url": 8,
+      "present_unresolved_source": 2
+    },
+    "gw01_classes": {
+      "register_excerpt_present": 10
+    },
+    "unused_register_documents": [
+      "G0-DOC-003"
+    ],
+    "warnings": [
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-006",
+        "detail": "verified edge rests on register G0-DOC-004 with authenticity_status='pending' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW06",
+        "subject": "G0-GRAPH-006",
+        "detail": "evidence_url differs from register URL (may be a more specific official page; equivalence not verified here)"
+      },
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-007",
+        "detail": "verified edge rests on register G0-DOC-009 with authenticity_status='candidate' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW06",
+        "subject": "G0-GRAPH-007",
+        "detail": "evidence_url differs from register URL (may be a more specific official page; equivalence not verified here)"
+      },
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-010",
+        "detail": "verified edge rests on register G0-DOC-005 with authenticity_status='pending' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-011",
+        "detail": "verified edge rests on register G0-DOC-011 with authenticity_status='pending' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW06",
+        "subject": "G0-GRAPH-011",
+        "detail": "evidence_url differs from register URL (may be a more specific official page; equivalence not verified here)"
+      },
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-012",
+        "detail": "verified edge rests on register G0-DOC-011 with authenticity_status='pending' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW06",
+        "subject": "G0-GRAPH-012",
+        "detail": "evidence_url differs from register URL (may be a more specific official page; equivalence not verified here)"
+      },
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-013",
+        "detail": "verified edge rests on register G0-DOC-001 with authenticity_status='pending' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-015",
+        "detail": "verified edge rests on register G0-DOC-009 with authenticity_status='candidate' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW06",
+        "subject": "G0-GRAPH-015",
+        "detail": "evidence_url differs from register URL (may be a more specific official page; equivalence not verified here)"
+      },
+      {
+        "rule": "GW05",
+        "subject": "G0-GRAPH-016",
+        "detail": "verified edge rests on register G0-DOC-011 with authenticity_status='pending' (not official-primary); no demotion, human/Gate 0 review required"
+      },
+      {
+        "rule": "GW06",
+        "subject": "G0-GRAPH-016",
+        "detail": "evidence_url differs from register URL (may be a more specific official page; equivalence not verified here)"
+      },
+      {
+        "rule": "GW04",
+        "subject": "G0-GRAPH-041",
+        "detail": "source_id 'S08-EGAZETTE-RBD12-2026' is not a Gate 0 register entry; register entry required before Gate 0 reliance"
+      },
+      {
+        "rule": "GW04",
+        "subject": "G0-GRAPH-042",
+        "detail": "source_id 'S08-LEGISLATIVE-CONST' is not a Gate 0 register entry; register entry required before Gate 0 reliance"
+      }
+    ],
+    "warnings_by_rule": {
+      "GW04": 2,
+      "GW05": 8,
+      "GW06": 6
+    },
+    "rows": [
+      {
+        "edge_id": "G0-GRAPH-001",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-002",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-003",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-004",
+        "status": "candidate",
+        "source_id": "G0-DOC-004",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-005",
+        "status": "candidate",
+        "source_id": "G0-DOC-004",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-006",
+        "status": "verified",
+        "source_id": "G0-DOC-004",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_differs_from_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-007",
+        "status": "verified",
+        "source_id": "G0-DOC-009",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "candidate",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_differs_from_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-008",
+        "status": "candidate",
+        "source_id": "G0-DOC-009",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "candidate",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-009",
+        "status": "verified",
+        "source_id": "G0-DOC-010",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-010",
+        "status": "verified",
+        "source_id": "G0-DOC-005",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-011",
+        "status": "verified",
+        "source_id": "G0-DOC-011",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_differs_from_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-012",
+        "status": "verified",
+        "source_id": "G0-DOC-011",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_differs_from_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-013",
+        "status": "verified",
+        "source_id": "G0-DOC-001",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-014",
+        "status": "candidate",
+        "source_id": "G0-DOC-007",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-015",
+        "status": "verified",
+        "source_id": "G0-DOC-009",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "candidate",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_differs_from_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-016",
+        "status": "verified",
+        "source_id": "G0-DOC-011",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_differs_from_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-017",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "present_matches_register_url",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-018",
+        "status": "verified",
+        "source_id": "G0-DOC-010",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-019",
+        "status": "verified",
+        "source_id": "G0-DOC-010",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-020",
+        "status": "candidate",
+        "source_id": "G0-DOC-006",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-021",
+        "status": "candidate",
+        "source_id": "G0-DOC-004",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-022",
+        "status": "candidate",
+        "source_id": "G0-DOC-001",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-023",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-024",
+        "status": "verified",
+        "source_id": "G0-DOC-010",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-025",
+        "status": "candidate",
+        "source_id": "G0-DOC-006",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-026",
+        "status": "candidate",
+        "source_id": "G0-DOC-007",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-027",
+        "status": "candidate",
+        "source_id": "G0-DOC-004",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-028",
+        "status": "candidate",
+        "source_id": "G0-DOC-001",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-029",
+        "status": "candidate",
+        "source_id": "G0-DOC-006",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-030",
+        "status": "candidate",
+        "source_id": "G0-DOC-008",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "candidate",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-031",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-032",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-033",
+        "status": "verified",
+        "source_id": "G0-DOC-010",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-034",
+        "status": "candidate",
+        "source_id": "G0-DOC-004",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-035",
+        "status": "candidate",
+        "source_id": "G0-DOC-006",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-036",
+        "status": "candidate",
+        "source_id": "G0-DOC-007",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-037",
+        "status": "candidate",
+        "source_id": "G0-DOC-007",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-038",
+        "status": "verified",
+        "source_id": "G0-DOC-002",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "official-primary",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": "register_excerpt_present"
+      },
+      {
+        "edge_id": "G0-GRAPH-039",
+        "status": "candidate",
+        "source_id": "G0-DOC-011",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-040",
+        "status": "candidate",
+        "source_id": "G0-DOC-011",
+        "resolution": "resolved_register",
+        "reason": "",
+        "register_authenticity": "pending",
+        "register_counsel_review": "pending",
+        "register_gate0_status": "open_blocked_pending_counsel",
+        "evidence_url_class": "absent_register_url_available",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-041",
+        "status": "verified",
+        "source_id": "S08-EGAZETTE-RBD12-2026",
+        "resolution": "unresolved_non_register_id",
+        "reason": "source_id 'S08-EGAZETTE-RBD12-2026' is not a Gate 0 register entry; register entry required before Gate 0 reliance",
+        "register_authenticity": null,
+        "register_counsel_review": null,
+        "register_gate0_status": null,
+        "evidence_url_class": "present_unresolved_source",
+        "gw01_class": null
+      },
+      {
+        "edge_id": "G0-GRAPH-042",
+        "status": "verified",
+        "source_id": "S08-LEGISLATIVE-CONST",
+        "resolution": "unresolved_non_register_id",
+        "reason": "source_id 'S08-LEGISLATIVE-CONST' is not a Gate 0 register entry; register entry required before Gate 0 reliance",
+        "register_authenticity": null,
+        "register_counsel_review": null,
+        "register_gate0_status": null,
+        "evidence_url_class": "present_unresolved_source",
+        "gw01_class": null
+      }
+    ]
+  },
+  "census": {
+    "total_edges": 42,
+    "edges_by_status": {
+      "candidate": 19,
+      "verified": 23
+    },
+    "edges_by_family": {
+      "amendment": 8,
+      "citation": 10,
+      "hierarchy": 5,
+      "repeal": 1,
+      "reuse_candidate": 1,
+      "saving": 3,
+      "structural": 8,
+      "temporal": 6
+    },
+    "treatment_edges": 0,
+    "pairs_total": 20,
+    "pairs_by_status": {
+      "candidate": 7,
+      "verified": 13
+    },
+    "corpus_docs_known": 32,
+    "edge_sources": [
+      "data/graph_sprint06/graph_sprint06.json",
+      "data/graph_sprint07/graph_sprint07.json",
+      "data/graph_sprint08/graph_sprint08.json"
+    ],
+    "pairs_source": "data/graph_sprint08/graph_sprint08.json"
+  }
+}
