@@ -1670,6 +1670,96 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         data["discovered_models"] = json.loads(disc_rows[0]["content"]) if disc_rows else None
         return data
 
+    @app.get("/api/control-centre/readiness")
+    def api_control_centre_readiness(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
+        """Consolidated, secret-redacted iPhone Control Centre readiness snapshot (owner-only)."""
+        import os as _os
+        from lexagent.model_router import MODEL_POLICY_TABLE
+
+        agents_list = list_agents_dict()
+        states = {r["agent_id"]: r for r in rt["db"].query_all("SELECT * FROM agent_state")}
+        agents_out = []
+        for a in agents_list:
+            st = states.get(a["id"], {})
+            agents_out.append({
+                "id": a["id"],
+                "name": a["name"],
+                "department": a["department"],
+                "model_tier": a["model_tier"],
+                "requires_approval_for": list(a.get("requires_approval_for") or []),
+                "budget": a.get("budget"),
+                "enabled": bool(st.get("enabled", 1)),
+                "runs_completed": int(st.get("runs_completed", 0)),
+                "runs_failed": int(st.get("runs_failed", 0)),
+                "last_run_at": st.get("last_run_at"),
+                "last_status": st.get("last_status", "idle"),
+                "avg_latency_ms": float(st.get("avg_latency_ms", 0.0)),
+            })
+
+        live_rows = rt["db"].query_all(
+            "SELECT DISTINCT agent_id FROM usage_ledger "
+            "WHERE status='ok' AND tokens_out > 0 AND provider IN ('gemini-hydrogen','gemini-flash','gemini-flash-lite','local-openai','openai-compat')"
+        )
+        live_agent_ids = sorted(str(r["agent_id"]) for r in live_rows if r.get("agent_id") in AGENT_BY_ID)
+        recent_tasks = rt["queue"].list_tasks(limit=100)
+        diagnostics = rt["chief"].build_failure_diagnostics([
+            {
+                "id": t["id"],
+                "title": t["title"],
+                "agent": t["assigned_agent"],
+                "status": t["status"],
+                "attempts": t["attempts"],
+                "depends_on": t.get("depends_on") or [],
+                "error": t["error_message"],
+            }
+            for t in recent_tasks
+        ])
+        model_status = rt["router"].list_status()
+        cloud_budget = _cloud_budget_snapshot(fail_closed=False)
+        pending_approvals = rt["queue"].list_approvals(status="pending")
+        integrity = rt["db"].integrity_check()
+        worker_exp = _os.getenv("LEXAGENT_WORKER_TOKEN_EXPIRES_AT", "").strip()
+        return {
+            "control_mode": rt["db"].get_control_mode(),
+            "emergency_stop_active": rt["db"].get_control_mode().get("mode") == "emergency_stop",
+            "execution_honesty": {
+                "execution_mode": s.execution_mode,
+                "real_dispatch_enabled": bool(s.real_dispatch_enabled),
+                "total_agents": len(agents_out),
+                "live_llm_verified_agents_count": len(live_agent_ids),
+                "live_llm_verified_agent_ids": live_agent_ids,
+                "deterministic_only_agents_count": max(0, len(agents_out) - len(live_agent_ids)),
+                "publication_allowed": False,
+            },
+            "models": {
+                **model_status,
+                "preferred_gemini_model": llm_vault.preferred_gemini_model,
+                "model_policy": list(MODEL_POLICY_TABLE),
+                "cooldowns": rt["router"].get_cooldowns() if hasattr(rt["router"], "get_cooldowns") else {},
+            },
+            "budget": {
+                "free_tier_only": bool(s.free_tier_only),
+                "monthly_budget_inr": float(s.monthly_budget_inr),
+                "budget_authorized_today": bool((cloud_budget or {}).get("durable_initialized") and (cloud_budget or {}).get("gemini")),
+                "cloud_budget": cloud_budget,
+            },
+            "approvals": {
+                "pending_count": len(pending_approvals),
+                "policy": rt["chief"].approval_policy_report(),
+            },
+            "cloud_readiness": {
+                "firestore_connected": rt.get("firestore_sync") is not None,
+                "server_dispatch_configured": is_server_dispatch_configured(),
+                "worker_token_env_present": bool(_os.getenv("LEXAGENT_WORKER_TOKEN", "").strip()),
+                "worker_token_expires_at": worker_exp or None,
+                "gemini_key_present": bool(s.gemini_api_key or _os.getenv("GEMINI_API_KEY", "").strip()),
+                "test_hooks_active": bool(rt["router"].test_hooks_active()) if hasattr(rt["router"], "test_hooks_active") else False,
+            },
+            "diagnostics": diagnostics,
+            "audit": integrity,
+            "agents": agents_out,
+        }
+
     def _model_setup_payload() -> Dict[str, Any]:
         view = llm_vault.masked_view()
         budget = _cloud_budget_snapshot(fail_closed=False)
