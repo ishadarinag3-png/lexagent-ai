@@ -10,6 +10,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from lexagent.db import audit_event_digest
 from lexagent.security import scan_untrusted_text
 
 MAX_DOCUMENT_BYTES = 64 * 1024 * 1024
@@ -221,6 +222,15 @@ def verified_hits(db, ranked, limit, context_window=0):
     if not ranked:
         return accepted
     with db.read_snapshot() as conn:
+        migration_complete = False
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name='corpus_migration' AND type='table'").fetchone():
+            receipt = conn.execute(
+                "SELECT e.* FROM corpus_migration m JOIN execution_events e ON e.event_id=m.completion_event_id "
+                "WHERE m.singleton=1 AND m.state='complete' AND e.event_type='migration_completed'"
+            ).fetchone()
+            if not receipt or audit_event_digest(receipt) != receipt["entry_hash"]:
+                return accepted
+            migration_complete = True
         for hit in ranked:
             doc_id = hit["doc_id"]
             if doc_id not in examined:
@@ -237,7 +247,10 @@ def verified_hits(db, ranked, limit, context_window=0):
                 if reason:
                     mismatches.append((doc_id, reason, sealed["audit_event_id"]))
                     continue
-                examined[doc_id] = document, {chunk["id"]: chunk for chunk in chunks}, json.loads(sealed["manifest_json"])
+                manifest = json.loads(sealed["manifest_json"])
+                if manifest["provenance"].startswith("migration_") and not migration_complete:
+                    continue
+                examined[doc_id] = document, {chunk["id"]: chunk for chunk in chunks}, manifest
             valid = examined[doc_id]
             if not valid:
                 continue
