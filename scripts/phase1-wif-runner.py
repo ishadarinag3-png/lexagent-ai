@@ -18,15 +18,18 @@ from __future__ import annotations
 import argparse
 import asyncio
 import importlib.util
+import hashlib
 import json
 import os
 import re
 import sys
+import ssl
 import tempfile
 import threading
 import time
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -102,13 +105,112 @@ def _default_google_get(token: str) -> Callable[[str, Optional[Dict[str, str]]],
     return request
 
 
+# Only fixed diagnostic values are allowed into the public workflow receipt.
+# Provider bodies/messages, URLs from exceptions, and credentials are never logged.
+_METADATA_MAX_BYTES = 65_536
+_HTTP_CATEGORIES = {
+    400: "bad_request",
+    401: "unauthenticated",
+    403: "permission_denied",
+    404: "model_not_found",
+    408: "timeout",
+    429: "quota_or_rate_limit",
+}
+_GOOGLE_STATUSES = frozenset({
+    "INVALID_ARGUMENT", "UNAUTHENTICATED", "PERMISSION_DENIED", "NOT_FOUND",
+    "RESOURCE_EXHAUSTED", "FAILED_PRECONDITION", "UNAVAILABLE", "INTERNAL",
+    "DEADLINE_EXCEEDED",
+})
+_GOOGLE_REASONS = frozenset({
+    "API_KEY_INVALID", "API_KEY_EXPIRED", "API_KEY_SERVICE_BLOCKED",
+    "API_KEY_HTTP_REFERRER_BLOCKED", "API_KEY_IP_ADDRESS_BLOCKED",
+    "API_KEY_ANDROID_APP_BLOCKED", "API_KEY_IOS_APP_BLOCKED",
+    "SERVICE_DISABLED", "BILLING_DISABLED", "CONSUMER_INVALID",
+    "IAM_PERMISSION_DENIED", "ACCESS_TOKEN_SCOPE_INSUFFICIENT",
+    "RATE_LIMIT_EXCEEDED", "QUOTA_EXCEEDED", "CREDENTIALS_MISSING",
+})
+_SAFE_METHODS = frozenset({
+    "generateContent", "countTokens", "embedContent", "batchEmbedContents",
+    "createCachedContent", "generateMessage", "generateText", "predict",
+    "predictLongRunning", "bidiGenerateContent", "batchGenerateContent",
+})
+
+
+class _MetadataResponseError(Exception):
+    """Fixed local diagnostic, without provider text or credential data."""
+
+
+def _metadata_failure(exc: Exception) -> Dict[str, Any]:
+    if isinstance(exc, HTTPError):
+        code = exc.code
+        if type(code) is not int or not 100 <= code <= 599:
+            return {"category": "unexpected_http_status"}
+        category = _HTTP_CATEGORIES.get(code, "http_error")
+        if 300 <= code < 400:
+            category = "redirect_blocked"
+        elif 500 <= code < 600:
+            category = "provider_unavailable"
+        diagnostic: Dict[str, Any] = {"category": category, "http_status": code}
+        try:
+            raw = exc.read(_METADATA_MAX_BYTES + 1)
+            if len(raw) <= _METADATA_MAX_BYTES:
+                body = json.loads(raw)
+                error = body.get("error") if isinstance(body, dict) else None
+                if isinstance(error, dict):
+                    status = error.get("status")
+                    if isinstance(status, str) and status in _GOOGLE_STATUSES:
+                        diagnostic["google_status"] = status
+                    details = error.get("details")
+                    if isinstance(details, list):
+                        for detail in details:
+                            if not isinstance(detail, dict):
+                                continue
+                            reason = detail.get("reason")
+                            if (detail.get("@type") == "type.googleapis.com/google.rpc.ErrorInfo"
+                                and isinstance(reason, str) and reason in _GOOGLE_REASONS):
+                                diagnostic["google_reason"] = reason
+                                break
+        except Exception:
+            # An unreadable/malformed provider body cannot suppress the HTTP code.
+            pass
+        finally:
+            try:
+                exc.close()
+            except Exception:
+                pass
+        return diagnostic
+    if isinstance(exc, _MetadataResponseError):
+        return {"category": "invalid_metadata_response"}
+    if isinstance(exc, (json.JSONDecodeError, UnicodeError)):
+        return {"category": "invalid_metadata_response"}
+    if isinstance(exc, (TimeoutError,)):
+        return {"category": "timeout"}
+    if isinstance(exc, ssl.SSLError):
+        return {"category": "tls_error"}
+    if isinstance(exc, URLError):
+        if isinstance(exc.reason, ssl.SSLError):
+            return {"category": "tls_error"}
+        if isinstance(exc.reason, TimeoutError):
+            return {"category": "timeout"}
+        return {"category": "transport_error"}
+    return {"category": "unknown_metadata_error"}
+
+
 def _default_model_get(api_key: str) -> Dict[str, Any]:
+    # Both standard and authorization keys use this header. No bearer/OAuth
+    # substitute, alternate model, custom endpoint, redirect, retry or inference.
     opener = _make_no_redirect_opener()
     req = Request(MODEL_METADATA_URL, headers={"x-goog-api-key": api_key}, method="GET")
     with opener.open(req, timeout=20) as resp:
         if resp.status != 200:
-            raise RuntimeError(f"Model metadata denied (HTTP {resp.status})")
-        return json.loads(resp.read(65537).decode("utf-8"))
+            raise HTTPError(MODEL_METADATA_URL, resp.status, "", resp.headers, None)
+        raw = resp.read(_METADATA_MAX_BYTES + 1)
+        if len(raw) > _METADATA_MAX_BYTES:
+            raise _MetadataResponseError()
+        info = json.loads(raw.decode("utf-8"))
+        if not isinstance(info, dict):
+            raise _MetadataResponseError()
+        return info
 
 
 def run_preflight(
@@ -125,8 +227,13 @@ def run_preflight(
         blockers.append("model_mismatch")
     if env.get("LEXAGENT_FREE_TIER_ONLY") != "true":
         blockers.append("free_tier_only_not_true")
-    if not env.get("GEMINI_API_KEY"):
+    api_key = env.get("GEMINI_API_KEY", "")
+    if not api_key:
         blockers.append("missing_smoke_api_key")
+    elif any(ord(c) < 33 or ord(c) > 126 for c in api_key):
+        # Reject pasted whitespace, control characters and non-ASCII input;
+        # never silently alter the secret or include it in a diagnostic.
+        blockers.append("invalid_smoke_api_key_format")
     if not env.get("LEXAGENT_SMOKE_READONLY_ACCESS_TOKEN"):
         blockers.append("missing_wif_readonly_token")
     expected_sha = env.get("EXPECTED_SHA", "").strip()
@@ -145,7 +252,7 @@ def run_preflight(
 
     req_fn = google_get or _default_google_get(env["LEXAGENT_SMOKE_READONLY_ACCESS_TOKEN"])
     try:
-        _load_free_gate().verify(env, req_fn)
+        key_resource = _load_free_gate().verify_binding(env, req_fn)
     except Exception:
         return {
             "ok": False,
@@ -155,42 +262,66 @@ def run_preflight(
             "tokens_used": 0,
         }
 
+    # SHA-256 of the non-secret lookup resource name (NOT the API key).
+    # This identifies rotation/readback discrepancies without broadening WIF IAM.
+    binding = {
+        "project_id": AUTHORIZED_PROJECT_ID,
+        "project_number": AUTHORIZED_PROJECT_NUMBER,
+        "billing_enabled": False,
+        "billing_account_name": "",
+        "key_parent_verified": True,
+        "key_resource_name_sha256": hashlib.sha256(key_resource.encode("utf-8")).hexdigest(),
+        "wif_readonly_token_verified": True,
+    }
     mget = model_get or _default_model_get
     try:
-        info = mget(env["GEMINI_API_KEY"])
-    except Exception:
+        info = mget(api_key)
+        if not isinstance(info, dict):
+            raise _MetadataResponseError()
+        methods = info.get("supportedGenerationMethods")
+        if not isinstance(methods, list) or any(not isinstance(m, str) for m in methods):
+            raise _MetadataResponseError()
+    except Exception as exc:
         return {
             "ok": False,
             "mode": "preflight",
             "status": "blocked_model_metadata_check",
+            **binding,
+            "model": PINNED_MODEL,
+            "metadata_error": _metadata_failure(exc),
             "generation_requests_attempted": 0,
             "tokens_used": 0,
         }
 
-    methods = info.get("supportedGenerationMethods") or []
     if info.get("name") != f"models/{PINNED_MODEL}" or "generateContent" not in methods:
         return {
             "ok": False,
             "mode": "preflight",
             "status": "blocked_model_unavailable",
+            **binding,
+            "model": PINNED_MODEL,
             "generation_requests_attempted": 0,
             "tokens_used": 0,
         }
+
+    version = info.get("version")
+    # Do not copy arbitrary provider strings into public logs.
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9][A-Za-z0-9._-]{0,95}", version):
+        version = None
+    elif any(secret and secret in version for secret in (
+        api_key, env.get("LEXAGENT_SMOKE_READONLY_ACCESS_TOKEN", "")
+    )):
+        version = None
 
     return {
         "ok": True,
         "mode": "preflight",
         "status": "preflight_passed_zero_generation",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "project_id": AUTHORIZED_PROJECT_ID,
-        "project_number": AUTHORIZED_PROJECT_NUMBER,
-        "billing_enabled": False,
-        "billing_account_name": "",
-        "key_parent_verified": True,
-        "wif_readonly_token_verified": True,
+        **binding,
         "model": PINNED_MODEL,
-        "model_version": info.get("version"),
-        "supported_generation_methods": methods,
+        "model_version": version,
+        "supported_generation_methods": [method for method in methods if method in _SAFE_METHODS],
         "github_sha": github_sha,
         "expected_sha": expected_sha,
         "generation_requests_attempted": 0,

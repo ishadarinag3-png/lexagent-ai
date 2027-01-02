@@ -5,7 +5,8 @@ import os
 import re
 import sys
 
-def verify(env, request):
+def verify_binding(env, request):
+    """Return the verified non-secret key resource name, not its credential string."""
     project=env.get("LEXAGENT_CONFIRMED_FREE_PROJECT_NUMBER","")
     key=env.get("GEMINI_API_KEY","")
     if (not re.fullmatch(r"[0-9]{4,30}",project) or not key or
@@ -15,11 +16,18 @@ def verify(env, request):
         raise RuntimeError("Dedicated free project/key not configured")
     result=request("https://apikeys.googleapis.com/v2/keys:lookupKey",{"keyString":key})
     prefix=f"projects/{project}/locations/global"
-    if result.get("parent")!=prefix or not str(result.get("name","")).startswith(prefix+"/keys/"):
+    name=result.get("name")
+    if (result.get("parent")!=prefix or not isinstance(name, str) or
+        not re.fullmatch(re.escape(prefix)+r"/keys/[A-Za-z0-9_-]{1,128}", name)):
         raise RuntimeError("Key binding not confirmed")
     billing=request(f"https://cloudbilling.googleapis.com/v1/projects/{project}/billingInfo",None)
     if billing.get("billingEnabled") is not False or billing.get("billingAccountName"):
         raise RuntimeError("Billing disabled and unlinked state not confirmed")
+    return name
+
+def verify(env, request):
+    # Preserve the existing boolean contract for other callers.
+    verify_binding(env, request)
     return True
 
 def main():
