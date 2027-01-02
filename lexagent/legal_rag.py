@@ -507,6 +507,7 @@ def _patched_search(
     include_superseded: bool = False,
     exclude_toc: bool = True,
     expand_terminology: bool = True,
+    fusion_mode: str = "linear",
     limit: int = 8,
 ) -> List[Dict[str, Any]]:
     """Hybrid search (exact citation + exact act/section + FTS5 BM25 + TF-IDF + dense vector + hierarchy)."""
@@ -754,6 +755,24 @@ def _patched_search(
             }
             scored.append(item)
     scored.sort(key=lambda x: -x["scores"]["hybrid"])
+    if fusion_mode == "rrf":
+        # Master Order runtime/benchmark fusion parity: same RRF math as
+        # hybrid_v2 benchmarks. Opt-in until frozen-set ablation proves
+        # benefit without FP regression; linear remains default.
+        from lexagent.fusion import fuse_signal_scores
+
+        signals = [
+            {i["id"]: i["scores"]["fts_bm25"] for i in scored},
+            {i["id"]: i["scores"]["semantic_tfidf"] for i in scored},
+            {i["id"]: i["scores"]["dense_vector"] for i in scored},
+            {i["id"]: max(i["scores"]["exact_citation"], i["scores"]["exact_section"]) for i in scored},
+        ]
+        rrf = fuse_signal_scores(signals, k=60, weights=[1.0, 0.8, 1.15, 1.35])
+        for item in scored:
+            item["scores"]["rrf"] = round(rrf.get(item["id"], 0.0), 6)
+        scored.sort(key=lambda x: (-x["scores"]["rrf"], x["id"]))
+    elif fusion_mode != "linear":
+        raise ValueError(f"Unknown fusion_mode '{fusion_mode}'.")
     # Sprint09 citation-aware rerank (Sprint05 validated): pin exact
     # citation, demote explicit supersedes/overrules targets.
     try:
