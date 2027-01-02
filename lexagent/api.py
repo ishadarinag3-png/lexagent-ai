@@ -7,8 +7,7 @@ import json
 import math
 import os
 import re
-import time
-from collections import defaultdict
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -21,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from lexagent.agents import AGENTS, DEPARTMENTS, get_agent, list_agents_dict
 from lexagent.antigravity_adapter import sdk_capabilities_report
+from lexagent.auth_rate_limits import AuthRateLimits
 from lexagent.auth_sessions import (
     CSRF_COOKIE_NAME,
     EPHEMERAL_TTL_HOURS,
@@ -236,9 +236,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app = FastAPI(title="LexAgent AI Command Centre", version=s.version, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(BodySizeLimitMiddleware)
     app.state.rt = rt
-    _failed_logins: Dict[str, List[float]] = defaultdict(list)
-    _auth_failures: Dict[str, List[float]] = defaultdict(list)
-    _service_calls: Dict[str, List[float]] = defaultdict(list)
+    auth_limits = AuthRateLimits(rt["db"])
 
     # Seed preserved fictional sample educational judgment record (never overwrites real records).
     rt["legal"].register_sample_judgment(
@@ -280,17 +278,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 return xff
         return request.client.host if request.client else "unknown"
 
-    def _prune(bucket: Dict[str, List[float]], key: str, window: float, now_m: float) -> List[float]:
-        recent = [ts for ts in bucket.get(key, []) if now_m - ts < window]
-        if recent:
-            bucket[key] = recent
-        else:
-            bucket.pop(key, None)
-        # Evict stale keys so spoofed/churning keys cannot grow memory unboundedly.
-        if len(bucket) > 4096:
-            for k in [k for k, v in bucket.items() if not v or now_m - v[-1] >= window]:
-                bucket.pop(k, None)
-        return recent
+    def _rate_allow(policy: str, subject: str, *, successful_login: bool = False) -> bool:
+        try:
+            return auth_limits.allow(policy, subject, successful_login=successful_login)
+        except sqlite3.Error:
+            raise HTTPException(status_code=503, detail="Authentication rate limiter unavailable.") from None
 
     def _set_auth_cookies(response: Response, request: Request, raw_token: str, sess: Dict[str, Any]) -> None:
         secure = _is_https(request)
@@ -434,12 +426,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def require_owner(request: Request, authorization: Optional[str] = Header(default=None)) -> str:
         method, sess = _authenticate_request(request, authorization)
         if method == "none":
-            now_m = time.monotonic()
-            ip = _client_ip(request)
-            recent = _prune(_auth_failures, ip, 60.0, now_m)
-            recent.append(now_m)
-            _auth_failures[ip] = recent
-            if len(recent) > 30:
+            if not _rate_allow("owner", hash_token(_client_ip(request))):
                 raise HTTPException(status_code=429, detail="Too many failed authentication attempts. Wait 60 seconds.")
             rt["db"].append_event("cybersecurity", "auth_denied", "Blocked unauthorized privileged API request.")
             raise HTTPException(status_code=401, detail="Owner authentication required for privileged operations.")
@@ -483,13 +470,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             return False
         if not verify_scoped_token(bearer, s, scope):
             return False
-        now_m = time.monotonic()
-        key = f"{scope}:{hash_token(bearer)[:16]}:{_client_ip(request)}"
-        recent = _prune(_service_calls, key, 60.0, now_m)
-        if len(recent) >= 120:
+        # A credential has one quota across client addresses.
+        if not _rate_allow("service", f"{scope}:{hash_token(bearer)}"):
             raise HTTPException(status_code=429, detail="Service rate limit exceeded.")
-        recent.append(now_m)
-        _service_calls[key] = recent
         request.state.auth_method = f"service:{scope}"
         rt["db"].append_event("cybersecurity", "service_access", f"Scoped {scope} token used on {request.url.path}.")
         return True
@@ -627,19 +610,16 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     async def api_auth_login(body: LoginRequest, request: Request, response: Response) -> Dict[str, Any]:
         if (_hosted() or rt.get("firestore_sync") is not None) and not _is_https(request):
             raise HTTPException(status_code=403, detail="HTTPS required for owner login.")
-        client_ip = _client_ip(request)
-        now_m = time.monotonic()
-        recent = _prune(_failed_logins, client_ip, 60.0, now_m)
-        if len(recent) >= 10:
+        client_ip = hash_token(_client_ip(request))
+        valid = verify_owner_token(body.token.strip(), s)
+        if not await asyncio.to_thread(_rate_allow, "login", client_ip, successful_login=valid):
             raise HTTPException(status_code=429, detail="Too many failed login attempts. Wait 60 seconds and retry.")
 
-        if not verify_owner_token(body.token.strip(), s):
-            _failed_logins[client_ip].append(now_m)
+        if not valid:
             rt["db"].append_event("cybersecurity", "login_failed", "Rejected invalid Owner token at /api/auth/login.")
             await asyncio.to_thread(_flush_firestore_early)
             raise HTTPException(status_code=401, detail="Invalid Owner Bearer Token.")
 
-        _failed_logins.pop(client_ip, None)
         raw_tok, sess = _session_op(
             "create_session",
             owner_email=s.owner_email,
