@@ -46,6 +46,39 @@ class PersistenceCheckpointError(RuntimeError):
     """A configured durable store could not confirm a checkpoint."""
 
 
+# Explicit mapping from DAG task kinds to registry `requires_approval_for` categories.
+# Read-only discovery/audit/staging/inventory kinds are intentionally omitted so
+# ordinary owner audits remain frictionless; mutating/irreversible kinds are ALWAYS gated.
+ACTION_APPROVAL_MAP: Dict[str, str] = {
+    "publish_judgment": "publish_judgment",
+    "production_deploy": "production_deploy",
+    "merge_to_main": "merge_to_main",
+    "destructive_operation": "destructive_operation",
+    "financial_commitment": "financial_commitment",
+    "credential_change": "credential_change",
+    "permission_change": "permission_change",
+    "firestore_rules_deploy": "firestore_rules_deploy",
+    "dependency_addition": "dependency_addition",
+    "sensitive_db_write": "sensitive_db_write",
+    "major_refactor": "major_refactor",
+    "brand_palette_change": "brand_palette_change",
+}
+
+
+def resolve_task_approval(agent_id: str, task_kind: str) -> tuple[bool, str]:
+    """Map registry `requires_approval_for` policy onto a Chief DAG task kind."""
+    action = ACTION_APPROVAL_MAP.get((task_kind or "").strip().lower(), "")
+    if not action:
+        return False, ""
+    spec = AGENT_BY_ID.get(agent_id)
+    if spec is None:
+        # Unknown agent attempting a gated action fails closed.
+        return True, f"Unknown agent '{agent_id}' requested approval-gated action '{action}'."
+    if action in spec.requires_approval_for or action in AGENT_BY_ID["chief-supervisor"].requires_approval_for:
+        return True, f"Registry approval policy requires owner approval for '{action}' ({agent_id})."
+    return True, f"Approval-gated action '{action}' requires explicit owner approval."
+
+
 class ChiefSupervisor:
     """Orchestrates the 21-agent workforce using real tools, DAG dependencies, A2A review, and checkpoints."""
 
@@ -73,13 +106,32 @@ class ChiefSupervisor:
         self._custom_handlers: Dict[str, SpecialistHandler] = {}
         register_mission_handlers(self)
 
+    @staticmethod
+    def approval_policy_report() -> Dict[str, Any]:
+        """Expose transparent registry-to-DAG approval mapping for audit and Codex coordination."""
+        return {
+            "mapped_kinds": dict(ACTION_APPROVAL_MAP),
+            "agents": {
+                aid: list(spec.requires_approval_for)
+                for aid, spec in AGENT_BY_ID.items()
+                if spec.requires_approval_for
+            },
+        }
+
     def register_custom_handler(self, task_kind: str, handler: SpecialistHandler) -> None:
         self._custom_handlers[task_kind] = handler
 
     def plan_instruction(self, instruction: str, *, categories: Optional[Sequence[str]] = None) -> Dict[str, Any]:
         """Decompose natural-language owner instruction into a minimal specialist DAG."""
         if is_mission_instruction(instruction):
-            return mission_plan(instruction)
+            plan = mission_plan(instruction)
+            for t in plan.get("tasks", []):
+                if not t.get("requires_approval"):
+                    req, reason = resolve_task_approval(t["agent"], t["kind"])
+                    if req:
+                        t["requires_approval"] = True
+                        t["approval_reason"] = reason
+            return plan
         text = instruction.lower()
         tasks: List[Dict[str, Any]] = []
         selected: List[str] = ["chief-supervisor"]
@@ -170,6 +222,14 @@ class ChiefSupervisor:
         upstream_keys = [t["key"] for t in tasks]
         tasks.append({"key": "audit", "agent": "independent-auditor", "title": "Independent audit and verification", "kind": "independent_audit", "depends_on": upstream_keys})
         selected.append("independent-auditor")
+
+        # Enforce registry-to-DAG approval mapping on every planned task.
+        for t in tasks:
+            if not t.get("requires_approval"):
+                req, reason = resolve_task_approval(t["agent"], t["kind"])
+                if req:
+                    t["requires_approval"] = True
+                    t["approval_reason"] = reason
 
         return {
             "instruction": redact_secrets(instruction),
