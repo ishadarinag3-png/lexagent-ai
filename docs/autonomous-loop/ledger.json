@@ -141,17 +141,18 @@
     },
     {
       "id": "LOOP-002",
-      "title": "Iteration 2: highest-priority unblocked Muse-lane improvement (selected from ledger)",
+      "title": "Iteration 2: downgrade-only reasoning safeguard (contradiction/temporal/proviso/citation) as standalone layer, no runtime_pipeline edit (PR54 overlap)",
       "lane": "muse",
       "priority": 2,
       "acceptance_criteria": [
-        "criteria defined before editing in ledger",
-        "targeted+full regression pass",
-        "benchmark receipt",
+        "0 upgrades vs base safeguard on frozen216+sprint10 challenge",
+        "FP strictly decreases on >=1 frozen set, FN increase <=2 per set, per-language reported",
+        "flag-off identical to base",
+        "targeted+full regression+verify-audit pass",
         "independent review"
       ],
       "blockers": [],
-      "state": "pending",
+      "state": "quarantined",
       "attempts": 0,
       "depends_on": [
         "LOOP-001"
@@ -160,14 +161,111 @@
         "regression",
         "security",
         "retrieval",
-        "legal_evidence",
         "citation_accuracy",
         "fp_fn",
         "resources_cost",
         "independent_review"
       ],
-      "quality_gates": {},
-      "history": []
+      "quality_gates": {
+        "regression": "passed",
+        "security": "passed",
+        "retrieval": "passed",
+        "legal_evidence": "not_applicable",
+        "citation_accuracy": "passed",
+        "fp_fn": "failed",
+        "resources_cost": "passed",
+        "independent_review": "passed"
+      },
+      "history": [
+        {
+          "at": "2027-01-02T17:47:01.302972+00:00",
+          "from": "pending",
+          "to": "selected",
+          "note": ""
+        },
+        {
+          "at": "2027-01-02T17:47:01.303025+00:00",
+          "from": "selected",
+          "to": "in_progress",
+          "note": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611919+00:00",
+          "from": "in_progress",
+          "to": "validating",
+          "note": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611951+00:00",
+          "event": "gate",
+          "gate": "regression",
+          "result": "passed",
+          "receipt": "877 passed full, verify-audit exit0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611960+00:00",
+          "event": "gate",
+          "gate": "security",
+          "result": "passed",
+          "receipt": "downgrade-only, not wired, enabled default False",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611968+00:00",
+          "event": "gate",
+          "gate": "retrieval",
+          "result": "passed",
+          "receipt": "ranking unchanged, decision layer only",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611976+00:00",
+          "event": "gate",
+          "gate": "legal_evidence",
+          "result": "not_applicable",
+          "receipt": "no legal status change",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611981+00:00",
+          "event": "gate",
+          "gate": "citation_accuracy",
+          "result": "passed",
+          "receipt": "fabricated rejection preserved, upgrades 0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611994+00:00",
+          "event": "gate",
+          "gate": "fp_fn",
+          "result": "failed",
+          "receipt": "FP19->19 both frozen sets, FN +2 sprint10; criteria NOT met",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.611998+00:00",
+          "event": "gate",
+          "gate": "resources_cost",
+          "result": "passed",
+          "receipt": "stdlib, Rs0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T17:51:13.612003+00:00",
+          "event": "gate",
+          "gate": "independent_review",
+          "result": "passed",
+          "receipt": "FAIL completion, PASS safety/honesty, conditions applied",
+          "reviewer": "independent-review-lane"
+        },
+        {
+          "at": "2027-01-02T17:51:13.612050+00:00",
+          "from": "validating",
+          "to": "quarantined",
+          "note": "deliberate close: criteria not met FP unchanged FN+2; owner requeue only; attempts=1 not cap"
+        }
+      ]
     },
     {
       "id": "LEGAL-001",
@@ -423,6 +521,34 @@
       ],
       "quality_gates": {},
       "history": []
+    },
+    {
+      "id": "GRAPH-VAL-001",
+      "title": "Graph schema/typed-edge validation + integrity census (warn-only)",
+      "lane": "muse",
+      "priority": 3,
+      "acceptance_criteria": [
+        "seeded invalid fixture 1 violation/rule, 0 FP clean",
+        "census of existing graph published",
+        "warn-mode traversal diff empty",
+        "full regression+review"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "depends_on": [],
+      "blockers": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
     }
   ],
   "iterations": [
@@ -434,11 +560,21 @@
       "tests": "871 full pre-fix; 7 targeted post-fix",
       "ci": "pending push",
       "at": "2027-01-02T17:46:50.709204+00:00"
+    },
+    {
+      "number": 2,
+      "task_id": "LOOP-002",
+      "result": "quarantined negative result, criteria not met",
+      "commit": "pending",
+      "tests": "877 passed full; 13 targeted",
+      "ci": "pending push",
+      "benchmark": "FP19->19/19->19 FN18->18/8->10 upgrades0",
+      "at": "2027-01-02T17:51:13.612109+00:00"
     }
   ],
   "checkpoint": {
     "last_validated_commit": "pending",
-    "next_task_id": "LOOP-002",
-    "updated_at": "2027-01-02T17:46:50.709364+00:00"
+    "next_task_id": "GRAPH-VAL-001",
+    "updated_at": "2027-01-02T17:51:13.612135+00:00"
   }
 }
