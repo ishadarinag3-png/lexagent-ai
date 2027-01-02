@@ -1,0 +1,220 @@
+{
+ "date": "2027-01-02",
+ "publication_allowed": false,
+ "gate0_status": "OPEN",
+ "level_a_count": 0,
+ "note": "Excerpt hashes are SHA-256 of stored short excerpt text only, not official document bytes. Authenticity distinct from proposition accuracy. India Code not automated-fetched.",
+ "sources": {
+  "S07-BSA-NCRB": {
+   "identity": "Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), official MHA/NCRB reproduction, ss.1-170 page; excerpts read ss.2,3,39(2),56-93",
+   "publisher": "National Crime Records Bureau, Ministry of Home Affairs",
+   "url": "https://www.ncrb.mha.gov.in/uploads/SankalanPortal/ChaptersBSA.html",
+   "retrieval_date": "2027-01-02",
+   "page_crawled": "2027-01-01",
+   "anchors": {
+    "s.2": "2(1)(b) \"conclusive proof\"; (d) \"document\" includes electronic and digital records; (e) \"evidence\" includes statements given electronically and documents including electronic or digital records; (h) \"may presume\"; (l) \"shall presume\"",
+    "s.3": "3. Evidence may be given of facts in issue and relevant facts, and of no others.",
+    "s.39": "39(2) opinion of the Examiner of Electronic Evidence referred to in section 79A of the Information Technology Act, 2000, is a relevant fact.",
+    "s.56": "56. Contents of documents may be proved by primary or secondary evidence.",
+    "s.57": "57. Primary evidence means the document itself produced for inspection of the Court. Expl.3 uniform-process copies; Expl.5 electronic record from proper custody is primary evidence unless disputed; Expl.6-7 stored recordings/automated storage.",
+    "s.58": "58. Secondary evidence includes certified copies, mechanical copies, copies compared with original, counterparts, oral/written admissions.",
+    "s.59": "59. Documents shall be proved by primary evidence except in cases hereinafter mentioned.",
+    "s.60": "60. Secondary evidence may be given where original in possession of opponent/out of reach, admitted, destroyed/lost, not easily movable, public document s.74, certified copy permitted, numerous accounts. Expl.(iii) cl.(e)/(f): certified copy only.",
+    "s.61": "61. Admissibility of electronic/digital record not denied as such; subject to s.63, same legal effect as other document.",
+    "s.62": "62. Contents of electronic records may be proved in accordance with s.63.",
+    "s.63": "63(1)-(4) computer output deemed document if conditions satisfied; certificate signed by person in charge and expert, best of knowledge and belief, Schedule.",
+    "s.64": "64. Notice to produce before secondary evidence under s.60(a), with proviso exceptions.",
+    "s.65": "65. Signature/handwriting alleged must be proved to be in that person’s handwriting.",
+    "s.66": "66. Except secure electronic signature, electronic signature of subscriber must be proved.",
+    "s.67": "67. Attested document not used until one attesting witness called if alive/subject/capable; proviso: registered document not being a will need not call attesting witness unless execution specifically denied.",
+    "s.68": "68. If no attesting witness found, prove attestation handwriting and executant signature handwriting.",
+    "s.69": "69. Admission of execution by party to attested document sufficient proof as against him.",
+    "s.70": "70. Attesting witness denies/does not recollect: execution may be proved by other evidence.",
+    "s.71": "71. Attested document not required by law to be attested may be proved as unattested.",
+    "s.72": "72. Comparison of signature/writing/seal with admitted/proved; finger impressions.",
+    "s.73": "73. Court may direct production of Digital Signature Certificate / public-key verification.",
+    "s.74": "74(1) public documents: acts/records of sovereign authority, official bodies/tribunals, public officers legislative/judicial/executive; public records kept in State/UT of private documents. 74(2) all other documents private.",
+    "s.75": "75. Public officer having custody shall give copy on demand/payment of legal fees with true-copy certificate dated, subscribed with name and official title, sealed where authorised. Expl. deemed custody.",
+    "s.76": "76. Certified copies may be produced in proof of contents of public documents.",
+    "s.77": "77. Proof of other official documents: (a) government acts/orders/notifications, (b) Parliament/State Legislature proceedings, (c) Gazette copies, (d) foreign acts, (e) municipal/local body, (f) other foreign public documents certified by legal keeper with Notary/Consul certificate.",
+    "s.78": "78(1) Court shall presume genuine certificate/certified copy duly certified, substantially in form/manner directed by law; 78(2) official character presumed.",
+    "s.79": "79. Court shall presume genuineness/truth/due taking of record of evidence/statement/confession signed by Judge/Magistrate/authorised officer.",
+    "s.80": "80. Court shall presume genuineness of Official Gazette/newspaper/journal and documents directed by law to be kept, substantially in required form and proper custody. Expl. proper custody.",
+    "s.81": "81. Court shall presume genuineness of electronic/digital Official Gazette or record directed by law to be kept, proper form/custody.",
+    "s.82": "82. Court shall presume maps/plans made by Central/State Government authority were so made and accurate; maps/plans for a cause must be proved accurate.",
+    "s.83": "83. Court shall presume genuineness of government-printed laws and reports of decisions.",
+    "s.84": "84. Court shall presume power-of-attorney executed before/authenticated by Notary Public, Court, Judge, Magistrate, Indian Consul/Vice-Consul or Central Government representative was so executed/authenticated.",
+    "s.85": "85. Court shall presume electronic agreement with electronic/digital signatures so concluded.",
+    "s.86": "86(1)-(2) secure electronic record/signature presumptions unless contrary proved; 86(2)(b) no presumption for non-secure record/signature authenticity/integrity.",
+    "s.87": "87. Court shall presume Electronic Signature Certificate information correct except unverified subscriber information, if accepted.",
+    "s.88": "88(1) Court may presume certified copy of foreign judicial record genuine/accurate if certified in manner certified by Central Government representative; 88(2) Political Agent deemed representative.",
+    "s.89": "89. Court may presume book/map/chart on public/general interest written/published by purported person/time/place.",
+    "s.90": "90. Court may presume electronic message corresponds with message fed for transmission; shall not presume sender.",
+    "s.91": "91. Court shall presume document called for and not produced after notice was attested, stamped and executed as required by law.",
+    "s.92": "92. Court may presume 30-year-old document from proper custody signature/handwriting/execution/attestation.",
+    "s.93": "93. Court may presume 5-year-old electronic record from proper custody electronic signature affixed by purported/authorised person."
+   },
+   "excerpt_sha256": {
+    "s.2": "52b1c031f710b6920b0eefa7335a0e8ca182d073c2a7290420c6f8fd6fe89206",
+    "s.3": "9b7d9ef8219a14e826e377e51d7c52187f317cb4ec174b7016d0ab8a8d4ebbaf",
+    "s.39": "b4f6d59197f03f3026491d8ddcffe68b9a1e4e28e31e4e0a7f84eb18fffc2b63",
+    "s.56": "559f8b399ee4bace0eff1aca81e8189a62a70d9ac4f315aaef7ffea2a593b46d",
+    "s.57": "24b942db502143b2771564c3edb7fb1d57a7cd1fcb8654a39d08cf822e40173c",
+    "s.58": "be96503ac0a525b8653bbdb75e5aef6ddcfdddf6202b93e45cb8214e8d806ee0",
+    "s.59": "0a078765b61f1f969affa0947b2f30c4ce8edd8b634948ee13eaa1033b5aa161",
+    "s.60": "4c794398fb5b9e02142c510ede1adcf13e2b02d39849be690f4ccb3e687f796e",
+    "s.61": "dc191912dfc9abb4b98bed945fc38d48190c0b86d78b35de2bc2125bcf56bc67",
+    "s.62": "0b7208ae594f838106e71abfd152bf4f5943375105945d2a8a3d82c1427d3533",
+    "s.63": "f5da4b93199078749060af69b068f41e9d6fff1ac7fa9f5eeda66b4afd9adf3b",
+    "s.64": "0573994462d244005239e3e91110c8018a34eeb9c994d8441cd168178456ee0a",
+    "s.65": "fcc2d1e855ebf3dda5e476c71c5dd23fcef48304a600b755cf44851378d8ab6e",
+    "s.66": "749009859a4c004ebda5c7cc2b323c05ba5468eae697ceb2bd37808288da9054",
+    "s.67": "f0832b1f7d97ac01950c024a113529c9e8edae46a7a0f836220c8a4f1cd388f4",
+    "s.68": "691a46a2796a749513cd22b9cb92496378bbf8fe19a408d2454c3efbdc367617",
+    "s.69": "ef1838d0371873cc0cec52d3dfae7daddf72bd0048944b294fc6a0d07a076162",
+    "s.70": "ab498512363f6d90411b5762b4b25d7483e6065786476ea89adb7dd64246f088",
+    "s.71": "97e88f3eba70f54686c8defe64efe1d658463c4c4153df46ccdab12b7f3b4c8f",
+    "s.72": "e3be4d54d6443d42953756cb2aa3f17a39ae6971bf6679ed46522522d37067cc",
+    "s.73": "9c7de3212d610be0827996b0294ec3ec30fa77574055c9dd52b65a9fb24cb822",
+    "s.74": "e0c4f7ab0208010462d92582af98a5c978640dea34043e7a4b01076e5bea3727",
+    "s.75": "bbe873e8429abce1651954dcf3b1c40699206340f301ef762a32623af4115086",
+    "s.76": "5a67150c9bde074369f81453a36e24b6f3fe26887e65fac3990d59388879f987",
+    "s.77": "a2f4d09e751f2c86797c1148176a79bcc4b7a173e349b8a48299e68e0eb9571c",
+    "s.78": "1a56a5e0524618698fce611149c28ab9e6f0f0205847ce5f0869f97ae07d5cbe",
+    "s.79": "e8872c49c21aabbabf403010d455fe49fbaceb0d0c46626a1c1107aaac4a1292",
+    "s.80": "d0da0808f4b242308b59f715a6b53b871981fa7540eac9705fb66f5aea22948f",
+    "s.81": "75428712a2ce5ee5c20048e30ad40a4b8ea5828d1307d5c2e221eab736d93e09",
+    "s.82": "ebf72fb93b60ec837b065e75ce844a4b4fc3b7a2109af52acf1f2caa653e1f6e",
+    "s.83": "5094d91ce61c8f4dc13583702e6852c8a88edea99e042ab69fcd91ebe07090e7",
+    "s.84": "0850b391d211c957bd20b9a187551b57e5048ac7a19403d8cbaee9cc644b1151",
+    "s.85": "c518ebfbc083f4842b29cb9d556781a6f1a8a7d494c138c21ec33671f03cf9fb",
+    "s.86": "4eb8ac3a7fe6ca9ff461426b8b4bb8572ac58dcfda0e25db54e1120caf2ec04b",
+    "s.87": "abb1386ac0a52eb104a692eab3bd9cf8b300e44c0100c1f25a8731af67c6e49a",
+    "s.88": "83494b9c76504ea537ce61f21b6fccdb54d5a9b1d650b72ec9bb2cf5db648d80",
+    "s.89": "c4fe405341d213898b99e5d1671f24d025a9b8fae4b3d770207188a3e513a2b1",
+    "s.90": "a026931dbb4d25725eafd22a62f548a989575eefe767a03a5573213d8fd2464b",
+    "s.91": "90c8e0b7070aae94692879671a35b84e8b83c4df6f3b783d475ab55b269ac778",
+    "s.92": "497ab872a526f8b420d3607c88877bca48cff063a9670e280305ae0515da3957",
+    "s.93": "90c2091a8c3335f45464c3e396b6cbb245eb7a446da611191312f8c81843c050"
+   }
+  },
+  "S07-BK-GAZETTE": {
+   "identity": "Bankers’ Books Evidence Act, 2026 (Act 15 of 2026), Gazette Extraordinary Part II s.1 No.30, 13-8-2026, CG-DL-E-13082026-275446, ss.1-16 + First/Second Schedules",
+   "publisher": "e-Gazette of India, Legislative Department",
+   "url": "https://egazette.gov.in/WriteReadData/2026/275446.pdf",
+   "retrieval_date": "2027-01-02",
+   "page_crawled": "2027-01-01",
+   "anchors": {
+    "s.1": "1(1) Bankers’ Books Evidence Act, 2026; 1(2) commencement by Gazette notification. Assent 13-8-2026, Gazette Part II s.1 No.30, CG-DL-E-13082026-275446.",
+    "s.2": "2(1)(b) bankers’ books include records in physical/electronic/digital form onsite/offsite/cloud; 2(1)(c) certified copy with s.3(1)/(2) certificate; 2(1)(f) legal proceeding.",
+    "s.3": "3(1) physical-form certificate contents (a)-(e), First Schedule; 3(2) electronic/digital certificate, Second Schedule; 3(3) date, manual/digital/electronic signature by branch/office head or authorised officer, full name/designation; best of knowledge and belief.",
+    "s.4": "4. Central Government may extend Act to financial-sector entities by notification.",
+    "s.5": "5. Certified copy received as prima facie evidence of existence of entry, admitted as evidence of matters/transactions/accounts to same extent as original, not further.",
+    "s.6": "6. Non-obstante: admissibility of electronic/digital banker’s book record not denied as such; subject to s.7 admissible, valid, legally enforceable as other evidence.",
+    "s.7": "7(1)(a)-(j) conditions incl. regular use/feeding, proper operation, true copy, authorised persons/no unauthorised alteration, transfer safeguards, no tampering, secure network; 7(2) standalone/system/network/resource/intermediary treated as single system.",
+    "s.8": "8(1) bank officer not compellable to produce book/appear where bank not party, unless Court order for special cause recorded in writing; 8(2)(a)-(c) special cause grounds.",
+    "s.9": "9(1) Court may order inspection/copies or bank to prepare/produce certified copies with further no-other-entries certificate; 9(2) service three clear days exclusive of bank holidays unless Court otherwise directs; 9(3) bank may offer books at trial or show cause. No sub-section (4).",
+    "s.10": "10(1) costs in Court discretion; 10(2) enforceable as if bank party; 10(3) costs order executed as money decree by designated Civil Court; 10(4) no derogation.",
+    "s.11": "11. ss.8-10 order construed as officer not below Superintendent of Police / specified officer for investigation/inquiry.",
+    "s.12": "12. Central Government may modify Schedule certificates by notification.",
+    "s.13": "13. Protection for good-faith action.",
+    "s.14": "14. Power to remove difficulties, 2-year limit, laid before Parliament.",
+    "s.15": "15. Every notification laid before each House of Parliament as soon as may be after issue.",
+    "s.16": "16(1) 1891 Act repealed; 16(2)(a)-(g) savings incl. (e) proceedings continued under repealed enactment; 16(3) GCA s.6."
+   },
+   "excerpt_sha256": {
+    "s.1": "647fa5e2764b63061c9f61f881407149057b75f799ea9354ad754b9dd2c7085a",
+    "s.2": "2b35e1fb630e5357fde762e16e0094ed80c90c5445b7534940dc7e4a4309d084",
+    "s.3": "db31594781ad36abfe337590e9cc29ef0755e40ad7938db1fc8a7204d2e02ff6",
+    "s.4": "eadb708342b7a12e5fe6f2682c05918ef9c4c088a2f9478f9e7f2d59165790f6",
+    "s.5": "8be9b6e83070c65abda94e9fb6a062bc9551e75b0c1d96709e001192574c717f",
+    "s.6": "dbb906a268b87e613fadc1dbfc77d682f641a9f961845ddb8bb5cc40154de4f1",
+    "s.7": "40c4cf3c95965c378b4eccd1c00ee008d839b8b2acf89ce0dcc567aab4236410",
+    "s.8": "1def61d507b5773af7a5232cb61d92e8ca793113b4e05ca2048138848327812f",
+    "s.9": "27476598f7afa89f86cf0aee7a5cee6fbabf1cf319ce37500c59ac0da17bed86",
+    "s.10": "a67e743890f795d0ec7052180fdd4c6c815be311e6670dccac28c8829b14366a",
+    "s.11": "78ee970b674957da65c8b7b9195d7fa04c4cd6cd6490e7831b006ce7fc79d417",
+    "s.12": "cb288dceec4c635a78de87bc4e101d3511c442e06ed540a3fe2ecf79ef8bafa8",
+    "s.13": "e75a31e8d7ec1e8be18391a25be6eab21dc03ff7d9315918c798722dc17794d5",
+    "s.14": "a0aa2cfa0fbcdd46ee25144c16dc963a95e9cde10e6f918e75029de5cdd46b25",
+    "s.15": "0e9c0b3757f2a455e80fb8c1aacb7bd2842cfae18dc1567eb3a3085f1423f629",
+    "s.16": "c1606dad0e2edff39f2646fd532c7330fd28cb5e844412b7de5dce3cb6b591a7"
+   }
+  },
+  "S07-SCI-ISA63": {
+   "identity": "Janki Narayan Bhoir v Narayan Namdeo Kadam, Appeal (Civil) 11194/1995, judgment 17-12-2002, quoting ISA s.63(c) and IEA ss.68/71",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/18671.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "ISA s.63(c)": "63(c) will attested by two or more witnesses who saw testator sign/mark or received personal acknowledgement; each signs in testator presence; not necessary more than one present at same time; no particular form."
+   },
+   "excerpt_sha256": {
+    "ISA s.63(c)": "4901fc5e9865ef9ca145f3a64eba765f9de46c4c3fb135fbf3610ce46709753a"
+   }
+  },
+  "S07-SCI-HSA15": {
+   "identity": "Bhagat Ram (Dead) by LRs v Teja Singh (Dead) by LRs, Appeal (Civil) 3663/1984, judgment 06-11-2001, quoting HSA s.15",
+   "publisher": "Supreme Court of India",
+   "url": "https://api.sci.gov.in/jonew/judis/18097.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "HSA s.15": "15(1) female Hindu intestate devolution order (a)-(e); 15(2)(a) property inherited from father/mother to heirs of father absent son/daughter; 15(2)(b) from husband/father-in-law to heirs of husband.",
+    "HSA s.14(1)": "Judgment records s.14(1) effect: limited right became full ownership (paraphrase in judgment, not full statutory text)."
+   },
+   "excerpt_sha256": {
+    "HSA s.15": "5c9d6bbc7609646db84e34a40ba4fed947b542aabfc85f87e67f78d86575fcd5",
+    "HSA s.14(1)": "ebb996da9d70ef31d938cc741c579a634c39583fd66d1be93f8407098742eecb"
+   }
+  },
+  "S07-PHHC-O39": {
+   "identity": "P&H High Court Rules and Orders Vol.I Ch.1 Part L para 3 (temporary injunctions, Order XXXIX CPC) as amended C.S.84 dated 21-11-2022 (search-index excerpt)",
+   "publisher": "Punjab and Haryana High Court",
+   "url": "http://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol-I-pdf/chap1partLV1.pdf",
+   "retrieval_date": "2027-01-02",
+   "anchors": {
+    "CPC Order XXXIX": "Temporary injunction: subordinate Courts scrutinise plaint/application/affidavit; use Order XXXIX rules with great discrimination (Rules para 3)."
+   },
+   "excerpt_sha256": {
+    "CPC Order XXXIX": "ca80bdc616679fa74badd7f6f71654aa304ce1d840b60c32349581e3b9dcbd2f"
+   }
+  },
+  "S07-REG-CPC148A": {
+   "identity": "Gate0 register G0-DOC-001 CPC s.148A excerpt (reused, no new India Code fetch)",
+   "publisher": "India Code excerpt already in data/gate0/source_register.json",
+   "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+   "retrieval_date": "2027-01-02 (register reuse)",
+   "anchors": {
+    "CPC s.148A(5)": "caveat shall not remain in force after expiry of ninety days from date lodged unless application referred to in sub-section (1) made before expiry."
+   },
+   "excerpt_sha256": {
+    "CPC s.148A(5)": "5e51fec530fd758363ca29c33fd6be870b136f1b79f1be324021b7472fed86f6"
+   }
+  }
+ },
+ "fee_recheck": {
+  "date": "2027-01-02",
+  "query": "site:punjab.gov.in court fee schedule Punjab registration fee copying charges district courts",
+  "result": "not-located",
+  "detail": "Results were individual e-registration receipts (rera.punjab.gov.in), transport registration, Punjab Medical Registration Rules, RCMS, and a Pondicherry Revenue citizen charter hosted on rcms.punjab.gov.in — none is a current Punjab court-fee/registration-fee/district copying schedule. No figures invented; 28 fee-blocked claims stay awaiting."
+ },
+ "not_located_attempts": [
+  {
+   "target": "Repealing and Amending Act 2025 Gazette PDF (ISA s.213 omission)",
+   "result": "not-located on egazette.gov.in search 2027-01-02; secondary reports rejected as non-primary; s.213 claims stay awaiting"
+  },
+  {
+   "target": "Hindu Succession Act / Indian Succession Act consolidated official text outside India Code",
+   "result": "not located on legislative.gov.in search; SCI judgment quotations used for ISA s.63(c)/HSA s.15 only"
+  },
+  {
+   "target": "CPC ss.10/16/141, Order XLI R.5 official text",
+   "result": "P&H HC search returned Rules/judgment references only; only Order XXXIX anchor used, other CPC claims stay awaiting"
+  }
+ ],
+ "partial_contradicted_outdated_recheck": {
+  "partially_supported_143": "Rechecked against Sprint07 BSA/Bankers texts; 0 promoted to supported (anchor-match != supported; full proposition + human review owed).",
+  "contradicted_1": "P500-CH76-18 confirmed: Gazette Act 15/2026 s.9(1)-(3) only, no s.9(4); s.9(1) inspection text now directly located.",
+  "outdated_2": "P500-CH78-04/08 confirmed outdated in part: BSA ss.60,77,88(2) text now located on MHA/NCRB page; per-claim inventory tailoring still owed (Sprint05 revise/confirm stands)."
+ }
+}
