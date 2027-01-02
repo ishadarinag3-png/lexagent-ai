@@ -775,6 +775,36 @@
           "note": "iteration4 scheduled run"
         }
       ]
+    },
+    {
+      "id": "GRAPH-VAL-003",
+      "title": "GW01 anchor-overlap check: edge anchor vs register anchors for 10 excerpt-present edges + 041/042 register-entry draft package (no register mutation)",
+      "lane": "muse",
+      "priority": 5,
+      "acceptance_criteria": [
+        "each of 10 GW01 edges classified anchor_matched/anchor_unmatched against register anchors with exact strings",
+        "041/042 draft register entries prepared as proposal only, register file unchanged, Gate0/counsel pending",
+        "warn-only, traversal diff empty, no status change",
+        "full regression+independent review"
+      ],
+      "depends_on": [
+        "GRAPH-VAL-002"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "blockers": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
     }
   ],
   "iterations": [
@@ -820,7 +850,7 @@
   ],
   "checkpoint": {
     "last_validated_commit": "ca48beb",
-    "next_task_id": null,
+    "next_task_id": "GRAPH-VAL-003",
     "updated_at": "2027-01-02T19:22:57.853574+00:00"
   }
 }
