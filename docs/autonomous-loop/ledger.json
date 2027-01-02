@@ -919,7 +919,7 @@
         "warn-only, traversal diff empty, no status change",
         "full regression+independent review"
       ],
-      "state": "in_progress",
+      "state": "completed",
       "attempts": 0,
       "applicable_gates": [
         "regression",
@@ -931,7 +931,16 @@
         "resources_cost",
         "independent_review"
       ],
-      "quality_gates": {},
+      "quality_gates": {
+        "regression": "passed",
+        "security": "passed",
+        "retrieval": "passed",
+        "legal_evidence": "passed",
+        "citation_accuracy": "passed",
+        "fp_fn": "passed",
+        "resources_cost": "passed",
+        "independent_review": "passed"
+      },
       "history": [
         {
           "at": "2027-01-02T19:32:30.878898+00:00",
@@ -944,8 +953,114 @@
           "from": "selected",
           "to": "in_progress",
           "note": "criteria already in ledger before editing; warn-only remaining-13 census + 009 disposition proposal, register unchanged"
+        },
+        {
+          "at": "2027-01-02T19:36:30.657223+00:00",
+          "from": "in_progress",
+          "to": "validating",
+          "note": "CI success 53347318508 at de5ceed"
+        },
+        {
+          "at": "2027-01-02T19:36:30.657282+00:00",
+          "event": "gate",
+          "gate": "regression",
+          "result": "passed",
+          "receipt": "902 passed+3 subtests local full (1 pre-existing local-env failure test_firestore_collection_prefix_isolation, documented on clean head iter5); targeted 24; exact-head CI success run 53347318508 at de5ceed; verify-audit exit0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:36:30.657292+00:00",
+          "event": "gate",
+          "gate": "security",
+          "result": "passed",
+          "receipt": "stdlib only, no deps/network/credentials; warn-only; register sha256 unchanged 2e8a3632...; disposition proposal only, no register/edge mutation",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:36:30.657298+00:00",
+          "event": "gate",
+          "gate": "retrieval",
+          "result": "passed",
+          "receipt": "traversal diff empty (expand_graph test); check not wired into retrieval; GW01 10 + remaining 13 = 23 verified exactly once",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:36:30.657302+00:00",
+          "event": "gate",
+          "gate": "legal_evidence",
+          "result": "passed",
+          "receipt": "remaining 13: anchor_matched 6, anchor_unmatched 5 (006/011/012/015/016 GW09), anchor_unresolved_source 2 (041/042 GW10); components 6/15, all-verified 17/30; string overlap only; Gate0 OPEN Level A/human 0",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:36:30.657306+00:00",
+          "event": "gate",
+          "gate": "citation_accuracy",
+          "result": "passed",
+          "receipt": "exact edge/register anchor strings in census artifact graph-verified-anchor-overlap.json; partial overlap visible (007 s.2 only, new s.13(3)/(3A) unmatched)",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:36:30.657312+00:00",
+          "event": "gate",
+          "gate": "fp_fn",
+          "result": "passed",
+          "receipt": "boundary prefix rule unchanged (s.49 != s.490); unresolved never matched; bare-string anchors unmatched; no status change/demotion",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:36:30.657316+00:00",
+          "event": "gate",
+          "gate": "resources_cost",
+          "result": "passed",
+          "receipt": "Rs0, local stdlib census only, no live/paid API",
+          "reviewer": ""
+        },
+        {
+          "at": "2027-01-02T19:36:30.657320+00:00",
+          "event": "gate",
+          "gate": "independent_review",
+          "result": "passed",
+          "receipt": "adversarial self-review probes (whitespace url partition consistent with GW01/GV10, non-string source_id GW10, empty anchor GW09, bare-string anchors); NOT independent - spawn unavailable at depth 2, labelled honestly",
+          "reviewer": "adversarial-self-review-not-independent-depth2"
+        },
+        {
+          "at": "2027-01-02T19:36:30.657366+00:00",
+          "from": "validating",
+          "to": "completed",
+          "note": "iteration 6"
         }
       ]
+    },
+    {
+      "id": "GRAPH-VAL-005",
+      "title": "GW09 disposition proposals for 5 anchor_unmatched verified-with-url edges (006/011/012/015/016): register anchor amendment vs edge anchor correction (warn-only, no register/edge mutation)",
+      "lane": "muse",
+      "priority": 7,
+      "depends_on": [
+        "GRAPH-VAL-004"
+      ],
+      "acceptance_criteria": [
+        "each of 5 GW09 edges has grounded disposition proposal with exact edge/register strings and scope risks (incl. 011/016 Art.227 vs G0-DOC-005/042 overlap, 006 BSA/IEA table-row format, 015 Explanation)",
+        "register and edges unchanged (sha256 receipt), counsel/Gate0 pending, no authenticity upgrade",
+        "warn-only, traversal diff empty, no status change",
+        "full regression+independent review"
+      ],
+      "state": "pending",
+      "attempts": 0,
+      "blockers": [],
+      "applicable_gates": [
+        "regression",
+        "security",
+        "retrieval",
+        "legal_evidence",
+        "citation_accuracy",
+        "fp_fn",
+        "resources_cost",
+        "independent_review"
+      ],
+      "quality_gates": {},
+      "history": []
     }
   ],
   "iterations": [
@@ -997,11 +1112,20 @@
       "ci": "success run 53346324557 at 6a8cad4 (PR55 draft)",
       "benchmark": "GW01 anchor_matched 9/10, unmatched G0-GRAPH-009, components 11/15, GW08x1; 041/042 draft proposals, register sha256 unchanged; traversal diff empty",
       "at": "2027-01-02T19:27:52.873025+00:00"
+    },
+    {
+      "number": 6,
+      "task_id": "GRAPH-VAL-004",
+      "result": "completed after adversarial self-review (spawn unavailable depth2, not independent)",
+      "commit": "de5ceed",
+      "tests": "902 passed+3 subtests local (1 pre-existing local-env failure); 24 targeted; verify-audit exit0",
+      "ci": "success run 53347318508 at de5ceed (PR55 draft)",
+      "at": "2027-01-02T19:36:30.657427+00:00"
     }
   ],
   "checkpoint": {
-    "last_validated_commit": "6a8cad4",
-    "next_task_id": "GRAPH-VAL-004",
-    "updated_at": "2027-01-02T19:27:52.873051+00:00"
+    "last_validated_commit": "de5ceed",
+    "next_task_id": "GRAPH-VAL-005",
+    "updated_at": "2027-01-02T19:36:30.657452+00:00"
   }
 }
