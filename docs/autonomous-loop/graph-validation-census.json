@@ -1,0 +1,107 @@
+{
+  "mode": "warn_only",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "edges_checked": 42,
+  "pairs_checked": 20,
+  "violations": [],
+  "warnings": [
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-003",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-009",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-018",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-019",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-023",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-024",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-031",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-032",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-033",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW01",
+      "subject": "G0-GRAPH-038",
+      "detail": "verified edge without evidence_url"
+    },
+    {
+      "rule": "GW02",
+      "subject": "G0-GRAPH-012",
+      "detail": "pair downgrades verified edge to candidate (allowed, sensitivity only)"
+    },
+    {
+      "rule": "GW03",
+      "subject": "G0-GRAPH-007",
+      "detail": "edge_id mapped to 2 doc pairs"
+    }
+  ],
+  "violations_by_rule": {},
+  "warnings_by_rule": {
+    "GW01": 10,
+    "GW02": 1,
+    "GW03": 1
+  },
+  "census": {
+    "total_edges": 42,
+    "edges_by_status": {
+      "candidate": 19,
+      "verified": 23
+    },
+    "edges_by_family": {
+      "amendment": 8,
+      "citation": 10,
+      "hierarchy": 5,
+      "repeal": 1,
+      "reuse_candidate": 1,
+      "saving": 3,
+      "structural": 8,
+      "temporal": 6
+    },
+    "treatment_edges": 0,
+    "pairs_total": 20,
+    "pairs_by_status": {
+      "candidate": 7,
+      "verified": 13
+    },
+    "corpus_docs_known": 32,
+    "edge_sources": [
+      "data/graph_sprint06/graph_sprint06.json",
+      "data/graph_sprint07/graph_sprint07.json",
+      "data/graph_sprint08/graph_sprint08.json"
+    ],
+    "pairs_source": "data/graph_sprint08/graph_sprint08.json"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "mode": "proposal_only_no_register_or_edge_mutation",
+  "task": "GRAPH-VAL-004",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "human_review_count": 0,
+  "register_file": "data/gate0/source_register.json",
+  "register_sha256_at_proposal": "2e8a3632de7c0c102466295e05aefd4c1cc81cf8d89161328ba4da45bd71ba2f",
+  "register_documents_at_proposal": 11,
+  "finding": {
+    "rule": "GW08",
+    "classification": "anchor_unmatched",
+    "detail": "edge anchor 's.16 Schedule' has no string overlap with G0-DOC-010 register anchors; string overlap only, not proposition support or falsity"
+  },
+  "edge": {
+    "edge_id": "G0-GRAPH-009",
+    "from": "Commercial Courts Act 2015 Schedule",
+    "to": "CPC 1908 ss.26, 35, 35A, First Schedule",
+    "relation": "amends",
+    "relation_family": "amendment",
+    "status": "verified",
+    "anchor": "s.16 Schedule",
+    "evidence_url": "",
+    "source_id": "G0-DOC-010",
+    "provenance": "Official Schedule text (Sprint03 verified); scope limited to commercial disputes.",
+    "qualifier": "carried_from_sprint03_scope_commercial_disputes_only"
+  },
+  "register_entry": {
+    "source_id": "G0-DOC-010",
+    "document_identity": "The Commercial Courts Act, 2015 (Act 4 of 2016), s.16 and Schedule (amendments to CPC, 1908 for commercial disputes)",
+    "anchors": [
+      "Schedule para 1 (CPC s.26 proviso)",
+      "Schedule para 2 (CPC s.35 substitution)"
+    ],
+    "excerpt_scope_note": "stored excerpt covers Schedule heading '(See section 16)' + paras 1-2 only (CPC s.26 proviso, s.35 substitution); it does not capture Schedule text for CPC s.35A / First Schedule Orders named in the edge 'to'",
+    "authenticity_status": "official-primary",
+    "counsel_review_status": "pending",
+    "gate0_status": "open_blocked_pending_counsel"
+  },
+  "gw01_evidence_url_gap_cured_by_either_option": false,
+  "options": [
+    {
+      "option": "A_amend_register_anchors_G0-DOC-010",
+      "changes": [
+        "anchors += 's.16 Schedule' (label already present in document_identity and excerpt heading 'SCHEDULE (See section 16)')",
+        "capture verbatim full Schedule excerpt (incl. s.35A/First Schedule paras) + recompute sha256/sha256_scope/retrieval_date on capture; null/not-invented until then"
+      ],
+      "effect": "GW08 clears by string overlap; edge anchor and breadth unchanged",
+      "risks": [
+        "anchor addition alone does NOT verify s.35A/First Schedule scope -- excerpt currently paras 1-2 only",
+        "must not be read as counsel approval, licence or Level A"
+      ],
+      "then": "only after Babbu/counsel Gate 0 approval; GW01 (no evidence_url) remains until evidence_url separately approved/backfilled"
+    },
+    {
+      "option": "B_correct_edge_anchor_G0-GRAPH-009",
+      "changes": [
+        "edge anchor 's.16 Schedule' -> 'Schedule paras 1-2' (expands to para 1/para 2, both overlap register anchors)"
+      ],
+      "effect": "GW08 clears by string overlap; register unchanged",
+      "risks": [
+        "narrows/misdescribes edge: 'to' still claims ss.26, 35, 35A, First Schedule, broader than paras 1-2",
+        "loses s.16 statutory hook; would need matching 'to'/provenance narrowing or edge split, a legal-content decision"
+      ],
+      "then": "only after Babbu/counsel Gate 0 approval with 'to' scope reconciled; GW01 remains"
+    }
+  ],
+  "recommendation": "A preferred on string/identity evidence (s.16+Schedule already the register document identity), conditional on full-Schedule excerpt capture before any reliance on s.35A/First Schedule scope; B only if Babbu/counsel decide to narrow the edge itself. No option executed here.",
+  "decision_owed": "Babbu/counsel: choose A vs B (or split/narrow edge), approve full-Schedule capture; register and edge unchanged until then; counsel/Gate 0 pending"
+}

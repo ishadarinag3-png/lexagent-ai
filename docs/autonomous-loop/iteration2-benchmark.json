@@ -1,0 +1,104 @@
+{
+  "provenance": {
+    "datasets": [
+      "data/benchmark_sprint13/heldout_queries.jsonl (216)",
+      "data/sprint10_challenge/challenge_queries.jsonl (162)"
+    ],
+    "definition": "FP=answered abstain-expected; FN=abstained answer-expected; base=safeguard_decision top5 hybrid rerank hits",
+    "first_eval": "proviso flag on 196/216, FN explosion; fix derived from frozen eval then re-measured same sets = tuning-on-frozen disclosed, sets no longer untouched held-out for this layer",
+    "date": "2027-01-02",
+    "commit_base": "8fee8a7"
+  },
+  "results": {
+    "sprint13_frozen216": {
+      "n": 216,
+      "base": {
+        "fp": 19,
+        "fn": 18,
+        "tp": 114,
+        "tn": 65,
+        "upgrades_vs_base": 0,
+        "by_lang": {
+          "en": {
+            "fp": 2,
+            "fn": 8
+          },
+          "pa": {
+            "fp": 7,
+            "fn": 5
+          },
+          "hi": {
+            "fp": 10,
+            "fn": 5
+          }
+        }
+      },
+      "reasoning": {
+        "fp": 19,
+        "fn": 18,
+        "tp": 114,
+        "tn": 65,
+        "upgrades_vs_base": 0,
+        "by_lang": {
+          "en": {
+            "fp": 2,
+            "fn": 8
+          },
+          "pa": {
+            "fp": 7,
+            "fn": 5
+          },
+          "hi": {
+            "fp": 10,
+            "fn": 5
+          }
+        }
+      }
+    },
+    "sprint10_challenge162": {
+      "n": 162,
+      "base": {
+        "fp": 19,
+        "fn": 8,
+        "tp": 73,
+        "tn": 62,
+        "upgrades_vs_base": 0,
+        "by_lang": {
+          "en": {
+            "fp": 4,
+            "fn": 3
+          },
+          "pa": {
+            "fp": 8,
+            "fn": 3
+          },
+          "hi": {
+            "fp": 7,
+            "fn": 2
+          }
+        }
+      },
+      "reasoning": {
+        "fp": 19,
+        "fn": 10,
+        "tp": 71,
+        "tn": 62,
+        "upgrades_vs_base": 0,
+        "by_lang": {
+          "en": {
+            "fp": 4,
+            "fn": 5
+          },
+          "pa": {
+            "fp": 8,
+            "fn": 3
+          },
+          "hi": {
+            "fp": 7,
+            "fn": 2
+          }
+        }
+      }
+    }
+  }
+}

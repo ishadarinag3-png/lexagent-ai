@@ -1,0 +1,62 @@
+# Sprint 13 Lane A — Advanced Legal Graph + Deterministic Legal Reasoning
+
+**Branch:** `feat/advanced-legal-intelligence-research` · **Files:** `lexagent/legal_graph_advanced.py`, `lexagent/legal_reasoning.py`, `tests/test_sprint13_graph_reasoning.py`, this doc. No commit/push by this lane; coordinator integrates.
+**Standing gates unchanged:** strict ₹0, offline, stdlib only, `publication_allowed=false` on every result, Gate 0 OPEN, Level A 0, no live/paid API, no LLM.
+
+## What was built (extend, not duplicate)
+
+Existing stack reused: `legal_graph.py` (SQLite nodes/edges, judicial-voice verified-treatment discipline, `GRAPH_RELATIONS`/`TREATMENT_RELATIONS`/`VERIFIED_TREATMENT_RELATIONS`, `extract_references`), `graph_sprint07/08.py` (verified vs candidate pairs, family labels), `legal_verifier.py` (proviso/absolutist and fabricated-citation discipline), `runtime_pipeline.py` (selective graph routing — merged, never downgraded). The new layer is in-memory and adapter-fed; it writes no database and changes no runtime path.
+
+### `lexagent/legal_graph_advanced.py`
+
+- **Adapters** over existing structures: `AdvancedLegalGraph.from_legal_graph(graph)` (duck-typed `LegalGraph.db` rows), `.from_citation_edges(rows)` (legacy rows; `verified_by` is the only authentication signal), `.from_graph_json(data)` (Sprint06/07/08 artefacts: `edges`/`new_edges_*` with `status`→classification, `retrieval_doc_pairs`→labelled `retrieval_pair` edges, never a legal relation), `.from_edge_dicts(edges, nodes=())`.
+- **Incremental indexing:** `add_node`/`add_edge`/`add_edges` are idempotent; edge identity is a SHA-256 over the canonical edge dict (`edge_hash`, `edge_id=adv_<16 hex>`), nodes carry `node_hash`, `graph_hash()` is order-independent, `snapshot()` round-trips. Re-adding identical data adds 0 and leaves the hash unchanged; node enrichment fills empty fields only.
+- **Evidence-linked multi-hop:** `multi_hop(start, max_depth≤6, direction, relations, include_candidate=False, jurisdiction, as_of)` — BFS over **verified edges only by default**; candidate/unverified edges are counted in `excluded_candidate_edges` and, only when explicitly requested, traversed with every step and the whole path labelled `contains_candidate`. Each reached node carries `path_refs` + `steps` (relation, classification, evidence text/chunk/URL, provenance, source, anchor, validity window). `explain_path(a, b)` returns the shortest verified path, or explicitly `candidate_only_path`, or `found=False`.
+- **Authority-aware scoring:** `authority_score(node, jurisdiction)` = court hierarchy (Constitution/SC 1.0, statute 0.92, HC 0.80, tribunal 0.50, district 0.48, magistrate 0.36, unknown 0.40) × bench factor (≥5: 1.0, 3–4: 0.96, 2: 0.92, 1: 0.86, unknown: 0.90 labelled) × jurisdiction factor (same/all-India 1.0, unknown 0.85, other HC 0.60 persuasive-only). **`connectivity_used=False` always** — degree/PageRank never create authority (tested: 40 citing edges do not move a district court's score). `authority_ranking(refs, jurisdiction)`.
+- **Temporal statutory relations:** `statutory_applicability(ref, on_date)` / `temporal_status_from_events(events, on_date, node_window)` over verified `commences_on`/`amends`/`repeals`/`supersedes`/`saving_for` edges with validity windows → `not_yet_in_force` / `in_force` / `in_force_as_amended` / `repealed_or_superseded` / `repealed_with_saving` / `no_longer_in_force` / `unknown_incomplete`. Candidate events are returned labelled in `candidate_or_unverified_excluded` and never determine status; no commencement evidence ⇒ unknown, `assumed_in_force=False`.
+- **Precedent treatment + jurisdiction filtering:** `precedent_treatment(ref, jurisdiction, as_of)` — status only from verified treatment edges with evidence (precedence overruled > repealed > superseded > amended > distinguished > followed); other-jurisdiction High Court treatment is `persuasive_only_edges` and does not set status; candidate/unverified listed separately; absence ⇒ `unknown_incomplete`, never good law.
+- **Query-dependent activation:** `graph_activation_decision(query, seed_refs=None, base_decision=None)` → `{use_graph, mode: none|local|multi_hop|treatment|temporal, level: low|high, reasons, seed_refs, suggested_max_depth, include_candidate: False}`. Plain statutory statements stay graph-free (always-on graph delta was measured 0.0 in Sprints 06–10; selective routing avoids harm). A `runtime_pipeline.graph_route_decision` result passed as `base_decision` is merged and never downgraded.
+- **Provenance + contradictions:** `provenance_report(ref=None)` (counts by classification, edges missing provenance/source/evidence, graph hash); `contradictions()` flags verified overrules+follows / overrules+affirms / same-date amends+repeals and inverted node windows — reported for human review, never auto-resolved.
+- **PPR expansion (benchmark interface):** `personalized_pagerank(seeds, alpha=0.85, include_candidate=False)` and `expand_ranking(ranked, graph_weight=0.30, top_seeds=10)` → `[(ref, score)]`, original scores never reduced, graph-reached refs scored `graph_weight × top_score × ppr/max_ppr`.
+
+### `lexagent/legal_reasoning.py` (deterministic, downgrade-only)
+
+- `bench_strength(node)`, `can_overrule(actor, target)` (higher court, or same court strictly larger bench; equal/smaller ⇒ `refer_to_larger_bench`; later date alone never overrules; unknown court/bench ⇒ `None`), `compare_authority(a, b, jurisdiction)` (hierarchy → bench → jurisdiction; equal ⇒ `conflict_unresolved`, later date does not prevail).
+- `binding_or_persuasive(precedent, forum)` — SC/Constitution/statute binding all-India; same-HC binding, other-HC persuasive; lower court not binding on forum; unknown ⇒ `unknown`. Encoded rule still requires primary-source evidence before publication.
+- `applicable_law_on_date(ref, on_date, graph=… | events=…)` — delegates to the graph temporal core.
+- `detect_contradictory_propositions(props)` — same subject, opposite polarity at ≥0.5 token overlap, and/or disjoint numeric periods per unit; human review, never resolved.
+- `missing_proviso_or_exception(claim, source)` — source proviso/exception markers absent from claim, plus absolutist-claim-vs-qualified-source; returns source excerpt; no source ⇒ `unknown_no_source`, never a clean pass.
+- `check_citations(text, known_refs=None, current_year=2027)` — impossible citations (future year, INSC 0 or >5000) are `fabricated_suspect`; absence from a known set is only `unsupported_not_in_known_set` (absence ≠ fabrication); malformed citation-like strings flagged; no known set ⇒ `unverified`.
+- `reason_about_claim(claim, graph, known_refs, source_text, on_date, jurisdiction)` — aggregate activation + citations + proviso + treatment/temporal flags; any flag ⇒ `abstain_recommended`; `verified` is always `False` (no flag ≠ verification).
+
+## Adapted patterns — exact dependency/interface requirements
+
+No repeat of the 43-repo research (`docs/master-advanced/REPO-RESEARCH-GRAPH-HYBRID.md` is the source). Only algorithms/data-models were adapted; every framework adoption below is **rejected** under ₹0/offline/1.6 GiB/privacy/Gate-0 constraints. "Interface required" = what LexAgent would have to supply/accept to adopt the real project, and what this lane implemented instead.
+
+| Project (licence per master-advanced research) | Pattern adapted here | If adopted as a dependency it would require | Why not adopted / what replaces it |
+|---|---|---|---|
+| **HKUDS/LightRAG** (MIT) | Dual-level routing (`level: low`=entity, `high`=theme in `graph_activation_decision`); incremental graph update (`add_edges` idempotent + hash) | Python package + LLM endpoint for entity/relation extraction and keyword generation + embedding service + graph/vector/KV stores; corpus text sent to the LLM | LLM extraction violates ₹0/privacy and creates unverifiable propositions. Replaced by deterministic `extract_references` seeds + signal-based routing over existing SQLite/JSON graph data; no store added. |
+| **OSU-NLP-Group/HippoRAG** (MIT; default NV-Embed-v2 weights CC-BY-NC-4.0 — non-commercial, excluded) | Personalized PageRank seeded by retrieval hits (`personalized_pagerank`, `expand_ranking`) | LLM OpenIE triple extraction, large embedder (default weights non-commercial), igraph-style graph store | Algorithm fits, framework does not. PPR reimplemented in stdlib over verified edges; seeds are existing hybrid ranking refs; no OpenIE, no embedder, no igraph. |
+| **microsoft/graphrag** (MIT) | Local vs global search taxonomy only (`mode`/`level` naming) | LLM extraction per chunk, Leiden community detection, LLM community summaries, heavy pipeline deps | Community summaries are unverifiable propositions by design — incompatible with Level-A/provenance rules. `level: high` here still returns evidence-linked local paths, never a generated summary. No code, no dependency. |
+| **getzep/graphiti** (Apache-2.0) | Bi-temporal validity (`valid_from`/`valid_to` + `recorded_at` on every edge) and provenance/episode discipline (`provenance`, `source_id`, `anchor`, `provenance_report`) | Graph-DB server (Neo4j/FalkorDB/Neptune) + LLM extraction; some features outside the open code | Server + LLM rejected. Validity windows and provenance are plain fields on in-memory edges fed from SQLite/JSON; `as_of` filtering in traversal/treatment/temporal checks. |
+| **networkx/networkx** (BSD-3-Clause) | Adjacency-index BFS, shortest evidence path, PPR power iteration | Pure-Python package (tiny, offline) — the only adoptable one; would need version pin + audit per repo policy | At current graph scale (tens of edges) stdlib adjacency is ~equivalent and avoids a dependency. Revisit trigger: thousands of edges needing Leiden/Louvain/centrality; interface would be `AdvancedLegalGraph.snapshot()` → node/edge dicts. |
+
+**Input interfaces this lane guarantees (benchmark/integration lanes):**
+
+- Edge dict: `{from_ref|from, to_ref|to, relation, classification|status: verified|candidate|unverified, evidence_text, evidence_chunk_id, evidence_url, provenance, source_id, anchor, confidence, valid_from|effective_from, valid_to|effective_to, recorded_at, relation_family, meta}`. Verified treatment (`overrules/distinguishes/follows/affirms/repeals`) without `evidence_text` or `evidence_url+provenance` raises `ValueError`; verified temporal edges require evidence or provenance.
+- Node dict: `{ref|id, node_type, label, jurisdiction, court|court_level, bench_size, decision_date, effective_from, effective_to, meta}`.
+- Ranking in/out: `Sequence[(ref, score)]` → `List[(ref, score)]` (`expand_ranking`); seeds for PPR: `Mapping[ref, weight]` or iterable of refs.
+- All results are plain JSON-serialisable dicts/lists with `publication_allowed: False`.
+
+## Tests
+
+`tests/test_sprint13_graph_reasoning.py` — 20 tests: adapters (JSON candidate labelling, legacy `verified_by`), evidence requirement, incremental idempotence/hash, explainable + candidate-only paths, jurisdiction/temporal traversal filters, PPR/expand verified-only, authority hierarchy/bench/jurisdiction, authority-never-from-connectivity, treatment + jurisdiction filtering, statutory applicability dates, repeal/saving with candidate excluded, contradictions/provenance, selective activation + base-decision merge, bench/can-overrule, binding vs persuasive, contradictory propositions, missing proviso, fabricated vs unsupported citations, aggregate downgrade-only reasoning. Synthetic fixture refs only; no real citation asserted as law.
+
+Run: `env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy -u NO_PROXY -u no_proxy .venv/bin/python -m pytest tests/test_sprint13_graph_reasoning.py -q`
+
+## Honest limits
+
+- In-memory only; not wired into `runtime_pipeline`/`legal_engine_api` (coordinator sequencing; prior graph delta 0.0 means activation stays selective until a benchmark shows gain).
+- Authority weights/bench factors are explicit heuristics for ranking/explanation, not law; binding/persuasive and temporal rules still need primary-source evidence and human review before any publication (Gate 0 OPEN, Level A 0).
+- Court level inference from label/ref text is a fallback; explicit `court`/`court_level`/`jurisdiction`/`bench_size` fields should be populated by ingestion lanes.
+- Proposition contradiction detection is lexical (polarity + numeric periods), not entailment.
