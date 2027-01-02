@@ -436,12 +436,70 @@ class IndependentLegalVerifier:
         *,
         proposer_fn: Optional[Callable[[str, List[Dict[str, Any]]], Dict[str, Any]]] = None,
         async_proposer_fn: Optional[Callable[..., Any]] = None,
+        graph: Any = None,
+        use_graph: bool = True,
     ) -> None:
         self.rag = rag
         self.db = db
         self.proposer_fn = proposer_fn
         self.async_proposer_fn = async_proposer_fn
         ensure_legal_engine_schema(db)
+        # Sprint 02: GraphRAG evidence is part of the actual verification
+        # pipeline (Stage 2), not a standalone demo.  Deterministic/SQLite
+        # only; an empty graph yields unknown_incomplete, never good law.
+        self.use_graph = use_graph
+        self.graph = graph
+        if self.use_graph and self.graph is None:
+            from lexagent.legal_graph import LegalGraph
+
+            self.graph = LegalGraph(db, rag)
+
+    def _graph_evidence(self, claim_text: str, *, as_of_date: str) -> Dict[str, Any]:
+        """Multi-hop graph evidence for references extracted from the claim.
+
+        Verified overruled/repealed treatment found here is surfaced to
+        Stage 2 as contrary authority; unverified edges never determine
+        status.  No graph evidence => abstention discipline unchanged.
+        """
+        # Sprint09 selective graph routing: graph is consulted only when
+        # the claim needs amendment/treatment/temporal/conflict/multi-hop
+        # analysis.  "enabled" = graph available; "consulted" = routed.
+        try:
+            from lexagent.runtime_pipeline import graph_route_decision
+
+            route = graph_route_decision(claim_text)
+        except Exception:
+            route = {"use_graph": True, "reasons": ["route_unavailable_fail_open_to_graph"],
+                     "policy": "selective_sprint09", "publication_allowed": False}
+        out: Dict[str, Any] = {
+            "enabled": bool(self.use_graph and self.graph is not None),
+            "consulted": False,
+            "route": route,
+            "references": [],
+            "treatments": [],
+            "impacted_chapters": [],
+            "publication_allowed": False,
+        }
+        if not out["enabled"] or not route["use_graph"]:
+            return out
+        out["consulted"] = True
+        from lexagent.legal_graph import extract_references
+
+        seen_chapters: List[str] = []
+        for ref_info in extract_references(claim_text):
+            ref = ref_info["ref"]
+            trav = self.graph.traverse(ref, max_depth=2, max_nodes=50, direction="both")
+            treatment = self.graph.subsequent_treatment(ref)
+            out["references"].append(
+                {"ref": ref, "reached_refs": [n["ref"] for n in trav["nodes"]],
+                 "cycles_detected": trav.get("cycles_detected", 0)}
+            )
+            out["treatments"].append({"ref": ref, **treatment})
+            for ch in self.graph.impacted_chapters(ref):
+                if ch not in seen_chapters:
+                    seen_chapters.append(ch)
+        out["impacted_chapters"] = seen_chapters
+        return out
 
     def _deterministic_stage1(self, claim_text: str, ev: List[Dict[str, Any]], *, as_of_date: str, fallback_reason: str = "") -> Dict[str, Any]:
         cite_check = detect_fabricated_or_unverified_citations(claim_text, self.rag)
@@ -575,6 +633,15 @@ class IndependentLegalVerifier:
                 contrary_authority.append(tr)
                 issues.append(f"Subsequent treatment alert for '{ref}': {tr['status']}.")
 
+        graph_evidence = self._graph_evidence(audit_in.claim_text, as_of_date=audit_in.as_of_date)
+        for tr in graph_evidence["treatments"]:
+            if tr.get("status") in {"overruled", "distinguished", "repealed", "amended"}:
+                if not any(c.get("citation") == tr["ref"] for c in contrary_authority):
+                    contrary_authority.append(
+                        {"citation": tr["ref"], "status": tr["status"], "source": "legal_graph_verified_edges"}
+                    )
+                issues.append(f"Graph subsequent-treatment alert for '{tr['ref']}': {tr['status']}.")
+
         # Check section consistency, exact evidence span, proviso omission, absolutist flips & numeric/negation contradictions.
         contradiction = ""
         best = evidence[0] if evidence else None
@@ -661,6 +728,26 @@ class IndependentLegalVerifier:
                     and not contradiction and not proviso_alerts
                 )
 
+        # Sprint09 FP safeguards (Sprint07 decide_safeguarded, adapted):
+        # demanded-slot / numeric-premise / amendment-year / jurisdiction /
+        # negation / outdated / truncated checks over the retrieved hits.
+        # A safeguard abstention can only downgrade "supported" to abstain;
+        # it never promotes, and contradiction/outdated verdicts stand.
+        try:
+            from lexagent.runtime_pipeline import safeguard_decision
+
+            fp_safeguards = safeguard_decision(
+                audit_in.claim_text, evidence,
+                citation_suspicious=bool(cite_check["suspicious"]),
+            )
+        except Exception as exc:
+            fp_safeguards = {"decision": "abstain",
+                             "reasons": [f"safeguard_unavailable:{str(exc)[:120]}"],
+                             "slots_demanded": [], "coverage": 0.0,
+                             "publication_allowed": False}
+        if fp_safeguards["decision"] == "abstain" and fp_safeguards["reasons"]:
+            issues.append(f"FP safeguard abstention: {fp_safeguards['reasons']}.")
+
         # Strict verdict: requires non-TOC body chunk, section consistency, exact evidence span, and entailment!
         if cite_check["suspicious"] or contradiction:
             verdict = "contradicted"
@@ -677,6 +764,8 @@ class IndependentLegalVerifier:
         elif proviso_alerts:
             verdict = "discrepancy_missing_exception"
         elif not entailment_ok:
+            verdict = "abstain"
+        elif fp_safeguards["decision"] == "abstain":
             verdict = "abstain"
         else:
             verdict = "supported"
@@ -713,6 +802,11 @@ class IndependentLegalVerifier:
             "citation_check": cite_check,
             "outdated_statutes": outdated,
             "contrary_authority": contrary_authority,
+            "graph_evidence": graph_evidence,
+            "fp_safeguards": fp_safeguards,
+            "saving_clause": __import__(
+                "lexagent.hybrid_v2.verification_guard_v2", fromlist=["check_saving_clause"]
+            ).check_saving_clause(audit_in.claim_text, as_of_date=audit_in.as_of_date),
             "proviso_alerts": proviso_alerts,
             "bilingual_check": bilingual,
             "issues": issues,

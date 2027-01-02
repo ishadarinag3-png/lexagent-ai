@@ -1,0 +1,75 @@
+{
+  "benchmark": "lexagent_multilingual_embedding_comparison_v2",
+  "dataset_type": "synthetic_heldout_benchmark_not_production_accuracy",
+  "corpus_size": 16,
+  "retrieval_queries_count": 25,
+  "estimated_cost_inr": 0.0,
+  "live_gemini_calls_executed": 0,
+  "runtime_probe": [
+    {
+      "id": "intfloat/multilingual-e5-large",
+      "family": "e5-large",
+      "dims": 1024,
+      "cost": "local_free_onnx",
+      "runnable": false,
+      "status": "missing_runtime_fastembed_and_sentence_transformers"
+    },
+    {
+      "id": "BAAI/bge-m3",
+      "family": "bge-m3",
+      "dims": 1024,
+      "cost": "local_free_onnx_or_torch",
+      "runnable": false,
+      "status": "missing_runtime_fastembed_and_sentence_transformers"
+    },
+    {
+      "id": "gemini-embedding-001",
+      "family": "gemini",
+      "dims": 768,
+      "cost": "free_tier_api_gated",
+      "runnable": false,
+      "status": "unverified_free_tier_or_missing_api_key"
+    }
+  ],
+  "fts5_bm25_baseline": {
+    "runnable": true,
+    "elapsed_ms": 16.08,
+    "metrics": {
+      "queries": 25,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "per_language_top1": {
+        "en": 1.0,
+        "hi": 1.0,
+        "pa": 1.0
+      },
+      "cross_lingual_pa_hi_top1": 1.0
+    }
+  },
+  "dense_candidates": [
+    {
+      "model": "intfloat/multilingual-e5-large",
+      "runnable": false,
+      "runtime": "none",
+      "status": "missing_runtime_fastembed_and_sentence_transformers",
+      "live_call": false
+    },
+    {
+      "model": "BAAI/bge-m3",
+      "runnable": false,
+      "runtime": "none",
+      "status": "missing_runtime_fastembed_and_sentence_transformers",
+      "live_call": false
+    },
+    {
+      "model": "gemini-embedding-001",
+      "runnable": false,
+      "runtime": "gemini",
+      "status": "skipped_pass_--allow-gemini-free-tier_after_billing_check",
+      "live_call": false
+    }
+  ]
+}

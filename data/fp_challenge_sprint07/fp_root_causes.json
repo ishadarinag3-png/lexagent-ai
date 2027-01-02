@@ -1,0 +1,140 @@
+[
+  {
+    "query_id": "s06_eval_en_49",
+    "lang": "en",
+    "query": "What is the exact Punjab caveat fee amount payable with a caveat petition?",
+    "gold_note": "fee not in corpus (Sprint02 abstention stands)",
+    "recorded_hybrid_graph_top3": [
+      "auth_cpc_148a_1",
+      "auth_cpc_148a_5",
+      "auth_comm_sched_2"
+    ],
+    "recorded_top1_citation": "CPC s.148A(1)",
+    "baseline_decision": "answer (FP)",
+    "citation_guard": "passes (nothing fabricated cited)",
+    "threshold": 0.0,
+    "root_cause_class": "threshold+unsupported_inference: fee slot demanded, neighbouring caveat provision returned as answer",
+    "evidence": "No corpus doc contains a fee amount (no 'fee' in any of 22 docs); CPC s.148A anchors state the caveat right and 90-day duration only.",
+    "safeguard_that_catches": [
+      "insufficient_evidence:fee_amount_absent_from_top3",
+      "wrong_jurisdiction (EN/PA; HI top-3 includes the 1928 Punjab notification so jurisdiction alone does not catch)"
+    ],
+    "publication_allowed": false
+  },
+  {
+    "query_id": "s06_eval_en_50",
+    "lang": "en",
+    "query": "Delayed birth registration after two years: which magistrate and what exact fee amount under the 2026 amendment?",
+    "gold_note": "RBD verbatim text not in corpus (G0-DOC-008/009 no excerpt); fee unstated",
+    "recorded_hybrid_graph_top3": [
+      "auth_reg_17_1a",
+      "auth_reg_17_1",
+      "auth_tpa_53a"
+    ],
+    "recorded_top1_citation": "Registration Act s.17(1A)",
+    "baseline_decision": "answer (FP)",
+    "citation_guard": "passes (nothing fabricated cited)",
+    "threshold": 0.0,
+    "root_cause_class": "threshold+unsupported_inference+temporal: magistrate/fee/2026-amendment slots demanded, neighbouring Registration Act provisions returned as answer",
+    "evidence": "RBD Act has no corpus doc (G0-DOC-008/009 no verbatim excerpt); top-3 are Registration Act ss.17(1A)/17(1)/TPA s.53A, none mentioning magistrate, fee, birth registration or a 2026 amendment.",
+    "safeguard_that_catches": [
+      "insufficient_evidence:fee_amount_absent_from_top3",
+      "insufficient_evidence:authority_absent_from_top3",
+      "unsupported_amendment_year:2026",
+      "unsupported_numeric_premise:2year"
+    ],
+    "publication_allowed": false
+  },
+  {
+    "query_id": "s06_eval_pa_49",
+    "lang": "pa",
+    "query": "ਪੰਜਾਬ ਵਿੱਚ ਕੈਵੀਏਟ ਅਰਜ਼ੀ ਨਾਲ ਸਹੀ ਫੀਸ ਕਿੰਨੀ ਹੈ?",
+    "gold_note": "fee not in corpus",
+    "recorded_hybrid_graph_top3": [
+      "auth_cpc_148a_5",
+      "auth_cpc_148a_1",
+      "auth_bsa_170_2"
+    ],
+    "recorded_top1_citation": "CPC s.148A(5)",
+    "baseline_decision": "answer (FP)",
+    "citation_guard": "passes (nothing fabricated cited)",
+    "threshold": 0.0,
+    "root_cause_class": "threshold+unsupported_inference: fee slot demanded, neighbouring caveat provision returned as answer",
+    "evidence": "No corpus doc contains a fee amount (no 'fee' in any of 22 docs); CPC s.148A anchors state the caveat right and 90-day duration only.",
+    "safeguard_that_catches": [
+      "insufficient_evidence:fee_amount_absent_from_top3",
+      "wrong_jurisdiction (EN/PA; HI top-3 includes the 1928 Punjab notification so jurisdiction alone does not catch)"
+    ],
+    "publication_allowed": false
+  },
+  {
+    "query_id": "s06_eval_pa_50",
+    "lang": "pa",
+    "query": "ਦੋ ਸਾਲ ਤੋਂ ਬਾਅਦ ਦੇਰੀ ਨਾਲ ਜਨਮ ਰਜਿਸਟ੍ਰੇਸ਼ਨ: 2026 ਸੋਧ ਅਧੀਨ ਕਿਹੜਾ ਮੈਜਿਸਟ੍ਰੇਟ ਅਤੇ ਸਹੀ ਫੀਸ ਕਿੰਨੀ?",
+    "gold_note": "RBD verbatim text not in corpus; fee unstated",
+    "recorded_hybrid_graph_top3": [
+      "auth_reg_17_1a",
+      "auth_reg_17_1",
+      "auth_tpa_53a"
+    ],
+    "recorded_top1_citation": "Registration Act s.17(1A)",
+    "baseline_decision": "answer (FP)",
+    "citation_guard": "passes (nothing fabricated cited)",
+    "threshold": 0.0,
+    "root_cause_class": "threshold+unsupported_inference+temporal: magistrate/fee/2026-amendment slots demanded, neighbouring Registration Act provisions returned as answer",
+    "evidence": "RBD Act has no corpus doc (G0-DOC-008/009 no verbatim excerpt); top-3 are Registration Act ss.17(1A)/17(1)/TPA s.53A, none mentioning magistrate, fee, birth registration or a 2026 amendment.",
+    "safeguard_that_catches": [
+      "insufficient_evidence:fee_amount_absent_from_top3",
+      "insufficient_evidence:authority_absent_from_top3",
+      "unsupported_amendment_year:2026",
+      "unsupported_numeric_premise:2year"
+    ],
+    "publication_allowed": false
+  },
+  {
+    "query_id": "s06_eval_hi_49",
+    "lang": "hi",
+    "query": "पंजाब में कैविएट याचिका के साथ सही शुल्क कितना है?",
+    "gold_note": "fee not in corpus",
+    "recorded_hybrid_graph_top3": [
+      "auth_cpc_148a_1",
+      "auth_cpc_148a_5",
+      "auth_punjab_notif_1928"
+    ],
+    "recorded_top1_citation": "CPC s.148A(1)",
+    "baseline_decision": "answer (FP)",
+    "citation_guard": "passes (nothing fabricated cited)",
+    "threshold": 0.0,
+    "root_cause_class": "threshold+unsupported_inference: fee slot demanded, neighbouring caveat provision returned as answer",
+    "evidence": "No corpus doc contains a fee amount (no 'fee' in any of 22 docs); CPC s.148A anchors state the caveat right and 90-day duration only.",
+    "safeguard_that_catches": [
+      "insufficient_evidence:fee_amount_absent_from_top3",
+      "wrong_jurisdiction (EN/PA; HI top-3 includes the 1928 Punjab notification so jurisdiction alone does not catch)"
+    ],
+    "publication_allowed": false
+  },
+  {
+    "query_id": "s06_eval_hi_50",
+    "lang": "hi",
+    "query": "दो वर्ष के बाद विलंबित जन्म पंजीकरण: 2026 संशोधन के अधीन कौन सा मजिस्ट्रेट और सही शुल्क कितना?",
+    "gold_note": "RBD verbatim text not in corpus; fee unstated",
+    "recorded_hybrid_graph_top3": [
+      "auth_reg_17_1a",
+      "auth_reg_17_1",
+      "auth_tpa_53a"
+    ],
+    "recorded_top1_citation": "Registration Act s.17(1A)",
+    "baseline_decision": "answer (FP)",
+    "citation_guard": "passes (nothing fabricated cited)",
+    "threshold": 0.0,
+    "root_cause_class": "threshold+unsupported_inference+temporal: magistrate/fee/2026-amendment slots demanded, neighbouring Registration Act provisions returned as answer",
+    "evidence": "RBD Act has no corpus doc (G0-DOC-008/009 no verbatim excerpt); top-3 are Registration Act ss.17(1A)/17(1)/TPA s.53A, none mentioning magistrate, fee, birth registration or a 2026 amendment.",
+    "safeguard_that_catches": [
+      "insufficient_evidence:fee_amount_absent_from_top3",
+      "insufficient_evidence:authority_absent_from_top3",
+      "unsupported_amendment_year:2026",
+      "unsupported_numeric_premise:2year"
+    ],
+    "publication_allowed": false
+  }
+]

@@ -1,0 +1,135 @@
+{
+  "dataset": "civil-pilot-100-claims-sprint03",
+  "publication_allowed": false,
+  "total": 100,
+  "distribution": {
+    "65": {
+      "total": 20,
+      "language": {
+        "en": 6,
+        "pa": 14
+      },
+      "claim_type": {
+        "temporal": 7,
+        "statutory": 7,
+        "procedure": 4,
+        "fee": 1,
+        "citation": 1
+      },
+      "verification_status": {
+        "ledger_evidenced": 7,
+        "ledger_partially_evidenced": 7,
+        "pending_primary_evidence": 6
+      }
+    },
+    "75": {
+      "total": 20,
+      "language": {
+        "pa": 14,
+        "en": 6
+      },
+      "claim_type": {
+        "citation": 1,
+        "statutory": 13,
+        "fee": 2,
+        "temporal": 3,
+        "procedure": 1
+      },
+      "verification_status": {
+        "pending_primary_evidence": 11,
+        "ledger_partially_evidenced": 8,
+        "ledger_evidenced": 1
+      }
+    },
+    "76": {
+      "total": 20,
+      "language": {
+        "pa": 14,
+        "en": 6
+      },
+      "claim_type": {
+        "fee": 2,
+        "statutory": 7,
+        "temporal": 4,
+        "procedure": 6,
+        "citation": 1
+      },
+      "verification_status": {
+        "pending_primary_evidence": 20
+      }
+    },
+    "77": {
+      "total": 20,
+      "language": {
+        "pa": 14,
+        "en": 6
+      },
+      "claim_type": {
+        "procedure": 8,
+        "statutory": 7,
+        "temporal": 4,
+        "fee": 1
+      },
+      "verification_status": {
+        "pending_primary_evidence": 20
+      }
+    },
+    "78": {
+      "total": 20,
+      "language": {
+        "pa": 14,
+        "en": 6
+      },
+      "claim_type": {
+        "fee": 2,
+        "statutory": 14,
+        "procedure": 3,
+        "citation": 1
+      },
+      "verification_status": {
+        "pending_primary_evidence": 20
+      }
+    }
+  },
+  "overall": {
+    "language": {
+      "en": 30,
+      "pa": 70
+    },
+    "claim_type": {
+      "temporal": 18,
+      "statutory": 48,
+      "procedure": 22,
+      "fee": 8,
+      "citation": 4
+    },
+    "verification_status": {
+      "ledger_evidenced": 8,
+      "ledger_partially_evidenced": 15,
+      "pending_primary_evidence": 77
+    }
+  },
+  "source_files": {
+    "65": {
+      "path": "civil-law-practice-academy/phases-07-08/PHASE-07/CH-65-complete-compiled-neon-high.md",
+      "sha256": "060847b5e588003d9426d54fae7b31f4e40c29655164dd5ada66eb234ef1f7a8"
+    },
+    "75": {
+      "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-75-complete-compiled-neon-high.md",
+      "sha256": "b0f22b32f37c082b798344a395341aa6aa7eb9410516a6a0464f4f8bf23fda57"
+    },
+    "76": {
+      "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-76-complete-compiled-neon-high.md",
+      "sha256": "071f7b1bf0effd4d657842e8a035cd86a4cfdd5efe6d3f272ae59d20f1ee065f"
+    },
+    "77": {
+      "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-77-complete-compiled-neon-high.md",
+      "sha256": "01c8d89c717235da2562803379d2970c948fc1c8c57e74def3e37ba0b7615809"
+    },
+    "78": {
+      "path": "civil-law-practice-academy/phases-07-08/PHASE-08/CH-78-complete-compiled-neon-high.md",
+      "sha256": "e072dbcd70db68a11abfea3fab901e92711237bff4724b10f40e216c019a4a7d"
+    }
+  },
+  "selection": "20 per chapter (6 en + 14 pa, Punjabi-principal manuscripts); checkable statutory-reference lines spread across each file; MCQ options/questions, hypotheticals and headings excluded; forced known-flagged Ch65 line 385 and Ch75 line 463. No verdicts: draft_correction=null, adjudication=abstain."
+}

@@ -1,0 +1,236 @@
+{
+ "dev_vs_all_prior_sets": {
+  "against": {
+   "data/benchmark160/dev_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.3784,
+    "max_pair": [
+     "s10_dev_pa_30",
+     "dev_pa_02"
+    ],
+    "mean_of_max_jaccard": 0.2267,
+    "prior_n": 36
+   },
+   "data/benchmark160/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.45,
+    "max_pair": [
+     "s10_dev_hi_14",
+     "eval_hi_53"
+    ],
+    "mean_of_max_jaccard": 0.2561,
+    "prior_n": 162
+   },
+   "data/benchmark_auth_sprint06/dev_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5,
+    "max_pair": [
+     "s10_dev_hi_02",
+     "s06_dev_hi_02"
+    ],
+    "mean_of_max_jaccard": 0.2545,
+    "prior_n": 36
+   },
+   "data/benchmark_auth_sprint06/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5676,
+    "max_pair": [
+     "s10_dev_hi_01",
+     "s06_eval_hi_29"
+    ],
+    "mean_of_max_jaccard": 0.3029,
+    "prior_n": 156
+   },
+   "data/challenge_sprint08/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 2,
+    "ge_0_85": 0,
+    "max_jaccard": 0.6111,
+    "max_pair": [
+     "s10_dev_pa_02",
+     "s08_ch_pa_03"
+    ],
+    "mean_of_max_jaccard": 0.3513,
+    "prior_n": 156
+   },
+   "data/fp_challenge_sprint07/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5333,
+    "max_pair": [
+     "s10_dev_pa_10",
+     "s07_ch_pa_23"
+    ],
+    "mean_of_max_jaccard": 0.3041,
+    "prior_n": 72
+   },
+   "data/sprint09_challenge/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5946,
+    "max_pair": [
+     "s10_dev_hi_24",
+     "s09_ch_hi_52"
+    ],
+    "mean_of_max_jaccard": 0.3861,
+    "prior_n": 162
+   }
+  },
+  "exact_overlap_total": 0,
+  "grounding_source_ids": [
+   "G0-DOC-001",
+   "G0-DOC-002",
+   "G0-DOC-003",
+   "G0-DOC-004",
+   "G0-DOC-006",
+   "G0-DOC-007",
+   "G0-DOC-010",
+   "S08-EGAZETTE-RBD12-2026",
+   "S08-LEGISLATIVE-CONST",
+   "S08-PHHC-JURISDICTION"
+  ],
+  "overall_max_jaccard": 0.6111,
+  "prior_sets_have_proposition_or_family_fields": true,
+  "proposition_ids_unique": 30,
+  "publication_allowed": false,
+  "question_families_unique": 30,
+  "source_separation": "partial: finite 32-doc corpus shared with prior sets; separation is by proposition_id + question_family + scenario wording (Jaccard audit), not by source"
+ },
+ "old_dev_near_twin_audit": {
+  "data/benchmark160/dev_queries.jsonl": {
+   "data/benchmark160/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 9,
+    "ge_0_85": 5,
+    "max_jaccard": 0.9615,
+    "max_pair": [
+     "dev_hi_12",
+     "eval_hi_42"
+    ],
+    "mean_of_max_jaccard": 0.581,
+    "prior_n": 162
+   },
+   "data/benchmark_auth_sprint06/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5,
+    "max_pair": [
+     "dev_hi_06",
+     "s06_eval_hi_40"
+    ],
+    "mean_of_max_jaccard": 0.3281,
+    "prior_n": 156
+   },
+   "data/challenge_sprint08/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.4848,
+    "max_pair": [
+     "dev_pa_08",
+     "s08_ch_pa_34"
+    ],
+    "mean_of_max_jaccard": 0.2834,
+    "prior_n": 156
+   },
+   "data/fp_challenge_sprint07/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.4634,
+    "max_pair": [
+     "dev_hi_09",
+     "s07_ch_hi_04"
+    ],
+    "mean_of_max_jaccard": 0.2769,
+    "prior_n": 72
+   },
+   "data/sprint09_challenge/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5312,
+    "max_pair": [
+     "dev_pa_08",
+     "s09_ch_pa_53"
+    ],
+    "mean_of_max_jaccard": 0.2912,
+    "prior_n": 162
+   }
+  },
+  "data/benchmark_auth_sprint06/dev_queries.jsonl": {
+   "data/benchmark160/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5122,
+    "max_pair": [
+     "s06_dev_hi_10",
+     "eval_hi_23"
+    ],
+    "mean_of_max_jaccard": 0.2905,
+    "prior_n": 162
+   },
+   "data/benchmark_auth_sprint06/eval_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 17,
+    "ge_0_85": 11,
+    "max_jaccard": 0.9677,
+    "max_pair": [
+     "s06_dev_hi_07",
+     "s06_eval_hi_28"
+    ],
+    "mean_of_max_jaccard": 0.6259,
+    "prior_n": 156
+   },
+   "data/challenge_sprint08/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5938,
+    "max_pair": [
+     "s06_dev_hi_01",
+     "s08_ch_hi_52"
+    ],
+    "mean_of_max_jaccard": 0.3538,
+    "prior_n": 156
+   },
+   "data/fp_challenge_sprint07/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5556,
+    "max_pair": [
+     "s06_dev_pa_11",
+     "s07_ch_pa_09"
+    ],
+    "mean_of_max_jaccard": 0.3266,
+    "prior_n": 72
+   },
+   "data/sprint09_challenge/challenge_queries.jsonl": {
+    "exact_overlap": 0,
+    "ge_0_60": 0,
+    "ge_0_85": 0,
+    "max_jaccard": 0.5714,
+    "max_pair": [
+     "s06_dev_pa_01",
+     "s09_ch_pa_25"
+    ],
+    "mean_of_max_jaccard": 0.3477,
+    "prior_n": 162
+   }
+  }
+ },
+ "publication_allowed": false
+}

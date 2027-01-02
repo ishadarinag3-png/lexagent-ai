@@ -194,11 +194,24 @@ def index_chunk_embedding(
 
 NEURAL_LOCAL_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 E5_LARGE_MODEL = "intfloat/multilingual-e5-large"
+E5_SMALL_MODEL = "intfloat/multilingual-e5-small"
+# Interchangeable embedding architecture (Sprint 02): swap model via config
+# only.  Genuine local runs 2027-01-01: MiniLM-L12-v2 (fastembed) and
+# e5-small ONNX INT8 qint8_avx512_vnni 112 MB, batch-1, peak RSS 545 MB,
+# held-out ZIP R@1 0.96 (PA 7/7, HI 7/7).  E5-large/BGE-M3 NOT run (RAM).
+EMBEDDING_MODEL_CONFIG = {
+    "default_neural": NEURAL_LOCAL_MODEL,
+    "e5_small_int8": {"model": E5_SMALL_MODEL, "dims": 384, "quantized": "int8",
+                      "prefixes": ("query: ", "passage: "), "licence": "MIT"},
+    "e5_large": {"model": E5_LARGE_MODEL, "dims": 1024, "licence": "MIT",
+                 "status": "not_run_ram"},
+}
 NEURAL_LOCAL_DIMS = 384
 _MODEL_DIMS: Dict[str, int] = {
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": 384,
     "sentence-transformers/paraphrase-multilingual-mpnet-base-v2": 768,
     "intfloat/multilingual-e5-large": 1024,
+    "intfloat/multilingual-e5-small": 384,
     "Qwen/Qwen3-Embedding-0.6B-Q": 1024,
 }
 

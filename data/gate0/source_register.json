@@ -1,0 +1,446 @@
+{
+  "register": "gate0_source_register",
+  "sprint": "Sprint03 Lane A; Sprint04 captures integrated 2027-01-02",
+  "date": "2027-01-02",
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "publication_allowed": false,
+  "hash_note": "sha256 values hash stored excerpt text only, not official document bytes",
+  "criteria": [
+    {
+      "id": "G0-CRIT-01",
+      "criterion": "Per-source register exists with identity, publisher, URL, hash, retrieval date, anchors, licence basis, counsel and Gate 0 status per document",
+      "status": "met",
+      "evidence": "data/gate0/source_register.json (11 entries) + lexagent/gate0_register.py validation; hashes are excerpt hashes, labelled"
+    },
+    {
+      "id": "G0-CRIT-02",
+      "criterion": "No bulk ingestion, no CAPTCHA/access-control bypass, no proprietary (SCC/Manupatra/Law Finder) or Vaquill material used",
+      "status": "met",
+      "evidence": "This sprint: 11 small primary-text entries, metadata+short excerpts only, official sites via search/open; prohibitions restated in report"
+    },
+    {
+      "id": "G0-CRIT-03",
+      "criterion": "Official terms/reuse pages captured and hashed per source (SCI, P&H HC, eCourts, India Code)",
+      "status": "partial",
+      "evidence": "Sprint04: terms text captured 5/5 required sources + Legislative Dept (data/gate0/sprint04_terms_captures.json, docs/GATE0-SPRINT04-CAPTURES.md); only 1/6 terms pages byte-hashed (others blocked: India Code automated-access prohibition not fetched, eGazette/P&H HC/Punjab curl exit 52, SCI open failed); India Code restrictive (personal non-commercial, commercial+automated need written permission), Punjab permission-by-mail, SCI acknowledgement-conditional, eGazette mixed public-domain vs copyright claim. Counsel must decide; criterion not met."
+    },
+    {
+      "id": "G0-CRIT-04",
+      "criterion": "Counsel written opinion on s.52(1)(q), Government-work rights, compilation/index rights, translations/AI summaries (G0-CNS-Q01-Q14)",
+      "status": "unmet",
+      "evidence": "All entries counsel_review_status=pending"
+    },
+    {
+      "id": "G0-CRIT-05",
+      "criterion": "Counsel conditions implemented; attribution wording fixed per source",
+      "status": "unmet",
+      "evidence": "No counsel conditions exist yet"
+    },
+    {
+      "id": "G0-CRIT-06",
+      "criterion": "Authenticity: official-copy concordance / Level A standard met for corpus documents",
+      "status": "partial",
+      "evidence": "Sprint04: 3 official byte hashes captured incl Constitution PDF 3,389,876B c2e0f5f7... (data/gate0/sprint04_byte_hashes.json); 9 blocked with exact evidence; authenticity still excerpt-level for most, Level A 0"
+    },
+    {
+      "id": "G0-CRIT-07",
+      "criterion": "Privacy screening complete or undispositioned material excluded with leak 0 at named head (50 hold-out)",
+      "status": "unmet",
+      "evidence": "Outside this lane; no disposition done here"
+    },
+    {
+      "id": "G0-CRIT-08",
+      "criterion": "DPDP roles/notice/retention/erasure/breach process recorded",
+      "status": "unmet",
+      "evidence": "Not addressed this sprint"
+    },
+    {
+      "id": "G0-CRIT-09",
+      "criterion": "Acquisition channel lawful per source with rate limits and per-tranche provenance standard",
+      "status": "partial",
+      "evidence": "Sprint04 terms captures show automated/commercial channel NOT confirmed: India Code prohibits automated access without express written permission (not fetched), Punjab permission-by-mail none sought; manual small-fetch only, counsel/permission pending"
+    },
+    {
+      "id": "G0-CRIT-10",
+      "criterion": "Takedown/correction propagation to indexes, caches, chunks, embeddings, backups",
+      "status": "unmet",
+      "evidence": "No process implemented in this lane"
+    },
+    {
+      "id": "G0-CRIT-11",
+      "criterion": "Sim review dated per source pack; evidence folders per G0-SRC-001..011",
+      "status": "unmet",
+      "evidence": "No Sim review; register is Sprint03 lane output only"
+    },
+    {
+      "id": "G0-CRIT-12",
+      "criterion": "Babbu + Sim sign-off closing Gate 0 (template Section I)",
+      "status": "unmet",
+      "evidence": "Gate 0 remains OPEN; publication_allowed=false"
+    }
+  ],
+  "criteria_met": 2,
+  "criteria_total": 12,
+  "documents": [
+    {
+      "source_id": "G0-DOC-001",
+      "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Code of Civil Procedure, 1908 (Act 5 of 1908), s.148A",
+      "url": "https://www.indiacode.nic.in/show-data?actid=AC_CEN_3_20_00051_190805_1523340333624&orderno=159",
+      "anchors": [
+        "s.148A(1)",
+        "s.148A(2)",
+        "s.148A(3)",
+        "s.148A(5)"
+      ],
+      "excerpt": "148A. Right to lodge a caveat. (1) Where an application is expected to be made, or has been made, in a suit or proceeding instituted, or about to be instituted, in a Court, any person claiming a right to appear before the Court on the hearing of such application may lodge a caveat in respect thereof. (5) ... such caveat shall not remain in force after the expiry of ninety days from the date on which it was lodged unless the application referred to in sub-section (1) has been made before the expiry of the said period.",
+      "amendments": [
+        {
+          "note": "s.148A inserted by Code of Civil Procedure (Amendment) Act, 1976 (secondary corroboration; verify in official text)",
+          "status": "candidate"
+        },
+        {
+          "note": "Secondary reports claim Repealing and Amending Act, 2025 changed s.148A(2) service to speed post with registration and proof of delivery; NOT verified against official text in this sprint - do not rely",
+          "status": "candidate_unverified"
+        }
+      ],
+      "authenticity_status": "pending",
+      "authenticity_note": "Official India Code section URL identified by search but fetched page redirected to India Code home; excerpt wording corroborated by secondary reproduction only. Central CPC official PDF not retrieved. Punjab caveat fee NOT established by this entry (Sprint02 abstention stands).",
+      "relevance": "Civil Ch65 caveat",
+      "sha256": "1ff6dd3a47668506df2a517fdd0e8616e7bdbdea02214fb8d42ea12a418e3a7d",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-002",
+      "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Registration Act, 1908 (Act 16 of 1908), ss.17, 49",
+      "url": "https://indiacode.gov.in/server/api/core/bitstreams/70b9faf3-dbba-408c-801e-997163f6f266/content",
+      "anchors": [
+        "s.17(1)(a)-(e)",
+        "s.17(1A)",
+        "s.49",
+        "s.49 proviso"
+      ],
+      "excerpt": "17. Documents of which registration is compulsory.-(1) The following documents shall be registered ... (a) instruments of gift of immovable property; (b) other non-testamentary instruments which purport or operate to create, declare, assign, limit or extinguish, whether in present or in future, any right, title or interest, whether vested or contingent, of the value of one hundred rupees and upwards, to or in immovable property; ... (1A) The documents containing contracts to transfer for consideration, any immovable property for the purpose of section 53A of the Transfer of Property Act, 1882 shall be registered if they have been executed on or after the commencement of the Registration and Other Related Laws (Amendment) Act, 2001 ... 49. Effect of non-registration of documents required to be registered.-No document required by section 17 or by any provision of the Transfer of Property Act, 1882, to be registered shall-(a) affect any immovable property comprised therein, or (b) confer any power to adopt, or (c) be received as evidence of any transaction affecting such property or conferring such power, unless it has been registered: Provided that an unregistered document ... may be received as evidence of a contract in a suit for specific performance under Chapter II of the Specific Relief Act, 1877 [see now Specific Relief Act, 1963] or as evidence of any collateral transaction not required to be effected by registered instrument.",
+      "amendments": [
+        {
+          "note": "s.17(1A) and s.49 proviso part-performance words omitted: Act 48 of 2001, ss.3/6, w.e.f. 24-9-2001 (official text footnotes)",
+          "status": "verified_in_official_text"
+        },
+        {
+          "note": "State amendments exist (official text lists e.g. Punjab Act 8 of 1941 and 19 of 1961 in title footnote); Punjab-applicable text not separately captured",
+          "status": "pending"
+        }
+      ],
+      "authenticity_status": "official-primary",
+      "authenticity_note": "Official India Code PDF text opened and read at ss.17/49 anchors on retrieval date; excerpt is abridged with ellipses, not a certified copy.",
+      "relevance": "Civil Ch75-78 registration",
+      "sha256": "d2079af140dc8eca8cffe113f075ae75492dca33c325068156f20f5b40de15b0",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-003",
+      "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Transfer of Property Act, 1882 (Act 4 of 1882), s.53A",
+      "url": "https://indiacode.gov.in/server/api/core/bitstreams/c21d342d-9d12-4e9b-a173-1052d31c1ff7/content",
+      "anchors": [
+        "s.53A"
+      ],
+      "excerpt": "53A. Part performance.-Where any person contracts to transfer for consideration any immoveable property by writing signed by him or on his behalf from which the terms necessary to constitute the transfer can be ascertained with reasonable certainty, and the transferee has, in part performance of the contract, taken possession of the property or any part thereof, or the transferee, being already in possession, continues in possession in part performance of the contract and has done some act in furtherance of the contract, and the transferee ... [excerpt truncated]",
+      "amendments": [
+        {
+          "note": "Registration requirement linkage via Registration Act s.17(1A), Act 48 of 2001 w.e.f. 24-9-2001",
+          "status": "verified_in_official_text"
+        }
+      ],
+      "authenticity_status": "official-primary",
+      "authenticity_note": "Official India Code PDF identified in search with s.53A text snippet; full section not read end-to-end this sprint.",
+      "relevance": "Civil registration/part performance",
+      "sha256": "2c4283a85495e665739e0e47b3d86ccd28791039c051a8522eaa1638c085f2b4",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-004",
+      "publisher": "India Code / Ministry of Home Affairs",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Bharatiya Sakshya Adhiniyam, 2023 (Act 47 of 2023), ss.63, 170",
+      "url": "https://indiacode.gov.in/act/9e461245-2c13-4171-9d9d-267425c01e1d",
+      "anchors": [
+        "s.63(1)",
+        "s.63(2)",
+        "s.63(4)",
+        "Schedule certificate Parts A/B",
+        "s.170(1)",
+        "s.170(2)"
+      ],
+      "excerpt": "63. (1) Notwithstanding anything contained in this Adhiniyam, any information contained in an electronic record which is printed on paper, stored, recorded or copied in optical or magnetic media or semiconductor memory which is produced by a computer or any communication device or otherwise stored, recorded or copied in any electronic form (hereinafter referred to as the computer output) shall be deemed to be also a document, if the conditions mentioned in this section are satisfied ... and shall be admissible in any proceedings, without further proof or production of the original ... (4) ... a certificate ... shall be submitted along with the electronic record at each instance where it is being submitted for admission ... 170. (1) The Indian Evidence Act, 1872 is hereby repealed. (2) Notwithstanding such repeal, if, immediately before the date on which this Adhiniyam comes into force, there is any application, trial, inquiry, investigation, proceeding or appeal pending, then, such application, trial, inquiry, investigation, proceeding or appeal shall be dealt with under the provisions of the Indian Evidence Act, 1872, as in force immediately before such commencement, as if this Adhiniyam had not come into force.",
+      "amendments": [
+        {
+          "note": "In force 1-7-2024 vide S.O. 849(E) dated 23-2-2024 (India Code metadata: enact 25-12-2023, enforcement 1-7-2024)",
+          "status": "verified_in_official_metadata"
+        }
+      ],
+      "authenticity_status": "pending",
+      "authenticity_note": "Official India Code Act page/sections list opened (a2023-47.pdf); s.63/s.170 wording corroborated by secondary reproductions, not read in official PDF this sprint.",
+      "relevance": "Evidence electronic records; IEA 65B transition (legal_rag TRANSITION_MAP bare_act_verified=False remains)",
+      "sha256": "a9a81ab455003d8a24e834532f3d345f9d9d681103ba981e07b02be1228288f9",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-005",
+      "publisher": "Legislative Department, Ministry of Law and Justice",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Constitution of India, Arts.14, 21, 141 (edition as on 10 September 2026, amendments to 106th Amendment Act, 2023)",
+      "url": "https://www.legislative.gov.in/static/uploads/2025/07/95ef471035ee0b5e4e5b1cac3d3584c1.pdf",
+      "anchors": [
+        "Art.14",
+        "Art.21",
+        "Art.141",
+        "Art.227"
+      ],
+      "excerpt": "14. Equality before law. 21. Protection of life and personal liberty. [Headings as in official contents; operative text to be captured verbatim from the official edition before any reliance. Art.141 anchor recorded for court-hierarchy graph candidate.]",
+      "amendments": [
+        {
+          "note": "Edition incorporates amendments up to Constitution (106th Amendment) Act, 2023 per official preface snippet",
+          "status": "verified_in_official_metadata"
+        }
+      ],
+      "authenticity_status": "pending",
+      "authenticity_note": "Official legislative.gov.in PDF identified; operative Art.14/21/141 text not read in this sprint, excerpt is headings only - deliberately not reconstructed from memory.",
+      "relevance": "Civil Ch65-78 constitutional anchors; hierarchy",
+      "sha256": "2845e54fcc749229172bb60852780bb6ec5d2fc287b0b29ef118774841cc5840",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-006",
+      "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Limitation Act, 1963 (Act 36 of 1963), s.5 and Schedule",
+      "url": "https://indiacode.gov.in/act/5e69d11a-63e7-4a63-b86f-e063bcdeaee2/details",
+      "anchors": [
+        "s.5",
+        "Schedule Art.116",
+        "Schedule Art.123",
+        "Schedule Art.124"
+      ],
+      "excerpt": "5. Extension of prescribed period in certain cases.-Any appeal or any application, other than an application under any of the provisions of Order XXI of the Code of Civil Procedure, 1908 (5 of 1908), may be admitted after the prescribed period, if the appellant or the applicant satisfies the court that he had sufficient cause for not preferring the appeal or making the application within such period. Explanation.-The fact that the appellant or the applicant was misled by any order, practice or judgment of the High Court in ascertaining or computing the prescribed period may be sufficient cause within the meaning of this section.",
+      "amendments": [
+        {
+          "note": "In force 1-1-1964 vide S.O. 3118 dated 29-10-1963 (official India Code Act Details); West Bengal amendment noted there",
+          "status": "verified_in_official_metadata"
+        }
+      ],
+      "authenticity_status": "pending",
+      "authenticity_note": "Official Act Details page confirms identity/commencement; s.5 wording from secondary reproduction; Schedule bitstream separately identified at indiacode.gov.in (ad4711f7) with Arts.116/123/124 snippets.",
+      "relevance": "Civil appeals/applications limitation",
+      "sha256": "2f7e1ab49bab347b683c4f9ce13b28493faa5d3c6ce3ef0b9dbb2f9557a0bdcd",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-007",
+      "publisher": "India Code (DPIIT, Ministry of Commerce and Industry)",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Copyright Act, 1957 (Act 14 of 1957), s.52(1)(q),(r) [as on 15 June 2026]",
+      "url": "https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content",
+      "anchors": [
+        "s.52(1)(q)(i)",
+        "s.52(1)(q)(ii)",
+        "s.52(1)(q)(iv)",
+        "s.52(1)(r)"
+      ],
+      "excerpt": "52. (1) The following acts shall not constitute an infringement of copyright, namely,- ... (q) the reproduction or publication of- (i) any matter which has been published in any Official Gazette except an Act of a Legislature; (ii) any Act of a Legislature subject to the condition that such Act is reproduced or published together with any commentary thereon or any other original matter; ... (iv) any judgement or order of a court, Tribunal or other judicial authority, unless the reproduction or publication of such judgement or order is prohibited by the court, the Tribunal or other judicial authority, as the case may be; (r) the production or publication of a translation in any Indian language of an Act of a Legislature and of any rules or orders made thereunder- ... [conditions follow in full text]",
+      "amendments": [
+        {
+          "note": "Official text stated as on 15-6-2026 in search snippet",
+          "status": "verified_in_official_metadata"
+        }
+      ],
+      "authenticity_status": "pending",
+      "authenticity_note": "Official bitstream identified; s.52(1)(q) wording corroborated by secondary/Wikisource reproduction. This entry records the candidate reuse basis; it does not decide it - counsel question G0-CNS-Q01/Q02/Q07.",
+      "relevance": "Gate 0 reuse basis for all entries",
+      "sha256": "c8c0a48dce9ad87a9b2bfa7db2b6f08fd9bb9891bd765bb3ec955562b19fd7a9",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-008",
+      "publisher": "India Code / Ministry of Home Affairs (Registrar General)",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Registration of Births and Deaths Act, 1969 (Act 18 of 1969), s.13 (as amended 2023 and 2026)",
+      "url": "https://indiacode.gov.in/",
+      "anchors": [
+        "s.13(3)",
+        "s.13(3A)",
+        "s.12",
+        "s.15",
+        "s.17"
+      ],
+      "excerpt": "[No verbatim excerpt captured: official consolidated s.13 text after the 2026 amendment was not retrieved this sprint. Recorded proposition to verify: delayed registration after 1 year and within 2 years requires order of District Magistrate / Sub-Divisional Magistrate / DM-authorised Executive Magistrate; after 2 years, Judicial Magistrate of the First Class; prescribed fee, amount not stated in amendment.]",
+      "amendments": [
+        {
+          "note": "Amendment Act 20 of 2023, in force 1-10-2023 (secondary)",
+          "status": "candidate"
+        },
+        {
+          "note": "Amendment Act 12 of 2026 substituting s.13(3) and inserting s.13(3A), in force 1-10-2026 - see G0-DOC-009",
+          "status": "candidate"
+        }
+      ],
+      "authenticity_status": "candidate",
+      "authenticity_note": "Act identity/date (31-5-1969) from India Code listing; consolidated current text not retrieved. URL is the India Code portal (legal_sources registry), not a document URL - flagged, not disguised.",
+      "relevance": "Civil Ch75 birth/death registration",
+      "sha256": "90a9a086a03dd592882b7e6fe16d9ae02c8806d0280718e93ee831ee94da3d5c",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-009",
+      "publisher": "Gazette of India (e-Gazette), Ministry of Home Affairs, Office of the Registrar General",
+      "source_type": "Gazette",
+      "legal_sources_code": "EGAZETTE",
+      "document_identity": "The Registration of Births and Deaths (Amendment) Act, 2026 (Act 12 of 2026), Gazette Extraordinary Part II s.1 No.27 dated 6-8-2026 (CG-DL-E-06082026-275249); commencement notification S.O. 5081(E) dated 16-9-2026 (CG-DL-E-16092026-276259) appointing 1-10-2026",
+      "url": "https://egazette.gov.in/",
+      "anchors": [
+        "s.1(2) commencement by notification",
+        "s.2 (s.13(3)/(3A))",
+        "S.O. 5081(E)"
+      ],
+      "excerpt": "[No verbatim Gazette excerpt captured: direct e-Gazette document URL not retrieved by search this sprint. Identity, Gazette numbers and commencement date recorded from project memory (Knight King Muse eGazette verification, 2026-12-31) and corroborating secondary reports; retrieve and hash official PDFs before reliance.]",
+      "amendments": [
+        {
+          "note": "Amends Registration of Births and Deaths Act, 1969 s.13; whole Act in force 1-10-2026",
+          "status": "candidate"
+        }
+      ],
+      "authenticity_status": "candidate",
+      "authenticity_note": "Candidate only. URL is e-Gazette portal from legal_sources registry, not the document. Prior project record claims official eGazette verification; this sprint did not reproduce it.",
+      "relevance": "Civil Ch75 delayed registration ladder",
+      "sha256": "de00c5acce4afad4abe4f370e257a5190b4d46b774e0d484c2a2fc75eb6f745e",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-010",
+      "publisher": "India Code, Legislative Department",
+      "source_type": "India Code",
+      "legal_sources_code": "INDIACODE",
+      "document_identity": "The Commercial Courts Act, 2015 (Act 4 of 2016), s.16 and Schedule (amendments to CPC, 1908 for commercial disputes)",
+      "url": "https://indiacode.gov.in/server/api/core/bitstreams/25c6761c-2d3c-4d0b-babf-53577c072a1a/content",
+      "anchors": [
+        "Schedule para 1 (CPC s.26 proviso)",
+        "Schedule para 2 (CPC s.35 substitution)"
+      ],
+      "excerpt": "SCHEDULE (See section 16) 1. Amendment of section 26.-In section 26 of the Code of Civil Procedure, 1908 (5 of 1908), in sub-section (2), the following proviso shall be inserted, namely:- 'Provided that such an affidavit shall be in the form and manner as prescribed under Order VI of Rule 15A.' 2. Substitution of new section for section 35.-For section 35 of the Code, the following section shall be substituted, namely:- '35. Costs.-(1) In relation to any commercial dispute, the Court ... has the discretion to determine: (a) whether costs are payable by one party to another; (b) the quantum of those costs; and (c) when they are to be paid. ...'",
+      "amendments": [
+        {
+          "note": "Amends CPC ss.26, 35, 35A and First Schedule Orders for commercial disputes",
+          "status": "verified_in_official_text"
+        }
+      ],
+      "authenticity_status": "official-primary",
+      "authenticity_note": "Official India Code Schedule bitstream text in search snippet; applicability limited to commercial disputes - temporal/scope guard for graph.",
+      "relevance": "CPC amendment/scope graph",
+      "sha256": "8feb1a4bd82a45140880ddde3d824c635e0d2191bbfacfdde99ce4613e103b00",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    },
+    {
+      "source_id": "G0-DOC-011",
+      "publisher": "Punjab and Haryana High Court, Chandigarh",
+      "source_type": "P&H HC",
+      "legal_sources_code": "PHHC",
+      "document_identity": "High Court Rules and Orders, Vol.1 Ch.20 Part-B (notifications under Punjab Courts Act, 1918 ss.26, 39(3)) and Court jurisdiction note (Punjab Courts Act, 1918)",
+      "url": "https://highcourtchd.gov.in/sub_pages/left_menu/Rules_orders/high_court_rules/vol1/Chap20partBV1.pdf",
+      "anchors": [
+        "Punjab Courts Act s.26 notification 3-1-1928",
+        "s.39(3) notification 16-5-1935 as amended 23-2-1940"
+      ],
+      "excerpt": "III. Classes of Subordinate Judges and territorial limits:- High Court notification No. 4, dated the 3rd January 1928. In exercise of the powers conferred by section 26 of the Punjab Courts Act, 1918, as amended by Act IX of 1922, the Honourable judges of the High Court are pleased to make ... four classes of Subordinate Judges ... [Historical classes/pecuniary limits in this chapter are NOT current law: Court jurisdiction note states civil judges in Punjab, Haryana and Chandigarh now have unlimited pecuniary jurisdiction; current Punjab Courts Act text/amendments not captured.]",
+      "amendments": [
+        {
+          "note": "Punjab Courts Act, 1918 amended from time to time by Punjab/Haryana (High Court jurisdiction note); current consolidated text pending",
+          "status": "pending"
+        }
+      ],
+      "authenticity_status": "pending",
+      "authenticity_note": "Official High Court PDF/note identified by search; historical notification text must not be presented as current jurisdiction law. Punjab state amendment capture owed (Ch65 flag).",
+      "relevance": "Punjab court hierarchy/jurisdiction (Ch65)",
+      "sha256": "0f3ea6fb22cc86a969ed4750b65a5193c9c31ad934c070e7fc371d5b0972d8fd",
+      "sha256_scope": "SHA-256 of the stored excerpt text only (UTF-8); official PDF bytes were not downloaded, so this is NOT a hash of the official document",
+      "counsel_review_status": "pending",
+      "gate0_status": "open_blocked_pending_counsel",
+      "level_a_claim": false,
+      "publication_allowed": false,
+      "retrieval_date": "2027-01-01",
+      "permission_licence_basis": "Candidate basis only, pending counsel: Copyright Act 1957 s.52(1)(q)(ii) (reproduction/publication of an Act of a Legislature together with commentary or other original matter) and s.52(1)(q)(i) for Official Gazette matter other than an Act; s.52(1)(r) for Indian-language translation. No permission is asserted; India Code / publisher reuse terms not yet captured or counsel-reviewed (Gate 0 G0-SRC-004)."
+    }
+  ]
+}

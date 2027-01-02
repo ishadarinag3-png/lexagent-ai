@@ -1,0 +1,63 @@
+{
+  "sprint": "05",
+  "date": "2027-01-02",
+  "publication_allowed": false,
+  "searches_official_only": [
+    {
+      "target": "Punjab caveat/court-fee schedule (CH65-07, CH75-14)",
+      "result": "not-located",
+      "detail": "site:punjab.gov.in search: no results. General web results were Punjab (Pakistan) Court Fees material — rejected as wrong jurisdiction, not evidence. One secondary India-Punjab district-chart lead (caveat Rs 25, 2023 chart) not on official source; not used, no figure inserted."
+    },
+    {
+      "target": "Punjab registration fees/forms (CH75-04)",
+      "result": "not-located",
+      "detail": "site:punjab.gov.in results were Pondicherry charter, transport registration, RERA deeds — no current Punjab registration fee schedule/form. Abstain."
+    },
+    {
+      "target": "Punjab district copying fees/forms/timelines (CH78-01/14)",
+      "result": "partial-anchor-only",
+      "detail": "P&H HC Rules & Orders Vol I Ch.11 (1982 typewritten-judgment copies: Rs 2/page, min Rs 5, 40p application stamp) located on highcourtchd.gov.in; currency and general district copying schedule/forms/timelines not established. Claims stay awaiting/not-located; old rates not presented as current."
+    },
+    {
+      "target": "Bipin Shantilal Panchal (CH76-07)",
+      "result": "located-primary",
+      "detail": "SCI judis/17617.pdf: Misc Pet (Crl) 862/2001, judgment 22-02-2001; (2001) 3 SCC 1 confirmed via SCI 2026 INSC 813 footnote + 2015 SCI ROP para 16 quote. Classification awaiting->supported, tier not-located->primary-located."
+    },
+    {
+      "target": "Mahadev Gharge (CH65-09)",
+      "result": "not-located",
+      "detail": "site:api.sci.gov.in search CA 5094/2005: no results. Stays awaiting/ledger-only."
+    },
+    {
+      "target": "Janki Narayan Bhoir pinpoint (CH75-16 partial)",
+      "result": "located-primary",
+      "detail": "SCI judis/18671.pdf (Appeal (Civil) 11194/1995, 17-12-2002); para 12 proposition quoted in Raj Kumari SCI judgment. Evidence strengthened; classification stays partially-supported (other limbs)."
+    },
+    {
+      "target": "Bankers' Books commencement S.O.5041(E) (CH76-03/13/15/20 partials)",
+      "result": "gazette-identity+official-confirmation",
+      "detail": "Gazette identity CG-DL-E-10092026-276119, No.4851, 10-09-2026, appointing 01-10-2026 (via secondary reproduction of Gazette text, labelled non-authoritative); PIB factsheet 30-09-2026 (pib.gov.in) officially confirms in force 01-10-2026. Direct e-Gazette PDF not returned by site search. Classifications stay partially-supported (other limbs); commencement limb strengthened."
+    },
+    {
+      "target": "RBD commencement S.O.5081(E)",
+      "result": "not-located",
+      "detail": "site:egazette.gov.in search: no results. Ledger/manuscript identity CG-DL-E-16092026-276259 not independently re-located. Abstain."
+    }
+  ],
+  "classification_deltas_pilot100": [
+    {
+      "claim_id": "P100-CH76-07",
+      "from": "awaiting-human-review/not-located",
+      "to": "supported/primary-located"
+    }
+  ],
+  "pilot100_counts_after": {
+    "supported": 14,
+    "partially-supported": 61,
+    "contradicted": 1,
+    "outdated": 2,
+    "unsupported": 0,
+    "awaiting-human-review": 22
+  },
+  "note": "All other 23-1 awaiting and 61 partial claims unchanged this sprint: specimen/fact/hypothetical claims cannot be closed by statute text; fee/form claims remain not-located on official sources; no figures invented. India Code not automated-fetched (restrictive terms)."
+}

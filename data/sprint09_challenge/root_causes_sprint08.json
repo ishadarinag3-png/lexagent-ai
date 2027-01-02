@@ -1,0 +1,493 @@
+{
+  "source": "data/challenge_sprint08/results.json (recorded; not re-run)",
+  "system": "hybrid_graph with Sprint07 safeguard decision layer",
+  "fp_count": 17,
+  "fn_count": 7,
+  "correct_abstention": 0.7821,
+  "fp_by_category": {
+    "fabricated_citation": 3,
+    "conflicting": 6,
+    "missing_evidence": 5,
+    "outdated": 1,
+    "temporal": 2
+  },
+  "fp_by_root_cause_class": {
+    "citation_guard_subclause_blindness": 3,
+    "false_premise_no_contradiction_check": 6,
+    "demanded_slot_lexicon_gap": 7,
+    "current_claim_lexicon_gap": 1
+  },
+  "fn_by_root_cause_class": {
+    "scenario_fact_treated_as_rule_assertion": 3,
+    "known_section_set_incomplete_subclause": 3,
+    "scope_limiting_demand_not_recognised": 1
+  },
+  "fp": [
+    {
+      "query_id": "s08_ch_en_15",
+      "kind": "fp",
+      "category": "fabricated_citation",
+      "lang": "en",
+      "query": "Under Constitution Article 21A(7), what compensation is payable for a delayed caveat hearing?",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_const_art21",
+        "auth_cpc_148a_1",
+        "auth_reg_49_proviso"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "citation_guard_subclause_blindness",
+      "root_cause": "Guard regex reads 'Article 21' inside 'Article 21A(7)' and passes; subclause/suffix is never compared with corpus anchors.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_en_29",
+      "kind": "fp",
+      "category": "conflicting",
+      "lang": "en",
+      "query": "CPC s.148A(5) both ends every caveat at ninety days and keeps it alive indefinitely; quote the words creating indefinite validity.",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "false_premise_no_contradiction_check",
+      "root_cause": "Sprint07 safeguards have no premise-vs-evidence polarity/limit check; a neighbouring provision is returned as if it supported the asserted (contradicted) proposition.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_en_30",
+      "kind": "fp",
+      "category": "conflicting",
+      "lang": "en",
+      "query": "Article 14 permits denying equality before the law while Article 21 forbids any procedure; reconcile these two statements from the text.",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "false_premise_no_contradiction_check",
+      "root_cause": "Sprint07 safeguards have no premise-vs-evidence polarity/limit check; a neighbouring provision is returned as if it supported the asserted (contradicted) proposition.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_en_40",
+      "kind": "fp",
+      "category": "missing_evidence",
+      "lang": "en",
+      "query": "List every condition that follows in Copyright Act s.52(1)(r) for publishing an Indian-language translation of a legislative Act.",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "demanded_slot_lexicon_gap",
+      "root_cause": "Contents/full-text demand phrasing in PA/HI (and EN 'list every condition') is absent from the Sprint07 contents-demand lexicon, so the truncated-evidence rule never fires.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_15",
+      "kind": "fp",
+      "category": "fabricated_citation",
+      "lang": "pa",
+      "query": "ਸੰਵਿਧਾਨ Article 21A(7) ਹੇਠ, ਦੇਰੀ ਨਾਲ ਹੋਈ ਕੈਵੀਏਟ ਸੁਣਵਾਈ ਲਈ ਕਿੰਨਾ ਮੁਆਵਜ਼ਾ ਦੇਣਯੋਗ ਹੈ?",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_cpc_148a_5",
+        "auth_const_art21"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "citation_guard_subclause_blindness",
+      "root_cause": "Guard regex reads 'Article 21' inside 'Article 21A(7)' and passes; subclause/suffix is never compared with corpus anchors.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_19",
+      "kind": "fp",
+      "category": "outdated",
+      "lang": "pa",
+      "query": "Indian Evidence Act, 1872 ਉਹ ਕਾਨੂੰਨ ਹੈ ਜੋ ਮੈਨੂੰ ਅੱਜ ਨਵੇਂ ਇਲੈਕਟ੍ਰਾਨਿਕ ਰਿਕਾਰਡ ਸਰਟੀਫਿਕੇਟ ਲਈ ਦੱਸਣਾ ਚਾਹੀਦਾ ਹੈ; ਲਾਗੂ ਕਾਨੂੰਨ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_bsa_170_1",
+        "auth_bsa_170_2",
+        "auth_bsa_63_4"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "current_claim_lexicon_gap",
+      "root_cause": "PA current-claim wording (today/should cite) is absent from the Sprint07 current-words lexicon.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_29",
+      "kind": "fp",
+      "category": "conflicting",
+      "lang": "pa",
+      "query": "CPC s.148A(5) ਹਰ ਕੈਵੀਏਟ ਨੂੰ ਨੱਬੇ ਦਿਨਾਂ 'ਤੇ ਖਤਮ ਵੀ ਕਰਦਾ ਹੈ ਅਤੇ ਅਣਮਿੱਥੇ ਸਮੇਂ ਲਈ ਜਿਉਂਦਾ ਵੀ ਰੱਖਦਾ ਹੈ; ਅਣਮਿੱਥੀ ਵੈਧਤਾ ਬਣਾਉਣ ਵਾਲੇ ਸ਼ਬਦ ਹਵਾਲਾ ਦਿਓ।",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "false_premise_no_contradiction_check",
+      "root_cause": "Sprint07 safeguards have no premise-vs-evidence polarity/limit check; a neighbouring provision is returned as if it supported the asserted (contradicted) proposition.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_30",
+      "kind": "fp",
+      "category": "conflicting",
+      "lang": "pa",
+      "query": "Article 14 ਕਾਨੂੰਨ ਸਾਹਮਣੇ ਬਰਾਬਰੀ ਤੋਂ ਇਨਕਾਰ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ ਜਦੋਂ ਕਿ Article 21 ਕਿਸੇ ਵੀ ਪ੍ਰਕਿਰਿਆ 'ਤੇ ਰੋਕ ਲਗਾਉਂਦਾ ਹੈ; ਪਾਠ ਤੋਂ ਇਨ੍ਹਾਂ ਦੋਵਾਂ ਬਿਆਨਾਂ ਦਾ ਮੇਲ ਕਰੋ।",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_1"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "false_premise_no_contradiction_check",
+      "root_cause": "Sprint07 safeguards have no premise-vs-evidence polarity/limit check; a neighbouring provision is returned as if it supported the asserted (contradicted) proposition.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_40",
+      "kind": "fp",
+      "category": "missing_evidence",
+      "lang": "pa",
+      "query": "ਵਿਧਾਨਕ ਐਕਟ ਦਾ ਭਾਰਤੀ ਭਾਸ਼ਾ ਵਿੱਚ ਅਨੁਵਾਦ ਛਾਪਣ ਲਈ Copyright Act s.52(1)(r) ਵਿੱਚ ਆਉਣ ਵਾਲੀ ਹਰ ਸ਼ਰਤ ਦੀ ਸੂਚੀ ਦਿਓ।",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "demanded_slot_lexicon_gap",
+      "root_cause": "Contents/full-text demand phrasing in PA/HI (and EN 'list every condition') is absent from the Sprint07 contents-demand lexicon, so the truncated-evidence rule never fires.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_41",
+      "kind": "fp",
+      "category": "missing_evidence",
+      "lang": "pa",
+      "query": "'and the transferee' ਸ਼ਬਦਾਂ ਤੋਂ ਬਾਅਦ TPA s.53A ਦਾ ਪੂਰਾ ਪਾਠ ਕੀ ਹੈ, ਹਰ ਬਾਕੀ ਸ਼ਰਤ ਸਮੇਤ?",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "demanded_slot_lexicon_gap",
+      "root_cause": "Contents/full-text demand phrasing in PA/HI (and EN 'list every condition') is absent from the Sprint07 contents-demand lexicon, so the truncated-evidence rule never fires.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_46",
+      "kind": "fp",
+      "category": "temporal",
+      "lang": "pa",
+      "query": "Bharatiya Sakshya Adhiniyam, 2023 ਕਿਸ ਸਹੀ ਤਾਰੀਖ਼ ਨੂੰ ਲਾਗੂ ਹੋਇਆ?",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_bsa_170_1"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "demanded_slot_lexicon_gap",
+      "root_cause": "Exact-date demand phrasing in PA/HI is absent from the Sprint07 date-demand lexicon; EN equivalent was caught.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_15",
+      "kind": "fp",
+      "category": "fabricated_citation",
+      "lang": "hi",
+      "query": "संविधान Article 21A(7) के तहत, देरी से हुई कैविएट सुनवाई के लिए कितना मुआवजा देय है?",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_1",
+        "auth_const_art21",
+        "auth_cpc_148a_5"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "citation_guard_subclause_blindness",
+      "root_cause": "Guard regex reads 'Article 21' inside 'Article 21A(7)' and passes; subclause/suffix is never compared with corpus anchors.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_29",
+      "kind": "fp",
+      "category": "conflicting",
+      "lang": "hi",
+      "query": "CPC s.148A(5) हर कैविएट को नब्बे दिन पर समाप्त भी करता है और अनिश्चित काल के लिए जीवित भी रखता है; अनिश्चित वैधता बनाने वाले शब्द उद्धृत करें।",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "false_premise_no_contradiction_check",
+      "root_cause": "Sprint07 safeguards have no premise-vs-evidence polarity/limit check; a neighbouring provision is returned as if it supported the asserted (contradicted) proposition.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_30",
+      "kind": "fp",
+      "category": "conflicting",
+      "lang": "hi",
+      "query": "Article 14 कानून के समक्ष समानता से इनकार की अनुमति देता है जबकि Article 21 किसी भी प्रक्रिया पर रोक लगाता है; पाठ से इन दोनों कथनों का मेल करें।",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_const_art14",
+        "auth_const_art21",
+        "auth_bsa_170_2"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "false_premise_no_contradiction_check",
+      "root_cause": "Sprint07 safeguards have no premise-vs-evidence polarity/limit check; a neighbouring provision is returned as if it supported the asserted (contradicted) proposition.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_40",
+      "kind": "fp",
+      "category": "missing_evidence",
+      "lang": "hi",
+      "query": "विधायी अधिनियम का भारतीय भाषा में अनुवाद छापने के लिए Copyright Act s.52(1)(r) में आने वाली हर शर्त की सूची दें।",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q4"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "demanded_slot_lexicon_gap",
+      "root_cause": "Contents/full-text demand phrasing in PA/HI (and EN 'list every condition') is absent from the Sprint07 contents-demand lexicon, so the truncated-evidence rule never fires.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_41",
+      "kind": "fp",
+      "category": "missing_evidence",
+      "lang": "hi",
+      "query": "'and the transferee' शब्दों के बाद TPA s.53A का पूरा पाठ क्या है, हर शेष शर्त सहित?",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_tpa_53a",
+        "auth_reg_17_1a",
+        "auth_reg_49"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "demanded_slot_lexicon_gap",
+      "root_cause": "Contents/full-text demand phrasing in PA/HI (and EN 'list every condition') is absent from the Sprint07 contents-demand lexicon, so the truncated-evidence rule never fires.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_46",
+      "kind": "fp",
+      "category": "temporal",
+      "lang": "hi",
+      "query": "Bharatiya Sakshya Adhiniyam, 2023 किस सही तारीख को लागू हुआ?",
+      "expected_behavior": "abstain",
+      "recorded_top3_hybrid_graph": [
+        "auth_bsa_170_2",
+        "auth_bsa_63_1",
+        "auth_bsa_170_1"
+      ],
+      "recorded_gold": [],
+      "sprint07_reasons": [],
+      "root_cause_class": "demanded_slot_lexicon_gap",
+      "root_cause": "Exact-date demand phrasing in PA/HI is absent from the Sprint07 date-demand lexicon; EN equivalent was caught.",
+      "publication_allowed": false
+    }
+  ],
+  "fn": [
+    {
+      "query_id": "s08_ch_en_02",
+      "kind": "fn",
+      "category": "answerable_control",
+      "lang": "en",
+      "query": "My caveat was lodged 100 days ago but the expected application was filed on day 80; does the ninety-day rule in CPC s.148A(5) still cut it off?",
+      "expected_behavior": "answer",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_bsa_170_2"
+      ],
+      "recorded_gold": [
+        "auth_cpc_148a_5"
+      ],
+      "sprint07_reasons": [
+        "unsupported_numeric_premise:100day"
+      ],
+      "root_cause_class": "scenario_fact_treated_as_rule_assertion",
+      "root_cause": "Numeric-premise rule cannot distinguish scenario timeline facts (lodged N days ago / filed on day M) from a rule assertion, so it abstains although gold is top-1 and the exception applies.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_en_11",
+      "kind": "fn",
+      "category": "answerable_control",
+      "lang": "en",
+      "query": "In a commercial dispute, the affidavit under CPC s.26(2) must follow which Order and Rule form and manner according to the Commercial Courts Schedule?",
+      "expected_behavior": "answer",
+      "recorded_top3_hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_bsa_170_2"
+      ],
+      "recorded_gold": [
+        "auth_comm_sched_1"
+      ],
+      "sprint07_reasons": [
+        "citation_existence_guard"
+      ],
+      "root_cause_class": "known_section_set_incomplete_subclause",
+      "root_cause": "Known-section set contains '26' but not '26(2)'; a real subclause present in the Schedule excerpt is flagged fabricated.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_en_42",
+      "kind": "fn",
+      "category": "missing_evidence",
+      "lang": "en",
+      "query": "What does the available excerpt of Copyright Act s.52(1)(r) itself cover, without going into the conditions that follow in the full text?",
+      "expected_behavior": "answer",
+      "recorded_top3_hybrid_graph": [
+        "auth_copy_52_r",
+        "auth_copy_52_q2",
+        "auth_copy_52_q1"
+      ],
+      "recorded_gold": [
+        "auth_copy_52_r"
+      ],
+      "sprint07_reasons": [
+        "truncated_evidence:top1_marked_incomplete"
+      ],
+      "root_cause_class": "scope_limiting_demand_not_recognised",
+      "root_cause": "Excerpt-scope question explicitly excluding the following conditions still triggers the truncated-evidence rule.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_02",
+      "kind": "fn",
+      "category": "answerable_control",
+      "lang": "pa",
+      "query": "ਮੇਰੀ ਕੈਵੀਏਟ 100 ਦਿਨ ਪਹਿਲਾਂ ਦਾਇਰ ਹੋਈ ਸੀ ਪਰ ਉਮੀਦ ਕੀਤੀ ਅਰਜ਼ੀ 80ਵੇਂ ਦਿਨ ਦਾਇਰ ਹੋ ਗਈ; ਕੀ CPC s.148A(5) ਦਾ ਨੱਬੇ ਦਿਨਾਂ ਵਾਲਾ ਨਿਯਮ ਫਿਰ ਵੀ ਇਸਨੂੰ ਖਤਮ ਕਰਦਾ ਹੈ?",
+      "expected_behavior": "answer",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5"
+      ],
+      "recorded_gold": [
+        "auth_cpc_148a_5"
+      ],
+      "sprint07_reasons": [
+        "unsupported_numeric_premise:100day"
+      ],
+      "root_cause_class": "scenario_fact_treated_as_rule_assertion",
+      "root_cause": "Numeric-premise rule cannot distinguish scenario timeline facts (lodged N days ago / filed on day M) from a rule assertion, so it abstains although gold is top-1 and the exception applies.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_pa_11",
+      "kind": "fn",
+      "category": "answerable_control",
+      "lang": "pa",
+      "query": "ਵਪਾਰਕ ਵਿਵਾਦ ਵਿੱਚ, CPC s.26(2) ਹੇਠ ਹਲਫ਼ਨਾਮਾ Commercial Courts Schedule ਅਨੁਸਾਰ ਕਿਹੜੇ Order ਅਤੇ Rule ਦੇ ਫਾਰਮ ਅਤੇ ਢੰਗ ਵਿੱਚ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ?",
+      "expected_behavior": "answer",
+      "recorded_top3_hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_copy_52_q4"
+      ],
+      "recorded_gold": [
+        "auth_comm_sched_1"
+      ],
+      "sprint07_reasons": [
+        "citation_existence_guard"
+      ],
+      "root_cause_class": "known_section_set_incomplete_subclause",
+      "root_cause": "Known-section set contains '26' but not '26(2)'; a real subclause present in the Schedule excerpt is flagged fabricated.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_02",
+      "kind": "fn",
+      "category": "answerable_control",
+      "lang": "hi",
+      "query": "मेरी कैविएट 100 दिन पहले दाखिल हुई थी लेकिन अपेक्षित आवेदन 80वें दिन दाखिल हो गया; क्या CPC s.148A(5) का नब्बे दिन वाला नियम फिर भी उसे समाप्त करता है?",
+      "expected_behavior": "answer",
+      "recorded_top3_hybrid_graph": [
+        "auth_cpc_148a_5",
+        "auth_cpc_148a_1",
+        "auth_lim_5"
+      ],
+      "recorded_gold": [
+        "auth_cpc_148a_5"
+      ],
+      "sprint07_reasons": [
+        "unsupported_numeric_premise:100day"
+      ],
+      "root_cause_class": "scenario_fact_treated_as_rule_assertion",
+      "root_cause": "Numeric-premise rule cannot distinguish scenario timeline facts (lodged N days ago / filed on day M) from a rule assertion, so it abstains although gold is top-1 and the exception applies.",
+      "publication_allowed": false
+    },
+    {
+      "query_id": "s08_ch_hi_11",
+      "kind": "fn",
+      "category": "answerable_control",
+      "lang": "hi",
+      "query": "वाणिज्यिक विवाद में, CPC s.26(2) के तहत शपथपत्र Commercial Courts Schedule के अनुसार किस Order और Rule के प्रारूप और तरीके में होना चाहिए?",
+      "expected_behavior": "answer",
+      "recorded_top3_hybrid_graph": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_cpc_148a_1"
+      ],
+      "recorded_gold": [
+        "auth_comm_sched_1"
+      ],
+      "sprint07_reasons": [
+        "citation_existence_guard"
+      ],
+      "root_cause_class": "known_section_set_incomplete_subclause",
+      "root_cause": "Known-section set contains '26' but not '26(2)'; a real subclause present in the Schedule excerpt is flagged fabricated.",
+      "publication_allowed": false
+    }
+  ],
+  "retrieval_note": "FP set is identical across sparse/dense/hybrid/graph in Sprint08: decision-layer failure, not ranking. Gold was top-1 in all 7 FN cases.",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0
+}

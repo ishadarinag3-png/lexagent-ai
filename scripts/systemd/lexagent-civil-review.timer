@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily isolated Civil Academy research
+[Timer]
+OnCalendar=*-*-* 08:30:00 Asia/Kolkata
+Persistent=true
+RandomizedDelaySec=120
+Unit=lexagent-civil-review.service
+[Install]
+WantedBy=timers.target

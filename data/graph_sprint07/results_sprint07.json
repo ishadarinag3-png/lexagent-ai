@@ -1,0 +1,898 @@
+{
+  "benchmark": "lexagent_sprint07_graph_delta",
+  "diagnosis": {
+    "publication_allowed": false,
+    "gate0_status": "OPEN",
+    "level_a_count": 0,
+    "sprint06_pairs": {
+      "edges_total": 30,
+      "edges_verified": 17,
+      "edges_candidate": 13,
+      "verified_edges_with_corpus_pair": 3,
+      "verified_edges_without_corpus_pair": 14,
+      "candidate_pairs": 2,
+      "verified_pair_families": {
+        "citation": 3
+      },
+      "verified_pair_endpoint_docs": [
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_tpa_53a"
+      ],
+      "verified_pair_endpoint_doc_count": 4,
+      "corpus_docs": 22,
+      "pairs_endpoints_all_in_corpus": true
+    },
+    "sprint07_pairs": {
+      "edges_total": 40,
+      "edges_verified": 21,
+      "edges_candidate": 19,
+      "verified_edges_with_corpus_pair": 6,
+      "verified_edges_without_corpus_pair": 15,
+      "candidate_pairs": 6,
+      "verified_pair_families": {
+        "citation": 3,
+        "structural": 3
+      },
+      "verified_pair_endpoint_docs": [
+        "auth_comm_sched_1",
+        "auth_comm_sched_2",
+        "auth_reg_17_1",
+        "auth_reg_17_1a",
+        "auth_reg_49",
+        "auth_reg_49_proviso",
+        "auth_tpa_53a"
+      ],
+      "verified_pair_endpoint_doc_count": 7,
+      "corpus_docs": 22,
+      "pairs_endpoints_all_in_corpus": true
+    },
+    "eval_queries": 156,
+    "eval_answerable": 132,
+    "dev_queries": 36,
+    "eval_category_counts": {
+      "exact_citation": 18,
+      "difficult_terminology": 24,
+      "paraphrase": 24,
+      "amendment": 18,
+      "temporal": 18,
+      "conflicting": 12,
+      "multi_hop": 18,
+      "fabricated_citation": 12,
+      "abstention": 12
+    },
+    "multi_hop_share_of_eval": 0.1154,
+    "hop_intent_queries_eval": 18,
+    "hop_intent_queries_dev": 3,
+    "recall_at_1_ceiling_eval_answerable": 0.8902,
+    "sprint06_hybrid_eval": {
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9553,
+      "ndcg@10": 0.958
+    },
+    "sprint06_hybrid_graph_eval": {
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9555,
+      "ndcg@10": 0.9592
+    },
+    "sprint06_hybrid_by_category": {
+      "amendment": {
+        "n": 18,
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 1.0
+      },
+      "conflicting": {
+        "n": 12,
+        "recall@1": 0.5,
+        "recall@5": 0.9583,
+        "recall@10": 1.0,
+        "mrr": 0.9583,
+        "ndcg@10": 0.9478
+      },
+      "difficult_terminology": {
+        "n": 24,
+        "recall@1": 0.8333,
+        "recall@5": 0.9583,
+        "recall@10": 0.9583,
+        "mrr": 0.8981,
+        "ndcg@10": 0.9122
+      },
+      "exact_citation": {
+        "n": 18,
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 1.0
+      },
+      "multi_hop": {
+        "n": 18,
+        "recall@1": 0.5,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.9817
+      },
+      "paraphrase": {
+        "n": 24,
+        "recall@1": 0.7917,
+        "recall@5": 0.9583,
+        "recall@10": 0.9583,
+        "mrr": 0.877,
+        "ndcg@10": 0.8968
+      },
+      "temporal": {
+        "n": 18,
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 1.0
+      }
+    },
+    "gold_pair_coverage_eval_sprint06": {
+      "conflicting": {
+        "two_gold_queries": 11,
+        "gold_pair_verified_edge": 0,
+        "gold_pair_candidate_edge_only": 0,
+        "gold_pair_no_edge": 11
+      },
+      "multi_hop": {
+        "two_gold_queries": 18,
+        "gold_pair_verified_edge": 5,
+        "gold_pair_candidate_edge_only": 4,
+        "gold_pair_no_edge": 9
+      }
+    },
+    "gold_pair_coverage_eval_sprint07": {
+      "conflicting": {
+        "two_gold_queries": 11,
+        "gold_pair_verified_edge": 4,
+        "gold_pair_candidate_edge_only": 7,
+        "gold_pair_no_edge": 0
+      },
+      "multi_hop": {
+        "two_gold_queries": 18,
+        "gold_pair_verified_edge": 7,
+        "gold_pair_candidate_edge_only": 11,
+        "gold_pair_no_edge": 0
+      }
+    },
+    "gold_pair_coverage_dev_sprint07": {
+      "conflicting": {
+        "two_gold_queries": 3,
+        "gold_pair_verified_edge": 2,
+        "gold_pair_candidate_edge_only": 1,
+        "gold_pair_no_edge": 0
+      },
+      "multi_hop": {
+        "two_gold_queries": 3,
+        "gold_pair_verified_edge": 1,
+        "gold_pair_candidate_edge_only": 2,
+        "gold_pair_no_edge": 0
+      }
+    },
+    "fusion_arithmetic": {
+      "seed_bases_top10": [
+        0.95,
+        0.91,
+        0.87,
+        0.83,
+        0.79,
+        0.75,
+        0.71,
+        0.67,
+        0.63,
+        0.59
+      ],
+      "citation_decay": 0.92,
+      "neighbour_score_of_rank1_anchor": 0.874,
+      "best_rank_by_score_without_hop_boost": 3,
+      "note": "Without hop boost a citation neighbour of the rank-1 anchor scores below the rank-2 seed base (0.91) and above rank-3 (0.87): best slot is rank 3, so it cannot create a new top-1 or displace the anchor; with hop intent it is placed at rank 2. R@1 for two-gold queries is ceiling-bound at 0.5 regardless."
+    }
+  },
+  "dev_tuning": {
+    "rule": "max mean(nDCG@10,MRR) on dev answerable only; tie-break decay_scale=1.0, hop_boost=True",
+    "chosen": {
+      "decay_scale": 0.85,
+      "hop_boost": true
+    },
+    "grid": [
+      {
+        "decay_scale": 0.85,
+        "hop_boost": true,
+        "dev_score": 0.9434,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.9667,
+          "mrr": 0.9444,
+          "ndcg@10": 0.9424,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.783
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.9746
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      },
+      {
+        "decay_scale": 1.05,
+        "hop_boost": true,
+        "dev_score": 0.9432,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.95,
+          "mrr": 0.9447,
+          "ndcg@10": 0.9417,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.7758
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.9746
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      },
+      {
+        "decay_scale": 1.05,
+        "hop_boost": false,
+        "dev_score": 0.9424,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.95,
+          "mrr": 0.9447,
+          "ndcg@10": 0.9401,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.7758
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.958
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      },
+      {
+        "decay_scale": 1.0,
+        "hop_boost": true,
+        "dev_score": 0.94225,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.95,
+          "mrr": 0.9444,
+          "ndcg@10": 0.9401,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.7592
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.9746
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      },
+      {
+        "decay_scale": 0.85,
+        "hop_boost": false,
+        "dev_score": 0.94215,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.9667,
+          "mrr": 0.9444,
+          "ndcg@10": 0.9399,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.783
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.9493
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      },
+      {
+        "decay_scale": 0.92,
+        "hop_boost": true,
+        "dev_score": 0.9418,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.95,
+          "mrr": 0.9444,
+          "ndcg@10": 0.9392,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.7504
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.9746
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      },
+      {
+        "decay_scale": 1.0,
+        "hop_boost": false,
+        "dev_score": 0.94095,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.95,
+          "mrr": 0.9444,
+          "ndcg@10": 0.9375,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.7592
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.9493
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      },
+      {
+        "decay_scale": 0.92,
+        "hop_boost": false,
+        "dev_score": 0.9405,
+        "dev_metrics": {
+          "n_answerable": 30,
+          "recall@1": 0.85,
+          "recall@5": 0.95,
+          "recall@10": 0.95,
+          "mrr": 0.9444,
+          "ndcg@10": 0.9366,
+          "by_category": {
+            "amendment": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "conflicting": {
+              "n": 3,
+              "recall@1": 0.3333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.7504
+            },
+            "difficult_terminology": {
+              "n": 6,
+              "recall@1": 0.8333,
+              "recall@5": 0.8333,
+              "ndcg@10": 0.8333
+            },
+            "exact_citation": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "multi_hop": {
+              "n": 3,
+              "recall@1": 0.5,
+              "recall@5": 1.0,
+              "ndcg@10": 0.9493
+            },
+            "paraphrase": {
+              "n": 6,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            },
+            "temporal": {
+              "n": 3,
+              "recall@1": 1.0,
+              "recall@5": 1.0,
+              "ndcg@10": 1.0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "eval_156_single_measurement": {
+    "hybrid": {
+      "n_answerable": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9553,
+      "ndcg@10": 0.9574,
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.5,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.9514
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.8333,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.9122
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "ndcg@10": 0.9748
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.7917,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.8968
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    },
+    "hybrid_graph_verified": {
+      "n_answerable": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9555,
+      "ndcg@10": 0.9591,
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.5,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.9508
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.8333,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.9122
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "ndcg@10": 0.9875
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.7917,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.8968
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    },
+    "hybrid_graph_candidate_sensitivity": {
+      "n_answerable": 132,
+      "recall@1": 0.8182,
+      "recall@5": 0.9811,
+      "recall@10": 0.9848,
+      "mrr": 0.9554,
+      "ndcg@10": 0.9593,
+      "by_category": {
+        "amendment": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        },
+        "conflicting": {
+          "n": 12,
+          "recall@1": 0.5,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.9508
+        },
+        "difficult_terminology": {
+          "n": 24,
+          "recall@1": 0.8333,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.9122
+        },
+        "exact_citation": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        },
+        "multi_hop": {
+          "n": 18,
+          "recall@1": 0.5,
+          "recall@5": 1.0,
+          "ndcg@10": 0.9889
+        },
+        "paraphrase": {
+          "n": 24,
+          "recall@1": 0.7917,
+          "recall@5": 0.9583,
+          "ndcg@10": 0.8968
+        },
+        "temporal": {
+          "n": 18,
+          "recall@1": 1.0,
+          "recall@5": 1.0,
+          "ndcg@10": 1.0
+        }
+      }
+    },
+    "delta_verified_vs_hybrid": {
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr": 0.0002,
+      "ndcg@10": 0.0017
+    },
+    "delta_candidate_sensitivity_vs_hybrid": {
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "mrr": 0.0001,
+      "ndcg@10": 0.0019
+    },
+    "params_from_dev_only": {
+      "decay_scale": 0.85,
+      "hop_boost": true
+    },
+    "publication_allowed": false,
+    "gate0_status": "OPEN",
+    "level_a_count": 0
+  },
+  "graph_counts": {
+    "by_relation_family": {
+      "amendment": 8,
+      "citation": 10,
+      "hierarchy": 5,
+      "repeal": 1,
+      "reuse_candidate": 1,
+      "saving": 3,
+      "structural": 6,
+      "temporal": 6
+    },
+    "by_status": {
+      "candidate": 19,
+      "verified": 21
+    },
+    "candidate_by_family": {
+      "amendment": 2,
+      "citation": 5,
+      "hierarchy": 1,
+      "repeal": 1,
+      "reuse_candidate": 1,
+      "saving": 2,
+      "structural": 3,
+      "temporal": 4
+    },
+    "carried_sprint06": {
+      "candidate": 13,
+      "total": 30,
+      "verified": 17
+    },
+    "new_sprint07": {
+      "candidate": 6,
+      "total": 10,
+      "verified": 4
+    },
+    "rejected": 0,
+    "total_edges": 40,
+    "treatment_verified": 0,
+    "verified_by_family": {
+      "amendment": 6,
+      "citation": 5,
+      "hierarchy": 4,
+      "saving": 1,
+      "structural": 3,
+      "temporal": 2
+    }
+  },
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "human_validation": "0/156",
+  "note": "Fusion/traversal parameters chosen on dev 36 only; eval 156 measured once with those parameters; candidate edges only in the labelled sensitivity row."
+}
