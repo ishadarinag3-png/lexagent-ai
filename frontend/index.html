@@ -12,17 +12,24 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css?v=2.0.4">
-  <script src="/static/theme-init.js?v=2.0.4"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=2.0.7.1">
+  <script src="/static/theme-init.js?v=2.0.7.1"></script>
   <title>LexAgent AI — Command Centre</title>
 </head>
 <body>
   <!-- 3-Zone Top Bar Contract -->
   <header class="topbar">
-    <a href="#home" class="brand-link" data-nav="home">
-      <img src="/static/apple-touch-icon.png" alt="LexAgent AI crest" width="28" height="28">
-      <span data-i18n="brandTitle">LexAgent AI</span>
-    </a>
+    <div class="topbar-left">
+      <button type="button" id="btn-side-panel" class="hamburger-btn" aria-label="Open side menu" aria-expanded="false" aria-controls="side-panel">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <a href="#home" class="brand-link" data-nav="home">
+        <img src="/static/apple-touch-icon.png" alt="LexAgent AI crest" width="28" height="28">
+        <span class="brand-text" data-i18n="brandTitle">LexAgent AI</span>
+      </a>
+    </div>
 
     <nav class="desktop-nav" aria-label="Primary navigation">
       <button type="button" class="desktop-nav-btn" data-view="home" aria-current="page" data-i18n="navHome">Home</button>
@@ -32,7 +39,13 @@
       <button type="button" class="desktop-nav-btn" data-view="settings" data-i18n="navSettings">Settings</button>
     </nav>
 
-    <button type="button" id="topbar-auth-btn" class="topbar-action" data-view="settings" data-i18n="signIn">Sign In</button>
+    <div class="topbar-right">
+      <button type="button" id="llm-beacon" class="beacon-btn tone-red" aria-live="polite" aria-controls="side-panel" aria-label="System and LLM status indicator — checking">
+        <span class="beacon-dot" aria-hidden="true"></span>
+        <span class="beacon-label">Checking</span>
+      </button>
+      <button type="button" id="topbar-auth-btn" class="topbar-action" data-view="settings" data-i18n="signIn">Sign In</button>
+    </div>
   </header>
 
   <main class="app-shell">
@@ -49,7 +62,7 @@
       <div class="hero-home">
         <div class="panel">
           <div class="kicker" data-i18n="heroKicker">Autonomous LegalTech Command Centre</div>
-          <h1 class="hero-title" data-i18n="heroTitle">Direct all 21 legal and engineering agents with one instruction.</h1>
+          <h1 class="hero-title" tabindex="-1" data-i18n="heroTitle">Direct all 21 legal and engineering agents with one instruction.</h1>
           <p class="hero-sub" data-i18n="heroSub">Speak or type in English, Punjabi, or Hindi. Watch genuine task assignments, verification steps, and audit results unfold in real time.</p>
 
           <div id="chat-log" class="chat-log" aria-live="polite"></div>
@@ -69,7 +82,7 @@
             </div>
           </form>
 
-          <hr class="divider">
+          <hr class="divider-gold">
           <div class="btn-row">
             <button type="button" id="btn-pause" class="btn sm" data-i18n="pause">Pause</button>
             <button type="button" id="btn-resume" class="btn sm secondary" data-i18n="resume">Resume</button>
@@ -79,13 +92,16 @@
         </div>
 
         <div class="panel">
-          <div class="panel-head">
-            <h2 data-i18n="missionSummaryTitle">Current Mission</h2>
-            <span id="mission-source-label" class="meta-inline">Recorded state</span>
+          <div class="mission-head-row">
+            <div style="min-width:0;">
+              <h2 data-i18n="missionSummaryTitle">Current Mission</h2>
+              <span id="mission-source-label" class="meta-inline">Recorded state</span>
+            </div>
+            <button type="button" id="lexbot-dock" class="lexbot-btn" aria-label="LexBot companion status"></button>
           </div>
           <div id="mission-summary-body"></div>
 
-          <hr class="divider">
+          <hr class="divider-gold">
           <div class="panel-head" style="margin-bottom:0.45rem;">
             <h3 data-i18n="askActivityTitle">Ask About Activity</h3>
           </div>
@@ -103,6 +119,7 @@
         </div>
       </div>
 
+      <div id="ledger-gauges"></div>
       <div id="kpi-strip" class="kpi-strip"></div>
 
       <div class="panel">
@@ -118,11 +135,15 @@
     <section id="view-live" class="view" aria-label="Live Agent Collaboration">
       <div class="panel">
         <div class="panel-head">
-          <h2>Live Collaboration Studio</h2>
-          <div class="seg-bar" role="tablist" aria-label="Visual modes">
-            <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="true" data-mode="network" data-i18n="modeNetwork">Agent Network</button>
-            <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="false" data-mode="office" data-i18n="modeOffice">Virtual AI Office</button>
-            <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="false" data-mode="workflow" data-i18n="modeWorkflow">Mission Workflow</button>
+          <h2 tabindex="-1">Live Collaboration Studio</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+            <div class="seg-bar" role="tablist" aria-label="Visual modes">
+              <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="true" data-mode="network" data-i18n="modeNetwork">Agent Network</button>
+              <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="false" data-mode="office" data-i18n="modeOffice">Virtual AI Office</button>
+              <button type="button" class="seg-btn viz-mode-btn" role="tab" aria-selected="false" data-mode="workflow" data-i18n="modeWorkflow">Mission Workflow</button>
+            </div>
+            <button type="button" id="btn-network-layout" class="btn sm" aria-label="Switch network layout between radial seal and wide map">Map</button>
+            <button type="button" id="btn-toggle-motion" class="btn sm">Live Motion</button>
           </div>
         </div>
         <p id="viz-provenance" class="muted-line">Animations correspond strictly to genuine backend task and communication records.</p>
@@ -160,7 +181,7 @@
     <section id="view-agents" class="view" aria-label="Agents Directory">
       <div class="panel">
         <div class="panel-head">
-          <h2>All 21 Agents</h2>
+          <h2 tabindex="-1">All 21 Agents</h2>
           <span id="agents-count-label" class="meta-inline">5 departments</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:1rem;align-items:center;">
@@ -176,7 +197,7 @@
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head">
-            <h2 data-i18n="approvalsTitle">Owner Approvals</h2>
+            <h2 tabindex="-1" data-i18n="approvalsTitle">Owner Approvals</h2>
             <span id="approvals-count" class="meta-inline">0 pending</span>
           </div>
           <div id="approvals-list" class="list-rows"></div>
@@ -250,7 +271,7 @@
     <section id="view-settings" class="view" aria-label="Settings">
       <div class="grid-2">
         <div class="panel">
-          <h2 data-i18n="settingsLang">Language / ਭਾਸ਼ਾ / भाषा</h2>
+          <h2 tabindex="-1" data-i18n="settingsLang">Language / ਭਾਸ਼ਾ / भाषा</h2>
           <p class="muted-line">Retains necessary English legal and technical terminology.</p>
           <div class="btn-row">
             <button type="button" class="btn lang-btn" data-lang="en">English</button>
@@ -297,7 +318,10 @@
 
       <div class="grid-2">
         <div class="panel">
-          <h2 data-i18n="resourcesTitle">Free-Tier Resources (₹0 Guard)</h2>
+          <div class="panel-head">
+            <h2 data-i18n="resourcesTitle">Free-Tier Resources (₹0 Guard)</h2>
+            <button type="button" id="btn-open-llm-setup" class="btn sm primary">Setup AI Keys</button>
+          </div>
           <p class="muted-line">Strict ₹0 ceiling enforced. Unverified or paid models stay blocked.</p>
           <div id="resources-body"></div>
         </div>
@@ -305,7 +329,7 @@
         <div class="panel">
           <div class="panel-head">
             <h2 data-i18n="updatesTitle">App Version &amp; Home Screen Updates</h2>
-            <span id="installed-version-label" class="meta-inline tabular">v2.0.4</span>
+            <span id="installed-version-label" class="meta-inline tabular">v2.0.7.1</span>
           </div>
           <div id="pwa-status-text" class="meta-inline" style="margin-bottom:0.75rem;">Checking service worker...</div>
           <div class="btn-row">
@@ -396,9 +420,131 @@
     </form>
   </dialog>
 
+  <!-- Slide-out Side Panel Drawer (opened via 3-line menu or red/green LLM beacon) -->
+  <dialog id="side-panel" class="side-drawer" aria-labelledby="side-panel-title">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <div class="drawer-brand">
+          <img src="/static/apple-touch-icon.png" alt="LexAgent AI crest" width="28" height="28">
+          <span id="side-panel-title">LexAgent AI</span>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn sm" value="close" aria-label="Close side menu">Close</button>
+        </form>
+      </div>
+
+      <section id="drawer-diag-card" class="diag-card tone-red" aria-live="polite">
+        <div class="diag-head">
+          <span id="drawer-diag-led" class="diag-led tone-red" aria-hidden="true"></span>
+          <strong id="drawer-diag-title" class="diag-title">Checking status…</strong>
+        </div>
+        <p id="drawer-diag-sub" class="diag-sub">Reading live server health and LLM readiness.</p>
+        <div id="drawer-diag-list" class="diag-list"></div>
+      </section>
+
+      <details id="drawer-llm-setup" class="llm-setup-acc">
+        <summary>AI Models &amp; API Key Setup</summary>
+        <p id="llm-setup-auth-note" class="llm-setup-status" style="margin-bottom:0.45rem;">Sign in as Owner in Settings to save encrypted API keys on the server. Raw keys are never saved in your browser.</p>
+        <form id="llm-setup-form" class="llm-setup-form" autocomplete="off">
+          <div class="field">
+            <label for="llm-provider-select">Provider</label>
+            <select id="llm-provider-select" class="input">
+              <option value="gemini">Google Gemini (Free Tier)</option>
+              <option value="openai-compat">OpenAI-Compatible (Groq / OpenRouter Free)</option>
+              <option value="deepseek">DeepSeek (Paid — blocked on ₹0)</option>
+              <option value="local-openai">Local Ollama / LM Studio</option>
+              <option value="muse-ai">Muse AI (Custom HTTPS API)</option>
+            </select>
+          </div>
+
+          <div id="llm-pref-wrap" class="field">
+            <label for="llm-pref-gemini">Preferred Gemini Model</label>
+            <select id="llm-pref-gemini" class="input">
+              <option value="auto">Auto (Strongest Free Tier)</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen (Complex)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Balanced)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast)</option>
+            </select>
+          </div>
+
+          <div id="llm-url-wrap" class="field" hidden>
+            <label for="llm-base-url">API Base URL</label>
+            <input id="llm-base-url" class="input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://api.groq.com/openai/v1">
+          </div>
+
+          <div id="llm-model-wrap" class="field" hidden>
+            <label for="llm-model-id">Model ID</label>
+            <input id="llm-model-id" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="llama-3.3-70b-versatile">
+          </div>
+
+          <div id="llm-key-wrap" class="field">
+            <label for="llm-api-key">API Key (encrypted server-side)</label>
+            <input id="llm-api-key" class="input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste key from Google AI Studio...">
+          </div>
+
+          <label id="llm-free-check-wrap" class="llm-check-row" hidden>
+            <input id="llm-free-verified" type="checkbox">
+            <span>I verified this endpoint/model is free-tier (₹0) — paid models stay blocked.</span>
+          </label>
+
+          <div id="llm-presets-note" class="llm-presets">
+            Google AI Studio free key: <strong>aistudio.google.com</strong> (do not link billing). Leave key blank to only update the preferred model.
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" id="btn-llm-save" class="btn sm primary">Save Key</button>
+            <button type="button" id="btn-llm-test" class="btn sm secondary">Test</button>
+            <button type="button" id="btn-llm-delete" class="btn sm danger">Remove</button>
+          </div>
+          <p id="llm-setup-feedback" class="llm-setup-status" aria-live="polite"></p>
+        </form>
+        <div id="llm-providers-summary" class="llm-provider-list"></div>
+      </details>
+
+      <div>
+        <p class="drawer-section-label">Navigation</p>
+        <nav class="drawer-nav" aria-label="Side panel navigation">
+          <button type="button" class="drawer-nav-btn" data-drawer-view="home" aria-current="page"><span data-i18n="navHome">Home</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="live"><span data-i18n="navLive">Live</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="agents"><span data-i18n="navAgents">Agents</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="approvals"><span data-i18n="navApprovals">Approvals</span><span aria-hidden="true">›</span></button>
+          <button type="button" class="drawer-nav-btn" data-drawer-view="settings"><span data-i18n="navSettings">Settings</span><span aria-hidden="true">›</span></button>
+        </nav>
+      </div>
+
+      <div>
+        <p class="drawer-section-label">Display &amp; Language</p>
+        <div class="drawer-controls-grid" style="margin-bottom:0.45rem;">
+          <button type="button" class="btn sm theme-btn" data-theme="light">Light</button>
+          <button type="button" class="btn sm theme-btn" data-theme="dark">Dark</button>
+          <button type="button" class="btn sm theme-btn" data-theme="reading">Reading</button>
+        </div>
+        <div class="drawer-controls-grid">
+          <button type="button" class="btn sm lang-btn" data-lang="en">EN</button>
+          <button type="button" class="btn sm lang-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
+          <button type="button" class="btn sm lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+      </div>
+
+      <div>
+        <p class="drawer-section-label">Quick Controls</p>
+        <div class="drawer-controls-grid">
+          <button type="button" id="drawer-btn-refresh" class="btn sm secondary">Refresh Status</button>
+          <button type="button" id="drawer-btn-updates" class="btn sm">Check Updates</button>
+          <button type="button" id="drawer-btn-stop" class="btn sm danger">Emergency Stop</button>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div id="drawer-version-line" class="tabular">v2.0.7.1 · Strict ₹0 Guard</div>
+        <div>Honest status: green lights up only when online, running, and connected to an eligible free-tier LLM.</div>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/static/i18n.js?v=2.0.4"></script>
-  <script type="module" src="/static/app.js?v=2.0.4"></script>
+  <script src="/static/i18n.js?v=2.0.7.1"></script>
+  <script type="module" src="/static/app.js?v=2.0.7.1"></script>
 </body>
 </html>

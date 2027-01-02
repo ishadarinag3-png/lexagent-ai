@@ -26,11 +26,14 @@ import {
 import {
   STATUS_META,
   renderAgentNetwork,
+  renderAgentSeal,
   renderVirtualOffice,
   renderMissionWorkflow,
+  renderLedgerGauges,
+  renderLexBot,
 } from './visuals.js';
 
-const APP_VERSION = '2.0.4';
+const APP_VERSION = '2.0.7.1';
 const UNSENT_DRAFT_KEY = 'lex_unsent_chief_draft';
 
 function saveUnsentDraft() {
@@ -59,6 +62,10 @@ try { sessionStorage.removeItem('lex_gh_dispatch_pat_session'); } catch {}
 const state = {
   view: 'home',
   vizMode: 'network',
+  networkLayout: window.innerWidth < 640 ? 'seal' : 'map',
+  liveMotion: false,
+  healthOk: false,
+  serverDispatchConfigured: false,
   lang: 'en',
   theme: 'system',
   online: navigator.onLine !== false,
@@ -87,6 +94,7 @@ const state = {
   memoryEntries: [],
   integrations: [],
   modelsPayload: null,
+  modelSetup: null,
   repoDiff: null,
   persistence: null,
   chat: [],
@@ -268,40 +276,71 @@ function applyLanguage(lang) {
   if (state.view === 'agents') renderAgentsDirectory();
 }
 
-function switchView(view) {
+function runViewTransition(fn) {
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (typeof document.startViewTransition === 'function' && !prefersReduced) {
+    return document.startViewTransition(fn);
+  }
+  fn();
+  return null;
+}
+
+function focusViewHeading(view) {
+  const heading = document.querySelector(`#view-${view} h1, #view-${view} h2`);
+  if (heading && typeof heading.focus === 'function') {
+    heading.focus({ preventScroll: true });
+  }
+}
+
+function switchView(view, { skipTransition = false } = {}) {
   const valid = ['home', 'live', 'agents', 'approvals', 'settings'].includes(view) ? view : 'home';
+  const prev = state.view;
   state.view = valid;
   safePrefSet('lex_last_view', valid);
   if (window.location.hash !== `#${valid}`) {
     window.history.replaceState(null, '', `#${valid}`);
   }
 
-  document.querySelectorAll('.view').forEach((sec) => {
-    sec.classList.toggle('active', sec.id === `view-${valid}`);
-  });
-  document.querySelectorAll('.desktop-nav-btn, .bottom-tab').forEach((btn) => {
-    if (btn.dataset.view === valid) {
-      btn.setAttribute('aria-current', 'page');
-    } else {
-      btn.removeAttribute('aria-current');
-    }
-  });
+  const applyDom = () => {
+    document.querySelectorAll('.view').forEach((sec) => {
+      sec.classList.toggle('active', sec.id === `view-${valid}`);
+    });
+    document.querySelectorAll('.desktop-nav-btn, .bottom-tab, .drawer-nav-btn').forEach((btn) => {
+      const target = btn.dataset.view || btn.dataset.drawerView;
+      if (target === valid) {
+        btn.setAttribute('aria-current', 'page');
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
 
-  if (valid === 'live') {
-    renderLiveStage();
-    renderTimeline();
-  } else if (valid === 'agents') {
-    renderAgentsDirectory();
-  } else if (valid === 'approvals') {
-    renderApprovalsPanel();
-    renderSourcesAndJudgments();
-    renderRepoPanel();
-    renderOpsAccordion();
-  } else if (valid === 'settings') {
-    renderSettingsAuth();
-    renderResources();
-    renderIntegrations();
-    renderPersistence();
+    if (valid === 'live') {
+      renderLiveStage();
+      renderTimeline();
+    } else if (valid === 'agents') {
+      renderAgentsDirectory();
+    } else if (valid === 'approvals') {
+      renderApprovalsPanel();
+      renderSourcesAndJudgments();
+      renderRepoPanel();
+      renderOpsAccordion();
+    } else if (valid === 'settings') {
+      renderSettingsAuth();
+      renderResources();
+      renderIntegrations();
+      renderPersistence();
+    }
+  };
+
+  if (skipTransition || prev === valid) {
+    applyDom();
+  } else {
+    const vt = runViewTransition(applyDom);
+    if (vt && vt.finished) {
+      vt.finished.finally(() => focusViewHeading(valid));
+    } else {
+      focusViewHeading(valid);
+    }
   }
   syncPolling();
   window.scrollTo({ top: 0, behavior: 'auto' });
@@ -336,8 +375,13 @@ async function bootstrapData() {
   ]);
 
   if (health) {
+    state.healthOk = health.ok === true;
+    state.serverDispatchConfigured = Boolean(health.server_dispatch_configured);
     state.previewAdapter = Boolean(health.preview_adapter || health.runtime === 'nodejs-express');
     if (health.mode) state.controlMode = health.mode;
+  } else {
+    state.healthOk = false;
+    state.serverDispatchConfigured = false;
   }
   if (!sess) { state.role = 'anonymous'; setCsrfToken(''); }
   if (sess) {
@@ -380,6 +424,7 @@ async function bootstrapData() {
     state.memoryEntries = [];
     state.integrations = [];
     state.modelsPayload = overview?.models || null;
+    state.modelSetup = null;
     state.repoDiff = null;
     state.persistence = null;
   }
@@ -390,7 +435,7 @@ async function bootstrapData() {
 }
 
 async function refreshOwnerData() {
-  const [tasksRes, eventsRes, appRes, schedRes, regRes, memRes, intRes, modRes, diffRes, persRes] =
+  const [tasksRes, eventsRes, appRes, schedRes, regRes, memRes, intRes, modRes, setupRes, diffRes, persRes] =
     await Promise.all([
       safeLoad(() => LexAPI.tasks(100), { tasks: [], messages: [] }),
       safeLoad(() => LexAPI.events(120), { events: [], chain: null }),
@@ -400,6 +445,7 @@ async function refreshOwnerData() {
       safeLoad(() => LexAPI.memory(''), { entries: [] }),
       safeLoad(() => LexAPI.integrations(), { integrations: [] }),
       safeLoad(() => LexAPI.models(), null),
+      safeLoad(() => LexAPI.modelSetup(), null),
       safeLoad(() => LexAPI.repoDiff(), null),
       safeLoad(() => LexAPI.persistenceStatus(), null),
     ]);
@@ -415,6 +461,7 @@ async function refreshOwnerData() {
   state.memoryEntries = memRes?.entries || [];
   state.integrations = intRes?.integrations || [];
   state.modelsPayload = modRes || state.overview?.models || null;
+  state.modelSetup = setupRes;
   state.repoDiff = diffRes;
   state.persistence = persRes;
 }
@@ -440,10 +487,18 @@ async function refreshLiveState() {
     return;
   }
   setCsrfToken(sess.csrf_token || '');
-  const [overview, agentsRes] = await Promise.all([
+  const [health, overview, agentsRes] = await Promise.all([
+    safeLoad(() => LexAPI.health(), null),
     safeLoad(() => LexAPI.overview(), state.overview),
     safeLoad(() => LexAPI.agents(), null),
   ]);
+  if (health) {
+    state.healthOk = health.ok === true;
+    state.serverDispatchConfigured = Boolean(health.server_dispatch_configured);
+    if (health.mode) state.controlMode = health.mode;
+  } else {
+    state.healthOk = false;
+  }
   if (overview) {
     state.overview = overview;
     state.runs = overview.recent_runs || [];
@@ -511,8 +566,195 @@ function renderAll() {
   renderOpsAccordion();
   renderSettingsAuth();
   renderResources();
+  renderModelSetup();
   renderIntegrations();
   renderPersistence();
+}
+
+function computeSystemBeacon() {
+  const onlineOk = state.online && state.healthOk;
+  const controlOk = state.controlMode === 'running';
+
+  const providers = Array.isArray(state.modelsPayload?.providers)
+    ? state.modelsPayload.providers
+    : [];
+  const readyFreeModels = providers.filter(
+    (p) =>
+      p.configured === true &&
+      p.status === 'ready' &&
+      p.tier !== 'paid_blocked' &&
+      p.tier !== 'paid' &&
+      p.tier !== 'unverified' &&
+      Number(p.cost_per_1k_inr || 0) === 0
+  );
+  const llmConnected = readyFreeModels.length > 0 || state.serverDispatchConfigured;
+  const llmDetail = readyFreeModels.length > 0
+    ? `Ready: ${readyFreeModels.map((p) => p.model || p.name || p.id).slice(0, 2).join(', ')}`
+    : state.serverDispatchConfigured
+      ? 'Server cloud LLM dispatch is configured.'
+      : 'No free-tier LLM key or server cloud dispatch configured yet.';
+
+  const usage =
+    state.modelsPayload?.cloud_budget?.gemini ||
+    state.overview?.summary?.usage ||
+    state.modelsPayload?.usage ||
+    {};
+  const freeGuardOn = usage.free_tier_only === true || state.overview?.summary?.free_tier_only === true;
+  const tokUsed = Number.isFinite(usage.total_tokens) ? usage.total_tokens : null;
+  const tokCap = Number.isFinite(usage.daily_token_cap) ? usage.daily_token_cap : null;
+  const reqUsed = Number.isFinite(usage.calls) ? usage.calls : null;
+  const reqCap = Number.isFinite(usage.daily_request_cap) ? usage.daily_request_cap : null;
+  const quotaExhausted =
+    (tokUsed !== null && tokCap !== null && tokCap > 0 && tokUsed >= tokCap) ||
+    (reqUsed !== null && reqCap !== null && reqCap > 0 && reqUsed >= reqCap);
+  const quotaOk = !quotaExhausted && (state.role !== 'owner' || freeGuardOn || tokCap === null);
+  const quotaDetail = quotaExhausted
+    ? 'Daily free-tier quota exhausted — paused to preserve ₹0.'
+    : tokUsed !== null && tokCap !== null
+      ? `${tokUsed.toLocaleString()} / ${tokCap.toLocaleString()} tokens used (₹0 guard)`
+      : freeGuardOn
+        ? '₹0 free-tier guard active.'
+        : state.role === 'owner'
+          ? 'Quota status not yet verified.'
+          : 'Sign in as Owner to inspect live quota usage.';
+
+  const latest = state.runs[0] || null;
+  const missionTasks = latest ? state.tasks.filter((tk) => tk.parent_id === latest.id) : [];
+  const hasFailed =
+    ['failed', 'blocked'].includes(latest?.status) ||
+    missionTasks.some((tk) => ['failed', 'blocked'].includes(tk.status));
+  const missionActive = ['running', 'running_cloud', 'queued', 'queued_cloud'].includes(latest?.status);
+  const activeMissionIssue = missionActive && hasFailed;
+  const missionOk = !hasFailed;
+  const missionDetail = hasFailed
+    ? `${missionActive ? 'Active' : 'Past'} mission (${latest?.id || 'run'}) has a failed or blocked step.`
+    : latest
+      ? `Latest mission status: ${latest.status}`
+      : 'No active mission errors recorded.';
+
+  const checks = [
+    {
+      ok: onlineOk,
+      label: 'Internet & Server',
+      detail: !state.online
+        ? 'Device appears offline.'
+        : state.healthOk
+          ? 'Connected & /api/health returned ok.'
+          : 'Server health check failed or unreachable.',
+    },
+    {
+      ok: controlOk,
+      label: 'System Control Mode',
+      detail:
+        state.controlMode === 'running'
+          ? 'Running — agents permitted to accept tasks.'
+          : `Mode is "${state.controlMode}". Execution halted until resumed.`,
+    },
+    {
+      ok: llmConnected,
+      label: 'LLM Connection',
+      detail: llmDetail,
+    },
+    {
+      ok: quotaOk,
+      label: 'Free-Tier ₹0 Guard',
+      detail: quotaDetail,
+    },
+    {
+      ok: missionOk,
+      label: 'Recent Mission Health',
+      detail: missionDetail,
+    },
+  ];
+
+  // Top beacon reflects live readiness (Internet + Control Mode + LLM + ₹0 Guard + active mission errors).
+  // Historical past failed/blocked missions remain visibly flagged inside the side-panel card below.
+  const readyGreen = onlineOk && controlOk && llmConnected && quotaOk && !activeMissionIssue;
+  let shortLabel = 'Ready';
+  let headline = 'Ready & Connected to LLM';
+  let summary = hasFailed
+    ? `Live & LLM ready — note: past mission (${latest?.id || 'run'}) had failed or blocked steps.`
+    : 'Online, running, within ₹0 limits, and connected to an eligible LLM.';
+  if (!readyGreen) {
+    if (!state.online || !state.healthOk) {
+      shortLabel = 'Offline';
+      headline = 'Connection Problem';
+      summary = 'Cannot verify live connection to the LexAgent server.';
+    } else if (state.controlMode === 'emergency_stop') {
+      shortLabel = 'Stopped';
+      headline = 'Emergency Stop Active';
+      summary = 'All agent work is halted until Owner resumes.';
+    } else if (state.controlMode === 'paused') {
+      shortLabel = 'Paused';
+      headline = 'System Paused';
+      summary = 'Resume when you want agents to continue.';
+    } else if (quotaExhausted) {
+      shortLabel = 'Quota Full';
+      headline = 'Free Quota Reached';
+      summary = 'Paused automatically to keep ₹0 expenditure.';
+    } else if (!llmConnected) {
+      shortLabel = 'No LLM';
+      headline = 'LLM Not Connected Yet';
+      summary = 'Server is online, but no free-tier LLM provider or cloud dispatch is connected yet.';
+    } else {
+      shortLabel = 'Issue';
+      headline = 'Attention Needed';
+      summary = 'An active mission has a failed or blocked step.';
+    }
+  }
+  return {
+    tone: readyGreen ? 'green' : 'red',
+    shortLabel,
+    headline,
+    summary,
+    checks,
+  };
+}
+
+function renderBeaconAndDrawer() {
+  const b = computeSystemBeacon();
+  const btn = $('llm-beacon');
+  if (btn) {
+    btn.classList.remove('tone-red', 'tone-green');
+    btn.classList.add(b.tone === 'green' ? 'tone-green' : 'tone-red');
+    btn.setAttribute(
+      'aria-label',
+      `${b.tone === 'green' ? 'Green' : 'Red'} status indicator: ${b.headline}. ${b.summary} Tap to open side panel details.`
+    );
+    const lbl = btn.querySelector('.beacon-label');
+    if (lbl) lbl.textContent = b.shortLabel;
+  }
+
+  const card = $('drawer-diag-card');
+  const led = $('drawer-diag-led');
+  const title = $('drawer-diag-title');
+  const sub = $('drawer-diag-sub');
+  const list = $('drawer-diag-list');
+  const verLine = $('drawer-version-line');
+  if (card) {
+    card.classList.remove('tone-red', 'tone-green');
+    card.classList.add(b.tone === 'green' ? 'tone-green' : 'tone-red');
+  }
+  if (led) {
+    led.classList.remove('tone-red', 'tone-green');
+    led.classList.add(b.tone === 'green' ? 'tone-green' : 'tone-red');
+  }
+  if (title) title.textContent = b.headline;
+  if (sub) sub.textContent = b.summary;
+  if (list) {
+    list.innerHTML = b.checks
+      .map(
+        (c) => `
+        <div class="diag-row">
+          <span class="diag-glyph ${c.ok ? 'ok' : 'bad'}" aria-hidden="true">${c.ok ? '✓' : '!'}</span>
+          <span><strong>${esc(c.label)}:</strong> ${esc(c.detail)}</span>
+        </div>`
+      )
+      .join('');
+  }
+  if (verLine) {
+    verLine.textContent = `v${APP_VERSION} · ${state.role === 'owner' ? 'Owner signed in' : 'Preview mode'} · Strict ₹0 Guard`;
+  }
 }
 
 function renderBanners() {
@@ -548,6 +790,8 @@ function renderBanners() {
     mode.className = `notice-strip ${state.controlMode !== 'running' ? 'error' : ''}`;
     mode.textContent = msgs.join(' · ');
   }
+
+  renderBeaconAndDrawer();
 }
 
 function renderChat() {
@@ -589,9 +833,100 @@ function renderChat() {
   log.scrollTop = log.scrollHeight;
 }
 
+function computeLexBotState() {
+  if (state.controlMode === 'emergency_stop') {
+    return {
+      mood: 'alert',
+      label: 'Stopped',
+      detail: 'Emergency stop is active — all agent execution is halted until you resume as Owner.',
+    };
+  }
+  if (!state.online) {
+    return {
+      mood: 'alert',
+      label: 'Offline',
+      detail: 'Offline — showing the last cached state without live polling.',
+    };
+  }
+  if (state.controlMode === 'paused') {
+    return {
+      mood: 'waiting',
+      label: 'Paused',
+      detail: 'System paused by Owner. Tap Resume when ready to continue.',
+    };
+  }
+  const latest = state.runs[0] || null;
+  const missionTasks = latest ? state.tasks.filter((tk) => tk.parent_id === latest.id) : [];
+  const hasFailed =
+    ['failed', 'blocked'].includes(latest?.status) ||
+    missionTasks.some((tk) => ['failed', 'blocked'].includes(tk.status));
+  if (hasFailed) {
+    return {
+      mood: 'alert',
+      label: 'Needs review',
+      detail: 'The latest mission recorded a failed or blocked step requiring review.',
+    };
+  }
+  const recentMsgs = state.messages.filter((m) => {
+    const age = Date.now() - Date.parse(m.created_at);
+    return Number.isFinite(age) && age >= 0 && age < 120000;
+  });
+  if (recentMsgs.length > 0 && state.role === 'owner') {
+    return {
+      mood: 'communicating',
+      label: 'Handoff',
+      detail: `${recentMsgs.length} recent agent message(s) recorded in the last 2 minutes.`,
+    };
+  }
+  const workingCount = state.agents.filter((a) => a._status === 'working').length;
+  if (
+    workingCount > 0 ||
+    ['running', 'running_cloud'].includes(latest?.status)
+  ) {
+    return {
+      mood: 'working',
+      label: 'Working',
+      detail: `${workingCount || 1} agent(s) executing recorded tasks.`,
+    };
+  }
+  const pendingApp =
+    state.role === 'owner'
+      ? state.approvals.filter((a) => a.status === 'pending').length
+      : state.overview?.summary?.pending_approvals ?? 0;
+  if (pendingApp > 0) {
+    return {
+      mood: 'waiting',
+      label: 'Awaiting OK',
+      detail: `${pendingApp} item(s) waiting for Owner decision in Approvals.`,
+    };
+  }
+  if (latest && ['completed', 'succeeded'].includes(latest.status)) {
+    return {
+      mood: 'completed',
+      label: 'Completed',
+      detail: `Latest mission (${latest.id}) finished cleanly.`,
+    };
+  }
+  return {
+    mood: 'idle',
+    label: state.role === 'owner' ? 'Ready' : 'Preview',
+    detail:
+      state.role === 'owner'
+        ? `${state.agents.length || 21} agents standing by (${state.controlMode}).`
+        : `Read-only preview (${state.agents.length || 21} agents registered). Sign in for live state.`,
+  };
+}
+
 function renderMissionSummary() {
   const body = $('mission-summary-body');
   const srcLabel = $('mission-source-label');
+  const dock = $('lexbot-dock');
+  const bot = computeLexBotState();
+  if (dock) {
+    dock.innerHTML = renderLexBot(bot.mood, bot.label, `LexBot — ${bot.label}: ${bot.detail}`);
+    dock.setAttribute('aria-label', `LexBot: ${bot.label}. ${bot.detail} Tap to explain.`);
+    dock.dataset.mood = bot.mood;
+  }
   if (!body) return;
 
   const latest = state.runs[0] || null;
@@ -649,6 +984,17 @@ function renderMissionSummary() {
 
 function renderKpis() {
   const el = $('kpi-strip');
+  const gaugesEl = $('ledger-gauges');
+  const usage = state.modelsPayload?.cloud_budget?.gemini || state.overview?.summary?.usage || state.modelsPayload?.usage || {};
+  if (gaugesEl) {
+    gaugesEl.innerHTML = renderLedgerGauges({
+      cloudBudget: state.modelsPayload?.cloud_budget || null,
+      usage,
+      judgments: state.judgments,
+      auditChain: state.chain,
+      isOwner: state.role === 'owner',
+    });
+  }
   if (!el) return;
   const working = state.agents.filter((a) => a._status === 'working').length;
   const pendingApp =
@@ -661,7 +1007,6 @@ function renderKpis() {
       ['verified', 'approved_for_publication', 'published'].includes(j.lifecycle_status)
   ).length;
   const sampleCount = state.judgments.filter((j) => j.is_sample).length;
-  const usage = state.modelsPayload?.cloud_budget?.gemini || state.overview?.summary?.usage || state.modelsPayload?.usage || {};
   const tokensUsed = usage.total_tokens;
   const tokenCap = usage.daily_token_cap;
 
@@ -723,9 +1068,26 @@ function bindAgentCardTriggers(container) {
   });
 }
 
+function syncMotionUi() {
+  const btn = $('btn-toggle-motion');
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const active = state.liveMotion && !reduced;
+  document.documentElement.classList.toggle('motion-live', active);
+  if (btn) {
+    btn.textContent = state.liveMotion ? 'Pause Motion' : 'Live Motion';
+    btn.classList.toggle('primary', active);
+  }
+}
+
 function renderLiveStage() {
   const stage = $('viz-stage');
   const prov = $('viz-provenance');
+  const layoutBtn = $('btn-network-layout');
+  syncMotionUi();
+  if (layoutBtn) {
+    layoutBtn.hidden = state.vizMode !== 'network';
+    layoutBtn.textContent = state.networkLayout === 'seal' ? 'Map' : 'Seal';
+  }
   if (!stage) return;
 
   document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
@@ -739,14 +1101,22 @@ function renderLiveStage() {
     } else if (state.role !== 'owner') {
       prov.textContent =
         'Read-only preview — showing structural 21-agent network and court pipelines. Sign in as Owner to inspect private task messages.';
+    } else if (state.liveMotion) {
+      prov.textContent =
+        'Live motion active — animations correspond strictly to genuine backend task and communication records. Tap Pause Motion anytime.';
     } else {
       prov.textContent =
-        'Animations correspond strictly to genuine backend task and communication records. Tap any agent to inspect details.';
+        'Static calm mode — lines reflect genuine backend task and communication records. Tap Live Motion to animate active handoffs.';
     }
   }
 
   if (state.vizMode === 'network') {
-    stage.innerHTML = renderAgentNetwork(state.agents, state.messages, state.selectedAgentId, t);
+    stage.innerHTML =
+      state.networkLayout === 'seal'
+        ? renderAgentSeal(state.agents, state.messages, state.selectedAgentId, t)
+        : renderAgentNetwork(state.agents, state.messages, state.selectedAgentId, t, {
+            liveMotion: state.liveMotion,
+          });
   } else if (state.vizMode === 'office') {
     stage.innerHTML = renderVirtualOffice(state.agents, state.messages, state.selectedAgentId, t);
   } else {
@@ -1812,8 +2182,293 @@ function initVoice() {
   });
 }
 
+const LLM_PRESET_NOTES = {
+  gemini:
+    'Google AI Studio free key: aistudio.google.com (keep billing off). Leave key blank to only update the preferred model.',
+  'openai-compat':
+    'Free HTTPS presets — Groq: https://api.groq.com/openai/v1 · OpenRouter: https://openrouter.ai/api/v1 · Mistral: https://api.mistral.ai/v1. Tick free-tier verification below.',
+  deepseek:
+    'DeepSeek API requires paid credit. You can store the key encrypted, and it stays blocked while FREE_TIER_ONLY=true.',
+  'local-openai':
+    'Use http://localhost:11434/v1 (Ollama) or http://localhost:1234/v1 (LM Studio). Works only on local deployments, not Cloud Run.',
+  'muse-ai':
+    'Only usable if you have an authorized HTTPS Muse AI endpoint on the allowlist.',
+};
+
+function syncLlmSetupFields() {
+  const pid = $('llm-provider-select')?.value || 'gemini';
+  const prefWrap = $('llm-pref-wrap');
+  const urlWrap = $('llm-url-wrap');
+  const modelWrap = $('llm-model-wrap');
+  const keyWrap = $('llm-key-wrap');
+  const freeWrap = $('llm-free-check-wrap');
+  const presets = $('llm-presets-note');
+  const keyInput = $('llm-api-key');
+
+  if (prefWrap) prefWrap.hidden = pid !== 'gemini';
+  if (urlWrap) urlWrap.hidden = pid === 'gemini';
+  if (modelWrap) modelWrap.hidden = !['openai-compat', 'local-openai'].includes(pid);
+  if (keyWrap) keyWrap.hidden = pid === 'local-openai';
+  if (freeWrap) freeWrap.hidden = !['openai-compat', 'muse-ai'].includes(pid);
+  if (presets) presets.textContent = LLM_PRESET_NOTES[pid] || '';
+
+  if (keyInput) {
+    keyInput.placeholder =
+      pid === 'gemini'
+        ? 'Paste key from Google AI Studio...'
+        : pid === 'deepseek'
+          ? 'Paste DeepSeek API key...'
+          : 'Paste provider API key...';
+  }
+  const existing = (state.modelSetup?.providers || []).find((p) => p.id === pid);
+  const urlEl = $('llm-base-url');
+  const modEl = $('llm-model-id');
+  const freeEl = $('llm-free-verified');
+  if (urlEl && existing?.base_url) urlEl.value = existing.base_url;
+  else if (urlEl && !existing?.base_url && pid === 'local-openai') urlEl.value = 'http://127.0.0.1:11434/v1';
+  else if (urlEl) urlEl.value = '';
+  if (modEl) modEl.value = existing?.model && existing.model !== 'auto' ? existing.model : '';
+  if (freeEl) freeEl.checked = Boolean(existing?.free_verified);
+}
+
+function renderModelSetup() {
+  const authNote = $('llm-setup-auth-note');
+  const form = $('llm-setup-form');
+  const list = $('llm-providers-summary');
+  const prefSel = $('llm-pref-gemini');
+  const isOwner = state.role === 'owner';
+
+  if (form) {
+    form.querySelectorAll('input, select, button').forEach((el) => {
+      el.disabled = !isOwner;
+    });
+  }
+  if (authNote) {
+    if (!isOwner) {
+      authNote.textContent =
+        'Sign in as Owner in Settings to save encrypted API keys on the server. Raw keys are never saved in your browser.';
+    } else if (state.modelSetup) {
+      const storeLabel =
+        state.modelSetup.storage === 'firestore_encrypted'
+          ? 'Encrypted Firestore vault (survives restarts)'
+          : 'Encrypted local file (0600)';
+      const budLabel = state.modelSetup.budget_authorized_today
+        ? 'Free budget authorised today'
+        : 'Server inference also needs "Authorise today\'s free budget" in Settings → Advanced';
+      authNote.textContent = `${storeLabel} · ${budLabel}.`;
+    } else {
+      authNote.textContent = 'Encrypted server-side vault ready. Raw keys are never stored in browser storage.';
+    }
+  }
+  if (prefSel && state.modelSetup?.preferred_gemini_model) {
+    prefSel.value = state.modelSetup.preferred_gemini_model;
+  }
+  syncLlmSetupFields();
+  if (!list) return;
+
+  const providers = state.modelSetup?.providers || [];
+  if (!isOwner || !providers.length) {
+    list.innerHTML = '';
+    return;
+  }
+  list.innerHTML = providers
+    .map((p) => {
+      let badgeCls = 'off';
+      let badgeText = 'Not set';
+      if (p.status === 'ready') {
+        badgeCls = 'ready';
+        badgeText = p.source === 'env' ? 'Ready (env)' : 'Ready';
+      } else if (p.status === 'blocked_by_zero_budget') {
+        badgeCls = 'blocked';
+        badgeText = 'Blocked (₹0)';
+      } else if (p.status === 'unverified_free_tier') {
+        badgeCls = 'warn';
+        badgeText = 'Unverified';
+      }
+      const metaParts = [];
+      if (p.key_hint) metaParts.push(p.key_hint);
+      if (p.model && p.model !== 'auto') metaParts.push(p.model);
+      if (p.source === 'vault') metaParts.push('saved in vault');
+      return `
+        <div class="llm-provider-row">
+          <div class="llm-provider-top">
+            <strong>${esc(p.name.split(' (')[0])}</strong>
+            <span class="llm-badge ${badgeCls}">${esc(badgeText)}</span>
+          </div>
+          <span class="meta-inline">${esc(metaParts.join(' · ') || 'No key configured')}</span>
+        </div>`;
+    })
+    .join('');
+}
+
+async function refreshModelsAfterSetup() {
+  const [modRes, setupRes] = await Promise.all([
+    safeLoad(() => LexAPI.models(), state.modelsPayload),
+    safeLoad(() => LexAPI.modelSetup(), state.modelSetup),
+  ]);
+  if (modRes) state.modelsPayload = modRes;
+  if (setupRes) state.modelSetup = setupRes;
+  renderBanners();
+  renderResources();
+  renderModelSetup();
+  renderKpis();
+}
+
 // --- Wire Events ---
 function wireEvents() {
+  // Slide-out side panel drawer (three-line menu + red/green LLM beacon)
+  const sidePanel = $('side-panel');
+  const menuBtn = $('btn-side-panel');
+  const openSidePanel = ({ openLlmSetup = false } = {}) => {
+    if (!sidePanel) return;
+    renderBeaconAndDrawer();
+    renderModelSetup();
+    if (openLlmSetup) {
+      const det = $('drawer-llm-setup');
+      if (det) det.open = true;
+    }
+    if (!sidePanel.open && typeof sidePanel.showModal === 'function') {
+      sidePanel.showModal();
+    } else if (!sidePanel.open) {
+      sidePanel.setAttribute('open', '');
+    }
+    menuBtn?.setAttribute('aria-expanded', 'true');
+  };
+  const closeSidePanel = () => {
+    if (!sidePanel || !sidePanel.open) return;
+    const keyInput = $('llm-api-key');
+    if (keyInput) keyInput.value = '';
+    if (typeof sidePanel.close === 'function') sidePanel.close();
+    else sidePanel.removeAttribute('open');
+  };
+  menuBtn?.addEventListener('click', () => openSidePanel());
+  $('llm-beacon')?.addEventListener('click', () => openSidePanel());
+  $('btn-open-llm-setup')?.addEventListener('click', () => openSidePanel({ openLlmSetup: true }));
+  sidePanel?.addEventListener('close', () => {
+    const keyInput = $('llm-api-key');
+    if (keyInput) keyInput.value = '';
+    menuBtn?.setAttribute('aria-expanded', 'false');
+  });
+  sidePanel?.addEventListener('click', (ev) => {
+    if (ev.target === sidePanel) closeSidePanel();
+  });
+
+  // Side-panel AI Model & API Key setup handlers
+  $('llm-provider-select')?.addEventListener('change', () => {
+    const keyInput = $('llm-api-key');
+    if (keyInput) keyInput.value = '';
+    const fb = $('llm-setup-feedback');
+    if (fb) {
+      fb.textContent = '';
+      fb.className = 'llm-setup-status';
+    }
+    syncLlmSetupFields();
+  });
+  $('llm-setup-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const provider = $('llm-provider-select')?.value || 'gemini';
+    const keyEl = $('llm-api-key');
+    const fb = $('llm-setup-feedback');
+    const payload = {
+      provider,
+      api_key: (keyEl?.value || '').trim(),
+      base_url: ($('llm-base-url')?.value || '').trim(),
+      model: ($('llm-model-id')?.value || '').trim(),
+      free_verified: ['openai-compat', 'muse-ai'].includes(provider)
+        ? Boolean($('llm-free-verified')?.checked)
+        : null,
+      preferred_gemini_model: provider === 'gemini' ? ($('llm-pref-gemini')?.value || 'auto') : '',
+    };
+    if (fb) {
+      fb.textContent = 'Encrypting & saving on server…';
+      fb.className = 'llm-setup-status';
+    }
+    try {
+      const res = await LexAPI.saveModelSetup(payload);
+      if (keyEl) keyEl.value = '';
+      await refreshModelsAfterSetup();
+      const hint = res.saved?.key_hint ? ` (${res.saved.key_hint})` : '';
+      if (fb) {
+        fb.textContent = `Saved securely on server${hint}. Tap Test to verify connection.`;
+        fb.className = 'llm-setup-status ok';
+      }
+      showToast(`${provider} settings saved securely.`);
+    } catch (err) {
+      if (keyEl) keyEl.value = '';
+      if (fb) {
+        fb.textContent = err.message || 'Could not save provider settings.';
+        fb.className = 'llm-setup-status err';
+      }
+      showToast(err.message || 'Save failed.');
+    }
+  });
+  $('btn-llm-test')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const provider = $('llm-provider-select')?.value || 'gemini';
+    const fb = $('llm-setup-feedback');
+    if (fb) {
+      fb.textContent = `Testing ${provider} (read-only, zero token cost)…`;
+      fb.className = 'llm-setup-status';
+    }
+    try {
+      const res = await LexAPI.testModelSetup(provider);
+      await refreshModelsAfterSetup();
+      if (fb) {
+        fb.textContent = res.ok ? (res.message || 'Connected & verified!') : (res.error || res.message || 'Connection test failed.');
+        fb.className = `llm-setup-status ${res.ok ? 'ok' : 'err'}`;
+      }
+      showToast(res.ok ? `${provider} verified!` : `${provider} test failed.`);
+    } catch (err) {
+      if (fb) {
+        fb.textContent = err.message || 'Test request failed.';
+        fb.className = 'llm-setup-status err';
+      }
+      showToast(err.message || 'Test failed.');
+    }
+  });
+  $('btn-llm-delete')?.addEventListener('click', async () => {
+    if (state.role !== 'owner') return showToast('Owner sign-in required.');
+    const provider = $('llm-provider-select')?.value || 'gemini';
+    const fb = $('llm-setup-feedback');
+    try {
+      await LexAPI.deleteModelSetup(provider);
+      const keyEl = $('llm-api-key');
+      if (keyEl) keyEl.value = '';
+      await refreshModelsAfterSetup();
+      if (fb) {
+        fb.textContent = `Removed saved vault credentials for ${provider}.`;
+        fb.className = 'llm-setup-status';
+      }
+      showToast(`Removed ${provider} key from vault.`);
+    } catch (err) {
+      if (fb) {
+        fb.textContent = err.message || 'Could not remove provider key.';
+        fb.className = 'llm-setup-status err';
+      }
+      showToast(err.message || 'Remove failed.');
+    }
+  });
+  document.querySelectorAll('[data-drawer-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.drawerView;
+      closeSidePanel();
+      if (v) switchView(v);
+    });
+  });
+  $('drawer-btn-refresh')?.addEventListener('click', async () => {
+    await refreshLiveState();
+    showToast('Status refreshed from live server.');
+  });
+  $('drawer-btn-updates')?.addEventListener('click', () => {
+    closeSidePanel();
+    $('btn-check-updates')?.click();
+  });
+  $('drawer-btn-stop')?.addEventListener('click', () => {
+    closeSidePanel();
+    $('btn-stop')?.click();
+  });
+
   // Primary nav
   document.querySelectorAll('[data-view], .brand-link').forEach((el) => {
     el.addEventListener('click', (ev) => {
@@ -1894,6 +2549,7 @@ function wireEvents() {
       await LexAPI.setControl('paused', 'Paused from Command Centre');
       state.controlMode = 'paused';
       renderBanners();
+      renderMissionSummary();
       renderKpis();
       showToast('System paused.');
     } catch (err) {
@@ -1919,6 +2575,7 @@ function wireEvents() {
       await LexAPI.setControl('running', 'Resumed from Command Centre');
       state.controlMode = 'running';
       renderBanners();
+      renderMissionSummary();
       renderKpis();
       showToast('System resumed.');
     } catch (err) {
@@ -1952,11 +2609,22 @@ function wireEvents() {
       await LexAPI.setControl('emergency_stop', 'Owner emergency stop');
       state.controlMode = 'emergency_stop';
       renderBanners();
+      renderMissionSummary();
       renderKpis();
       showToast('Emergency Stop activated.');
     } catch (err) {
       showToast(err.message || 'Emergency stop failed.');
     }
+  });
+
+  // LexBot companion tap -> grounded plain-language explanation + jump option
+  $('lexbot-dock')?.addEventListener('click', () => {
+    const bot = computeLexBotState();
+    const out = $('activity-answer');
+    if (out) {
+      out.textContent = `LexBot (${bot.label}): ${bot.detail}`;
+    }
+    showToast(`LexBot: ${bot.label} — ${bot.detail}`);
   });
 
   // Ask About Activity
@@ -1985,12 +2653,26 @@ function wireEvents() {
     btn.addEventListener('click', () => runAsk(btn.textContent || ''));
   });
 
-  // Visual mode tabs
+  // Visual mode tabs, Seal/Map layout switch & WCAG 2.2.2 motion toggle
   document.querySelectorAll('.viz-mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.vizMode = btn.dataset.mode || 'network';
-      renderLiveStage();
+      const next = btn.dataset.mode || 'network';
+      if (next === state.vizMode) return;
+      state.vizMode = next;
+      runViewTransition(() => renderLiveStage());
     });
+  });
+  $('btn-network-layout')?.addEventListener('click', () => {
+    state.networkLayout = state.networkLayout === 'seal' ? 'map' : 'seal';
+    runViewTransition(() => renderLiveStage());
+  });
+  $('btn-toggle-motion')?.addEventListener('click', () => {
+    state.liveMotion = !state.liveMotion;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (state.liveMotion && reduced) {
+      showToast('Device reduced-motion preference is active; keeping visuals calm.');
+    }
+    renderLiveStage();
   });
 
   // Timeline filters
@@ -2215,10 +2897,15 @@ async function init() {
   restoreUnsentDraft();
   initVoice();
   initPwa();
+  syncMotionUi();
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => {
+    syncMotionUi();
+    if (state.view === 'live') renderLiveStage();
+  });
 
   const initialHash = window.location.hash.replace('#', '');
   if (['home', 'live', 'agents', 'approvals', 'settings'].includes(initialHash)) {
-    switchView(initialHash);
+    switchView(initialHash, { skipTransition: true });
   }
 
   await bootstrapData();

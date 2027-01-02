@@ -1,7 +1,7 @@
 {
-  "version": "2.0.4",
+  "version": "2.0.7.1",
   "channel": "development",
-  "built_at": "2026-12-30T13:59:51Z",
-  "sw_cache": "lexagent-pwa-v2.0.4",
-  "notes": "V2.0.4: PR #37 plus budget-reserved, destination-pinned server dispatch, safe resume, and consistent PWA version labels."
+  "built_at": "2026-12-31T05:51:00Z",
+  "sw_cache": "lexagent-pwa-v2.0.7.1",
+  "notes": "V2.0.7.1: Top readiness beacon shows green when Internet, Control Mode, LLM Connection, and ₹0 Guard are healthy while keeping past failed missions visibly flagged inside the side panel."
 }

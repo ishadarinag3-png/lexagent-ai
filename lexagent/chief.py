@@ -86,7 +86,9 @@ class ChiefSupervisor:
         wants_legal = _mentions(text, ("judgment", "judgement", "bail", "फैसल", "निर्णय", "जमानत", "ਫੈਸਲ", "ਜ਼ਮਾਨਤ", "court", "sci", "supreme court", "phhc", "high court", "case law", "statute", "bns", "bnss", "bsa", "ndps", "legal research", "verif", "citation", "upload"))
         wants_security = _mentions(text, ("security", "audit", "secret", "vulnerability", "ssrf", "owasp", "injection", "rules"))
         wants_health = _mentions(text, ("health", "monitor", "uptime", "integration", "status", "check", "backup", "integrity", "link", "progress report", "summary report"))
-        wants_dev = _mentions(text, ("वेबसाइट", "ਵੈੱਬਸਾਈਟ", "repo", "repository", "architecture", "code", "bug", "fix", "repair", "frontend", "backend", "ui", "ux", "design", "mobile", "iphone", "deploy", "workflow", "ci", "pr", "pull request", "test", "website", "performance", "bundle", "study material", "content"))
+        wants_dev_explicit = _mentions(text, ("repo", "repository", "architecture", "code", "bug", "fix", "repair", "frontend", "backend", "ui", "ux", "design", "mobile", "iphone", "deploy", "workflow", "ci", "pr", "pull request", "test", "performance", "bundle", "study material", "content", "improve", "refactor", "build", "feature"))
+        mentions_website = _mentions(text, ("वेबसाइट", "ਵੈੱਬਸਾਈਟ", "website"))
+        wants_dev = wants_dev_explicit or (mentions_website and not (wants_health or wants_security))
         wants_cost = _mentions(text, ("cost", "budget", "quota", "token", "free", "resource", "progress report", "summary report"))
         wants_all = _mentions(text, ("all 21", "full team", "every agent", "complete checkup"))
 
@@ -121,7 +123,7 @@ class ChiefSupervisor:
                 tasks.append({"key": "dbg", "agent": "debugging-repair", "title": "Triage recent errors and failed tasks", "kind": "bug_triage", "depends_on": []})
                 selected.append("debugging-repair")
             if wants_all or _mentions(text, ("deploy", "devops", "workflow", "ci", "release", "pr", "pull request", "github actions")):
-                tasks.append({"key": "devops", "agent": "devops-deployment", "title": "Check CI workflows and release readiness", "kind": "devops_readiness", "depends_on": ["arch"]})
+                tasks.append({"key": "devops", "agent": "devops-deployment", "title": "Check CI workflows and release readiness", "kind": "devops_readiness", "depends_on": []})
                 selected.append("devops-deployment")
 
         if wants_security:
@@ -140,9 +142,9 @@ class ChiefSupervisor:
 
         if wants_health:
             tasks.append({"key": "int", "agent": "website-monitor", "title": "Check live integration statuses", "kind": "check_integrations", "depends_on": []})
-            tasks.append({"key": "fsint", "agent": "fullstack-integrator", "title": "Check end-to-end integration wiring", "kind": "fullstack_check", "depends_on": ["int"]})
+            tasks.append({"key": "fsint", "agent": "fullstack-integrator", "title": "Check end-to-end integration wiring", "kind": "fullstack_check", "depends_on": []})
             selected.extend(["website-monitor", "fullstack-integrator"])
-            if "database-engineer" not in selected and _mentions(text, ("progress report", "summary report", "backup", "integrity")):
+            if "database-engineer" not in selected and _mentions(text, ("health", "progress report", "summary report", "backup", "integrity")):
                 tasks.append({"key": "db", "agent": "database-engineer", "title": "SQLite & audit-chain integrity check", "kind": "db_integrity", "depends_on": []})
                 selected.append("database-engineer")
             if "debugging-repair" not in selected and _mentions(text, ("progress report", "summary report")):
@@ -333,6 +335,86 @@ class ChiefSupervisor:
 
         return self._summarize_parent(parent_id)
 
+    @staticmethod
+    def _recommended_repair(agent_id: str, error: str) -> str:
+        low = error.lower()
+        if "no such file or directory: 'gh'" in low or "gh cli not installed" in low:
+            return "Install the gh CLI in this runtime or guard remote gh subprocess calls with shutil.which('gh')."
+        if any(p in low for p in ("target repository not found", "target repo unavailable", "not checked out", "not cloned locally", "not connected locally")):
+            return "Verify Criminal Law V5 repository access and checkout path (never substitute V4)."
+        if "403" in low or "not accessible by integration" in low:
+            return "Grant narrow repository read/PR access to ishadarinag3-png/crimimal-law-updation-v5-antigravity."
+        if "budget" in low or "quota" in low or "execution control" in low:
+            return "Verify free-tier quota evidence and obtain owner authorization before provisioning budget authority."
+        if "no eligible model" in low or "gemini" in low:
+            return "Configure a verified free-tier LLM key and confirm eligible model availability."
+        if "test inventory only" in low:
+            return "Run the target repository test suite inside an isolated CI runner before marking QA passed."
+        if "inspect individual integration status" in low or "degraded/unconfigured integrations" in low:
+            return "Review the degraded or unconfigured integration IDs listed above (e.g., missing gh CLI, target repo checkout, hosting URL, or Telegram token)."
+        return f"Inspect the error recorded by {AGENT_BY_ID[agent_id].name if agent_id in AGENT_BY_ID else agent_id} before retrying dependents."
+
+    @classmethod
+    def build_failure_diagnostics(cls, tasks: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+        """Trace blocked tasks transitively to their original failing upstream agent(s)."""
+        by_id = {t["id"]: t for t in tasks if t.get("id")}
+        dependents_map: Dict[str, List[str]] = {tid: [] for tid in by_id}
+        for t in tasks:
+            tid = t.get("id")
+            for dep in (t.get("depends_on") or []):
+                if dep in dependents_map and tid:
+                    dependents_map[dep].append(tid)
+
+        root_tasks: List[Dict[str, Any]] = []
+        for t in tasks:
+            if t.get("status") != "failed":
+                continue
+            deps = [by_id[d] for d in (t.get("depends_on") or []) if d in by_id]
+            if any(d.get("status") in {"failed", "blocked", "cancelled"} for d in deps):
+                continue
+            root_tasks.append(t)
+
+        root_failures: List[Dict[str, Any]] = []
+        for rt in root_tasks:
+            rid = rt["id"]
+            seen = set()
+            stack = list(dependents_map.get(rid, []))
+            affected: List[Dict[str, str]] = []
+            while stack:
+                cur_id = stack.pop(0)
+                if cur_id in seen:
+                    continue
+                seen.add(cur_id)
+                cur = by_id.get(cur_id)
+                if cur and cur.get("status") == "blocked":
+                    agent_id = cur.get("agent") or cur.get("assigned_agent") or ""
+                    affected.append({
+                        "task_id": cur_id,
+                        "agent": agent_id,
+                        "agent_name": AGENT_BY_ID[agent_id].name if agent_id in AGENT_BY_ID else agent_id,
+                        "title": str(cur.get("title") or ""),
+                    })
+                    stack.extend(dependents_map.get(cur_id, []))
+            agent_id = rt.get("agent") or rt.get("assigned_agent") or ""
+            err = redact_secrets(str(rt.get("error") or rt.get("error_message") or "Task failed without recorded error message."))
+            root_failures.append({
+                "task_id": rid,
+                "agent": agent_id,
+                "agent_name": AGENT_BY_ID[agent_id].name if agent_id in AGENT_BY_ID else agent_id,
+                "title": str(rt.get("title") or ""),
+                "error": err,
+                "attempts": int(rt.get("attempts") or 0),
+                "affected_dependents": affected,
+                "recommended_repair": cls._recommended_repair(agent_id, err),
+            })
+
+        blocked_count = sum(1 for t in tasks if t.get("status") == "blocked")
+        return {
+            "root_failure_count": len(root_failures),
+            "blocked_count": blocked_count,
+            "root_failures": root_failures,
+        }
+
     def _summarize_parent(self, parent_id: str) -> Dict[str, Any]:
         tasks = self.queue.list_tasks(parent_id=parent_id, limit=200)
         counts = {"completed": 0, "failed": 0, "blocked": 0, "pending": 0, "queued": 0, "running": 0, "awaiting_approval": 0, "paused": 0, "cancelled": 0}
@@ -340,6 +422,20 @@ class ChiefSupervisor:
             s = t["status"]
             if s in counts:
                 counts[s] += 1
+        serialized = [
+            {
+                "id": t["id"],
+                "title": t["title"],
+                "agent": t["assigned_agent"],
+                "status": t["status"],
+                "attempts": t["attempts"],
+                "depends_on": t.get("depends_on") or [],
+                "error": t["error_message"],
+                "result": t["result"],
+            }
+            for t in tasks
+        ]
+        diagnostics = self.build_failure_diagnostics(serialized)
         return {
             "total_tasks": len(tasks),
             "completed": counts["completed"],
@@ -348,18 +444,8 @@ class ChiefSupervisor:
             "pending": counts["pending"] + counts["queued"] + counts["awaiting_approval"] + counts["paused"],
             "running": counts["running"],
             "cancelled": counts["cancelled"],
-            "tasks": [
-                {
-                    "id": t["id"],
-                    "title": t["title"],
-                    "agent": t["assigned_agent"],
-                    "status": t["status"],
-                    "attempts": t["attempts"],
-                    "error": t["error_message"],
-                    "result": t["result"],
-                }
-                for t in tasks
-            ],
+            "diagnostics": diagnostics,
+            "tasks": serialized,
         }
 
     def _update_agent_metrics(self, agent_id: str, ok: bool, latency_ms: float) -> None:
@@ -487,7 +573,16 @@ class ChiefSupervisor:
         if kind == "check_integrations":
             checks = await asyncio.to_thread(self.integrations.check_all)
             statuses = {c["integration_id"]: c["status"] for c in checks}
-            return {"ok": bool(checks) and all(s in {"connected", "ready", "verified_read_only", "configured"} for s in statuses.values()), "retryable": False, "count": len(checks), "statuses": statuses, "error": "Inspect individual integration status for missing or degraded services."}
+            ok_set = {"connected", "ready", "verified_read_only", "configured"}
+            degraded = [f"{k}={v}" for k, v in statuses.items() if v not in ok_set]
+            return {
+                "ok": bool(checks) and not degraded,
+                "retryable": False,
+                "count": len(checks),
+                "statuses": statuses,
+                "degraded": degraded,
+                "error": "" if not degraded else f"Degraded/unconfigured integrations: {', '.join(degraded)}",
+            }
 
         if kind == "cost_audit":
             usage = self.router.daily_usage()
@@ -586,19 +681,22 @@ class ChiefSupervisor:
             return {"ok": True, "unique_statutes": len(counts), "sample_records_preserved": sample_count, "top_statutes": [{"name": k, "count": v} for k, v in top]}
 
         if kind == "devops_readiness":
-            lex_wf_dir = self.settings.data_dir.parent / ".github" / "workflows"
+            from pathlib import Path as _Path
+            lex_wf_dir = _Path(__file__).resolve().parent.parent / ".github" / "workflows"
+            if not lex_wf_dir.is_dir():
+                lex_wf_dir = self.settings.data_dir.parent / ".github" / "workflows"
             if not lex_wf_dir.is_dir():
                 lex_wf_dir = self.dev.repo_path.parent / "lexagent-ai" / ".github" / "workflows"
             lex_wfs = sorted(p.name for p in lex_wf_dir.glob("*.y*ml")) if lex_wf_dir.is_dir() else []
             target_wf_dir = self.dev.repo_path / ".github" / "workflows"
             target_wfs = sorted(p.name for p in target_wf_dir.glob("*.y*ml")) if self.dev.is_available() and target_wf_dir.is_dir() else []
             return {
-                "ok": bool(self.dev.is_available()),
+                "ok": bool(self.dev.is_available() or lex_wfs),
                 "retryable": False,
                 "target_repo_available": self.dev.is_available(),
                 "target_workflows": target_wfs,
                 "lexagent_workflows": lex_wfs,
-                "error": "" if self.dev.is_available() else f"Target repository {self.settings.target_repo} is not connected locally yet.",
+                "error": "" if self.dev.is_available() else f"Target repository {self.settings.target_repo} is not connected locally; LexAgent workflows inspected only.",
             }
 
         if kind == "independent_audit":

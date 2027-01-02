@@ -41,9 +41,11 @@ from lexagent.cli import build_runtime
 from lexagent.config import ROOT_DIR, Settings, load_settings
 from lexagent.db import new_id, utc_now_iso
 from lexagent.durable_execution import DurableExecution, ExecutionDenied, require_durable_production
+from lexagent.durable_budget import DurableBudget
 from lexagent.durable_owner_sessions import DurableOwnerSessions
 from lexagent.github_dispatch import dispatch_workflow, is_server_dispatch_configured
 from lexagent.legal_research import _pdf_offset
+from lexagent.llm_vault import LlmVault, SUPPORTED_PROVIDERS
 from lexagent.openhands import install_routes as install_openhands_routes
 from lexagent.security import SecurityError, detect_confidential_data, hash_token, redact_secrets, validate_outbound_url, verify_owner_token, verify_scoped_token, verify_telegram_secret
 from lexagent import service_tasks as _svc_tasks
@@ -206,9 +208,30 @@ class AgentToggleRequest(BaseModel):
     enabled: bool
 
 
+class LlmSetupRequest(BaseModel):
+    provider: str = Field(..., min_length=3, max_length=32)
+    api_key: str = Field(default="", max_length=400)
+    base_url: str = Field(default="", max_length=300)
+    model: str = Field(default="", max_length=120)
+    free_verified: Optional[bool] = None
+    preferred_gemini_model: str = Field(default="", max_length=64)
+
+
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     rt = build_runtime(settings or load_settings())
     s: Settings = rt["settings"]
+
+    # Encrypted owner-only runtime LLM key & model preference vault (survives Cloud Run restarts via Firestore).
+    llm_vault = LlmVault(s, rt.get("firestore_sync"))
+    try:
+        llm_vault.load()
+        rt["router"].refresh_settings(llm_vault.resolve_settings(), llm_vault.preferred_gemini_model)
+    except Exception:
+        pass
+    rt["llm_vault"] = llm_vault
+    if rt.get("firestore_sync") is not None and rt["router"].shared_reserve is None:
+        _server_budget = DurableBudget(rt["firestore_sync"], s)
+        rt["router"].shared_reserve = lambda tokens: _server_budget.reserve(tokens)
 
     app = FastAPI(title="LexAgent AI Command Centre", version=s.version, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(BodySizeLimitMiddleware)
@@ -1110,23 +1133,40 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "completed_at": row["completed_at"],
         }
 
-    def _cloud_budget_snapshot(lease=None) -> Dict[str, Any]:
+    def _cloud_budget_snapshot(lease=None, *, fail_closed: bool = True) -> Dict[str, Any]:
         durable = _execution()
-        actions = durable.budget(lease) if durable is not None else rt["router"].monthly_cloud_budget()
         gemini = rt["router"].daily_usage()
+        actions = None
+        budget_error = ""
+        durable_initialized = durable is None
         if durable is not None:
-            from lexagent.durable_budget import DurableBudget
-            shared = DurableBudget(rt["firestore_sync"], s).snapshot()
-            if shared is None:
-                raise ExecutionDenied("Shared daily budget unavailable.")
-            gemini.update(shared)
-        return {
+            try:
+                actions = durable.budget(lease)
+                from lexagent.durable_budget import DurableBudget
+                shared = DurableBudget(rt["firestore_sync"], s).snapshot()
+                if shared is None:
+                    raise ExecutionDenied("Shared daily budget unavailable.")
+                gemini.update(shared)
+                durable_initialized = True
+            except ExecutionDenied as exc:
+                if fail_closed:
+                    raise
+                budget_error = redact_secrets(str(exc))[:200]
+                durable_initialized = False
+        else:
+            actions = rt["router"].monthly_cloud_budget()
+        out = {
             "gemini": gemini,
             "actions": actions,
             "free_tier_only": s.free_tier_only,
             "github_repo": s.lexagent_github_repo,
             "workflow_file": s.cloud_workflow_file,
         }
+        if not fail_closed:
+            out["durable_initialized"] = durable_initialized
+            if budget_error:
+                out["budget_error"] = budget_error
+        return out
 
     @app.get("/api/cloud/budget")
     def api_cloud_budget(run_id: str = "", worker_id: str = "", fence: int = 0, _role: str = Depends(require_worker)) -> Dict[str, Any]:
@@ -1332,14 +1372,25 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     def api_cloud_runs(limit: int = 20, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         durable = _execution()
         if durable is not None:
-            jobs = durable.list()[-min(50, max(1, limit)):]
-            return {"runs": [durable.view(j) for j in reversed(jobs)], "budget": _cloud_budget_snapshot()}
+            try:
+                jobs = durable.list()[-min(50, max(1, limit)):]
+            except ExecutionDenied as exc:
+                return {
+                    "runs": [],
+                    "budget": _cloud_budget_snapshot(fail_closed=False),
+                    "durable_initialized": False,
+                    "detail": redact_secrets(str(exc))[:200],
+                }
+            return {
+                "runs": [durable.view(j) for j in reversed(jobs)],
+                "budget": _cloud_budget_snapshot(fail_closed=False),
+            }
         rows = rt["db"].query_all(
             "SELECT id FROM runs WHERE source = 'github_actions_cloud' ORDER BY created_at DESC LIMIT ?",
             (min(50, max(1, limit)),),
         )
         runs = [r for r in (_load_cloud_run(x["id"]) for x in rows) if r is not None]
-        return {"runs": runs, "budget": _cloud_budget_snapshot()}
+        return {"runs": runs, "budget": _cloud_budget_snapshot(fail_closed=False)}
 
     @app.get("/api/cloud/runs/{run_id}")
     def api_cloud_run_detail(run_id: str, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
@@ -1612,10 +1663,127 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get("/api/models")
     def api_models(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:
         data = rt["router"].list_status()
-        data["cloud_budget"] = _cloud_budget_snapshot()
+        data["cloud_budget"] = _cloud_budget_snapshot(fail_closed=False)
+        data["preferred_gemini_model"] = llm_vault.preferred_gemini_model
+        data["budget_authorized_today"] = bool((data["cloud_budget"] or {}).get("durable_initialized") and (data["cloud_budget"] or {}).get("gemini"))
         disc_rows = rt["memory"].search("discovered_gemini_models", namespace_prefix="shared/models", limit=1)
         data["discovered_models"] = json.loads(disc_rows[0]["content"]) if disc_rows else None
         return data
+
+    def _model_setup_payload() -> Dict[str, Any]:
+        view = llm_vault.masked_view()
+        budget = _cloud_budget_snapshot(fail_closed=False)
+        view["budget_authorized_today"] = bool((budget or {}).get("durable_initialized") and (budget or {}).get("gemini"))
+        view["budget_error"] = (budget or {}).get("budget_error", "")
+        view["server_dispatch_configured"] = is_server_dispatch_configured()
+        return view
+
+    @app.get("/api/models/setup")
+    def api_models_setup_get(response: Response, _role: str = Depends(require_owner_read)) -> Dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store"
+        llm_vault.load()
+        rt["router"].refresh_settings(llm_vault.resolve_settings(), llm_vault.preferred_gemini_model)
+        return _model_setup_payload()
+
+    @app.post("/api/models/setup")
+    async def api_models_setup_save(
+        request: Request,
+        response: Response,
+        req: LlmSetupRequest,
+        owner: str = Depends(require_owner),
+    ) -> Dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store"
+        if (_require_shared_owner_sessions() or rt.get("firestore_sync") is not None) and not _is_https(request):
+            raise HTTPException(status_code=400, detail="HTTPS is required to save API credentials.")
+        provider = req.provider.strip().lower()
+        if provider not in SUPPORTED_PROVIDERS:
+            raise HTTPException(status_code=400, detail="Unsupported LLM provider.")
+        try:
+            saved = await asyncio.to_thread(
+                llm_vault.save_provider,
+                provider=provider,
+                api_key=req.api_key,
+                base_url=req.base_url,
+                model=req.model,
+                free_verified=req.free_verified,
+                preferred_gemini_model=req.preferred_gemini_model,
+            )
+            rt["router"].refresh_settings(llm_vault.resolve_settings(), llm_vault.preferred_gemini_model)
+        except ExecutionDenied as exc:
+            raise HTTPException(status_code=503, detail=redact_secrets(str(exc))) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=redact_secrets(str(exc))) from exc
+        hint_note = f" ({saved['key_hint']})" if saved.get("key_hint") else ""
+        rt["db"].append_event(
+            "cybersecurity",
+            "llm_key_updated",
+            f"Owner {owner} saved encrypted settings for provider '{provider}'{hint_note}.",
+        )
+        await asyncio.to_thread(_flush_firestore)
+        return {"ok": True, "saved": saved, **_model_setup_payload()}
+
+    @app.delete("/api/models/setup/{provider}")
+    async def api_models_setup_delete(
+        request: Request,
+        response: Response,
+        provider: str,
+        owner: str = Depends(require_owner),
+    ) -> Dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store"
+        if (_require_shared_owner_sessions() or rt.get("firestore_sync") is not None) and not _is_https(request):
+            raise HTTPException(status_code=400, detail="HTTPS is required to modify API credentials.")
+        pid = provider.strip().lower()
+        if pid not in SUPPORTED_PROVIDERS:
+            raise HTTPException(status_code=400, detail="Unsupported LLM provider.")
+        try:
+            res = await asyncio.to_thread(llm_vault.delete_provider, pid)
+            rt["router"].refresh_settings(llm_vault.resolve_settings(), llm_vault.preferred_gemini_model)
+        except ExecutionDenied as exc:
+            raise HTTPException(status_code=503, detail=redact_secrets(str(exc))) from exc
+        rt["db"].append_event(
+            "cybersecurity",
+            "llm_key_removed",
+            f"Owner {owner} removed vault credentials for provider '{pid}'.",
+        )
+        await asyncio.to_thread(_flush_firestore)
+        return {"ok": True, "deleted": res, **_model_setup_payload()}
+
+    @app.post("/api/models/test/{provider}")
+    async def api_models_test_provider(
+        response: Response,
+        provider: str,
+        _owner: str = Depends(require_owner),
+    ) -> Dict[str, Any]:
+        response.headers["Cache-Control"] = "no-store"
+        pid = provider.strip().lower()
+        if pid not in SUPPORTED_PROVIDERS:
+            raise HTTPException(status_code=400, detail="Unsupported LLM provider.")
+        result = await asyncio.to_thread(llm_vault.probe_provider, pid)
+        if pid == "gemini" and result.get("ok"):
+            try:
+                rt["memory"].write(
+                    "shared/models",
+                    "discovered_gemini_models",
+                    json.dumps(
+                        {
+                            "ok": True,
+                            "checked_at": utc_now_iso(),
+                            "total_models_returned": result.get("total_models", 0),
+                            "free_eligible": result.get("free_eligible", []),
+                        }
+                    ),
+                    provenance="owner_key_probe",
+                    source_ref="https://generativelanguage.googleapis.com/v1beta/models",
+                    author_agent="chief-supervisor",
+                )
+            except Exception:
+                pass
+        rt["db"].append_event(
+            "resource-cost-manager",
+            "llm_key_probed",
+            f"Read-only probe for '{pid}': ok={bool(result.get('ok'))}.",
+        )
+        return result
 
     @app.get("/api/register")
     def api_register(_role: str = Depends(require_owner_read)) -> Dict[str, Any]:

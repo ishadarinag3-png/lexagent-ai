@@ -170,6 +170,7 @@ class Mission:
     commit: str
     title: str
     body: str  # one line: the command gate rejects newlines and shell metacharacters
+    requires_public_exposure_approval: bool = False
 
     @property
     def files(self) -> List[str]:
@@ -236,6 +237,7 @@ MISSIONS: Tuple[Mission, ...] = (
             "Please confirm before merging: this makes the generated demonstration data, including draft curriculum workspaces, "
             "publicly readable, which docs/phases/PHASES-30-40-DEMONSTRATION.md describes as intended. No merge, no deployment."
         ),
+        requires_public_exposure_approval=True,
     ),
 )
 _BY_ID = {m.id: m for m in MISSIONS}
@@ -266,6 +268,12 @@ def mission_plan(instruction: str) -> Dict[str, Any]:
     ]
     for task in tasks:
         task["input"] = {"mission": mission.id}
+        if task["kind"] == "mission_pr" and mission.requires_public_exposure_approval:
+            task["requires_approval"] = True
+            task["approval_reason"] = (
+                "Exposes draft curriculum workspaces publicly via /demo/data.mjs; "
+                "explicit owner approval is required before preparing this draft PR."
+            )
     return {
         "instruction": redact_secrets(instruction),
         "selected_agents": ["chief-supervisor"] + [t["agent"] for t in tasks],
@@ -399,6 +407,13 @@ def register_mission_handlers(chief: Any) -> None:
 
     async def pr(task: Dict[str, Any]) -> Dict[str, Any]:
         mission = _BY_ID[(task.get("input") or {}).get("mission", MISSION_ID)]
+        if mission.requires_public_exposure_approval and task.get("approval_status") != "approved":
+            return {
+                "ok": False,
+                "retryable": False,
+                "approval_required": True,
+                "error": "Explicit owner approval required before proposing public exposure of draft curriculum data.",
+            }
         import asyncio
         dev, wt = chief.dev, state.get("worktree")
         if wt is None:

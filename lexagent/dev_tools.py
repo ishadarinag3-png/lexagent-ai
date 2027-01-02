@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -333,6 +334,14 @@ class DevWorkspace:
         }
 
     def list_github_prs_and_runs(self) -> Dict[str, Any]:
+        if not shutil.which("gh"):
+            return {
+                "status": "missing_cli",
+                "gh_cli_available": False,
+                "prs": [],
+                "runs": [],
+                "errors": ["gh CLI not installed in this runtime."],
+            }
         prs = run_safe_command(
             ["gh", "pr", "list", "-R", self.settings.target_repo, "--state", "all", "--limit", "10", "--json", "number,title,state,headRefName,baseRefName,url"],
             self.repo_path,
@@ -344,6 +353,8 @@ class DevWorkspace:
             timeout_seconds=20,
         )
         return {
+            "status": "connected" if (prs.returncode == 0 or runs.returncode == 0) else "error",
+            "gh_cli_available": True,
             "prs": json.loads(prs.stdout) if prs.returncode == 0 and prs.stdout.strip() else [],
             "runs": json.loads(runs.stdout) if runs.returncode == 0 and runs.stdout.strip() else [],
             "errors": [e for e in (prs.stderr.strip(), runs.stderr.strip()) if e],
@@ -415,6 +426,15 @@ class DevWorkspace:
                                   timeout_seconds=60, extra_env=_network_env())
         if r_push.returncode != 0:
             return {"ok": False, "step": "git_push", "error": r_push.stderr or r_push.stdout}
+        if not shutil.which("gh"):
+            return {
+                "ok": False,
+                "status": "missing_cli",
+                "gh_cli_available": False,
+                "step": "gh_pr_create",
+                "branch": branch_name,
+                "error": "gh CLI not installed in this runtime.",
+            }
         r_pr = run_safe_command(
             [
                 "gh", "pr", "create",

@@ -179,23 +179,35 @@ class IntegrationManager:
         server_dispatch = is_server_dispatch_configured()
         wf_dir = Path(__file__).resolve().parent.parent / ".github" / "workflows"
         local_wfs = sorted(p.name for p in wf_dir.glob("*.yml")) if wf_dir.is_dir() else []
+        gh_available = bool(shutil.which("gh"))
         remote_runs = []
-        r = run_safe_command(
-            ["gh", "run", "list", "-R", self.settings.target_repo, "--limit", "3", "--json", "workflowName,conclusion,createdAt"],
-            self.dev.repo_path if self.dev.repo_path.is_dir() else Path("."),
-            timeout_seconds=15,
-        )
-        if r.returncode == 0 and r.stdout.strip():
-            remote_runs = json.loads(r.stdout)
+        gh_note = ""
+        if gh_available:
+            r = run_safe_command(
+                ["gh", "run", "list", "-R", self.settings.target_repo, "--limit", "3", "--json", "workflowName,conclusion,createdAt"],
+                self.dev.repo_path if self.dev.repo_path.is_dir() else Path("."),
+                timeout_seconds=15,
+            )
+            if r.returncode == 0 and r.stdout.strip():
+                try:
+                    remote_runs = json.loads(r.stdout)
+                except ValueError:
+                    gh_note = "Could not parse gh run list output."
+            elif r.stderr:
+                gh_note = redact_secrets(r.stderr.strip())[:200]
+        else:
+            gh_note = "gh CLI not installed in this runtime; remote run list skipped."
         return self._save(
             "github_actions",
-            "GitHub Actions (₹0 Cloud Cron)",
-            "connected" if local_wfs or remote_runs else "pending_push",
-            "server_dispatch_credential_configured" if server_dispatch else "ci_and_scheduled_workflows",
+            "GitHub Actions (Manual Cloud Worker)",
+            "missing_cli" if not gh_available else ("connected" if local_wfs or remote_runs else "pending_push"),
+            "server_dispatch_credential_configured" if server_dispatch else "manual_workflow_only",
             {
                 "lexagent_workflows": local_wfs,
                 "target_repo_recent_runs": remote_runs,
                 "server_dispatch_configured": server_dispatch,
+                "gh_cli_available": gh_available,
+                **({"note": gh_note} if gh_note else {}),
             },
         )
 
