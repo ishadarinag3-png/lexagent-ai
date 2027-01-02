@@ -101,9 +101,13 @@ def build_router_proposer(rt: Dict[str, Any]):
                 pass
 
         ev_lines = []
-        for h in evidence[:5]:
+        alias_to_id: Dict[str, str] = {}
+        for idx, h in enumerate(evidence[:5], start=1):
+            alias = f"E{idx}"
+            if h.get("id") is not None:
+                alias_to_id[alias] = str(h["id"])
             ev_lines.append(
-                f"[{h['id']}] ({h.get('source_code')} | {h.get('citation') or h.get('section_ref')} | p.{h.get('page_no')}): "
+                f"[{alias}] ({h.get('source_code')} | {h.get('citation') or h.get('section_ref')} | p.{h.get('page_no')}): "
                 f"{str(h.get('text', ''))[:500]}"
             )
         user_prompt = (
@@ -146,6 +150,7 @@ def build_router_proposer(rt: Dict[str, Any]):
             "recorded_at": utc_now_iso(),
         }
         parsed = _parse_json_verdict(res.text)
+        parsed["cited_chunk_ids"] = [alias_to_id.get(cid, cid) for cid in parsed["cited_chunk_ids"]]
         return {
             **parsed,
             "inference_type": "live_llm",

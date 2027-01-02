@@ -270,6 +270,51 @@ def test_router_proposer_mocked_live_llm_and_budget_denied_fallback(tmp_path: Pa
     assert res_denied["stage1"].get("llm_fallback_reason")
 
 
+def test_router_proposer_aliases_hex_chunk_ids_avoiding_pii_false_positive(tmp_path: Path):
+    """Random chk_<12hex> IDs can contain 10-digit [6-9]######### substrings (~0.3%);
+    aliasing to E1..E5 avoids false indian_mobile blocks without weakening PII detection.
+    """
+    db, _ = _mk_rag(tmp_path)
+    settings = dataclasses.replace(load_settings(), gemini_api_key="test-key-not-real", free_tier_only=True)
+    router = ModelRouter(settings, db)
+    seen_prompts: list[str] = []
+
+    async def _fake_http(spec, system_prompt, user_prompt, max_tokens):
+        seen_prompts.append(user_prompt)
+        return {
+            "text": '{"verdict": "supported", "rationale": "Matches E1.", "cited_chunk_ids": ["E1"]}',
+            "tokens_in": 90,
+            "tokens_out": 20,
+            "finish_reason": "STOP",
+            "response_id": "resp-alias-1",
+            "model_version": "gemini-3.5-flash-test",
+        }
+
+    router.shared_reserve = lambda _tokens: True  # type: ignore[assignment]
+    router.custom_transport = _fake_http  # type: ignore[assignment]
+    proposer = build_router_proposer({"router": router, "llm_vault": None})
+
+    colliding_id = "chk_7604876984d9"
+    out = asyncio.run(
+        proposer(
+            "Section 5 Limitation Act 1963 allows condonation for sufficient cause.",
+            [{"id": colliding_id, "source_code": "INDIACODE", "section_ref": "Section 5", "page_no": 5, "text": "Any appeal may be admitted after the prescribed period."}],
+        )
+    )
+    assert out["inference_type"] == "live_llm"
+    assert out["cited_chunk_ids"] == [colliding_id]
+    assert seen_prompts and "[E1]" in seen_prompts[0] and colliding_id not in seen_prompts[0]
+
+    # Real PII in claim_text must still fail closed.
+    blocked = asyncio.run(
+        proposer(
+            "Contact client at 9876543210 regarding Section 5 appeal.",
+            [{"id": colliding_id, "source_code": "INDIACODE", "section_ref": "Section 5", "page_no": 5, "text": "Any appeal may be admitted."}],
+        )
+    )
+    assert blocked["inference_type"] == "blocked_pii"
+
+
 def test_classify_judicial_order_kind_and_card():
     assert classify_judicial_order_kind("REPORTABLE\nJ U D G M E N T\nAppeal allowed.", "j") == "final_judgment"
     assert classify_judicial_order_kind("Parties shall maintain status quo until next date.", "o") == "interim_order"
