@@ -1,0 +1,973 @@
+{
+  "benchmark": "lexagent_sprint04_graph_benchmark",
+  "publication_allowed": false,
+  "gate0_status": "OPEN",
+  "level_a_count": 0,
+  "human_review": "0/162 frozen eval; 0/24 authentic v2",
+  "frozen_manifest_sha256": {
+    "corpus.jsonl": "d412012d02c559fad4615064a4f1a94c92fdc37fa7bcd9ef0d0043f5a0dc4abf",
+    "eval_queries.jsonl": "031deefbd6f74bede309b464a5dcd5a1775e5ac37f077450d36f295a139c8910",
+    "dev_queries.jsonl": "f40ae8e60ac4b1d361ee936ef787f856b0a6f22e7bbbc58690b2a9b16e0be424",
+    "graph_edges.jsonl": "e50575022435294e694965a8561b808fee262bf8130b186470cab4f620d8eefe"
+  },
+  "dense": {
+    "backend": "e5-small_onnx_int8_genuine",
+    "neural": true,
+    "model": "intfloat/multilingual-e5-small",
+    "quantized": "int8_qint8_avx512_vnni",
+    "dims": 384,
+    "batch_size": 1,
+    "threads": 2,
+    "load_s": 1.097,
+    "peak_rss_mb": 546.3,
+    "mean_latency_ms": 20.23,
+    "p95_latency_ms": 67.39
+  },
+  "dev_selection": {
+    "rule": "max mean(hybrid_graph R@1,R@5,MRR) on dev 36 (answerable 30); tie-break simpler variant",
+    "scores": {
+      "baseline_sprint03": 0.806333,
+      "translit_sparse": 0.806333,
+      "translit_sparse_dense": 0.820833,
+      "hop_only": 0.8341,
+      "translit_sparse_dense_hop": 0.8486
+    },
+    "chosen_variant": "translit_sparse_dense_hop",
+    "variants_dev_metrics": {
+      "baseline_sprint03": {
+        "hybrid": {
+          "recall@1": 0.5333,
+          "recall@5": 0.7,
+          "recall@10": 0.7167,
+          "mrr": 0.7116,
+          "ndcg@10": 0.6958,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8026,
+          "recall@1_pa": 0.6,
+          "mrr_pa": 0.7872,
+          "recall@1_hi": 0.3,
+          "mrr_hi": 0.5451,
+          "recall@5_cross_lingual": 0.3333,
+          "recall@1_cross_lingual": 0.3333,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 1.0,
+          "recall@5_multi_hop": 0.5,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.5,
+          "recall@5_outdated": 0.8333,
+          "recall@1_outdated": 0.3333
+        },
+        "hybrid_graph": {
+          "recall@1": 0.7333,
+          "recall@5": 0.8167,
+          "recall@10": 0.85,
+          "mrr": 0.869,
+          "ndcg@10": 0.8526,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8023,
+          "recall@1_pa": 0.9,
+          "mrr_pa": 1.0,
+          "recall@1_hi": 0.6,
+          "mrr_hi": 0.8048,
+          "recall@5_cross_lingual": 0.6667,
+          "recall@1_cross_lingual": 0.6667,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 0.8333,
+          "recall@5_multi_hop": 0.5833,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.6667,
+          "recall@5_outdated": 1.0,
+          "recall@1_outdated": 1.0
+        }
+      },
+      "translit_sparse": {
+        "hybrid": {
+          "recall@1": 0.5667,
+          "recall@5": 0.7,
+          "recall@10": 0.7167,
+          "mrr": 0.7338,
+          "ndcg@10": 0.7124,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8026,
+          "recall@1_pa": 0.6,
+          "mrr_pa": 0.8037,
+          "recall@1_hi": 0.4,
+          "mrr_hi": 0.5951,
+          "recall@5_cross_lingual": 0.3333,
+          "recall@1_cross_lingual": 0.3333,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 1.0,
+          "recall@5_multi_hop": 0.5,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.5,
+          "recall@5_outdated": 0.8333,
+          "recall@1_outdated": 0.5
+        },
+        "hybrid_graph": {
+          "recall@1": 0.7333,
+          "recall@5": 0.8167,
+          "recall@10": 0.85,
+          "mrr": 0.869,
+          "ndcg@10": 0.8526,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8023,
+          "recall@1_pa": 0.9,
+          "mrr_pa": 1.0,
+          "recall@1_hi": 0.6,
+          "mrr_hi": 0.8048,
+          "recall@5_cross_lingual": 0.6667,
+          "recall@1_cross_lingual": 0.6667,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 0.8333,
+          "recall@5_multi_hop": 0.5833,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.6667,
+          "recall@5_outdated": 1.0,
+          "recall@1_outdated": 1.0
+        }
+      },
+      "translit_sparse_dense": {
+        "hybrid": {
+          "recall@1": 0.5667,
+          "recall@5": 0.7,
+          "recall@10": 0.75,
+          "mrr": 0.7361,
+          "ndcg@10": 0.7244,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8026,
+          "recall@1_pa": 0.7,
+          "mrr_pa": 0.8538,
+          "recall@1_hi": 0.3,
+          "mrr_hi": 0.5518,
+          "recall@5_cross_lingual": 0.3333,
+          "recall@1_cross_lingual": 0.3333,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 1.0,
+          "recall@5_multi_hop": 0.5,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.6667,
+          "recall@5_outdated": 0.8333,
+          "recall@1_outdated": 0.3333
+        },
+        "hybrid_graph": {
+          "recall@1": 0.7667,
+          "recall@5": 0.8167,
+          "recall@10": 0.8667,
+          "mrr": 0.8791,
+          "ndcg@10": 0.8648,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8023,
+          "recall@1_pa": 0.9,
+          "mrr_pa": 1.0,
+          "recall@1_hi": 0.7,
+          "mrr_hi": 0.835,
+          "recall@5_cross_lingual": 0.6667,
+          "recall@1_cross_lingual": 0.5,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 1.0,
+          "recall@5_multi_hop": 0.5833,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.8333,
+          "recall@5_outdated": 1.0,
+          "recall@1_outdated": 1.0
+        }
+      },
+      "hop_only": {
+        "hybrid": {
+          "recall@1": 0.5333,
+          "recall@5": 0.7,
+          "recall@10": 0.7167,
+          "mrr": 0.7116,
+          "ndcg@10": 0.6958,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8026,
+          "recall@1_pa": 0.6,
+          "mrr_pa": 0.7872,
+          "recall@1_hi": 0.3,
+          "mrr_hi": 0.5451,
+          "recall@5_cross_lingual": 0.3333,
+          "recall@1_cross_lingual": 0.3333,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 1.0,
+          "recall@5_multi_hop": 0.5,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.5,
+          "recall@5_outdated": 0.8333,
+          "recall@1_outdated": 0.3333
+        },
+        "hybrid_graph": {
+          "recall@1": 0.7333,
+          "recall@5": 0.9,
+          "recall@10": 0.9,
+          "mrr": 0.869,
+          "ndcg@10": 0.8754,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8023,
+          "recall@1_pa": 0.9,
+          "mrr_pa": 1.0,
+          "recall@1_hi": 0.6,
+          "mrr_hi": 0.8048,
+          "recall@5_cross_lingual": 0.6667,
+          "recall@1_cross_lingual": 0.6667,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 0.8333,
+          "recall@5_multi_hop": 1.0,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.6667,
+          "recall@5_outdated": 1.0,
+          "recall@1_outdated": 1.0
+        }
+      },
+      "translit_sparse_dense_hop": {
+        "hybrid": {
+          "recall@1": 0.5667,
+          "recall@5": 0.7,
+          "recall@10": 0.75,
+          "mrr": 0.7361,
+          "ndcg@10": 0.7244,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8026,
+          "recall@1_pa": 0.7,
+          "mrr_pa": 0.8538,
+          "recall@1_hi": 0.3,
+          "mrr_hi": 0.5518,
+          "recall@5_cross_lingual": 0.3333,
+          "recall@1_cross_lingual": 0.3333,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 1.0,
+          "recall@5_multi_hop": 0.5,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.6667,
+          "recall@5_outdated": 0.8333,
+          "recall@1_outdated": 0.3333
+        },
+        "hybrid_graph": {
+          "recall@1": 0.7667,
+          "recall@5": 0.9,
+          "recall@10": 0.9333,
+          "mrr": 0.8791,
+          "ndcg@10": 0.8907,
+          "fabricated_rejection": 1.0,
+          "answerable_queries": 30,
+          "recall@1_en": 0.7,
+          "mrr_en": 0.8023,
+          "recall@1_pa": 0.9,
+          "mrr_pa": 1.0,
+          "recall@1_hi": 0.7,
+          "mrr_hi": 0.835,
+          "recall@5_cross_lingual": 0.6667,
+          "recall@1_cross_lingual": 0.5,
+          "recall@5_exact_citation": 1.0,
+          "recall@1_exact_citation": 1.0,
+          "recall@5_multi_hop": 1.0,
+          "recall@1_multi_hop": 0.5,
+          "recall@5_negation_numeric": 0.8333,
+          "recall@1_negation_numeric": 0.8333,
+          "recall@5_outdated": 1.0,
+          "recall@1_outdated": 1.0
+        }
+      }
+    },
+    "eval_used_for_tuning": false
+  },
+  "frozen_eval_162_chosen_variant_only": {
+    "hybrid": {
+      "recall@1": 0.6099,
+      "recall@5": 0.7305,
+      "recall@10": 0.7447,
+      "mrr": 0.7491,
+      "ndcg@10": 0.7351,
+      "fabricated_rejection": 1.0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.7234,
+      "mrr_en": 0.8213,
+      "recall@1_pa": 0.4255,
+      "mrr_pa": 0.5841,
+      "recall@1_hi": 0.6809,
+      "mrr_hi": 0.842,
+      "recall@5_conflicting": 0.7778,
+      "recall@1_conflicting": 0.5,
+      "recall@5_cross_lingual": 0.375,
+      "recall@1_cross_lingual": 0.3333,
+      "recall@5_exact_citation": 1.0,
+      "recall@1_exact_citation": 1.0,
+      "recall@5_multi_hop": 0.5833,
+      "recall@1_multi_hop": 0.5,
+      "recall@5_negation_numeric": 0.8,
+      "recall@1_negation_numeric": 0.7,
+      "recall@5_outdated": 0.8571,
+      "recall@1_outdated": 0.5714
+    },
+    "hybrid_graph": {
+      "recall@1": 0.7695,
+      "recall@5": 0.9007,
+      "recall@10": 0.9007,
+      "mrr": 0.8733,
+      "ndcg@10": 0.879,
+      "fabricated_rejection": 1.0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.7447,
+      "mrr_en": 0.8318,
+      "recall@1_pa": 0.6915,
+      "mrr_pa": 0.8093,
+      "recall@1_hi": 0.8723,
+      "mrr_hi": 0.9787,
+      "recall@5_conflicting": 1.0,
+      "recall@1_conflicting": 0.9444,
+      "recall@5_cross_lingual": 0.5417,
+      "recall@1_cross_lingual": 0.5417,
+      "recall@5_exact_citation": 1.0,
+      "recall@1_exact_citation": 1.0,
+      "recall@5_multi_hop": 1.0,
+      "recall@1_multi_hop": 0.4792,
+      "recall@5_negation_numeric": 0.9,
+      "recall@1_negation_numeric": 0.7333,
+      "recall@5_outdated": 1.0,
+      "recall@1_outdated": 1.0
+    }
+  },
+  "sprint03_eval_for_comparison": {
+    "hybrid": {
+      "recall@1": 0.5816,
+      "recall@5": 0.7234,
+      "recall@10": 0.7411,
+      "mrr": 0.7345,
+      "ndcg@10": 0.7241,
+      "citation_accuracy": 1.0,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.7234,
+      "mrr_en": 0.8213,
+      "recall@1_pa": 0.3617,
+      "mrr_pa": 0.5538,
+      "recall@1_hi": 0.6596,
+      "mrr_hi": 0.8284,
+      "recall@5_exact_citation": 1.0,
+      "recall@5_cross_lingual": 0.375,
+      "recall@5_multi_hop": 0.5833,
+      "recall@5_negation_numeric": 0.7667,
+      "recall@5_outdated": 0.8571,
+      "recall@5_conflicting": 0.7778
+    },
+    "hybrid_graph": {
+      "recall@1": 0.7801,
+      "recall@5": 0.8298,
+      "recall@10": 0.8369,
+      "mrr": 0.8797,
+      "ndcg@10": 0.8595,
+      "citation_accuracy": 1.0,
+      "fabricated_rejection": 1.0,
+      "correct_abstention": 1.0,
+      "fp_rate": 0.0,
+      "fn_rate": 0.0,
+      "fp_count": 0,
+      "fn_count": 0,
+      "answerable_queries": 141,
+      "recall@1_en": 0.7447,
+      "mrr_en": 0.8318,
+      "recall@1_pa": 0.7021,
+      "mrr_pa": 0.8178,
+      "recall@1_hi": 0.8936,
+      "mrr_hi": 0.9894,
+      "recall@5_exact_citation": 1.0,
+      "recall@5_cross_lingual": 0.5417,
+      "recall@5_multi_hop": 0.5833,
+      "recall@5_negation_numeric": 0.9,
+      "recall@5_outdated": 1.0,
+      "recall@5_conflicting": 1.0
+    }
+  },
+  "delta_vs_sprint03": {
+    "hybrid": {
+      "recall@1": 0.0283,
+      "recall@5": 0.0071,
+      "recall@10": 0.0036,
+      "mrr": 0.0146,
+      "ndcg@10": 0.011
+    },
+    "hybrid_graph": {
+      "recall@1": -0.0106,
+      "recall@5": 0.0709,
+      "recall@10": 0.0638,
+      "mrr": -0.0064,
+      "ndcg@10": 0.0195
+    }
+  },
+  "authentic_v2": {
+    "corpus_docs": 13,
+    "corpus_labels": {
+      "register_excerpt_pending": 5,
+      "register_excerpt_official_primary": 4,
+      "official_primary_sprint04": 3,
+      "official_court_note_sprint04": 1
+    },
+    "queries": 24,
+    "per_language": {
+      "en": 8,
+      "pa": 8,
+      "hi": 8
+    },
+    "per_category": {
+      "exact": 6,
+      "multi_hop": 4,
+      "cross_lingual": 14
+    },
+    "provenance": "short register/Gazette/official excerpts, labelled per doc; author-constructed queries; frozen eval queries do not map to authentic provisions, hence versioned v2; not tuned on",
+    "metrics_chosen_variant": {
+      "hybrid": {
+        "recall@1": 0.875,
+        "recall@5": 0.9792,
+        "recall@10": 1.0,
+        "mrr": 0.9792,
+        "ndcg@10": 0.9767,
+        "answerable_queries": 24,
+        "recall@1_en": 0.875,
+        "mrr_en": 1.0,
+        "recall@1_pa": 0.8125,
+        "mrr_pa": 0.9375,
+        "recall@1_hi": 0.9375,
+        "mrr_hi": 1.0,
+        "recall@5_cross_lingual": 1.0,
+        "recall@1_cross_lingual": 0.9286,
+        "recall@5_exact": 1.0,
+        "recall@1_exact": 1.0,
+        "recall@5_multi_hop": 0.875,
+        "recall@1_multi_hop": 0.5
+      },
+      "hybrid_graph": {
+        "recall@1": 0.875,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9792,
+        "ndcg@10": 0.9846,
+        "answerable_queries": 24,
+        "recall@1_en": 0.875,
+        "mrr_en": 1.0,
+        "recall@1_pa": 0.8125,
+        "mrr_pa": 0.9375,
+        "recall@1_hi": 0.9375,
+        "mrr_hi": 1.0,
+        "recall@5_cross_lingual": 1.0,
+        "recall@1_cross_lingual": 0.9286,
+        "recall@5_exact": 1.0,
+        "recall@1_exact": 1.0,
+        "recall@5_multi_hop": 1.0,
+        "recall@1_multi_hop": 0.5
+      }
+    },
+    "docs": [
+      {
+        "id": "auth_cpc_148a",
+        "citation": "CPC s.148A",
+        "label": "register_excerpt_pending",
+        "source": "G0-DOC-001 India Code (excerpt secondary-corroborated)"
+      },
+      {
+        "id": "auth_reg_17",
+        "citation": "Registration Act s.17(1A)",
+        "label": "register_excerpt_official_primary",
+        "source": "G0-DOC-002 India Code PDF ss.17/49"
+      },
+      {
+        "id": "auth_reg_49",
+        "citation": "Registration Act s.49 proviso",
+        "label": "register_excerpt_official_primary",
+        "source": "G0-DOC-002 India Code PDF ss.17/49"
+      },
+      {
+        "id": "auth_tpa_53a",
+        "citation": "TPA s.53A",
+        "label": "register_excerpt_official_primary",
+        "source": "G0-DOC-003 India Code s.53A snippet"
+      },
+      {
+        "id": "auth_bsa_63",
+        "citation": "BSA s.63",
+        "label": "register_excerpt_pending",
+        "source": "G0-DOC-004 BSA ss.63/170 (official PDF not read)"
+      },
+      {
+        "id": "auth_bsa_170",
+        "citation": "BSA s.170",
+        "label": "register_excerpt_pending",
+        "source": "G0-DOC-004 BSA ss.63/170 (official PDF not read)"
+      },
+      {
+        "id": "auth_const_141",
+        "citation": "Constitution Art.141",
+        "label": "official_primary_sprint04",
+        "source": "Legislative Dept Constitution ed. as on 10-9-2026 p.65"
+      },
+      {
+        "id": "auth_const_227",
+        "citation": "Constitution Art.227",
+        "label": "official_primary_sprint04",
+        "source": "P&H High Court jurisdiction page reproducing Art.227"
+      },
+      {
+        "id": "auth_lim_5",
+        "citation": "Limitation Act s.5",
+        "label": "register_excerpt_pending",
+        "source": "G0-DOC-006 Limitation Act s.5"
+      },
+      {
+        "id": "auth_copyright_52",
+        "citation": "Copyright Act s.52(1)(q)",
+        "label": "register_excerpt_pending",
+        "source": "G0-DOC-007 Copyright Act s.52(1)(q),(r)"
+      },
+      {
+        "id": "auth_rbd_13",
+        "citation": "RBD Act s.13(3)/(3A)",
+        "label": "official_primary_sprint04",
+        "source": "e-Gazette Act 12 of 2026 CG-DL-E-06082026-275249 s.2"
+      },
+      {
+        "id": "auth_comm_sched",
+        "citation": "Commercial Courts Act Schedule",
+        "label": "register_excerpt_official_primary",
+        "source": "G0-DOC-010 Commercial Courts Schedule"
+      },
+      {
+        "id": "auth_punjab_courts",
+        "citation": "Punjab Courts Act 1918",
+        "label": "official_court_note_sprint04",
+        "source": "P&H High Court jurisdiction page, Subordinate Civil Courts"
+      }
+    ],
+    "edges": [
+      {
+        "from_ref": "Registration Act s.17(1A)",
+        "to_ref": "TPA s.53A",
+        "relation": "cross_reference",
+        "edge_id": "G0-GRAPH-001"
+      },
+      {
+        "from_ref": "Constitution Art.227",
+        "to_ref": "Punjab Courts Act 1918",
+        "relation": "court_hierarchy",
+        "edge_id": "G0-GRAPH-011+012-combined-retrieval-only"
+      }
+    ],
+    "per_query_top5": {
+      "av2_en_01": {
+        "hybrid": [
+          "auth_cpc_148a",
+          "auth_comm_sched",
+          "auth_bsa_170",
+          "auth_lim_5",
+          "auth_reg_49"
+        ],
+        "hybrid_graph": [
+          "auth_cpc_148a",
+          "auth_comm_sched",
+          "auth_bsa_170",
+          "auth_lim_5",
+          "auth_reg_49"
+        ]
+      },
+      "av2_en_02": {
+        "hybrid": [
+          "auth_reg_17",
+          "auth_reg_49",
+          "auth_tpa_53a",
+          "auth_cpc_148a",
+          "auth_rbd_13"
+        ],
+        "hybrid_graph": [
+          "auth_reg_17",
+          "auth_tpa_53a",
+          "auth_reg_49",
+          "auth_cpc_148a",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_en_03": {
+        "hybrid": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_reg_17",
+          "auth_cpc_148a",
+          "auth_reg_49"
+        ],
+        "hybrid_graph": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_reg_17",
+          "auth_cpc_148a",
+          "auth_reg_49"
+        ]
+      },
+      "av2_en_04": {
+        "hybrid": [
+          "auth_const_141",
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_cpc_148a",
+          "auth_rbd_13"
+        ],
+        "hybrid_graph": [
+          "auth_const_141",
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_cpc_148a",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_en_05": {
+        "hybrid": [
+          "auth_bsa_63",
+          "auth_bsa_170",
+          "auth_cpc_148a",
+          "auth_rbd_13",
+          "auth_comm_sched"
+        ],
+        "hybrid_graph": [
+          "auth_bsa_63",
+          "auth_bsa_170",
+          "auth_cpc_148a",
+          "auth_rbd_13",
+          "auth_comm_sched"
+        ]
+      },
+      "av2_en_06": {
+        "hybrid": [
+          "auth_lim_5",
+          "auth_rbd_13",
+          "auth_cpc_148a",
+          "auth_bsa_170",
+          "auth_reg_17"
+        ],
+        "hybrid_graph": [
+          "auth_lim_5",
+          "auth_rbd_13",
+          "auth_cpc_148a",
+          "auth_bsa_170",
+          "auth_reg_17"
+        ]
+      },
+      "av2_en_07": {
+        "hybrid": [
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_const_141",
+          "auth_cpc_148a",
+          "auth_lim_5"
+        ],
+        "hybrid_graph": [
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_const_141",
+          "auth_cpc_148a",
+          "auth_lim_5"
+        ]
+      },
+      "av2_en_08": {
+        "hybrid": [
+          "auth_copyright_52",
+          "auth_bsa_63",
+          "auth_reg_49",
+          "auth_rbd_13",
+          "auth_bsa_170"
+        ],
+        "hybrid_graph": [
+          "auth_copyright_52",
+          "auth_bsa_63",
+          "auth_reg_49",
+          "auth_rbd_13",
+          "auth_bsa_170"
+        ]
+      },
+      "av2_pa_01": {
+        "hybrid": [
+          "auth_cpc_148a",
+          "auth_comm_sched",
+          "auth_bsa_170",
+          "auth_lim_5",
+          "auth_rbd_13"
+        ],
+        "hybrid_graph": [
+          "auth_cpc_148a",
+          "auth_comm_sched",
+          "auth_bsa_170",
+          "auth_lim_5",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_pa_02": {
+        "hybrid": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_const_227",
+          "auth_reg_17",
+          "auth_cpc_148a"
+        ],
+        "hybrid_graph": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_const_227",
+          "auth_reg_17",
+          "auth_cpc_148a"
+        ]
+      },
+      "av2_pa_03": {
+        "hybrid": [
+          "auth_const_141",
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_comm_sched",
+          "auth_bsa_170"
+        ],
+        "hybrid_graph": [
+          "auth_const_141",
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_comm_sched",
+          "auth_bsa_170"
+        ]
+      },
+      "av2_pa_04": {
+        "hybrid": [
+          "auth_bsa_63",
+          "auth_copyright_52",
+          "auth_reg_49",
+          "auth_const_227",
+          "auth_reg_17"
+        ],
+        "hybrid_graph": [
+          "auth_bsa_63",
+          "auth_copyright_52",
+          "auth_reg_49",
+          "auth_const_227",
+          "auth_reg_17"
+        ]
+      },
+      "av2_pa_05": {
+        "hybrid": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_bsa_170",
+          "auth_cpc_148a",
+          "auth_bsa_63"
+        ],
+        "hybrid_graph": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_bsa_170",
+          "auth_cpc_148a",
+          "auth_bsa_63"
+        ]
+      },
+      "av2_pa_06": {
+        "hybrid": [
+          "auth_reg_17",
+          "auth_reg_49",
+          "auth_bsa_170",
+          "auth_rbd_13",
+          "auth_copyright_52"
+        ],
+        "hybrid_graph": [
+          "auth_reg_17",
+          "auth_tpa_53a",
+          "auth_reg_49",
+          "auth_bsa_170",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_pa_07": {
+        "hybrid": [
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_const_141",
+          "auth_bsa_170",
+          "auth_comm_sched"
+        ],
+        "hybrid_graph": [
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_const_141",
+          "auth_bsa_170",
+          "auth_comm_sched"
+        ]
+      },
+      "av2_pa_08": {
+        "hybrid": [
+          "auth_reg_49",
+          "auth_bsa_63",
+          "auth_const_227",
+          "auth_bsa_170",
+          "auth_rbd_13"
+        ],
+        "hybrid_graph": [
+          "auth_reg_49",
+          "auth_bsa_63",
+          "auth_const_227",
+          "auth_bsa_170",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_hi_01": {
+        "hybrid": [
+          "auth_cpc_148a",
+          "auth_bsa_170",
+          "auth_comm_sched",
+          "auth_rbd_13",
+          "auth_lim_5"
+        ],
+        "hybrid_graph": [
+          "auth_cpc_148a",
+          "auth_bsa_170",
+          "auth_comm_sched",
+          "auth_rbd_13",
+          "auth_lim_5"
+        ]
+      },
+      "av2_hi_02": {
+        "hybrid": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_reg_17",
+          "auth_bsa_170",
+          "auth_cpc_148a"
+        ],
+        "hybrid_graph": [
+          "auth_rbd_13",
+          "auth_lim_5",
+          "auth_reg_17",
+          "auth_bsa_170",
+          "auth_cpc_148a"
+        ]
+      },
+      "av2_hi_03": {
+        "hybrid": [
+          "auth_const_141",
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_bsa_170",
+          "auth_rbd_13"
+        ],
+        "hybrid_graph": [
+          "auth_const_141",
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_bsa_170",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_hi_04": {
+        "hybrid": [
+          "auth_bsa_63",
+          "auth_reg_49",
+          "auth_copyright_52",
+          "auth_reg_17",
+          "auth_rbd_13"
+        ],
+        "hybrid_graph": [
+          "auth_bsa_63",
+          "auth_reg_49",
+          "auth_copyright_52",
+          "auth_reg_17",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_hi_05": {
+        "hybrid": [
+          "auth_lim_5",
+          "auth_bsa_170",
+          "auth_rbd_13",
+          "auth_cpc_148a",
+          "auth_reg_49"
+        ],
+        "hybrid_graph": [
+          "auth_lim_5",
+          "auth_bsa_170",
+          "auth_rbd_13",
+          "auth_cpc_148a",
+          "auth_reg_49"
+        ]
+      },
+      "av2_hi_06": {
+        "hybrid": [
+          "auth_reg_17",
+          "auth_reg_49",
+          "auth_bsa_170",
+          "auth_rbd_13",
+          "auth_tpa_53a"
+        ],
+        "hybrid_graph": [
+          "auth_reg_17",
+          "auth_tpa_53a",
+          "auth_reg_49",
+          "auth_bsa_170",
+          "auth_rbd_13"
+        ]
+      },
+      "av2_hi_07": {
+        "hybrid": [
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_const_141",
+          "auth_rbd_13",
+          "auth_bsa_170"
+        ],
+        "hybrid_graph": [
+          "auth_const_227",
+          "auth_punjab_courts",
+          "auth_const_141",
+          "auth_rbd_13",
+          "auth_bsa_170"
+        ]
+      },
+      "av2_hi_08": {
+        "hybrid": [
+          "auth_comm_sched",
+          "auth_cpc_148a",
+          "auth_tpa_53a",
+          "auth_reg_17",
+          "auth_punjab_courts"
+        ],
+        "hybrid_graph": [
+          "auth_comm_sched",
+          "auth_cpc_148a",
+          "auth_tpa_53a",
+          "auth_reg_17",
+          "auth_punjab_courts"
+        ]
+      }
+    }
+  },
+  "runtime_s": 23.68,
+  "peak_rss_mb_parent": 40.3
+}
