@@ -52,6 +52,7 @@ class SharedBudgetGuard:
         self.max_tokens = int(max_tokens)
         self.calls_reserved = 0
         self.tokens_reserved = 0
+        self.tokens_actual = 0
 
     def reserve(self, estimated_tokens: int) -> bool:
         est = max(0, int(estimated_tokens))
@@ -63,6 +64,15 @@ class SharedBudgetGuard:
             self.calls_reserved += 1
             self.tokens_reserved += est
             return True
+
+    def reconcile(self, estimated_tokens: int, actual_tokens: int) -> None:
+        """Record actual usage (incl. thinking tokens) without refunding below estimate."""
+        est = max(0, int(estimated_tokens))
+        act = max(0, int(actual_tokens))
+        with self._lock:
+            self.tokens_actual += act
+            if act > est:
+                self.tokens_reserved += act - est
 
 
 def _load_free_gate():
@@ -277,6 +287,7 @@ async def run_live(
                 env=env,
                 billing_verifier=billing_verifier,
                 shared_budget_reserve=guard.reserve,
+                shared_budget_reconcile=guard.reconcile,
                 on_reset_readiness=lambda: _write_reset_marker(reset_marker_path, env, "phase1_attempt_finished"),
             )
             result["shared_budget_guard"] = {
@@ -284,6 +295,7 @@ async def run_live(
                 "calls_reserved": guard.calls_reserved,
                 "max_tokens": guard.max_tokens,
                 "tokens_reserved": guard.tokens_reserved,
+                "tokens_actual": guard.tokens_actual,
             }
             result["immutable_sha"] = github_sha
             result["readiness_reset_verified"] = False

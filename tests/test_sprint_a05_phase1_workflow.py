@@ -79,6 +79,9 @@ def test_phase1_workflow_preserves_all_security_restrictions():
     assert '[[ "$PHASE1_AUTHORIZED_SHA" == "$EXPECTED_SHA" ]]' in wf
     assert '[[ "$GITHUB_SHA" == "$EXPECTED_SHA" ]]' in wf
     assert "for page in range(1, 11):" in wf
+    assert "&branch=" not in wf
+    assert "except urllib.error.HTTPError" in wf
+    assert "across all branches" in wf
     assert "total_count > 1000" in wf
     assert "concurrent phase1_live dispatch detected" in wf
     assert "NOT proof that GitHub variables were reset" in wf
@@ -110,6 +113,17 @@ def test_shared_budget_guard_atomic_caps():
     assert g.reserve(0) is False
     assert g.calls_reserved == 3
     assert g.tokens_reserved == 10_000
+
+    # reconcile() tracks actual usage (incl. thinking tokens) and never refunds downward.
+    g2 = mod.SharedBudgetGuard(max_calls=3, max_tokens=10_000)
+    assert g2.reserve(1000) is True
+    g2.reconcile(1000, 400)
+    assert g2.tokens_reserved == 1000
+    assert g2.tokens_actual == 400
+    assert g2.reserve(1000) is True
+    g2.reconcile(1000, 1750)
+    assert g2.tokens_reserved == 2750
+    assert g2.tokens_actual == 2150
 
 
 def test_preflight_zero_generation_and_fail_closed():

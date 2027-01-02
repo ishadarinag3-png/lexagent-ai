@@ -101,6 +101,7 @@ class ModelRouter:
         self.db = db
         self.custom_transport = custom_transport
         self.shared_reserve = None  # injected by authorized runtime/worker only
+        self.shared_reconcile = None  # optional (estimated_tokens, actual_tokens) callback
         self.preferred_gemini_model: str = "auto"
         self._cooldown_until: Dict[str, float] = {}
         self._ensure_cooldown_table()
@@ -546,12 +547,17 @@ class ModelRouter:
                                if isinstance(part, dict) and part.get("thought") is not True
                                and isinstance(part.get("text"), str))
                 usage = data.get("usageMetadata") or {}
+                tokens_in = int(usage.get("promptTokenCount", 0))
+                tokens_thinking = int(usage.get("thoughtsTokenCount", 0))
+                tokens_out = int(usage.get("candidatesTokenCount", 0)) + tokens_thinking
+                if self.shared_reconcile is not None:
+                    self.shared_reconcile(estimate, tokens_in + tokens_out)
                 return {
                     "text": text,
                     "finish_reason": candidate.get("finishReason"),
-                    "tokens_in": int(usage.get("promptTokenCount", 0)),
-                    "tokens_out": int(usage.get("candidatesTokenCount", 0)) + int(usage.get("thoughtsTokenCount", 0)),
-                    "tokens_thinking": int(usage.get("thoughtsTokenCount", 0)),
+                    "tokens_in": tokens_in,
+                    "tokens_out": tokens_out,
+                    "tokens_thinking": tokens_thinking,
                     "response_id": str(data.get("responseId") or resp.headers.get("x-request-id") or ""),
                     "model_version": str(data.get("modelVersion") or spec.model),
                 }

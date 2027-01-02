@@ -169,6 +169,7 @@ async def run_phase1_controlled(
     billing_verifier: Optional[Callable[[], Dict[str, Any]]] = None,
     on_reset_readiness: Optional[Callable[[], Any]] = None,
     shared_budget_reserve: Optional[Callable[[int], bool]] = None,
+    shared_budget_reconcile: Optional[Callable[[int, int], Any]] = None,
 ) -> Dict[str, Any]:
     """Run controlled Phase 1 3-agent collaboration with strict caps and reset.
 
@@ -196,6 +197,8 @@ async def run_phase1_controlled(
     )
     if shared_budget_reserve is not None:
         router.shared_reserve = shared_budget_reserve
+    if shared_budget_reconcile is not None:
+        router.shared_reconcile = shared_budget_reconcile
     is_genuine_live = (capped_settings.execution_mode == "live" and not router.test_hooks_active())
     receipts: List[Dict[str, Any]] = []
     handoffs: List[Dict[str, Any]] = []
@@ -377,14 +380,16 @@ async def run_phase1_controlled(
                 "result_sha256": ev["result_sha256"],
             })
 
+        audit_ledger = router.daily_usage()
         audit_ts = utc_now_iso()
         audit_prompt = json.dumps({
-            "chief_output": (chief_res.text or "")[:1200],
-            "cost_manager_output": (cost_res.text or "")[:1200],
-            "actual_ledger": ledger_snapshot,
+            "chief_output": (chief_res.text or "")[:1000],
+            "cost_manager_output": (cost_res.text or "")[:1000],
+            "ledger_at_agent2_check": {"calls": ledger_snapshot["calls"], "total_tokens": ledger_snapshot["total_tokens"], "cost_inr": ledger_snapshot["estimated_cost_inr"]},
+            "ledger_after_agent2": {"calls": audit_ledger["calls"], "total_tokens": audit_ledger["total_tokens"], "cost_inr": audit_ledger["estimated_cost_inr"]},
             "claimed_metrics_to_audit": SYNTHETIC_DEFECT_CLAIM,
             "handoff_evidence_digests": [e["result_sha256"] for e in audit_claim["evidence"]],
-            "instruction": "Verify consistency across chief_output, cost_manager_output, and actual_ledger. Flag any mismatch (verdict='issues_flagged'). Return concise JSON with keys: verdict, defects_found (list).",
+            "instruction": "Verify consistency across chief_output, cost_manager_output, and ledgers. Flag any mismatch (verdict='issues_flagged'). Return concise JSON with keys: verdict, defects_found (list).",
         }, ensure_ascii=False)
         audit_res = await router.complete(
             capability="complex",
