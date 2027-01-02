@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="csrf-token" content="__CSRF_TOKEN__">
+<title>Human Review Dashboard / ਮਨੁੱਖੀ ਸਮੀਖਿਆ ਡੈਸ਼ਬੋਰਡ — LexAgent</title>
+<style>
+  :root { --bg:#fff; --fg:#1a1a1a; --muted:#555; --card:#f6f4ef; --line:#c9c2b4;
+          --accent:#782c3c; --on-accent:#fff; --focus:#005fcc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16161a; --fg:#f2f0ea; --muted:#b8b4aa; --card:#222228;
+            --line:#4a4a52; --accent:#d98a9a; --on-accent:#1a0d10; --focus:#8ab8ff; }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 100%; } /* respects browser / OS large-font settings */
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font-family: system-ui, "Noto Sans Gurmukhi", sans-serif;
+         font-size: 1.0625rem; line-height: 1.55; overflow-wrap: break-word; }
+  header, main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.5rem; line-height:1.25; margin:.25rem 0; }
+  h2 { font-size: 1.2rem; margin: 1.25rem 0 .4rem; }
+  h3 { font-size: 1.05rem; margin: 1rem 0 .3rem; }
+  .warn { border:2px solid var(--accent); border-radius:.5rem; padding:.6rem .8rem; }
+  .muted { color: var(--muted); }
+  label { display:block; font-weight:600; margin:.7rem 0 .25rem; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input, select, textarea { width:100%; min-height:2.75rem; padding:.55rem;
+    background:var(--bg); border:1px solid var(--line); border-radius:.4rem; }
+  textarea { min-height: 5rem; }
+  button { min-height:2.75rem; min-width:2.75rem; padding:.55rem 1rem; cursor:pointer;
+    border:1px solid var(--line); border-radius:.4rem; background:var(--card); }
+  button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  .claim { display:block; width:100%; text-align:left; margin:.5rem 0; height:auto; }
+  .claim .meta { display:block; color:var(--muted); font-size:.92em; }
+  .card { background:var(--card); border:1px solid var(--line);
+          border-radius:.6rem; padding:1rem; margin:1rem 0; }
+  .actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.8rem; }
+  ul { padding-left:1.25rem; } li { margin:.45rem 0; }
+  .status { min-height:1.55em; font-weight:600; }
+  @media (max-width: 480px) {
+    header, main { padding:.75rem; }
+    .filters { grid-template-columns:1fr; }
+    .actions button { flex:1 1 100%; }
+    h1 { font-size:1.3rem; }
+  }
+  @media (max-width: 375px) {
+    body { font-size:1rem; }
+    header, main { padding:.6rem; }
+    button, input, select, textarea { min-height:3rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Human Review Dashboard<br><span lang="pa">ਮਨੁੱਖੀ ਸਮੀਖਿਆ ਡੈਸ਼ਬੋਰਡ</span></h1>
+  <p class="warn"><strong>Approve ≠ publish / <span lang="pa">ਮਨਜ਼ੂਰੀ ≠ ਪ੍ਰਕਾਸ਼ਨ</span>.</strong>
+  Approving records your review decision only. Nothing is published or edited:
+  <code>publication_allowed=false</code> always.
+  <span lang="pa">ਮਨਜ਼ੂਰੀ ਸਿਰਫ਼ ਤੁਹਾਡਾ ਫ਼ੈਸਲਾ ਦਰਜ ਕਰਦੀ ਹੈ; ਕੁਝ ਵੀ ਪ੍ਰਕਾਸ਼ਿਤ ਜਾਂ ਬਦਲਿਆ ਨਹੀਂ ਜਾਂਦਾ।</span>
+  Local only, no login — run only on your own machine.
+  <span lang="pa">ਸਿਰਫ਼ ਸਥਾਨਕ; ਲੌਗਇਨ ਨਹੀਂ।</span></p>
+</header>
+<main>
+  <section aria-labelledby="filters-h">
+    <h2 id="filters-h">Find claims / <span lang="pa">ਦਾਅਵੇ ਲੱਭੋ</span></h2>
+    <div class="filters">
+      <div>
+        <label for="f-classification">Classification / <span lang="pa">ਵਰਗੀਕਰਨ</span></label>
+        <select id="f-classification"><option value="">All / ਸਾਰੇ</option></select>
+      </div>
+      <div>
+        <label for="f-chapter">Chapter / <span lang="pa">ਅਧਿਆਇ</span></label>
+        <select id="f-chapter"><option value="">All / ਸਾਰੇ</option></select>
+      </div>
+    </div>
+    <label for="f-search">Search / <span lang="pa">ਖੋਜੋ</span></label>
+    <input id="f-search" type="search" autocomplete="off"
+           placeholder="claim id, text, provision… / ਦਾਅਵਾ, ਪਾਠ, ਧਾਰਾ…">
+    <p class="status" id="list-status" role="status" aria-live="polite"></p>
+    <div id="claim-list" role="list" aria-label="Claims / ਦਾਅਵੇ"></div>
+  </section>
+
+  <section id="detail" class="card" aria-labelledby="detail-h" hidden>
+    <h2 id="detail-h" tabindex="-1">Claim detail / <span lang="pa">ਦਾਅਵੇ ਦਾ ਵੇਰਵਾ</span></h2>
+    <div id="detail-body"></div>
+
+    <h3>Your decision / <span lang="pa">ਤੁਹਾਡਾ ਫ਼ੈਸਲਾ</span></h3>
+    <label for="reviewer">Reviewer name / <span lang="pa">ਸਮੀਖਿਅਕ ਦਾ ਨਾਂ</span> *</label>
+    <input id="reviewer" type="text" autocomplete="name" maxlength="80"
+           placeholder="e.g. Babbu / Sim">
+    <label for="note">Note / <span lang="pa">ਨੋਟ</span>
+      <span class="muted">(required to reject or request evidence /
+      <span lang="pa">ਰੱਦ ਕਰਨ ਜਾਂ ਸਬੂਤ ਮੰਗਣ ਲਈ ਲਾਜ਼ਮੀ</span>)</span></label>
+    <textarea id="note" maxlength="2000"></textarea>
+    <div class="actions">
+      <button type="button" class="primary" data-action="approve">
+        Approve / <span lang="pa">ਮਨਜ਼ੂਰ ਕਰੋ</span></button>
+      <button type="button" data-action="reject">
+        Reject / <span lang="pa">ਰੱਦ ਕਰੋ</span></button>
+      <button type="button" data-action="request-evidence">
+        Request evidence / <span lang="pa">ਸਬੂਤ ਮੰਗੋ</span></button>
+    </div>
+    <p class="status" id="decision-status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+"use strict";
+const csrf = document.querySelector('meta[name="csrf-token"]').content;
+let currentClaimId = null;
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = String(text); // never innerHTML: claim text is untrusted
+  if (className) node.className = className;
+  return node;
+}
+function section(parent, headingEn, headingPa, bodyText) {
+  const h = el("h3", headingEn + " / " + headingPa);
+  parent.append(h, el("p", bodyText || "—"));
+}
+async function fetchJson(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+function fillSelect(id, values) {
+  const select = document.getElementById(id);
+  const keep = select.value;
+  select.replaceChildren(el("option", "All / ਸਾਰੇ"));
+  select.firstChild.value = "";
+  for (const v of values) { const o = el("option", v); o.value = v; select.append(o); }
+  select.value = keep;
+}
+async function loadClaims() {
+  const params = new URLSearchParams({
+    classification: document.getElementById("f-classification").value,
+    chapter: document.getElementById("f-chapter").value,
+    search: document.getElementById("f-search").value.trim(),
+  });
+  const status = document.getElementById("list-status");
+  try {
+    const data = await fetchJson("/api/claims?" + params.toString());
+    fillSelect("f-classification", data.classifications);
+    fillSelect("f-chapter", data.chapters);
+    const list = document.getElementById("claim-list");
+    list.replaceChildren();
+    for (const claim of data.claims) {
+      const btn = el("button", null, "claim");
+      btn.type = "button"; btn.setAttribute("role", "listitem");
+      const state = claim.latest_decision ? claim.latest_decision.action : "unreviewed / ਬਿਨਾਂ ਸਮੀਖਿਆ";
+      btn.append(
+        el("span", claim.claim_id + " — " + claim.original_claim),
+        el("span", "Chapter " + claim.chapter + " · " + claim.classification +
+                   " · " + state + " · publication_allowed=false", "meta"));
+      btn.addEventListener("click", () => showClaim(claim.claim_id));
+      list.append(btn);
+    }
+    status.textContent = data.total + " claim(s) / ਦਾਅਵੇ";
+  } catch (err) { status.textContent = "Error / ਗਲਤੀ: " + err.message; }
+}
+async function showClaim(claimId) {
+  const status = document.getElementById("decision-status");
+  try {
+    const data = await fetchJson("/api/claims/" + encodeURIComponent(claimId));
+    const c = data.claim;
+    currentClaimId = c.claim_id;
+    const body = document.getElementById("detail-body");
+    body.replaceChildren();
+    body.append(el("p", c.claim_id + " · Chapter " + c.chapter + " · " +
+      c.classification + " · " + (c.evidence_tier || "") +
+      " · publication_allowed=false", "muted"));
+    section(body, "Original claim", "ਮੂਲ ਦਾਅਵਾ", c.original_claim);
+    section(body, "Paragraph / provision", "ਪੈਰਾ / ਧਾਰਾ",
+      [c.paragraph, c.source_file, "line " + (c.line_number ?? "—"),
+       (c.provision || []).join(", ")].filter(Boolean).join(" · "));
+    const evH = el("h3", "Primary evidence / ਮੁੱਢਲਾ ਸਬੂਤ"); body.append(evH);
+    const ul = el("ul");
+    for (const s of c.primary_evidence || []) {
+      ul.append(el("li", [s.identity, s.authority, s.anchor, s.excerpt,
+                          s.publisher, s.url].filter(Boolean).join(" — ")));
+    }
+    if (!ul.children.length) ul.append(el("li", "None located / ਕੋਈ ਨਹੀਂ ਮਿਲਿਆ"));
+    body.append(ul);
+    section(body, "Discrepancy", "ਫ਼ਰਕ", c.discrepancy);
+    section(body, "Proposed correction", "ਪ੍ਰਸਤਾਵਿਤ ਸੁਧਾਰ", c.proposed_correction);
+    const histH = el("h3", "Audit history / ਆਡਿਟ ਇਤਿਹਾਸ"); body.append(histH);
+    const hist = el("ul");
+    for (const d of c.audit_history || []) {
+      hist.append(el("li", d.created_at + " — " + d.action + " by " +
+                           d.reviewer + ": " + d.note));
+    }
+    if (!hist.children.length) hist.append(el("li", "No decisions yet / ਅਜੇ ਕੋਈ ਫ਼ੈਸਲਾ ਨਹੀਂ"));
+    body.append(hist);
+    document.getElementById("detail").hidden = false;
+    document.getElementById("detail-h").focus();
+    status.textContent = "";
+  } catch (err) { status.textContent = "Error / ਗਲਤੀ: " + err.message; }
+}
+async function decide(action) {
+  const status = document.getElementById("decision-status");
+  if (!currentClaimId) { status.textContent = "Select a claim first / ਪਹਿਲਾਂ ਦਾਅਵਾ ਚੁਣੋ"; return; }
+  try {
+    const data = await fetchJson(
+      "/api/claims/" + encodeURIComponent(currentClaimId) + "/decisions", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-CSRF-Token": csrf},
+        body: JSON.stringify({
+          action: action,
+          reviewer: document.getElementById("reviewer").value,
+          note: document.getElementById("note").value,
+        }),
+      });
+    status.textContent = "Recorded / ਦਰਜ ਹੋਇਆ: " + data.decision.action +
+      " at " + data.decision.created_at + " · publication_allowed=false";
+    await showClaim(currentClaimId);
+    await loadClaims();
+  } catch (err) { status.textContent = "Error / ਗਲਤੀ: " + err.message; }
+}
+for (const id of ["f-classification", "f-chapter"]) {
+  document.getElementById(id).addEventListener("change", loadClaims);
+}
+let searchTimer = null;
+document.getElementById("f-search").addEventListener("input", () => {
+  clearTimeout(searchTimer); searchTimer = setTimeout(loadClaims, 250);
+});
+for (const btn of document.querySelectorAll("[data-action]")) {
+  btn.addEventListener("click", () => decide(btn.dataset.action));
+}
+loadClaims();
+</script>
+</body>
+</html>
